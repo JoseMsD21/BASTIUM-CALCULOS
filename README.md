@@ -129,17 +129,22 @@ docs/           Documentación del proyecto (ver el mapa)
 | Qué cambió en cada versión | [CHANGELOG](CHANGELOG.md) |
 | Cualquier otro documento | [Mapa de documentación](docs/MAPA_DOCUMENTACION.md) |
 
-## Estado actual (2026-11-23)
+## Estado actual (2026-11-29)
 
+- **Respuestas del despacho del 27/11/2026:** respondió las preguntas de los Sprints 18, 79, 97/98 y 118-129. Plan de
+  implementación por bloques en [Pendientes, Sprint 131](docs/Pendientes.md) (formato colombiano de cifras, redondeo
+  una vez por tramo, imputación intereses → capital, vacancia hasta el 10 de enero, pagos anticipados, laboral,
+  tributario, pensional, agencias en derecho, fruto civil, gráficas del juzgado) y adopción de la API y del gestor de
+  casos. Cinco puntos contradictorios se repreguntaron ([Preguntas abiertas](docs/Preguntas-Para-Abogado-Abiertas.md)).
 - **Sprint 122:** identidad visual oficial. Logos en `app/assets/marca/`, ícono de ventana, monograma en el panel
   lateral, membrete con logo en PDF y Word, y la [guía de identidad](docs/identidad/GUIA_DE_IDENTIDAD.md) del
   equipo.
 - **Noviembre (Sprints 117-121):** interés civil lineal confirmado por el despacho (el caso real Radicado 2224
   cuadra al centavo); costas sin intereses; usura sin extrapolar; horas extra, fruto civil y Suma Única con abonos
   en pantalla; tipo de proceso y título ejecutivo en el expediente.
-- **En revisión:** el [parche de plataforma del 17-nov](docs/REVISION_PLATAFORMA_2026-11-17.md) (API con sello
-  SHA-256 y gestor de casos), a la espera de la decisión del equipo.
-- **Esperando al despacho:** las preguntas de los Sprints 18, 79, 97/98 y 118-122.
+- **Plataforma:** [parche del 17-nov](docs/REVISION_PLATAFORMA_2026-11-17.md) revisado; el motor ya funciona sin base de
+  datos (Sprint 130) y el despacho adoptó la API y el gestor de casos.
+- **Esperando al despacho:** las 5 repreguntas del Sprint 131.
 
 Historia completa en el [CHANGELOG](CHANGELOG.md).
 

@@ -5,6 +5,13 @@ Material revisado: `bastium_plataforma_2026-11-17.patch` (154 archivos, ~15.000 
 mismos archivos ya aplicados. No se modificó el repositorio; las pruebas se corrieron en dos copias
 temporales (worktrees) que ya se borraron.
 
+> **Decisión del despacho (27/11/2026, Sprints 123 y 124):** se **adopta** la API FastAPI como frontera entre el motor
+> y el gestor (esquemas Pydantic versionados `/v1/...`; el motor sigue funcionando como biblioteca local) y el **gestor
+> de casos dentro de este repositorio** (monolito modular, SQLite y PostgreSQL si hay concurrencia). El "sello" SHA-256 se
+> llamará **"huella de verificación"** (prueba que el archivo no cambió; no quién ni cuándo). Las fases 2 y 3 quedan
+> desbloqueadas por el lado del equipo; las fases 4 y 5 también, porque el despacho respondió vacancia (10 de enero),
+> Chiquinquirá y redondeo exacto por tramo (Sprint 131, bloques B y D).
+>
 > **Estado (Sprint 130, 2026-11-23):** fases **0 y 1** hechas. La fase 1 (Sprint 130, ADR-008) dejó el motor
 > importable sin base de datos, `holidays` ni Qt, sin cambiar cifras.
 >

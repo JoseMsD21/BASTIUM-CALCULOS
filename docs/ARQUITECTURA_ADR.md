@@ -181,3 +181,26 @@ fase 2 si la API lo necesita.
 
 **Consecuencias:** Ninguna cifra cambia (Sprint 130, suite completa igual). Es la fase 1 del plan de plataforma
 (tarjeta #64): habilita una API headless sin arrastrar la aplicación de escritorio, si el equipo la adopta (#7).
+
+---
+
+### ADR-009: API FastAPI y gestor de casos dentro del repositorio (monolito modular)
+
+**Contexto:** el parche de plataforma del 17-nov trajo una API (`bastium_api`) y un gestor de casos (`bastium/`). La
+duda era si adoptarlos y si el gestor iba en este repositorio (Python) o como sistema externo (Laravel/Vue + n8n)
+([revisión de plataforma](REVISION_PLATAFORMA_2026-11-17.md)).
+
+**Decisión** (despacho, 27/11/2026; Preguntas Respondidas, Sprints 123 y 124): (1) **FastAPI** es la frontera entre el
+motor y el gestor, con esquemas Pydantic versionados (`/v1/...`); el motor sigue funcionando sin API como biblioteca
+local (ADR-008). (2) El **gestor de casos va dentro de este repositorio**, como monolito modular: cada módulo (casos,
+plazos, liquidación, documentos) con su carpeta, su contrato y sus pruebas; SQLite, y PostgreSQL solo si hay escritura
+concurrente de varios usuarios. (3) El SHA-256 de una liquidación se llama **"huella de verificación"**, no "sello" ni
+"firma".
+
+**Alternativas consideradas:** gestor externo en Laravel/Vue + n8n — descartada por ahora (más servicios de terceros y
+dos bases de código). Servicios de terceros en general — solo si aparece uno "eficiente, potente y gratuito" que
+respete la independencia de terceros.
+
+**Consecuencias:** la integración sigue por fases (Sprint 123 / 131, bloque P), sin aplicar el parche tal cual
+(R13). El gestor exige desde el diseño: cifrado en reposo, roles (administrador, abogado responsable, auxiliar,
+consulta), bitácora inmodificable, respaldos diarios cifrados con prueba de restauración trimestral y Ley 1581 de 2012.

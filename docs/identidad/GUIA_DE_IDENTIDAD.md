@@ -42,7 +42,12 @@ con la calidez de un trazo a mano. El abogado **dirige** al software, nunca comp
 | `--bastium-accent-blue` | `#2563EB` | Enlaces y botón primario en *hover* |
 | `--bastium-muted-grid` | `#E5E5E5` | Divisiones de tablas, bordes, cuadrículas |
 
-**Pendiente (decisión del equipo):** la aplicación de escritorio usa hoy la paleta del Sprint 31
+**Decisión del despacho (27/11/2026, Sprint 124 P1):** en los **documentos que van al juzgado**, tinta `#18181B`,
+hueso `#FAF9F6` y borgoña `#AE1C21` (contraste 6,68). En la **interfaz**, el ladrillo `#C82E2E` (contraste 5,13) solo
+en acentos y en elementos grandes o con texto de 18 pt o más; ningún texto pequeño en ladrillo. Aplicarlo es el bloque L
+del Sprint 131 (tarjeta #65).
+
+Antes de esa decisión, la aplicación de escritorio usaba la paleta del Sprint 31
 ([`app/core/theme_colors.py`](../../app/core/theme_colors.py)), parecida pero no igual:
 
 | Rol | App hoy | Guía | Diferencia |
@@ -100,9 +105,14 @@ Reglas:
   curso. Verde: informativo. Antelación base 10, 5, 3 y 1 día (escala única hasta que el despacho la diferencie).
 - **Estados vacíos:** ilustración de trazo a mano (no íconos genéricos). **Hecho** (Sprint 128): la mascota con un
   mensaje en el Inicio y en el listado de expedientes (`app/views/estado_vacio.py`).
-- **Gráficos:** precisión exacta en las alturas pero con aspecto dibujado a mano (bordes irregulares, sombreado
-  cruzado). **Choca** con el estándar que pidió el despacho en el Sprint 109 (ejes negros, curva borgoña con
-  degradado). Hasta que el despacho decida, se mantiene el estándar del Sprint 109.
+- **Gráficos — decisión del despacho (27/11/2026, Sprint 122 P1):** las gráficas que **van al juzgado** son exactas,
+  sin trazo a mano, con ejes en es-CO, cifras en fuente monoespaciada, tinta carbón `#18181B` sobre hueso `#FAF9F6`,
+  escala proporcional (sin ejes truncados) y **su tabla de datos al pie**. El trazo a mano ("human scribble") se usa
+  solo en la portada y en la interfaz, nunca sobre una gráfica que sustente una cifra. Pendiente de aplicar (Sprint 131,
+  bloque L).
+- **Semáforo de estado del cálculo (Sprint 122 P2):** Completo (verde `#2F6B3A`, "Cálculo verificado"), Con
+  advertencias (ámbar `#8A5A00`, "Revise las advertencias") y Bloqueado (borgoña `#AE1C21`, "Dato faltante: no
+  emitir"); siempre con icono y texto, no solo color.
 
 ## Redacción de documentos
 
@@ -116,7 +126,7 @@ Reglas:
 |---|---|
 | Membrete: logo sobrio arriba a la izquierda + lema | ✅ Hecho (Sprint 122), PDF y Word |
 | Tablas de liquidación con bordes limpios, miles separados y decimales precisos | ✅ Ya existía (Sprints 50 y 108) |
-| Sello criptográfico al final (QR + marca de agua + SHA-256) junto a la firma del apoderado | Pendiente. El parche de plataforma del 17-nov trae un sello SHA-256 (ver [revisión](../REVISION_PLATAFORMA_2026-11-17.md)) |
+| "Huella de verificación" al final (QR + marca de agua + SHA-256) junto a la firma del apoderado. El despacho decidió (27/11/2026) no llamarla "sello" ni "firma": prueba que el archivo no cambió, no quién ni cuándo | Pendiente. El parche de plataforma del 17-nov trae un sello SHA-256 (ver [revisión](../REVISION_PLATAFORMA_2026-11-17.md)) |
 
 ## Mockups de la plataforma
 
