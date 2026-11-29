@@ -32,7 +32,7 @@ rem --- 2. Dependencias: se instalan si falta alguna de las criticas ---
 if errorlevel 1 (
     echo Instalando dependencias ^(puede tardar unos minutos^)...
     ".venv\Scripts\python.exe" -m pip install --upgrade pip
-    ".venv\Scripts\python.exe" -m pip install -r requirements.txt
+    ".venv\Scripts\python.exe" -m pip install --prefer-binary -r requirements.txt
     if errorlevel 1 (
         echo.
         echo ============================================================

@@ -516,6 +516,10 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- Documentación (2026-11-29): respuestas del despacho del 27/11/2026 transcritas a Preguntas Respondidas
+  (Sprints 18, 79, 97/98, 118-124 y 129); 5 repreguntas en Abiertas (Sprint 131); plan de implementación por bloques
+  en Pendientes (Sprint 131); decisiones de paleta, gráficas, huella de verificación y adopción de API y gestor
+  reflejadas en la guía de identidad, la revisión de plataforma, visión y riesgos.
 - Regla de `main` (2026-11-23): la rama del PR debe estar al día con `main` antes de integrar; los colaboradores
   del repositorio quedan con rol Write en el tablero Kanban. Documentado en `CONTRIBUTING.md`.
 - Regla de `main` (2026-11-23): `test (3.15)` pasa a ser check obligatorio junto a 3.13 y 3.14. Roles, reglas y la

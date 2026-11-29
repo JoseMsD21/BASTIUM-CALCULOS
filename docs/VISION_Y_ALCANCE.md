@@ -100,7 +100,7 @@ El documento maestro del equipo ([Guía de identidad](identidad/GUIA_DE_IDENTIDA
    suma.**
 6. Redacción jurídica asistida y documento final con membrete, tabla de liquidación y sello SHA-256.
 
-Esto **no** cambia el alcance actual: la aplicación de escritorio y su motor siguen siendo el producto. La visión
-orienta las decisiones abiertas del equipo: capa de API (#7), base de conocimiento (#39) y el
-[parche de plataforma del 17-nov](REVISION_PLATAFORMA_2026-11-17.md), que da los primeros pasos (API forense y
-gestor de casos).
+Esto **no** cambia el alcance actual: la aplicación de escritorio y su motor siguen siendo el producto. **Decisión del
+despacho (27/11/2026):** se adoptan la API FastAPI (#7) y el gestor de casos **dentro de este repositorio** (Sprint 123
+de Preguntas Respondidas; plan en `Pendientes.md`, Sprint 131, bloque P, y la
+[revisión de plataforma](REVISION_PLATAFORMA_2026-11-17.md)). Sigue abierta la base de conocimiento (#39).

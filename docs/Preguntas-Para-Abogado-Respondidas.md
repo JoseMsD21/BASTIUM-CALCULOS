@@ -52,6 +52,17 @@ la corrección ya quedó programada, busca ese mismo número de sprint allá.
 - [Sprint 104 (seguimiento) — cablear la liquidación tramo por tramo a AreaStrategy, y aclarar su relación con la tasa de interés de Suma Única (Sprint 76/83)](#sprint-104-seguimiento--cablear-la-liquidación-tramo-por-tramo-a-areastrategy-y-aclarar-su-relación-con-la-tasa-de-interés-de-suma-única-sprint-7683)
 - [Sprint 89 (seguimiento) — ¿Renta Vitalicia (mesada mensual RAIS) o Retiro Programado/SPM? La Resolución 3023/2017 no parece cubrir lo que pedía el sprint original](#sprint-89-seguimiento--renta-vitalicia-mesada-mensual-rais-o-retiro-programadospm-la-resolución-30232017-no-parece-cubrir-lo-que-pedía-el-sprint-original)
 - [Sprint 110 — ¿Extrapolar la tasa de usura del último tramo certificado, o topar el cálculo de interés al último dato disponible?](#sprint-110--extrapolar-la-tasa-de-usura-del-último-tramo-certificado-o-topar-el-cálculo-de-interés-al-último-dato-disponible)
+- [Sprint 18 (seguimiento 3) — Discrepancia numérica entre la tabla granular verificada (PSAA16-10554) y las "tarifas duras" que aportó el despacho](#sprint-18-seguimiento-3--discrepancia-numérica-entre-la-tabla-granular-verificada-psaa16-10554-y-las-tarifas-duras-que-aportó-el-despacho)
+- [Sprint 79 (repregunta) — Prelación de pagos: ¿intereses antes que indexación? Contradice la regla general vigente](#sprint-79-repregunta--prelación-de-pagos-intereses-antes-que-indexación-contradice-la-regla-general-vigente)
+- [Sprint 97/98 (datos pendientes) — Tablas completas de mortalidad de inválidos (hombres y mujeres) de la Superfinanciera](#sprint-9798-datos-pendientes--tablas-completas-de-mortalidad-de-inválidos-hombres-y-mujeres-de-la-superfinanciera)
+- [Sprint 118 — Paquete de noviembre: seis reglas que cambiarían resultados (vacancia, festivo nuevo, redondeo, pagos anticipados, notificación y vacancia por despacho)](#sprint-118--paquete-de-noviembre-seis-reglas-que-cambiarían-resultados-vacancia-festivo-nuevo-redondeo-pagos-anticipados-notificación-y-vacancia-por-despacho)
+- [Sprint 119 — Cinco dudas que surgieron al aplicar las respuestas del 16/11/2026](#sprint-119--cinco-dudas-que-surgieron-al-aplicar-las-respuestas-del-16112026)
+- [Sprint 120 — Dudas surgidas al implementar los Sprints 84, 85, 86/87, 94, 100, 105, 106 y 107](#sprint-120--dudas-surgidas-al-implementar-los-sprints-84-85-8687-94-100-105-106-y-107)
+- [Sprint 121 — Horas extra, fruto civil y Suma Única con abonos: cuatro confirmaciones](#sprint-121--horas-extra-fruto-civil-y-suma-única-con-abonos-cuatro-confirmaciones)
+- [Sprint 122 — Guía de identidad y material del equipo: tres confirmaciones](#sprint-122--guía-de-identidad-y-material-del-equipo-tres-confirmaciones)
+- [Sprint 123 — Gestor de casos propuesto: ocho decisiones (solo si el equipo lo adopta)](#sprint-123--gestor-de-casos-propuesto-ocho-decisiones-solo-si-el-equipo-lo-adopta)
+- [Sprint 124 — Cuatro decisiones de identidad, plataforma y publicación](#sprint-124--cuatro-decisiones-de-identidad-plataforma-y-publicación)
+- [Sprint 129 — Formato de las cifras: ¿estilo colombiano?](#sprint-129--formato-de-las-cifras-estilo-colombiano)
 
 ---
 
@@ -625,7 +636,7 @@ cambio de código. La "ponderación inversa" también quedó confirmada tal cual
 "tarifas duras" que trae la respuesta, en cambio, no coincide numéricamente con la tabla granular ya
 verificada — esta rutina NO la usó para sobrescribir el motor de cálculo (más detalle, y la pregunta de
 seguimiento 3 pendiente, en
-[`Preguntas-Para-Abogado-Abiertas.md`](Preguntas-Para-Abogado-Abiertas.md#sprint-18-seguimiento-3--discrepancia-numérica-entre-la-tabla-granular-verificada-psaa16-10554-y-las-tarifas-duras-que-aportó-el-despacho)).
+[la sección "Sprint 18 (seguimiento 3)" de este archivo](#sprint-18-seguimiento-3--discrepancia-numérica-entre-la-tabla-granular-verificada-psaa16-10554-y-las-tarifas-duras-que-aportó-el-despacho)).
 Ver `Pendientes.md`, Sprint 18.
 
 ---
@@ -2705,5 +2716,1084 @@ inferir como el IPC, así que no es una decisión que el código pueda tomar por
 **Movida a Respondidas (2026-11-19):** respuesta del despacho del 16/11/2026 clara y sin conflicto con lo ya construido.
 
 **Estado en el código:** ver `Pendientes.md`, Sprint 110 (fuente de verdad del avance) y su tarjeta en el tablero Kanban.
+
+---
+
+## Sprint 18 (seguimiento 3) — Discrepancia numérica entre la tabla granular verificada (PSAA16-10554) y las "tarifas duras" que aportó el despacho
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** la pregunta de seguimiento 2 (¿PCSJA20-11556 y PSAA16-10554 son el mismo acuerdo?) ya se
+contestó (22/08/2026, ver `Preguntas-Para-Abogado-Respondidas.md`, Sprint 18): el despacho confirmó que
+"el marco tarifario unificado obligatorio se rige por el Acuerdo PSAA16-10554" — coincide exactamente con
+lo ya implementado y verificado contra la fuente oficial (ramajudicial.gov.co), así que no hubo que tocar
+código por ese punto. La misma respuesta también confirmó, sin ambigüedad, que las agencias en derecho se
+tasan con "ponderación inversa: a mayor valor, menor porcentaje, respetando los topes" — exactamente la
+aproximación que ya usa `_interpolar_dentro_de_rango` (`app/engine/costs/agencias_en_derecho.py`), citando
+el mismo fundamento (Parágrafo 3, Art. 3 del Acuerdo). Ninguno de esos dos puntos requiere cambio de
+código.
+
+La respuesta agregó además, bajo el encabezado "Qué podría hacerse", una tabla de "tarifas duras" para 3
+categorías (Procesos Declarativos, Procesos Ejecutivos, Sucesiones y Liquidaciones) con rangos min/max que
+**no coinciden** con los ya transcritos en `TARIFAS_AGENCIAS_EN_DERECHO` desde el texto oficial del Acuerdo
+(ej. la respuesta da "Procesos Declarativos, Primera Instancia, Mayor Cuantía: 0.03-0.075", un rango
+distinto al que trae la tabla granular actual para esa misma categoría). Como la tabla granular actual fue
+verificada independientemente contra la fuente oficial del acuerdo, y como el propio despacho ya se
+equivocó una vez citando un número de acuerdo inexistente ("PCSJA20-11556", Sprint 18 original) y ahora
+enmarca esta tabla como una sugerencia tentativa ("por ahora se sabe", "qué **podría** hacerse", no una
+instrucción categórica de reemplazo), esta rutina NO sobrescribió la tabla ya verificada con estos números
+nuevos — el riesgo de introducir una cifra legal incorrecta sin una fuente primaria que la respalde es
+mayor que el de dejar la pregunta abierta.
+
+**Pregunta:** ¿la tabla de "tarifas duras" de la respuesta del 22/08/2026 debe **reemplazar** la tabla
+granular ya implementada (transcrita y verificada contra el texto oficial del Acuerdo PSAA16-10554 en
+ramajudicial.gov.co), o es una aproximación/resumen que no debe usarse tal cual? Si debe reemplazarla,
+¿pueden confirmar la fuente exacta de esos números (para volver a verificarlos contra el texto oficial
+antes de tocar el motor de cálculo)?
+
+**Qué necesito exactamente:** un sí/no sobre si se reemplaza la tabla granular actual, y si es sí, el
+artículo/página exacto del Acuerdo (o la fuente que corresponda) de donde salen esos rangos, para
+verificarlos igual que se hizo con la tabla que ya está implementada.
+
+**Respuesta del despacho:** No, la tabla de "tarifas duras" NO debe reemplazar la tabla granular oficial. La tabla granular del Acuerdo PCSJA20-11556 (que actualizó al PSAA16-10554) es el motor maestro obligatorio (Art. 366, num. 4, CGP). El rango sugerido (ej. 3% a 7.5%) corresponde exclusivamente al Artículo 2, numeral 1 para "Procesos Declarativos Verbales en Primera Instancia con pretensiones pecuniarias de Mayor Cuantía". El software debe usar la tabla granular como base y, si se permite un override manual, emitir una alerta de validación si se sale de los rangos del Acuerdo.
+
+**Fecha:** 16/11/2026
+
+**Repregunta (2026-11-19) — por qué:** la primera parte de la respuesta es clara y ya coincide con el software
+(la tabla granular manda; las "tarifas duras" no la reemplazan; no hay cambio de código por eso). Pero la
+respuesta llama a la tabla "del Acuerdo **PCSJA20-11556** (que actualizó al PSAA16-10554)", y el 22/08/2026 el
+mismo despacho confirmó por escrito que el marco vigente es el **PSAA16-10554**, que es el que está
+transcrito y verificado contra ramajudicial.gov.co. Si de verdad existe un acuerdo posterior que modificó
+las tarifas, el software podría estar usando porcentajes desactualizados.
+
+**Qué necesito exactamente:** (a) ¿existe el Acuerdo PCSJA20-11556 y modificó las tarifas de agencias en
+derecho del PSAA16-10554? Si es así, el texto oficial (enlace o PDF) para transcribir y verificar la tabla
+nueva. Si fue una confusión de número, basta con "rige el PSAA16-10554". (b) Sobre el "override manual con
+alerta": confirmar que se puede permitir un porcentaje manual de agencias en derecho siempre que el software
+muestre una alerta cuando quede fuera del rango del Acuerdo (sin bloquear).
+
+**Respuesta del despacho (27/11/2026):**
+
+No se debe reemplazar la tabla granular. La "tabla de tarifas duras" es solo un resumen y no tiene fuente primaria.
+
+El Acuerdo PCSJA20-11556 no es de tarifas: es del periodo de suspensión de términos por COVID-19 en 2020. Lo que rige
+realmente es el **PSAA16-10554 del 5/08/2016**; la tarifa está en su **artículo 5**. La cita del numeral 1 del artículo
+2 que se respondió recientemente fue errónea, teniendo en cuenta que el artículo 5 fue **adicionado por el Acuerdo
+PCSJA25-12355 del 28/11/2025**, que agregó tarifas de la Sección Cuarta del Consejo de Estado y tribunales para medios
+de control tributarios y de cobro coactivo.
+
+**Override manual:** sí, con alerta que no bloquea. El juez fija las agencias según el Art. 366 num. 4 del CGP; el
+software solo debe sugerir.
+
+Es decir, aunque el Acuerdo PSAA16-10554 de 2016 sigue siendo la norma base (y el PCSJA20-11556 de 2020 nunca lo
+modificó), sí fue adicionado el 28 de noviembre de 2025 por el Acuerdo PCSJA25-12355. Por tanto, el validador de
+alertas no bloqueantes (*soft warning*) del campo `agencias_derecho_override` debe cargar los 11 numerales de la tabla,
+soportando rangos porcentuales puros, rangos en SMMLV y rangos porcentuales con techo absoluto en SMMLV (numeral 11).
+
+**Regla para el motor:** fuente única verificada: `TARIFAS_AGENCIAS_EN_DERECHO` (transcrita del PSAA16-10554) mientras
+no surja un nuevo acuerdo que cambie la regulación. Cada fila guarda acuerdo, artículo y `vigencia_desde`. Los cálculos
+deben ser extremadamente precisos mientras los usuarios ven todo de forma simple e intuitiva, con confianza.
+
+**Reglas del PCSJA25-12355 (28/11/2025) para Tributario y cobro coactivo en contencioso administrativo:**
+
+1. **Alcance material (numeral 11).**
+   - *Categoría (i), asuntos tributarios y de cobro coactivo:* medios de control de simple nulidad y de nulidad y
+     restablecimiento del derecho sobre actos relativos a impuestos y contribuciones fiscales y parafiscales
+     (excluidas las tasas); nulidad y restablecimiento contra las resoluciones que fallen las excepciones y ordenen
+     llevar adelante la ejecución en cobro coactivo; recursos extraordinarios de revisión contra sentencias de única
+     instancia de tribunales administrativos en estas materias.
+   - *Categoría (ii), actos no laborales de 5 entidades:* nulidad y nulidad y restablecimiento (excluido lo laboral)
+     contra actos del CONPES, la Superintendencia Financiera, la Junta Directiva del Banco de la República, el
+     Ministerio de Comercio, Industria y Turismo y FOGAFÍN.
+   - *Categoría (iii), enajenación estatal:* actos dictados para enajenar la participación del Estado en una sociedad
+     o empresa.
+2. **Techo duro de 6 SMMLV** (única o primera instancia):
+   - Juzgados administrativos: `Rango_Min = 0,04 × Pretensiones`; `Rango_Max = min(0,10 × Pretensiones, 6 × SMMLV)`.
+   - Tribunales administrativos: `Rango_Min = 0,03 × Pretensiones`; `Rango_Max = min(0,075 × Pretensiones, 6 × SMMLV)`.
+   - Regla de borde: si incluso el porcentaje mínimo supera 6 × SMMLV, ambos extremos quedan en 6 × SMMLV ("sin llegar
+     a superar nunca el monto de seis (6) salarios mínimos").
+   - Segunda instancia (tribunales y Consejo de Estado) y procesos sin cuantía: rango fijo de **1 a 3 SMMLV**.
+3. **Ejecutivos (numeral 4), según el sentido de la sentencia:** si es `SEGUIR_ADELANTE_EJECUCION`, el porcentaje (5-15 %
+   mínima; 4-10 % menor; 3-7,5 % mayor cuantía) se calcula sobre la suma determinada (sin perjuicio del parágrafo 5 del
+   art. 3 del PSAA16-10554); si es `EXCEPCIONES_TOTALMENTE_FAVORABLES_DEMANDADO`, sobre el valor total ordenado en el
+   mandamiento de pago. **Disparadores por oposición** (`hubo_oposicion`): monitorio (numeral 3) solo genera agencias
+   (hasta 5 % de lo pedido, sin perjuicio de la multa del art. 421 CGP) si se contesta con oposición; jurisdicción
+   voluntaria (numeral 6), 0,5 a 6 SMMLV en única/primera y 1 a 6 en segunda, solo con oposición. **Liquidatorios
+   (numeral 5):** en sucesiones (5.1) y sociedades conyugales/patrimoniales (5.2) las agencias se liquidan en el
+   incidente de objeciones, sobre el valor definitivo de los activos (inventarios y avalúos) o el valor de los activos
+   (partición); en liquidación de sociedades (5.3), insolvencia (5.4) y otros (5.5), las objeciones (3 % a 15 %) se
+   calculan solo sobre el valor del interés de quien objeta.
+
+**Rangos oficiales (tal como los entregó el despacho; deben verificarse celda por celda contra el PDF oficial antes de
+cargarlos):**
+
+| Num. | Proceso / actuación | Instancia / supuesto | Mínimo | Máximo | Base / tope |
+|---|---|---|---|---|---|
+| 1 | Declarativos en general | Única instancia (pecuniario) | 5 % | 15 % | Valor de lo pedido |
+| 1 | Declarativos en general | Única instancia (sin cuantía) | 1 SMMLV | 8 SMMLV | Tarifa fija |
+| 1 | Declarativos en general | 1.ª instancia, menor cuantía | 4 % | 10 % | Valor de lo pedido |
+| 1 | Declarativos en general | 1.ª instancia, mayor cuantía | 3 % | 7,5 % | Valor de lo pedido |
+| 1 | Declarativos en general | 1.ª instancia, sin cuantía | 1 SMMLV | 10 SMMLV | Tarifa fija |
+| 1 | Declarativos en general | 2.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 2.1 | Expropiación | 1.ª instancia | 3 % | 7,5 % | Valor fijado para indemnización |
+| 2.1 | Expropiación | 2.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 2.2 | Deslinde y amojonamiento | Única (mínima cuantía) / 1.ª menor / 1.ª mayor | 5 % / 4 % / 3 % | 15 % / 10 % / 7,5 % | Avalúo catastral del inmueble del demandante |
+| 2.2 | Deslinde y amojonamiento | 2.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 2.3 | Divisorios | Única (mínima) / 1.ª menor / 1.ª mayor | 5 % / 4 % / 3 % | 15 % / 10 % / 7,5 % | Avalúo en firme |
+| 2.3 | Divisorios | 2.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 3 | Monitorio | Con oposición en la contestación | 0 % (discrecional) | 5 % | Valor pedido (+ multa art. 421 CGP) |
+| 4 | Ejecutivos dinerarios | Única / 1.ª: mínima / menor / mayor cuantía | 5 % / 4 % / 3 % | 15 % / 10 % / 7,5 % | Suma determinada / valor del mandamiento |
+| 4 | Ejecutivos no dinerarios | Única / 1.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 4 | Ejecutivos (todos) | 2.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 5.1 | Sucesión (objeciones) | Única (mínima) / 1.ª menor / 1.ª mayor | 5 % / 4 % / 3 % | 15 % / 10 % / 7,5 % | Valor definitivo de activos / valor de activos |
+| 5.1 | Sucesión | 2.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 5.2 | Liq. sociedad conyugal / patrimonial | 1.ª, excepciones | 1 SMMLV | 6 SMMLV | Prosperen o fracasen |
+| 5.2 | Liq. sociedad conyugal / patrimonial | 1.ª, objeciones a inventario / partición | 3 % | 15 % | Valor definitivo de activos / valor de activos |
+| 5.2 | Liq. sociedad conyugal / patrimonial | 2.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 5.3 | Liquidación de sociedades | 1.ª, objeciones a inventario / distribución | 3 % | 15 % | Interés de quien objeta |
+| 5.3 | Liquidación de sociedades | 2.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 5.4 | Insolvencia persona natural | Objeciones a acuerdo / créditos | 0,5 SMMLV | 6 SMMLV | Negociación, reforma, convalidación, créditos |
+| 5.4 | Insolvencia persona natural | Objeciones a inventario / adjudicación | 3 % | 15 % | Interés de quien objeta |
+| 5.5 | Otros procesos de liquidación | 1.ª, objeciones a inventario / distribución | 3 % | 15 % | Interés de quien objeta |
+| 5.5 | Otros procesos de liquidación | 2.ª instancia | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 6 | Jurisdicción voluntaria | Única / 1.ª (solo con oposición) | 0,5 SMMLV | 6 SMMLV | Tarifa fija |
+| 6 | Jurisdicción voluntaria | 2.ª instancia (solo con oposición) | 1 SMMLV | 6 SMMLV | Tarifa fija |
+| 7 | Recursos contra autos | Cualquier instancia | 0,5 SMMLV | 4 SMMLV | Tarifa fija |
+| 8 | Incidentes (art. 365-1 CGP) | Trámites no regulados aparte | 0,5 SMMLV | 4 SMMLV | Tarifa fija |
+| 9 | Recursos extraordinarios | Único | 1 SMMLV | 20 SMMLV | Tarifa fija |
+| 10 | Exequátur | Único | 1 SMMLV | 20 SMMLV | Tarifa fija |
+| 11 | Contencioso administrativo especial | Única / 1.ª, juzgados administrativos | 4 % | 10 % | Pretensiones (techo 6 SMMLV) |
+| 11 | Contencioso administrativo especial | Única / 1.ª, tribunales administrativos | 3 % | 7,5 % | Pretensiones (techo 6 SMMLV) |
+| 11 | Contencioso administrativo especial | 2.ª instancia | 1 SMMLV | 3 SMMLV | Tarifa fija |
+| 11 | Contencioso administrativo especial | Procesos sin cuantía | 1 SMMLV | 3 SMMLV | Tarifa fija |
+
+Son solo rangos: el juez fija el punto exacto, así que el motor no puede devolver un número único sino un rango.
+
+**Reglas del motor:**
+- `tarifa_agencias`: tabla en datos (no en código), con norma, `vigente_desde`, `vigente_hasta`, mínimo, máximo y
+  `tope_smmlv`.
+- Entrada: `porcentaje_fijado_por_juez` (o monto fijado). Sin ese dato, la salida es el rango [mínimo, máximo], nunca
+  un punto.
+- Tope = 6 SMMLV del año de `fecha_corte_tarifa` (tabla `smmlv_historico`).
+- Sin norma de transición: el PCSJA25-12355 rige desde su publicación en la Gaceta del Consejo Superior. Parámetro
+  `fecha_corte_tarifa`, por defecto la fecha de la providencia que fija las agencias; la fecha de presentación de la
+  demanda se ofrece como interruptor. Aplicación a condenas anteriores: [?] (no resuelto por el despacho).
+- Regla del sprint: **ninguna tabla se carga sin una prueba que compare cada celda con el PDF oficial transcrito por
+  una persona.**
+- Override permitido: si el porcentaje queda fuera de [mín, máx] → alerta de nivel AVISO ("Valor fuera del rango del
+  Acuerdo (número); confirme que la providencia lo justifica"). Nunca excepción.
+- Se mantiene la interpolación "a mayor valor, menor porcentaje" (`_interpolar_dentro_de_rango`, PSAA16-10554 art. 3
+  parágrafo 3): el motor sugiere el extremo bajo para cuantías altas y el abogado decide.
+- Si incluso el mínimo supera 6 × SMMLV, ambos extremos quedan en 6 × SMMLV y el rango se muestra como un solo valor.
+- Ejecutivos: tabla `tarifas_ejecutivos` con una fila por sentido de sentencia.
+- Procesos que se vuelven contenciosos: se tratan como la categoría del acuerdo que corresponda; si el usuario no la
+  elige, el motor no sugiere valor y lo avisa.
+- Transcribir la tabla del art. 5 del PSAA16-10554 (ejecutivos, monitorio, jurisdicción voluntaria, liquidatorios)
+  desde el PDF oficial a `tarifas.csv`, con una prueba por fila. **Hasta entonces esas filas bloquean** con "Tabla
+  oficial pendiente de carga". Guardar copia del PDF del Consejo Superior en `docs/fuentes/` con su huella SHA-256.
+
+*Ejemplo:* juzgado administrativo, pretensiones $200.000.000, SMMLV 2026 $1.750.905. Mínimo: 4 % = $8.000.000.
+Máximo: min(10 % = $20.000.000; 6 × 1.750.905 = $10.505.430) = $10.505.430. Rango mostrado: $8.000.000 a $10.505.430.
+
+Alertas sugeridas: "Agencias en derecho: rango según el Acuerdo PCSJA25-12355. El valor definitivo lo fija el
+despacho." / "Agencias en derecho: valor sugerido dentro del rango oficial; usted puede fijar otro y quedará
+registrado."
+
+*(La respuesta incluye además, al final, la regla de imputación de pagos que se transcribe en el Sprint 79.)*
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 79 (repregunta) — Prelación de pagos: ¿intereses antes que indexación? Contradice la regla general vigente
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** el 16/11/2026 el despacho respondió el Sprint 79 (ver `Preguntas-Para-Abogado-Respondidas.md`):
+las costas nunca generan intereses (regla general) y la prelación de pagos es **1° costas, 2° intereses
+moratorios, 3° indexación/reajuste, 4° capital**. La parte de las costas se está implementando.
+
+**Por qué se repregunta:** desde el inicio del proyecto el software imputa cada abono en el orden
+**indexación → intereses → capital**, en **todas** las áreas (es el "orden legal general" del motor). La
+respuesta pone los intereses **antes** que la indexación. Cambiarlo altera el resultado de cualquier
+liquidación con abonos e indexación, en las 6 áreas. Además, en Tributario el software usa ese mismo primer
+lugar para las **sanciones** (orden sanciones → intereses → impuesto), aunque el Sprint 84 ya confirmó que en
+Tributario la imputación debe ser proporcional (Art. 804 E.T.).
+
+**Pregunta:** ¿confirman que, después de las costas, el abono debe ir primero a **intereses** y luego a
+**indexación**, en todas las áreas (salvo Tributario, que va proporcional)? ¿O el orden indexación → intereses
+→ capital que usa hoy el software es correcto y la respuesta del 16/11 fue un orden ilustrativo?
+
+**Qué necesito exactamente:** "intereses antes que indexación" o "indexación antes que intereses", y si hay
+áreas con orden distinto, cuáles.
+
+**Respuesta del despacho (27/11/2026):**
+
+**Intereses antes que indexación.** El orden actual del software (indexación → intereses → capital) debe revisarse. El
+Art. 1653 C.C. ordena imputar primero a intereses y después a capital. **La indexación no es un rubro autónomo: es el
+capital actualizado**, por eso va dentro del capital, no antes de los intereses. (Los arts. 1629 y 2495 C.C. no fijan
+el orden de imputación: el 1629 trata los costos del pago y el 2495 los créditos privilegiados.)
+
+**Orden de imputación de cada abono:**
+
+| Área | Orden |
+|---|---|
+| Civil, Comercial, Laboral, Pensional, Sancionatorio | 1° costas aprobadas → 2° intereses vencidos → 3° capital (con su indexación incluida) |
+| Tributario | Proporcional (Art. 804 inc. 1 E.T.) entre sanciones actualizadas, intereses, anticipos, impuestos y retenciones, en la proporción en que participan dentro de la obligación total al momento del pago, en el período e impuesto que el contribuyente indique. Se elimina el orden "sanciones → intereses → impuesto" (C-1441/00). |
+
+- "Costas primero" es una convención: se mantiene con un indicador visible `costas_primero=True`. *(Más adelante la
+  misma respuesta dice que el indicador "se activa únicamente si una providencia lo ordena"; ver la repregunta del
+  Sprint 131.)*
+- Pago sin indicación: primero la deuda más antigua y luego proporcional. Si el pagador no indica período/impuesto
+  (Tributario), imputar a la deuda más antigua [?] — documentar.
+- Intereses moratorios e indexación no se acumulan sobre el mismo capital en el mismo período según la doctrina de la
+  Sala Laboral de la CSJ (el interés moratorio ya cubre la pérdida de poder adquisitivo). Si ambos están activos →
+  alerta. *(Ver repregunta del Sprint 131 sobre el alcance frente al interés civil puro del 6 %.)*
+- Pruebas de regresión: toda liquidación con abonos e indexación cambia; regenerar los valores de oro (601.643,84;
+  249.863,01; 350.017,10; 10.299.880,11 del informe del 12/11) y dejar el diff documentado.
+
+**Perfiles de `orden_imputacion` (P1):**
+- **CIVIL** (art. 1653 C.C.): primero intereses, después capital. Aplica a obligaciones civiles y mercantiles sin regla
+  especial. Con el perfil CIVIL y `costas_primero` activo, las costas se imputan antes que los intereses; "se activa
+  únicamente si una providencia lo ordena, debe mantenerse opcionalmente".
+- **TRIBUTARIO** (art. 804 inc. 1 E.T.): el pago se aplica proporcionalmente entre impuesto, sanciones e intereses. El
+  orden transitorio del Decreto 425 de 2004 fue superado por la Ley 1066 de 2006, art. 6 (ratificado por el Concepto
+  DIAN 6513 de 2024).
+- Alerta visible: "Imputación aplicada: (perfil elegido). Si una providencia decide que debe haber otro orden, active el
+  parámetro correspondiente".
+
+**Tributario: período más antiguo + proporcionalidad interna.** El art. 804 E.T. imputa al período e impuesto que
+indique el contribuyente. La regla de aplicar el pago al período más antiguo viene de versiones anteriores de la norma,
+de estatutos municipales (Predial, ICA) o del orden de la DIAN en facilidades de pago; opera **antes** del reparto y no
+altera la proporcionalidad interna. Una vez elegido el período, el abono se reparte en la proporción de impuesto (o
+retenciones/anticipos), intereses y sanciones actualizadas de **ese período** al momento del pago.
+
+*Ejemplo:* dos períodos vencidos, abono de $1.000.000 sin indicar el año.
+
+| Período | Impuesto | Intereses | Sanción | Total | Participación |
+|---|---|---|---|---|---|
+| 2023 (más antiguo) | $1.200.000 | $600.000 | $200.000 | $2.000.000 | 60 % / 30 % / 10 % |
+| 2024 | $1.500.000 | $300.000 | $200.000 | $2.000.000 | 75 % / 15 % / 10 % |
+
+1. El pago va íntegro a 2023 (no se promedia con 2024). 2. Se reparte 60/30/10: $600.000 impuesto, $300.000 intereses,
+$100.000 sanción. 3. Si el pago fuera de $2.500.000, $2.000.000 extinguen 2023 y $500.000 pasan a 2024 con su propia
+proporción (75/15/10). Si el contribuyente marca en el recibo un período distinto, la DIAN lo respeta, pero reimputa los
+valores internos que no guarden la proporción legal.
+
+**Plazos (P2):** un plazo fijado en días calendario por contrato o ley que vence en día inhábil pasa al siguiente hábil
+(Ley 4 de 1913, art. 62; C.Co. art. 829: el día de vencimiento es hábil hasta las 6 p. m.; los plazos de días de la ley
+son hábiles y los convencionales, comunes). Plazos procesales en días: solo hábiles. Meses y años se cuentan por
+calendario y, si el último día es feriado o vacante, pasan al primer hábil. El art. 59 de la Ley 4/1913 dice que los
+plazos terminan a medianoche, pero parte de la doctrina sostiene que eso no rige el proceso civil → parámetro
+`modo_cierre_plazo`. Se aplica el art. 109 CGP también a notificaciones entre particulares por conservadurismo (es
+parámetro, no norma). Regla: `calcular_vencimiento(inicio, cantidad, unidad, perfil)` devuelve la fecha y la
+trazabilidad (días saltados con su motivo). Se aplica el art. 867-1 E.T.: suspensión de la indexación por falta de
+tasa de usura certificada.
+
+**Ley procesal en el tiempo (P3):** el art. 624 CGP (que reformó el art. 40 de la Ley 153 de 1887): las leyes de
+ritualidad rigen desde su vigencia, pero los términos que empezaron a correr, las notificaciones en curso y las
+diligencias iniciadas siguen la ley vigente al comenzar. El motor fija la ley aplicable al término en la **fecha de
+inicio del término** (`ley_aplicable(fecha_inicio_termino)`). **Nuevo Código Procesal del Trabajo (Ley 2452 de
+2025):** el art. 330 dispone que los procesos iniciados antes siguen las normas anteriores; la Sala Laboral (STL9085-2026)
+lo aplicó según la fecha de presentación de la demanda. La Rama Judicial anunció la vigencia el **6 de abril de 2026**
+(otras fuentes, 2 de abril) → parámetro `fecha_vigencia_cpt = 06/04/2026` con alerta de cotejo con el Diario Oficial:
+"Término iniciado antes de la vigencia del nuevo Código Procesal del Trabajo: se aplica la ley vigente al iniciar el
+término".
+
+**Bordes de suspensión (P4):** parámetro `borde_suspension`: `INCLUSIVO_INICIO_Y_FIN` (por defecto; el día de inicio y
+el de reanudación cuentan como suspendidos y el término sigue al día siguiente) o `EXCLUSIVO_FIN` (el día de
+reanudación cuenta como corrido). El documento imprime el borde elegido. La nueva regla del art. 634 par. 2 E.T. (24
+meses + 1 día hasta la ejecutoria inclusive suspendidos; se reanuda ejecutoria + 1) difiere en un día del motor anterior
+→ resultado alterno visible. "11 días" = 10 de apelación + 1, hábiles judiciales; se prefiere la ejecutoria real de la
+constancia y la estimada se marca como estimada (cita C-549/1993). El art. 634 par. 2 E.T. no trae "11 días".
+
+**Perfiles de calendario (P5):** lista cerrada `JUDICIAL_ORDINARIO`, `TUTELA`, `HABEAS_CORPUS`, `ADMINISTRATIVO`, `PENAL`,
+`MERCANTIL_CONVENCIONAL`. Cada perfil es una fila de datos (días hábiles de la semana, vacancias que aplica, reglas
+especiales); agregar un perfil no exige cambiar código. Vacancia judicial 20-dic → 10-ene (Ley 31/1971 art. 1 lit. b).
+Festivos: Ley Emiliani + Pascua; Chiquinquirá según Ley 2578/2026 art. 6 (13/07/2026, 12/07/2027, 10/07/2028), o un
+proveedor de calendario con los festivos oficiales guardados en local. Hitos K-5 calculados hacia atrás desde el
+vencimiento en el perfil correcto. Pruebas de oro: plazo que vence en vacancia pasa al 11-ene; plazo de meses que cae en
+festivo pasa al primer hábil; término mercantil de días convencionales cuenta días comunes.
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 97/98 (datos pendientes) — Tablas completas de mortalidad de inválidos (hombres y mujeres) de la Superfinanciera
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** el 16/11/2026 el despacho respondió el Sprint 97 (ver `Preguntas-Para-Abogado-Respondidas.md`):
+el fruto civil va en el área Civil, sobre el rendimiento real del activo indexado por IPC, y las tablas de
+mortalidad de inválidos "son dependencias de datos externos (SFC) que deben importarse como tablas
+parametrizadas".
+
+**Por qué se sigue preguntando:** la respuesta confirma cómo usarlas, pero el software todavía **no tiene los
+datos**: la tabla de hombres inválidos está incompleta y la de mujeres inválidas no existe. Sin ellas no se
+pueden programar los cálculos que dependen de la mortalidad de inválidos (Sprints 97/98 y la renta vitalicia
+del Sprint 89).
+
+**Qué necesito exactamente:** el archivo oficial (PDF o Excel de la Superintendencia Financiera, Resolución
+1555 de 2010 o la vigente) con las tablas completas de mortalidad de inválidos, hombres y mujeres, por edad.
+
+**Respuesta del despacho (27/11/2026):**
+
+La **Resolución 1555 de 2010 NO sirve para esto**: actualiza solo las tablas de rentistas válidos, hombres y mujeres.
+La tabla de mortalidad de **inválidos** (y la de invalidez de activos) la adoptó la **Resolución 0585 de 1994** de la
+Superintendencia Financiera
+(<https://www.superfinanciera.gov.co/loader.php?lServicio=Tools2&lTipo=descargas&lFuncion=descargar&idFile=1044586>);
+la Resolución 1555 de 2010 solo reemplazó lo de rentistas válidos. El despacho produjo un análisis de ambas
+resoluciones:
+[Análisis de las Resoluciones R. 0585 de 1994 y R. 1555 de 2010 (PDF)](https://github.com/user-attachments/files/35535126/Analisis.de.las.Resoluciones.de.la.Superintendencia.Financiera.de.Colombia.R.0585.de.1994.y.la.R.1555.de.2010.pdf).
+
+**Regla propuesta para el motor:** tabla `mortalidad_invalidos(sexo, edad, qx, fuente, fecha_fuente)` cargada desde un
+CSV versionado + SHA-256 del PDF. Los cálculos de los Sprints 97/98/89 quedan **bloqueados con alerta** ("tabla no
+cargada") hasta tener ambas tablas completas (hombres y mujeres). **Nunca interpolar ni completar con la tabla de
+válidos.** Revisar bien los datos para que los cálculos funcionen.
+
+**Fórmulas del Decreto 1296 de 2022:** las simplificadas (TR = 65,5 − 0,5·SR/SMMLV) no coinciden con la del decreto,
+que trae términos adicionales con semanas. Transcribir literalmente del PDF del decreto
+([Decreto 1296 de 2022 (PDF)](https://github.com/user-attachments/files/35536446/Decreto_1296_de_2022.1.pdf)). El
+decreto modifica los arts. 2.2.4.4.3 y 2.2.4.4.4 del Decreto 1833 de 2016 (reserva actuarial y cálculo actuarial por
+omisión de afiliación); la fórmula literal y los anexos son la única fuente (anexo en Función Pública; salario de
+referencia `SR = SB × SMN_FR / SMN_FC`, con las definiciones de TR del anexo). **El motor no deriva la reserva:**
+recibe PR (de la resolución de la entidad) y calcula con la fórmula literal.
+
+**Prorrateo de la DTF pensional:** exponencial, con tasa efectiva de base 365,25 — revisar contra las fórmulas exactas
+del Decreto 1296 de 2022. La tabla FAC1/SMN entregada antes **no se acepta** (cita un valor sin respaldo). Prueba
+obligatoria contra el ejemplo oficial de Colpensiones/UGPP; si no existe, uno realista y el módulo marcado "sin
+contraste oficial". Datos de apoyo: 52,18 semanas por año; cumpleaños d1/d2 en el decreto; Decreto 1225/2024 art. 20.
+Ley 2381: parcialmente suspendida por el Memorando Colpensiones 0007/2026 → alerta.
+
+**Regla del motor:** tablas en archivos de datos con hash; ninguna carga sin prueba "celda por celda" contra la fuente;
+las tablas se transcriben con **doble digitación** y comparación automática (el módulo falla si las dos digitaciones
+difieren); la fórmula del decreto en un módulo aparte con docstring que cite artículo y parágrafo. Alerta sugerida:
+"Cálculo actuarial sujeto a tabla X (resolución Y). Verificada contra ejemplo oficial: sí/no."
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 118 — Paquete de noviembre: seis reglas que cambiarían resultados (vacancia, festivo nuevo, redondeo, pagos anticipados, notificación y vacancia por despacho)
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto (explicado desde cero):** el equipo recibió un paquete de cambios al motor de cálculo ("BASTIUM
+VERSION NOVIEMBRE", auditoría del 12/11/2026). Se integraron solo las mejoras que **no cambian ninguna cifra**
+(ver `Pendientes.md`, Sprint 118). Las seis reglas de abajo **sí cambiarían plazos o montos**, así que no se
+aplican hasta que el despacho las confirme. Cada pregunta explica por qué se hace.
+
+**Pregunta 1 — Último día de la vacancia judicial de fin de año (repregunta del Sprint 6).**
+El 27/07/2026 el despacho respondió por escrito: *"Excluir del 20 de diciembre al **11** de enero de cada año
+(inclusive). El 12 de enero es hábil"*, y así funciona hoy el software. El paquete de noviembre sostiene que la
+norma (Ley 31 de 1971, art. 1) fija la vacancia del 20 de diciembre al **10** de enero, inclusive.
+*Por qué se vuelve a preguntar:* las dos fuentes se contradicen, y la diferencia mueve vencimientos reales. Por
+ejemplo, un término de 5 días hábiles contado desde el 05/01/2028 vence hoy el **18/01/2028**; con la regla del
+10 de enero vencería el **17/01/2028**. Pasa en los años en que el 11 de enero cae entre semana y no es festivo
+(2024, 2028, …).
+¿Cuál es el último día de vacancia: el 10 o el 11 de enero?
+
+**Pregunta 2 — Festivo nuevo: Día de Nuestra Señora del Rosario de Chiquinquirá.**
+La librería de festivos que usa el software (versión 0.108) incluye desde 2026 este festivo, trasladado al
+lunes: 13/07/2026, 12/07/2027. El calendario propio que traía el paquete **no lo tiene**.
+*Por qué se pregunta:* si es un festivo oficial vigente, el software ya lo aplica bien y el calendario del
+paquete está desactualizado; si no lo es, hoy el software estaría corriendo plazos un día de más. Por ejemplo,
+3 días hábiles desde el 09/07/2026 vencen hoy el **15/07/2026**; sin ese festivo vencerían el **14/07/2026**.
+¿Es un festivo nacional oficial desde 2026? Si es posible, indiquen la norma.
+
+**Pregunta 3 — Redondeo del interés: ¿por día o una sola vez?**
+Hoy el software calcula el interés de cada día y lo redondea a centavos antes de sumarlo. El paquete propone
+sumar sin redondear y redondear una sola vez por tramo, que es lo que da una calculadora o un Excel. Ejemplo del
+paquete ($10.000.000 al 6 % anual, abono de $300.000 el 01/06/2024, corte 01/01/2025): intereses causados
+**$599.879,94** hoy frente a **$599.880,11** redondeando una vez, que es el valor verificado a mano.
+*Por qué se pregunta:* la diferencia es de centavos o pocos pesos, pero hace que la liquidación no se pueda
+reproducir exactamente a mano por el juez o la contraparte. Cambiarlo altera todas las liquidaciones.
+¿El despacho liquida (a) redondeando solo el total del período, o (b) redondeando cada día? Si no hay
+criterio, ¿se adopta (a)?
+
+**Pregunta 4 — Pagos anticipados.**
+Un abono hecho **antes** del primer vencimiento, cuando todavía no hay nada exigible: ¿se imputa a las cuotas
+que vencen después (reduce el capital futuro) o queda como saldo a favor del deudor hasta que exista una
+obligación exigible? El paquete lo trata como saldo a favor con una alerta.
+*Por qué se pregunta:* ninguna respuesta anterior lo cubre, y cada opción da un saldo distinto.
+
+**Pregunta 5 — Notificación por mensaje de datos.**
+El software asume que la notificación digital se entiende surtida **2 días hábiles después del envío** (regla
+tomada del documento de requisitos, pág. 4), sin citar artículo.
+*Por qué se pregunta:* el paquete la marca como supuesto no confirmado. ¿Cuál es la norma exacta (¿art. 8 de la
+Ley 2213 de 2022?) y el cómputo: los dos días, ¿empiezan al día hábil siguiente al envío? Un ejemplo con fechas
+ayudaría.
+
+**Pregunta 6 — ¿La vacancia aplica igual en todos los despachos?**
+Hoy la vacancia (fin de año y Semana Santa) se aplica a todos los términos por igual. El paquete señala que no
+aplica igual a tutela, hábeas corpus, algunos despachos penales ni a términos administrativos.
+*Por qué se pregunta:* si el bufete lleva procesos donde los términos corren en vacancia, el software los
+estaría alargando.
+¿Con qué tipos de proceso o despacho trabaja el bufete en los que la vacancia **no** suspende los términos?
+
+**Relacionado (no se repite aquí):** la convención de tasa del art. 1617 C.C. (lineal 6 %/365 frente a la
+plantilla mensual) sigue abierta en la sección Sprint 76 de este archivo. El paquete también la necesita.
+
+**Qué necesito exactamente:** una respuesta corta por pregunta: (1) "10" u "11"; (2) sí/no y la norma; (3) "a"
+o "b"; (4) "imputar" o "saldo a favor"; (5) el artículo y un ejemplo con fechas; (6) la lista de tipos de
+proceso o despacho en los que la vacancia no suspende términos, o "ninguno".
+
+**Respuesta del despacho (27/11/2026):**
+
+**P1 — Último día de vacancia: el 10 de enero** (Ley 31 de 1971, art. 1, literal b: "20 de diciembre … y el 10 de enero
+siguiente, inclusive"). La respuesta anterior ("11") fue un error. 5 días hábiles desde el 05/01/2028 → 17/01/2028.
+Reyes Magos 2028 cae el lunes 10/01 (festivo trasladado). Regla: `VACANCIA_FIN_ANIO = 20/12 → 10/01` inclusive; el
+primer día hábil de término es el 11 de enero si es hábil, o el siguiente. Fuente: Ley 31 de 1971 art. 1; Decreto
+1660 de 1978 arts. 107 y 108. Tabla `vacancias(perfil, desde, hasta, norma)`; TUTELA y HABEAS_CORPUS no la aplican.
+Regenerar las pruebas de 2024 y 2028. Alerta: "El término estuvo suspendido por vacancia judicial (20/12 a 10/01)".
+
+**P2 — Chiquinquirá: sí, es festivo nacional.** Ley 2578 del 1/06/2026, art. 6: 9 de julio de cada año, con la Ley 51
+de 1983 (traslado al lunes), vigente desde su promulgación. Fechas: 2026 → lun 13/07; 2027 → lun 12/07; 2028 → lun
+10/07; 2029 → lun 09/07; 2030 → lun 15/07; 2031 → lun 14/07. Solo desde 2026, no retroactivo. Con esto, 3 días hábiles
+desde el 09/07/2026 vencen el 15/07/2026. *(Más adelante la respuesta pide no cargar ningún festivo nuevo hasta
+verificar la ley en el Diario Oficial, con una tabla `festivos_extra(fecha_o_regla, norma, verificado)`; ver la
+repregunta del Sprint 131.)*
+
+**P3 — Redondeo: (a), una sola vez por tramo.** No existe norma que ordene redondear por día; lo reproducible por el
+juez y la contraparte es redondear el tramo. El ejemplo del paquete da 599.880,11. Regla:
+`PoliticaCausacion.EXACTA_POR_PERIODO` es el **valor por defecto**; `LEGADA_DIARIA_REDONDEADA` queda solo para
+reproducir documentos viejos y se marca en el dictamen. Dentro del tramo, Decimal con precisión ≥ 28 (las tasas no se
+redondean); `ROUND_HALF_UP` a centavos una vez. En el documento, los parciales redondeados suman exactamente el total.
+
+**P4 — Pagos anticipados: imputar, no saldo a favor.** Art. 1552 C.C.: lo pagado antes del plazo no está sujeto a
+restitución. Excepciones: Art. 1554 C.C. (el deudor puede renunciar al plazo salvo pacto o perjuicio manifiesto del
+acreedor) y, en mutuo con intereses pactados, Art. 2229 C.C. / Art. 694 C.Co. (modificados parcialmente por el Decreto
+1368 de 2014, art. 7 num. 6, vigente desde el 22/07/2014). Regla: el abono anticipado se imputa a la(s) cuota(s) por
+orden de vencimiento, reduciendo el capital futuro y sus intereses. Si el crédito es mutuo con intereses remuneratorios
+pactados → alerta "posible perjuicio al acreedor (Art. 1554/2229)" y el usuario decide. Parámetro
+`pago_anticipado_modo = IMPUTAR | SALDO_A_FAVOR` (por defecto IMPUTAR; con SALDO_A_FAVOR se registra como saldo a favor
+y se aplica en la fecha de vencimiento). Alerta: "Pago anticipado imputado a la obligación más próxima".
+
+**P5 — Notificación por mensaje de datos.** Art. 8 inc. 3 de la Ley 2213 de 2022: la notificación personal se entiende
+realizada pasados dos días hábiles siguientes al envío; los términos corren desde el día siguiente. La C-420/2020 la
+declaró exequible condicionada a que se pruebe que el destinatario recibió o accedió al mensaje. Ejemplo: envío lunes
+02/03/2026 → mar 03 y mié 04 → notificado el mié 04 → el término empieza el jue 05/03. Regla: el día del envío no
+cuenta; `notificada = fecha_envio + 2 días hábiles`; `inicio_termino = notificada + 1 día hábil`; si el envío es inhábil,
+los dos días se cuentan desde el siguiente hábil. Campos `fecha_envio` y `fecha_acuse` (opcional): con acuse,
+`inicio_termino = primer hábil después de max(fecha_envio + 2 hábiles, fecha_acuse)`; sin acuse, se calcula con el envío
+y se advierte: "Sin constancia de acuse o acceso: el término podría computarse desde una fecha posterior" /
+"notificación no acreditada (C-420/2020)".
+
+**P6 — La vacancia no aplica igual en todos los despachos.** Perfiles (`PerfilCalendario`):
+
+| Perfil | Qué excluye | Fuente |
+|---|---|---|
+| JUDICIAL_ORDINARIO (civil, laboral, familia, contencioso, comercial) | Sábados, domingos, festivos, vacancia 20/dic–10/ene y Semana Santa (lun–mié si no son festivos) | Ley 31/1971 art. 1 lit. a y b; Decreto 1660/1978 arts. 107–108 |
+| TUTELA y HABEAS_CORPUS | Nada: "todos los días y horas son hábiles" para interponer; los plazos de decisión no se suspenden por vacancia (para impugnación y fallo usar `DIAS_HABILES_SIN_VACANCIA` y verificar caso a caso) | Decreto 2591/1991 art. 1 |
+| ADMINISTRATIVO (peticiones, DIAN, UGPP, Colpensiones, trámites, disciplinarios) | Sábados, domingos y festivos; sin vacancia judicial | La vacancia es régimen de la Rama Judicial |
+| PENAL | Algunos despachos penales y de menores están exceptuados de la vacancia (Ley 31/1971); no calcular automáticamente: pedir el perfil por despacho | Ley 31/1971 art. 1; Ley 270/1996 |
+
+Regla: `perfil_calendario` obligatorio por actuación, no global; si no se elige, `JUDICIAL_ORDINARIO` + alerta si el
+proceso es tutela, penal o administrativo. El bufete llevará todo tipo de casos (familia, penal, civil, laboral,
+tributario, administrativo, tutelas y sancionatorios), así que debe considerarse que los despachos penales y de menores
+están excluidos de la vacancia.
+
+**Datos laborales base (muy importantes).** Tablas `smmlv_historico` y `auxilio_historico` (cada fila: `vigente_desde`,
+`vigente_hasta`, valor, norma). 2026: SMMLV $1.750.905; auxilio de transporte $249.095 (Decreto 1470 de 2025, expedido
+el 29/12/2025, que derogó el Decreto 1573 de 2024, de $200.000 para 2025); tope 2 SMMLV = $3.501.810. Tarea S118-2:
+cargar 2000 a 2025 desde los decretos oficiales (Presidencia) y verificar cada fila contra una segunda fuente
+(MinTrabajo). Serie de auxilio que entregó el despacho (coincide con la ya cargada; "por seguridad cargar cada valor
+solo con prueba por decreto verificado en Función Pública"): 2010 $61.500 (Dec. 5054/2009) · 2011 $63.600 (Dec.
+034/2011) · 2012 $67.800 (Dec. 4966/2011) · 2013 $70.500 (Dec. 2739/2012) · 2014 $72.000 (Dec. 3069/2013) · 2015
+$74.000 (Dec. 2732/2014) · 2016 $77.700 (Dec. 2553/2015) · 2017 $83.140 (Dec. 2210/2016) · 2018 $88.211 (Dec.
+2270/2017) · 2019 $97.032 (Dec. 2452/2018) · 2020 $102.854 (Dec. 2361/2019) · 2021 $106.454 (Dec. 1786/2020) · 2022
+$117.172 (Dec. 1725/2021) · 2023 $140.606 (Dec. 2614/2022) · 2024 $162.000 (Dec. 2293/2023) · 2025 $200.000 (Dec.
+1470/2024) · 2026 $249.095 (Dec. 0159/2026). *(Las citas de decreto de 2025 y 2026 difieren entre partes de la
+respuesta; ver la repregunta del Sprint 131.)*
+
+**Recargos festivos y horas extra (Ley 2466 de 2025):** recargo dominical y festivo 75 % hasta el 30/06/2025; 80 % desde
+el 01/07/2025; 90 % desde el 01/07/2026; 100 % desde el 01/07/2027. `HEFD = 1 + recargo + 0,25`; `HEFN = 1 + recargo +
+0,75`.
+
+| Período | Recargo | HEFD | HEFN |
+|---|---|---|---|
+| Hasta 30/06/2025 | 75 % | 2,00 | 2,50 |
+| 01/07/2025 a 30/06/2026 | 80 % | 2,05 | 2,55 |
+| 01/07/2026 a 30/06/2027 | 90 % | 2,15 | 2,65 |
+| Desde 01/07/2027 | 100 % | 2,25 | 2,75 |
+
+**Jornada nocturna:** desde el 25/12/2025 va de 7:00 p. m. a 6:00 a. m. (Ley 2466/2025 art. 10); antes, de 9:00 p. m. a
+6:00 a. m., con recargo nocturno del 35 %. **Horas mensuales para el valor hora** (Ley 2101 de 2021): 235 (desde
+15/07/2023), 230 (desde 15/07/2024), 220 (desde 15/07/2025), 210 (desde 15/07/2026). Ejemplo con el SMMLV 2026:
+$1.750.905 / 220 = $7.959 (hasta el 14/07/2026) y / 210 = $8.338 (desde el 15/07/2026). Se muestran redondeadas; el
+cálculo guarda los decimales hasta el final del tramo.
+
+**Otros criterios incluidos en la respuesta:**
+- **Horas extra:** num. 1 del art. 192 CST: incluir siempre en cesantías, prima e indemnización (promedio); excluir de
+  vacaciones; sin indicador de habitualidad (ver Sprint 121).
+- **Valor día:** "salario diario × 30" no tiene respaldo fuerte → `valor_dia_modo` con `DEVENGADO_MES` (favorable al
+  trabajador) y `TIEMPO_COMPLETO` como sensibilidad; revisar conceptos del Ministerio del Trabajo. Auxilio en trabajo
+  por días y salario mensual: `(auxilio / 30) × días`.
+- **Intereses del art. 141 Ley 100 (L-9):** tasa máxima de mora vigente "en el momento en que se efectúe el pago"
+  (texto literal). Por defecto `VIGENTE_AL_PAGO`, interruptor `POR_PERIODO` y total alterno siempre visible. Mora desde el
+  vencimiento del plazo legal (4 meses, Ley 797 art. 9 par. 1; 2 meses, Ley 717/2001). Ver Sprint 120 P2.
+- **Contribuciones:** pensión 13,5 / 14,5 / 15 / 15,5 / 15,5 / 16 % (2003–2008 en adelante); salud 12 % → 12,5 % (2007).
+  Decreto 0320/2026 (bonificación por servicios prestados, tope $2.968.262).
+- **Civil y comercial (C-1 a C-12):** C-2: comercial con IBC de mora sin IPC; civil 6 % + IPC permitido; contratación
+  estatal permitida (citas y Ley 80 art. 4 num. 8 sin verificar). C-5: un decreto no deroga un código; el resultado en el
+  Consejo de Estado sobre el Decreto 1368/2014 art. 7 num. 6 queda [?]. C-10: la buena fe de frutos corre desde la
+  contestación de la demanda (art. 964 C.C.), no desde la notificación del auto admisorio (el art. 94 CGP trata la
+  interrupción de prescripción); fallback: notificación; se marca el conflicto. C-11: canon comercial × meses
+  "indexados por IPC" → riesgo de doble indexación [C]. C-3, C-7 (art. 886 C.Co.), C-8, C-9, C-12 [V]. Cláusula penal:
+  tope del art. 867 C.Co. (no mayor al principal); civil, duplo. Prescripción: art. 2536 C.C. (ejecutiva 5 años,
+  ordinaria 10); art. 94 CGP (notificación dentro de 1 año).
+- **Indicadores con alerta**, cada uno con valor por defecto documentado y prueba de oro con ambos resultados:
+  `costas_primero`, `modo_tasa_art141`, `valor_dia_modo`, `pago_anticipado_modo`, `tope_auxilio_base`,
+  `modo_buena_fe_frutos`. Valores de oro vigentes: 601.643,84; 249.863,01; 350.017,10; 10.299.880,11. Tasa mensual
+  `i = 1,06^(1/12) − 1 = 0,004867550565…`.
+- **Art. 804 E.T. (pago no especificado a la deuda más antigua):** confirmado como correcto: se imputa a la deuda o
+  título exigible más antiguo y, dentro de ese período, proporcionalmente (ver Sprint 79).
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 119 — Cinco dudas que surgieron al aplicar las respuestas del 16/11/2026
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** con las respuestas del 16/11/2026 se implementaron los Sprints 70/91, 76, 79, 95, 96 y 110 (ver
+`Pendientes.md`, Sprint 119). Al programarlos aparecieron cinco puntos que las respuestas no cubren. En todos se
+aplicó la opción más conservadora y se dejó anotada aquí; nada de esto bloquea el uso actual.
+
+**Pregunta 1 — Horas extra festivas antes del 1-jul-2025 (Sprint 95).**
+El despacho dio los factores de HEFD/HEFN desde el 1-jul-2025 (tramos de la Ley 2466). *Por qué se pregunta:* para
+horas causadas antes de esa fecha el software no tiene un factor confirmado y hoy exige que el usuario lo ingrese a
+mano. La práctica tradicional (recargo festivo del 75 %) daría HEFD = 2,00 y HEFN = 2,50. ¿Se usan esos factores
+antes del 1-jul-2025?
+
+**Pregunta 2 — Auxilio de transporte en trabajo doméstico por días (Sprint 96).**
+*Por qué se pregunta:* la respuesta fija la fórmula, pero no estos detalles, que cambian el resultado:
+(a) el tope de 2 SMMLV, ¿se compara contra el salario mensual **proporcional** a los días trabajados (lo que hace hoy
+el software) o contra el salario de tiempo completo (salario diario × 30)?; (b) ¿aplica también a contratos con
+salario **mensual** (hoy solo se aplica al salario pactado por día)?; (c) ¿entra en la base de **vacaciones** (hoy
+solo cesantías y prima, como dice la respuesta)?; (d) por favor verificar la serie de valores anuales cargada, de
+$61.500 (2010) a $249.095 (2026), contra los decretos.
+
+**Pregunta 3 — Vigencia de la Ley 797/2003 (Sprint 70).**
+La respuesta fija su vigencia el **29/01/2003**. *Por qué se pregunta:* la plantilla P9 del despacho y la versión
+anterior del software aplicaban la fórmula de la Ley 797 "desde 2004". Con la fecha nueva, una pensión causada entre
+el 29/01/2003 y el 31/12/2003 cambia de fórmula. ¿Se confirma el 29/01/2003?
+
+**Pregunta 4 — Indexación IPC del Art. 867-1 E.T. después del último mes de usura certificado (Sprint 110).**
+Se aplicó "nunca extrapolar": el interés se calcula solo hasta el último día certificado. *Por qué se pregunta:* la
+indexación IPC del rubro de impuesto está topada por la usura plena, y sin tasa certificada no se puede comprobar ese
+tope, así que también se suspendió. ¿Es correcto suspender la indexación, o debe seguir corriendo sin tope hasta el
+corte?
+
+**Pregunta 5 — Tasas comerciales pactadas (Art. 884 C.Co.) (Sprint 76).**
+El interés civil del 6 % y las tasas pactadas simples ya usan la fórmula lineal. *Por qué se pregunta:* las tasas
+remuneratorias y moratorias **pactadas** en Comercial se dejaron en efectiva compuesta, porque se pactan como
+efectivas anuales y se comparan contra la usura. La respuesta habla del "cobro del 6 % en litigios comerciales
+simples" pero no de las tasas pactadas. ¿Las tasas pactadas en Comercial siguen en efectiva compuesta?
+
+**Qué necesito exactamente:** (1) sí/no a 2,00/2,50; (2) a: "proporcional" o "tiempo completo", b: sí/no, c: sí/no,
+d: confirmación o valores corregidos; (3) sí/no; (4) "suspender" o "seguir sin tope"; (5) sí/no.
+
+**Respuesta del despacho (27/11/2026):**
+
+**P1 — Horas extra festivas antes del 1-jul-2025: sí, 2,00 y 2,50** (práctica del recargo festivo del 75 % anterior a
+la Ley 2466/2025). Fórmula general: `HEFD = 1 + recargo_festivo(fecha) + 0,25`, `HEFN = 1 + recargo_festivo(fecha) +
+0,75`, con `recargo_festivo` 0,75 hasta 30/06/2025; 0,80 desde 01/07/2025; 0,90 desde 01/07/2026; 1,00 desde
+01/07/2027. **Eliminar la entrada manual.** La fecha de cada hora decide la fila; un turno que cruza la fecha de cambio
+se parte en dos tramos.
+
+**P2 — Auxilio de transporte, trabajo doméstico por días.**
+- (a) Tope de 2 SMMLV: no hay norma ni doctrina oficial. Parámetro `tope_auxilio_base = DEVENGADO_MES | TIEMPO_COMPLETO`,
+  por defecto **DEVENGADO_MES** (el cálculo actual; la lectura que no le quita al trabajador un derecho sin norma).
+  "Salario diario × 30" puede usarse como criterio interpretativo, no como fuente. Si el resultado cambia entre las dos
+  bases → alerta visible ("Auxilio calculado con base devengada en el mes. Existe una lectura alternativa por tiempo
+  completo"). A futuro se revisará la línea de la Sala Laboral sobre domésticas por días; si cambia, solo se modifica
+  el valor por defecto.
+- (b) **Sí aplica a salario mensual:** el derecho depende de ganar hasta 2 SMMLV, no de cómo se pacte el pago (Ley
+  15/1959). Quitar la restricción "solo salario por día". Regla: `auxilio = valor_mensual / 30 × días_laborados`.
+- (c) **No entra en vacaciones;** sí en cesantías y prima (confirmar con el art. 192 CST).
+- (d) Serie anual **no verificada**: solo tienen respaldo 2025 = $200.000 y 2026 = $249.095 (Decreto 1470/2025; 2 SMMLV =
+  $3.501.810 con SMMLV 2026 = $1.750.905). Los valores 2010–2024 deben cargarse desde cada decreto, con prueba que compare
+  cada celda contra el PDF. Los números del archivo "DATOS" (decretos 2011–2025) y el "Decreto 0159/2026" como fuente
+  del auxilio son incorrectos: el 0159/2026 es el decreto transitorio del salario mínimo (mismo valor que el 1469/2025,
+  que el Consejo de Estado suspendió provisionalmente el 12/02/2026 y volvió a dejar vigente el 17/07/2026). El SMMLV
+  2026 es $1.750.905 bajo cualquiera de los dos decretos; no hay recálculo.
+
+**P3 — Vigencia de la Ley 797/2003: sí, 29/01/2003, con tres salvedades.** (1) Cada artículo con vigencia propia la
+conserva (p. ej. el escalonamiento de semanas desde 2005); el "2004" que usaba el software viene de ahí. (2) Invalidez
+no se rige por la Ley 797 (art. 11 inexequible, C-1056/2003): usar la **Ley 860/2003 desde el 26/12/2003** y el texto
+original del art. 39 Ley 100 para causaciones previas; tras la C-428/2009 desaparece la exigencia de "fidelidad". (3) En
+cálculo actuarial, aplicar los cortes de fecha literales del Decreto 1296/2022, no los de la plantilla P9.
+
+**Aportes pensionales por período** (la tarifa depende del período de causación, no de la fecha de pago):
+
+| Año | Pensión total (% IBC) |
+|---|---|
+| 2003 | 13,5 |
+| 2004 | 14,5 |
+| 2005 | 15,0 |
+| 2006 | 15,5 |
+| 2007 | 15,5 |
+| 2008 en adelante | 16,0 |
+
+Salud: 12 % hasta 2006 y 12,5 % desde 2007 (Ley 1122 de 2007, art. 10; tarifas 2007 y 2008: Decreto 4982 de 2007). No
+hay tabla verificada antes de 2003: bloquear esos períodos con la alerta "Tarifa anterior a 2003 pendiente de carga".
+El Fondo de Solidaridad Pensional (un punto adicional desde 4 SMMLV) es un módulo aparte, apagado por defecto. Empleador
+y trabajador se calculan por separado, con la proporción de la ley vigente en el período.
+
+**P4 — Indexación IPC (Art. 867-1 E.T.) sin usura certificada: suspender.** Correcto no extrapolar: sin tasa certificada
+para el mes, ni interés ni indexación topada ese mes; el dictamen sale marcado PROVISIONAL ("pendiente de certificación
+para [mes]"). Permitir ingresar la tasa cuando se certifique y recalcular; la huella cambia de versión. Alerta: "Período
+sin tasa certificada: sin indexación; cargue la certificación para completar el cálculo".
+
+**P5 — Tasas comerciales pactadas (Art. 884 C.Co.): sí, siguen efectivas compuestas cuando se pactan efectivas
+anuales.** La regla es "respetar la forma de expresión pactada": campo `forma_tasa = EFECTIVA_ANUAL | NOMINAL_PERIODO |
+SIMPLE_MENSUAL`. Si se pactó "2 % mensual simple", se liquida simple. Sin anatocismo salvo que el título lo permita y
+dentro de las condiciones legales (Art. 886 C.Co.). Fórmulas: EFECTIVA_ANUAL (por defecto) `i_periodo = (1 + ea)^(días/360)
+− 1` con 30E/360; NOMINAL_PERIODO `i_periodo = nominal × días / 360`; SIMPLE_MENSUAL `i_mes = tasa_mensual`, sin
+capitalizar. El documento imprime la forma usada; si la sentencia no la define, se usa la efectiva anual con
+advertencia. *(La base 30E/360 cambiaría las liquidaciones comerciales actuales, que usan días reales; ver la repregunta
+del Sprint 131.)*
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 120 — Dudas surgidas al implementar los Sprints 84, 85, 86/87, 94, 100, 105, 106 y 107
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** con las respuestas del 16/11/2026 se implementaron 8 sprints más (ver `Pendientes.md`, Sprint 120).
+En cada punto de abajo el software aplicó la opción más prudente y la dejó documentada; nada de esto impide usar
+lo ya construido, pero cada respuesta puede cambiar una cifra.
+
+**Pregunta 1 — Tope suspensivo tributario (Sprint 84).** *Por qué:* la respuesta dio las fórmulas (admisión + 24
+meses; notificación + 11 días) pero no los bordes. Hoy: (a) el día del tope y el día de reanudación **sí** causan
+interés (solo se suspenden los días intermedios); (b) los "11 días" son calendario; (c) para marcar la demanda se
+exige también la fecha de notificación de la sentencia, así que no se puede registrar una demanda en curso sin
+sentencia. ¿Es correcto (a), (b) y cómo se liquida una demanda todavía sin sentencia?
+
+**Pregunta 2 — Retroactivo pensional (Sprint 85).** *Por qué:* (a) el Art. 141 habla de la tasa "vigente en el
+momento en que se efectúe el pago"; el software aplica la usura certificada de **cada día** de mora. ¿Cuál se
+usa? (b) Se supuso que cada mesada es exigible el último día de su mes y la mora corre desde el día siguiente.
+(c) El reajuste anual de la mesada (Art. 14 Ley 100) no está confirmado: hoy el usuario digita el porcentaje de
+cada año. ¿Se usa el IPC del año anterior? (d) El primer mes se prorratea sobre 30 días.
+
+**Pregunta 3 — Cálculo actuarial (Sprints 86/87).** *Por qué:* (a) la respuesta no dice cómo se obtiene la pensión
+de referencia (PR), que hoy se digita; (b) no dice la base de días para pasar fechas a años en `t`, `n` y `t1`;
+(c) el prorrateo de la DTF pensional se aplicó como exponente (DTF^(días/días del año)); ¿o es lineal?; (d) en
+la tabla entregada, FAC1 de mujeres es exactamente FAC1 de hombres corrida 5 años, y el Salario Medio Nacional
+salta de 1,006649 (13 años) a 1,135599 (14 años). ¿Pueden confirmar que la tabla está bien transcrita?
+
+**Pregunta 4 — Contrato realidad (Sprint 94).** *Por qué:* (a) para el Decreto 0320/2026 solo se dio el tope de
+2026 ($2.968.262); desde 2027 el software pide el tope. ¿Cuál es? (b) ¿El porcentaje de la bonificación se aplica
+sobre asignación básica + gastos de representación? (c) ¿Aplica a todo el sector público o solo a territoriales?
+(d) Salud (12,5 %) y pensión (16 %) no tienen vigencias históricas cargadas; los años anteriores a 2007/2008 usan
+esos mismos porcentajes. ¿Pueden dar los históricos?
+
+**Pregunta 5 — Fruto civil (Sprint 100).** *Por qué:* se usó el IPC de cierre de cada mes, gastos de conservación
+por su valor nominal (sin indexar) y prorrateo por días calendario; el período lo fija el usuario. ¿Es correcto?
+¿Y cómo se aplica la distinción del Art. 964 entre poseedor de buena y mala fe (desde cuándo se deben los frutos)?
+
+**Pregunta 6 — Catálogo de procesos (Sprint 105).** *Por qué:* (a) la "checklist de obligaciones predefinidas"
+por tipo de proceso no se definió: ¿qué obligaciones trae cada tipo? (b) El "Procedimiento Sancionatorio
+Contractual (Ley 1474)" se asoció al área Sancionatorio, que hoy calcula multas en SMLMV/UVT. ¿Es correcto?
+
+**Pregunta 7 — Título ejecutivo (Sprint 106).** *Por qué:* la fecha límite de prescripción se cuenta desde la
+**fecha de exigibilidad** y las obligaciones nuevas usan esa misma fecha por defecto. ¿Es la fecha correcta en
+ambos casos (o la de ejecutoria)?
+
+**Pregunta 8 — Vista "Ver con/sin indexación" (Sprint 107).** *Por qué:* en modo "Con indexación" se enciende la
+indexación IPC pero no se fuerza el interés sobre capital indexado (Suma Única). ¿Debería encenderse también?
+
+**Qué necesito exactamente:** una respuesta corta por pregunta y letra; donde se piden datos (topes, históricos,
+checklist), el valor o el documento fuente.
+
+**Respuesta del despacho (27/11/2026):**
+
+**P1 — Suspensión de intereses moratorios tributarios durante el proceso.** Art. 634 par. 2 E.T. (mod. Ley 1819 de
+2016, art. 278): los intereses de mora se suspenden desde que se cumplen 24 meses contados desde la admisión de la
+demanda hasta la ejecutoria de la providencia que pone fin al proceso. Según la DIAN (Oficios 10073 y 14743 de 2025),
+**no existe ningún plazo de "11 días"** en la norma.
+
+Regla del motor: los intereses corren hasta el día 24 (mes 24) contado desde la admisión, **inclusive**; quedan
+suspendidos desde el día siguiente hasta la ejecutoria, inclusive; se reanudan el día siguiente a la ejecutoria. El
+parámetro `borde_suspension` (Sprint 79, P4) permite la lectura alternativa; el documento muestra la elegida. La
+ejecutoria se toma de la constancia secretarial (`fecha_ejecutoria`); sin constancia, se estima como el vencimiento del
+término de apelación (10 días hábiles judiciales desde la notificación de la sentencia) más un día hábil y el resultado
+se marca "ejecutoria estimada". **Demanda sin sentencia:** se liquida hasta el mes 24 y se muestra "suspensión en
+curso"; `fecha_ejecutoria` queda vacía y es opcional.
+
+*Ejemplo:* admisión 10/03/2024 → mes 24 vence el 10/03/2026 → intereses hasta el 10/03/2026 inclusive. Ejecutoria
+05/08/2026 → suspendidos del 11/03/2026 al 05/08/2026; vuelven a correr el 06/08/2026. Alerta: "Intereses suspendidos
+por el art. 634, par. 2 del E.T. desde (fecha) hasta (fecha)".
+
+Término de apelación y ejecutoria según el estatuto procesal:
+
+| Estatuto | Providencia | Días | Momento de ejecutoria | Norma |
+|---|---|---|---|---|
+| CPACA | Sentencia (en audiencia o escrita) | 10 (interponer y sustentar) | Al vencer los 10 días hábiles siguientes a la notificación sin recurso, o al quedar en firme la que resuelva los interpuestos | Art. 247 num. 1 CPACA (Ley 1437/2011, mod. Ley 2080/2021); art. 302 CGP (remisión art. 306 CPACA) |
+| CPACA | Auto dictado en audiencia | 0 (en estrados) | Una vez notificado en estrados si no se impugna o no admite recursos | Art. 244 num. 1 CPACA; art. 302 CGP |
+| CPACA | Auto notificado por estado | 3 | 3 días hábiles después de notificado, si no hay recursos | Art. 244 num. 2 CPACA; art. 302 CGP |
+| CGP | Sentencia o auto en audiencia | 0 (en estrados) | Inmediatamente, si no se impugna (reparos concretos de sentencia: en audiencia o dentro de los 3 días siguientes) | Art. 322 num. 1 y 3; art. 302 CGP |
+| CGP | Sentencia o auto fuera de audiencia | 3 | 3 días hábiles después de notificada, sin recursos, o al ejecutoriarse la que los resuelva | Art. 322 num. 1; art. 302 CGP |
+
+**P2 — Retroactivo pensional.** Intereses del art. 141 Ley 100: tasa máxima de mora vigente "en el momento en que se
+efectúe el pago" (texto literal; la Sala Laboral lo reitera en SL1469-2024 y SL2741-2024; la SL1681-2020 unificó la
+procedencia de los intereses para todas las pensiones legales, incluido el régimen de transición, pero no fijó si la
+tasa es única al pago o por período). Parámetro `modo_tasa_art141 = VIGENTE_AL_PAGO` (por defecto) | `POR_PERIODO`
+(interruptor); la sentencia que ordena liquidar manda. En condenas hacia el futuro se aplica literal la tasa vigente al
+pago; en retroactivos históricos, instancias inferiores y ejecutivos suele liquidarse mes a mes con la tasa de cada
+período. **Mora** desde el vencimiento del plazo para reconocer: 4 meses desde la solicitud completa (Ley 797 art. 9
+par. 1) o 2 meses (Ley 717/2001) cuando aplique; mesadas atrasadas, desde ese vencimiento; mesadas posteriores, desde
+el día siguiente a su causación. **Reajuste anual por el IPC del año anterior, con piso del salario mínimo** (Ley 100
+art. 14). **Mesadas adicionales:** 14 a quien tenga pensión causada antes del 31/07/2011 y no supere 3 SMMLV (Acto
+Legislativo 01 de 2005); en los demás casos, 13. **Primer mes:** proporcional sobre 30 días.
+
+**P3 — Cálculo actuarial.** El motor no deriva la reserva: PR entra desde la resolución de la administradora. La base de
+días y el exponente de la tasa técnica salen de la fórmula literal del Decreto 1296 de 2022 (ver Sprint 97/98).
+
+**P4 — Contrato realidad.** Se liquidan prestaciones sobre el valor real de los honorarios mensuales. El tope del
+Decreto 0320 de 2026 ($2.968.262) se reajusta con la asignación básica nacional → parámetro `tope_decreto_0320` con
+norma, vigencia y forma de reajuste. Aportes: tarifas por período del Sprint 119 P3. El Decreto 0320 de 2026 (art. 1,
+que modifica el art. 1 del Decreto 2418 de 2015): desde el 1/01/2026 la bonificación por servicios prestados de los
+**empleados públicos del nivel territorial** equivale al **53 %** del valor conjunto de **asignación básica + gastos de
+representación** para quienes no devenguen más de $2.968.262 mensuales por esos conceptos, y al **38 %** para los demás,
+con un punto porcentual adicional en 2027.
+
+**P5 — Fruto civil.** Poseedor de **buena fe**: restituye frutos desde la **contestación de la demanda** (art. 964 C.C.);
+de **mala fe**: desde el inicio de la posesión. Parámetros `modo_buena_fe_frutos` y `fecha_buena_fe_hasta`.
+
+| Erogación | Poseedor de buena fe | Poseedor de mala fe | Criterio |
+|---|---|---|---|
+| Gastos ordinarios de producción (art. 964 inc. 4) | Sí se abonan (frutos posteriores a la contestación) | Sí se abonan (en toda restitución) | Se descuenta el costo ordinario invertido en producir los frutos restituidos |
+| Expensas necesarias (art. 965) | Sí, siempre | Sí, siempre | Obras materiales: lo que valgan al restituir. Inmateriales (p. ej. defensa judicial): en cuanto aprovechen al dueño, con mediana economía |
+| Mejoras útiles (art. 966) | Sí, solo las hechas antes de contestar la demanda | No en dinero (solo retirar materiales separables sin daño) | El dueño elige: lo que valgan las obras al restituir o el mayor valor venal del bien |
+
+Jurisprudencia citada: SC2217-2021 (los frutos se restituyen **indexados**, hasta el fallo o pago); parte de la
+jurisprudencia civil fija el quiebre de la buena fe en la notificación del auto admisorio (la Corte Constitucional
+aclaró que restituir después de trabada la litis no presume mala fe); si el poseedor no prueba los gastos ordinarios
+pero sí la explotación económica, el juez reconoce por equidad un **descuento del 15 %** del valor bruto de los frutos;
+impuestos prediales, valorizaciones y expensas de propiedad horizontal se reembolsan directamente indexados (no con el
+límite del valor de la obra); las reglas aplican también a restituciones mutuas por nulidad, resolución o rescisión de
+contratos; las mejoras útiles deben reclamarse oportunamente (contestación o reconvención) con juramento estimatorio. El
+despacho transcribió los arts. 964, 965 y 966 C.C. en su respuesta.
+
+**P6 — Catálogo de procesos.** Tabla de datos `catalogo_procesos` (`codigo`, `jurisdiccion`, `clase`,
+`categoria_cuantia`, `perfil_calendario`, `categoria_tarifa`, `modulo_liquidacion`). Filas iniciales: laboral ordinario,
+ejecutivo laboral, pensional, nulidad y restablecimiento, reparación directa, ejecutivo civil, declarativo civil,
+monitorio, tutela, tributario. Agregar un proceso es agregar una fila.
+
+**P7 — Título ejecutivo.** El motor no califica el título: genera una lista de verificación con alertas. Civil:
+obligación clara, expresa y exigible, proveniente del deudor o de una providencia (CGP art. 422). Contencioso: CPACA art.
+297. Campos obligatorios: `fecha_exigibilidad`, `fecha_ejecutoria` (si es sentencia), `valor_liquido`; sin alguno, el
+módulo de mora queda bloqueado.
+
+**P8 — Vistas con y sin indexación.** Dos vistas independientes y no sumables: (A) capital + intereses moratorios; (B)
+capital indexado por IPC sin intereses moratorios. Banner fijo: "Indexación e intereses moratorios compensan el mismo
+fenómeno; no se suman salvo orden expresa de la providencia". Si la providencia ordena ambos, se activa
+`permitir_suma_indexacion_intereses` y se imprime la orden que lo justifica. A futuro se listarán por jurisdicción las
+sentencias que sostienen la incompatibilidad. *(Ver la repregunta del Sprint 131 sobre el interés civil puro del 6 %.)*
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 121 — Horas extra, fruto civil y Suma Única con abonos: cuatro confirmaciones
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** ya están en la aplicación las horas extra de Laboral, el fruto civil en Civil y la Suma Única con
+abonos tramo a tramo (ver `Pendientes.md`, Sprint 121). Estas cuatro decisiones las tomó el software de forma
+prudente y pueden cambiar cifras.
+
+**Pregunta 1 — Horas extra en la base de prestaciones (Sprint 95).** *Por qué:* hoy las horas extra se pagan como
+rubro aparte y **no** entran en la base de cesantías, prima, vacaciones ni de la sanción moratoria. Si son
+habituales, el Art. 127 CST podría exigir incluirlas. ¿Se incluyen? ¿Siempre o solo si son habituales?
+
+**Pregunta 2 — Fruto civil con costas (Sprint 100).** *Por qué:* si la obligación de fruto civil tiene costas, hoy
+se calculan sobre el total del fruto. ¿Es la base correcta?
+
+**Pregunta 3 — Suma Única con abonos y tasa pactada (Sprint 104).** *Por qué:* el algoritmo tramo a tramo usa
+siempre la tasa pura mensual 0,48676 % (6 % EA) que fijó el despacho; si la obligación tenía otra tasa pactada, no
+se aplica y el software avisa. ¿Es correcto ignorar la tasa pactada en este algoritmo?
+
+**Pregunta 4 — Mes comercial en el tramo a tramo (Sprint 104).** *Por qué:* los días de cada tramo se cuentan como
+días comerciales (mes de 30 días, año de 360), como en el pseudocódigo del despacho. ¿Se confirma esa convención
+de conteo?
+
+**Qué necesito exactamente:** sí/no por pregunta y, en la 1, desde cuándo una hora extra se considera habitual.
+
+**Respuesta del despacho (27/11/2026):**
+
+**P1 — Horas extra en la base de liquidación.** El promedio mensual de horas extra y recargos **entra** en la base de
+cesantías, prima de servicios e indemnizaciones. **No entra** en vacaciones: el art. 192 num. 1 CST excluye el trabajo
+suplementario y el de días de descanso obligatorio. Regla: `base_prestaciones = salario_basico + promedio(horas_extra +
+recargos)`; `base_vacaciones = salario_basico`. El promedio se toma del período de cada prestación. **No hay indicador
+de habitualidad:** si el valor existe en el período, entra. Alerta: "Vacaciones liquidadas sin horas extra (CST, art.
+192, num. 1)".
+
+**P2 — Fruto civil con costas.** Las costas se calculan sobre el **valor total de los frutos** que ordena la sentencia
+(lo reconocido en pretensiones) y se presentan separadas del capital de frutos. Parámetro `base_costas_frutos` para el
+criterio alternativo: algunos despachos toman solo la condena líquida en dinero (los frutos), excluyendo el valor del
+inmueble (la restitución es obligación de dar cuerpo cierto); otros toman el valor del derecho disputado (avalúo que
+fija la cuantía, art. 26 CGP, con o sin los frutos), con base en el art. 5 num. 1 del Acuerdo PSAA16-10554.
+
+**P3 — Suma Única con abonos y tasa pactada.** El módulo de Suma Única **ignora la tasa pactada** y usa la tasa legal que
+corresponda. Si el contrato trae tasa pactada, se muestra en una nota con la advertencia "Tasa pactada ignorada en suma
+única; use el módulo de crédito pactado si la sentencia la reconoce". Los abonos se imputan por el orden del Sprint 79 P1
+y cada abono reduce el saldo en su fecha.
+
+**P4 — Mes comercial.** Sí: mes de 30 días y año de 360 (30E/360). El documento imprime también la sensibilidad con días
+reales sobre 365, para que quien revise vea las dos cifras. *(La respuesta explica además el "11 días" = 10 de apelación
+del art. 247 num. 1 CPACA + 1 de ejecutoria, en el contexto tributario; ver Sprint 120 P1.)*
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 122 — Guía de identidad y material del equipo: tres confirmaciones
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** el equipo entregó el documento maestro *ESTILO Y LÓGICA DE BASTIUM* (ver
+[Guía de identidad](identidad/GUIA_DE_IDENTIDAD.md)) y una carpeta de Drive con mockups y una propuesta de "normas
+faltantes" hecha con IA (Z.AI). Ya se aplicó lo que no cambia cifras: logos y membrete en PDF/Word. Estas tres
+decisiones sí dependen del despacho.
+
+**Pregunta 1 — Estilo de las gráficas del dictamen.** *Por qué:* en el Sprint 109 el despacho pidió gráficas con
+ejes negros y curva borgoña con degradado. La guía nueva pide gráficas "dibujadas a mano" (bordes irregulares,
+sombreado cruzado, fondo cuadriculado) y un rojo distinto (`#C82E2E`). ¿Cuál se usa en los PDF que van al juzgado?
+
+**Pregunta 2 — Semáforo de alertas de términos.** *Por qué:* la guía propone avisar 10, 5, 3 y 1 día antes de cada
+vencimiento, con la misma antelación para todo (rojo = crítico, amarillo = traslado, verde = informativo). ¿Se
+acepta esa escala única o algún tipo de término necesita otra antelación?
+
+**Pregunta 3 — Propuesta de "normas faltantes" (Z.AI).** *Por qué:* el archivo `normas_faltantes.py` de Drive
+propone seis cálculos nuevos, pero al revisarlo encontramos citas y reglas que parecen incorrectas. No se integró
+nada. ¿El despacho quiere estos módulos? Si sí, necesitamos que confirme la regla correcta de cada uno:
+
+| Propuesta | Lo que dice el archivo | Lo que parece correcto (a confirmar) |
+|---|---|---|
+| Prescripción laboral | 3 años, "CST art. 151" y "Sentencia C-1771/2019" | 3 años según Art. 488 CST y Art. 151 CPTSS; no encontramos esa sentencia |
+| Prescripción tributaria | 5 años, "E.T. art. 638" | La acción de cobro prescribe a 5 años por el Art. 817 E.T.; el 638 trata de sanciones |
+| Salario integral | Ley 278/1996; mínimo 10 SMMLV | Art. 132 CST (Ley 50/1990 art. 18): 10 SMMLV **más** 30 % de factor prestacional |
+| Auxilio de transporte | "Ley 1788"; entra en la base de seguridad social | No es salario y no entra en la base de aportes; sí cuenta para cesantías y prima |
+| Incapacidades | 2/3 exacto en vez de 0,6667 | Es una mejora de precisión; falta el piso de 1 SMMLV. ¿Se aplica? |
+| Retención en la fuente salarial | Tabla y depuración propias | La depuración del archivo no coincide con el Art. 388 E.T. ¿Es alcance de BASTIUM? |
+
+**Qué necesito exactamente:** la elección en la 1; sí/no en la 2; en la 3, cuáles módulos se quieren y la regla
+de cada uno.
+
+**Respuesta del despacho (27/11/2026):**
+
+**P1 — Estilo de las gráficas.** Dos niveles. **Gráficas que van al juzgado:** muy exactas, generadas con los datos del
+cálculo, **sin trazo a mano**, con ejes rotulados en es-CO, fuente monoespaciada para cifras (tabular-nums) y **tinta
+carbón #18181B sobre hueso #FAF9F6**. El trazo "a mano" (human scribble) se usa solo en la portada y en la interfaz,
+nunca sobre una gráfica que sustente una cifra. Regla: cada gráfica incluye **su tabla de datos al pie**; la escala es
+proporcional (sin ejes truncados), limpia e impecable.
+
+**P2 — Semáforo de estado del cálculo.** Tres estados; ninguno depende solo del color: todos llevan icono y texto.
+
+| Estado | Condición | Color | Texto |
+|---|---|---|---|
+| Completo | Todos los datos presentes, pruebas de oro vigentes, sin advertencias | Verde #2F6B3A | "Cálculo verificado" |
+| Con advertencias | Cálculo posible con anulaciones manuales, parámetros alternativos o fechas estimadas | Ámbar #8A5A00 | "Revise las advertencias" |
+| Bloqueado | Falta un dato sin el cual el resultado sería falso | Borgoña #AE1C21 | "Dato faltante: no emitir" |
+
+Contraste sobre hueso: verde 6,07; ámbar 5,63; borgoña 6,68 (todos superan el 4,5 de WCAG).
+
+**P3 — Módulos de la propuesta Z.AI.**
+
+| Módulo | Regla que se programa | Fuente |
+|---|---|---|
+| Salario integral | Piso de 13 SMMLV: 10 SMMLV + 30 % de factor prestacional | CST art. 132 |
+| Prescripción tributaria | 5 años, con fecha de inicio y causales de interrupción como campos | E.T. art. 817 |
+| Auxilio de transporte | Solo con salario hasta 2 SMMLV; valor del decreto vigente; proporcional a días laborados | Decreto 1470 de 2025 y decretos anuales |
+| Incapacidades | Valor no inferior al salario mínimo diario | Ley 100 de 1993, art. 227 |
+| Cesantías e intereses | Un mes de salario por año; intereses del 12 % anual proporcional | Ley 50 de 1990 y Ley 52 de 1975 |
+| Retención en la fuente | **Fuera del alcance**: el motor no la calcula ni la sugiere | — |
+
+**Prescripción laboral en el nuevo Código Procesal del Trabajo (Ley 2452 de 2025):** art. 317 (3 años desde que la
+obligación se hizo exigible, salvo prescripciones especiales); art. 318 (la demanda interrumpe si el auto admisorio o el
+mandamiento se notifica al demandado dentro del año siguiente a su notificación al demandante; si no, desde la
+notificación al demandado; esa notificación equivale al requerimiento para constituir en mora); art. 319 (interrumpe el
+reclamo escrito del trabajador recibido por el empleador, por un lapso igual, o la reclamación previa del art. 11); art.
+320 (interrupción por reconocimiento del deudor, reinicia el conteo); arts. 321 y 322 (suspensión a favor de incapaces,
+personas bajo tutela o curaduría, o imposibilidad absoluta de actuar); art. 323 (renuncia solo después de cumplida).
+
+| Acción | Artículo | Término | Regla |
+|---|---|---|---|
+| Fuero sindical (reintegro, restitución o levantamiento) | 298 | 1 año | Trabajador: desde el despido, traslado o desmejora; empleador: desde que conoció la justa causa o agotó el procedimiento (antes, 2 meses) |
+| Estabilidad laboral reforzada / otros fueros (maternidad, discapacidad, prepensión, acoso, circunstancial) | 300 | 2 años | Solo acciones de reintegro (antes, ordinaria de 3 años) |
+| Acción ejecutiva laboral | 274 | Igual a la sustantiva (generalmente 3 años) | Opera como prescripción general |
+
+Frente al cambio de 3 a 2 años (art. 300), la STL9085-2026, con base en el art. 330, aplicó el régimen según la fecha de
+radicación de la demanda.
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 123 — Gestor de casos propuesto: ocho decisiones (solo si el equipo lo adopta)
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** el parche de plataforma del 17/11 trae un gestor de casos (clientes, casos, términos, vigilancia de
+la Rama Judicial, escritos). Todavía **no está integrado** (ver
+[REVISION_PLATAFORMA_2026-11-17.md](REVISION_PLATAFORMA_2026-11-17.md)). Si el equipo decide adoptarlo, el gestor
+necesita estas respuestas antes de usarse con casos reales. Las preguntas de vacancia, redondeo, pagos anticipados
+y notificación ya están en el Sprint 118.
+
+**Pregunta 1 — Plazos en días calendario que vencen en día inhábil.** ¿En qué casos se corren al siguiente día
+hábil? (Hoy el gestor no los corre; solo advierte.)
+
+**Pregunta 2 — Calendario por tipo de asunto.** ¿Trámites administrativos, conciliaciones, arbitraje,
+disciplinarios y consultas cuentan solo sábados, domingos y festivos, sin vacancia judicial? ¿Desde cuándo y con
+qué transición aplica el nuevo Código Procesal del Trabajo (Ley 2452 de 2025)?
+
+**Pregunta 3 — Etapas de cada tipo de asunto.** ¿Qué etapa sobra, falta o está mal nombrada en las máquinas de
+estado del gestor (Prospecto → … → Terminado)?
+
+**Pregunta 4 — Listas de verificación de escritos** (memorial, poder, derecho de petición, demanda, liquidación del
+crédito). ¿Qué requisito debe bloquear el escrito y cuál solo advertir (por ejemplo, juramento estimatorio y
+cuantía)?
+
+**Pregunta 5 — Tratamiento de datos.** Texto definitivo de la autorización, canales permitidos (¿WhatsApp?) y
+tiempo de conservación.
+
+**Pregunta 6 — Conflicto de interés.** ¿Quién puede autorizar continuar (¿solo un socio?) y hace falta "muro
+ético" por caso?
+
+**Pregunta 7 — Consulta automática a la Rama Judicial.** ¿Se acepta consultar cada 24 horas por proceso
+identificándose con el correo del abogado?
+
+**Pregunta 8 — Semáforo de términos.** El gestor usa 10/5/3 días hábiles (amarillo/naranja/rojo). ¿Se ajusta?
+(Relacionada con la pregunta 2 del Sprint 122.)
+
+**Qué necesito exactamente:** primero, si el equipo adopta el gestor; si sí, respuesta por pregunta.
+
+**Respuesta del despacho (27/11/2026):**
+
+**P1 — Se adopta el gestor dentro del repositorio.** Monolito modular en el mismo repositorio, con base SQLite; se
+pasará a PostgreSQL si hay escritura concurrente de varios usuarios. Cada módulo (casos, plazos, liquidación,
+documentos) tiene su carpeta, su contrato y sus pruebas.
+
+**P2 — Plazos en días calendario que vencen en día inhábil:** pasan al siguiente día hábil (art. 62 Ley 4 de 1913; art.
+829 C.Co.). El gestor muestra la fecha nominal y la fecha efectiva.
+
+**P3 — Perfiles de calendario por caso:** cada caso guarda su `PerfilCalendario` y el motor lo recibe en cada llamada.
+Cambiar el perfil recalcula todos los plazos y deja constancia en el historial.
+
+**P4 — Tratamiento de datos personales:** Ley 1581 de 2012 y Decreto 1377 de 2013 (compilado en el Decreto 1074 de
+2015): datos mínimos y necesarios, finalidad escrita en el contrato con el cliente, acceso por rol, **cifrado en reposo**
+de la base y de las copias. Datos sensibles (p. ej. salud) con autorización expresa. Antes de la fase operativa: política
+de tratamiento de datos y texto de autorización para los clientes; inscripción en el Registro Nacional de Bases de Datos
+si la SIC lo exige o por cumplimiento.
+
+**P5 — Conflicto de intereses:** al crear un caso, el gestor busca nombre y documento de la contraparte entre los casos
+existentes y muestra una **advertencia** si coincide, **sin bloquear**: decide el abogado.
+
+**P6 — Vigilancia de la Rama Judicial:** evitar la extracción automática masiva con credenciales o correo del abogado.
+Opciones: perfeccionar la actualización para extraer datos diariamente y enviar novedades a las 6:00 p. m.; carga
+manual con fecha, hora y fuente; o consulta individual con el enlace guardado. Las automatizaciones son legales en
+Colombia cuando hay representación judicial e interés real en los datos (como apoderado o prestador del servicio),
+respetando los términos de uso del sitio; al ser datos públicos, puede automatizarse la consulta por expediente y, si no
+hay novedades en un periodo prudente, alertar para enviar impulsos procesales.
+
+**P7 — Asignación de casos:** roles administrador, abogado responsable, auxiliar y consulta. Cada caso tiene un solo
+responsable; los demás acceden por asignación. Todo cambio queda en una bitácora inmodificable (trazabilidad, análisis de
+datos y métricas de calidad).
+
+**P8 — Respaldos:** copia cifrada diaria de la base y los documentos, con huella SHA-256 del respaldo y una copia fuera
+del equipo principal. Prueba de restauración trimestral documentada.
+
+*(El despacho no respondió por separado las preguntas sobre etapas de cada tipo de asunto, listas de verificación de
+escritos ni el semáforo 10/5/3 del gestor; el semáforo quedó definido en el Sprint 122 P2 como estado del cálculo.)*
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 124 — Cuatro decisiones de identidad, plataforma y publicación
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** quedaron abiertas al cerrar el Sprint 122 (ver [Pendientes.md](Pendientes.md), Sprints 122 y 123, y
+la [revisión de plataforma](REVISION_PLATAFORMA_2026-11-17.md)). Algunas son del equipo, pero el despacho tiene la
+última palabra en las que afectan los documentos que van al juzgado. Ninguna cambia cifras mientras no se responda.
+
+**Pregunta 1 — Paleta de colores (tarjeta #65).** *Por qué:* la guía de identidad propone el rojo ladrillo `#C82E2E`
+(con texto carbón `#18181B` y bordes grises `#E5E5E5`); la aplicación y los PDF usan hoy el borgoña `#AE1C21`, que
+fue el que el despacho pidió para las gráficas en el Sprint 109. ¿Cuál queda como color oficial, en la pantalla y en
+los documentos?
+
+**Pregunta 2 — Parche de plataforma (tarjetas #64 y #7).** *Por qué:* trae una API con sello SHA-256 y un gestor de
+casos, pero está hecho sobre una versión vieja y no se puede aplicar tal cual. ¿Se adopta la API? ¿El gestor de
+casos va **dentro** de este repositorio (Python) o como sistema **externo** (Laravel/Vue y n8n)? Recomendación
+técnica: pedir al autor que lo rehaga sobre el `main` actual, en PRs separados (API, gestor).
+
+**Pregunta 3 — El "sello" SHA-256 ante un juez (riesgo R14).** *Por qué:* el sello solo prueba que el cálculo se
+puede reproducir con los mismos datos; **no** prueba quién emitió el documento (cualquiera puede cambiar los datos y
+recalcular el hash). ¿Se presenta solo como "huella de verificación" o el despacho necesita una firma digital real
+(certificado o sellado de tiempo) antes de llamarlo "sellado" o "firmado"?
+
+**Pregunta 4 — Publicación del documento maestro.** *Por qué:* el repositorio es público y las páginas 7 a 35 de
+`docs/identidad/ESTILO_Y_LOGICA_DE_BASTIUM.pdf` reúnen ilustraciones y capturas de terceros usadas como
+inspiración. ¿Se dejan publicadas o se reemplaza el PDF por una versión sin esas páginas?
+
+**Qué necesito exactamente:** en la 1, el color; en la 2, sí/no a la API y "dentro" o "externo" para el gestor; en
+la 3, "huella" o "firma real"; en la 4, "dejar" o "quitar".
+
+**Respuesta del despacho (27/11/2026):**
+
+**P1 — Paleta.** Documentos que van al juzgado: tinta **#18181B**, hueso **#FAF9F6** y borgoña **#AE1C21** (contraste
+6,68). Interfaz: se puede usar el ladrillo **#C82E2E** (contraste 5,13) solo en acentos y en elementos grandes o con
+texto de 18 puntos o más; **ningún texto pequeño en color ladrillo**.
+
+**P2 — Adopción de la API.** Por ahora se adopta **FastAPI** como frontera entre el motor y el gestor, con esquemas
+Pydantic versionados (`/v1/...`). El motor sigue funcionando sin API como biblioteca local. Salvo que aparezca un mejor
+servicio, eficiente, potente y gratuito, que cumpla el principio de independencia de servicios de terceros y un
+desarrollo local eficiente en tamaño.
+
+**P3 — Sello SHA-256.** Se llamará **"huella de verificación"**: prueba que el archivo no cambió, no necesariamente
+quién lo hizo ni cuándo. Para fecha cierta podría necesitarse un sello de tiempo RFC 3161 de una autoridad de
+estampado acreditada; se cotizará (estampado cronológico y certificado de firma) cuando el bufete tenga ingresos para
+ello, o los desarrolladores investigarán repositorios que permitan validarlo sin pagar.
+
+**P4 — Publicación del PDF maestro.** Publicación solo desde el sitio o repositorio propio del bufete, sin servicios de
+terceros. El PDF maestro lleva su huella y la versión de las tablas en el pie de página. A futuro se decidirá si se
+publica y con qué licencia.
+
+**Fecha:** 27/11/2026
+
+---
+
+## Sprint 129 — Formato de las cifras: ¿estilo colombiano?
+
+**Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
+
+**Contexto:** desde el Sprint 129 la pantalla, el PDF y el Word muestran los montos con el mismo formato:
+`$1,500,000.00` (coma de miles, punto decimal), que es el que el PDF usaba desde el principio. En Colombia lo
+habitual en documentos judiciales es `$1.500.000,00` (punto de miles, coma decimal).
+
+**Pregunta 1 — Formato de miles y decimales.** *Por qué:* cambia cómo se leen todas las cifras de la pantalla y de
+los documentos que van al juzgado. ¿Se pasa al formato colombiano `$1.500.000,00`? (Técnicamente es un cambio en un
+solo archivo, `app/core/formato.py`.)
+
+**Pregunta 2 — Porcentajes.** Hoy las tasas se muestran como `6.00%`. ¿Se prefiere `6,00 %`?
+
+**Qué necesito exactamente:** sí/no en cada una.
+
+**Respuesta del despacho (27/11/2026):**
+
+**P1 — Cifras:** moneda con símbolo, **punto de miles y coma decimal**: `$1.500.000,00`. Siempre dos decimales en
+moneda. Negativos con signo menos: `−$1.500.000,00`.
+
+**P2 — Porcentajes:** dos decimales, coma decimal y **espacio duro** antes del signo: `6,00 %`. Las tasas técnicas
+largas (como `0,4867550565 %`) se muestran con diez decimales solo en el anexo de parámetros.
+
+**Fecha:** 27/11/2026
 
 ---

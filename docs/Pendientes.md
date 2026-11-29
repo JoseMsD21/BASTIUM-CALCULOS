@@ -328,6 +328,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 128 — Mascota en los estados vacíos ✅ Completado](#sprint-128--mascota-en-los-estados-vacíos--completado)
 - [Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Completado](#sprint-129--separador-de-miles-en-pantalla-con-el-mismo-formato-del-pdf--completado)
 - [Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Completado](#sprint-130--fase-1-del-parche-de-plataforma-motor-sin-base-de-datos--completado)
+- [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Planificado](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--planificado)
 
 ---
 
@@ -1832,6 +1833,8 @@ Suite completa en verde (653 passed, 1 skipped).
 ---
 
 ## Sprint 18 — Costas judiciales con tabla real de rangos (Acuerdo PSAA16-10554) ✅ Completado
+
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque I (agencias en derecho).
 
 **Prioridad sugerida:** Media — el Sprint 4 ya dejó `costas_pct_manual` como solución temporal por no
 conseguir la fuente; este sprint es exclusivamente conseguir y estructurar esa fuente.
@@ -6235,6 +6238,8 @@ passed). Función aislada, sigue sin conectar a ningún flujo real de liquidaci�
 
 ## Sprint 79 — Confirmar si las costas procesales deben entrar en la base de interés de "Suma Única" ⚠️ Parcial
 
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque C (imputación) y D (plazos).
+
 **Actualización 2026-11-19 (Sprint 119):** Las costas procesales son un componente aparte que nunca genera interés (todas las áreas y algoritmos) y se pagan primero en la imputación (PR #44); PDF/Word/pantalla las muestran como rubro propio. Repreguntado al despacho: si después de las costas van intereses antes que indexación (contradice el orden vigente del motor).
 
 **Nota de la rutina autónoma (2026-08-20):** revisado al llegarle el turno en la cola — la Definición de
@@ -7376,6 +7381,8 @@ pendiente" — se cierra ese único punto que faltaba de la Definición de Hecho
 
 ## Sprint 97 — Nuevo dominio: Responsabilidad Civil Extracontractual / Indemnización de Perjuicios (decisión de alcance y arquitectura) 📋 Desbloqueado — arquitectura decidida
 
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque K (mortalidad de inválidos).
+
 **Actualización 2026-11-19 (Sprint 119):** El fruto civil va en el área Civil (no como submodo de Familia) y se calcula sobre el rendimiento real del activo indexado por IPC (Art. 964 C.C.). Siguen faltando las tablas de mortalidad de inválidos (solicitadas como datos pendientes).
 
 **Prioridad sugerida:** Alta como decisión (bloquea Sprint 98-Sprint 100), Media como implementación — el despacho envió 8 plantillas completas (X1-X6, X8, X10) de un dominio jurídico que hoy no existe en BASTIUM ni siquiera como esqueleto activo.
@@ -7434,6 +7441,8 @@ civil" del Sprint 100, para no tener que volver a preguntar por separado.
 ---
 
 ## Sprint 98 — Motor actuarial de lucro cesante (fórmula Baremo judicial + tablas de mortalidad Resolución 1555/2010) 🔵 Bloqueado — faltan datos
+
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque K (mortalidad de inválidos).
 
 **Actualización 2026-11-19 (Sprint 119):** Faltan las tablas completas de mortalidad de inválidos (hombres y mujeres) de la Superfinanciera; solicitadas al despacho.
 
@@ -8726,6 +8735,8 @@ importados en esa función, para que este olvido falle en CI.
 
 ## Sprint 118 — Integración selectiva del paquete "BASTIUM VERSION NOVIEMBRE": mejoras sin cambio de resultados, el resto a preguntas ⚠️ Parcial
 
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque B, C, D, E y F.
+
 **Prioridad sugerida:** Media-alta. Las mejoras de precisión cierran riesgos reales de redondeo; lo que cambia
 cifras queda en espera del despacho a propósito.
 
@@ -8795,6 +8806,8 @@ redondeo, pagos anticipados, notificación) o decisión del equipo (API).
 
 ## Sprint 119 — Respuestas del despacho del 16/11/2026: triaje, 6 implementaciones y repreguntas ⚠️ Parcial
 
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque F, O y Q.
+
 **Origen:** el 16/11/2026 el despacho respondió casi todas las preguntas abiertas (PR #3, integrado vía PR #40).
 Criterio del usuario (2026-11-19): lo respondido sin conflicto pasa a `Preguntas-Para-Abogado-Respondidas.md`;
 lo que genera duda se repregunta explicando el porqué; y se implementa en automático todo lo que quede claro.
@@ -8844,6 +8857,8 @@ desbloqueados por implementar (tablero Kanban, columna "Listo").
 
 ## Sprint 120 — Segunda y tercera tanda de implementaciones con agentes (respuestas del 16/11/2026) ⚠️ Parcial
 
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque G, H, J, M y Q.
+
 **Origen:** continuación del Sprint 119. Con las respuestas del despacho ya clasificadas, se implementaron en
 paralelo (un agente por sprint, cada uno en su propia copia del repositorio y su propio PR) los sprints
 desbloqueados que no dependían de decisiones del usuario o del equipo.
@@ -8881,6 +8896,8 @@ repreguntas.
 
 ## Sprint 121 — Cuarta tanda: horas extra y fruto civil en la UI, Suma Única con abonos tramo a tramo ✅ Completado
 
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque F, J y Q.
+
 **Integrado a `main` (CI en verde):**
 
 | Sprint | PR | Qué cambió |
@@ -8912,6 +8929,8 @@ motores de los Sprints 70/91, 85, 86/87 y 94.
 ---
 
 ## Sprint 122 — Identidad visual oficial, guía de estilo y material del equipo ✅ Completado
+
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque L y N.
 
 **Tarjeta:** #63. **Origen:** el equipo entregó el 20-23/11/2026 los logos, el documento maestro *ESTILO Y LÓGICA DE BASTIUM* (131
 páginas), el mapa de flujo del producto, 5 mockups de la plataforma, una carpeta de Drive con propuestas y
@@ -8951,6 +8970,8 @@ conexiones SQLite abiertas (`ResourceWarning`), sin efecto en cifras (tarjeta #6
 ---
 
 ## Sprint 123 — Integración por fases del parche de plataforma (API forense y gestor de casos) 🔴 Bloqueado
+
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque P.
 
 **Tarjeta:** #64. **Bloqueado por:** decisiones del equipo (#7 capa API, gestor dentro del repo o externo, sello con firma real) y
 respuestas del despacho (Sprint 118 preguntas 1, 3 y 6; Sprint 123 de Preguntas Abiertas si se adopta el gestor).
@@ -9041,6 +9062,8 @@ Pruebas: `tests/views/test_estado_vacio.py` (4).
 
 ## Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Completado
 
+**Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque A.
+
 **Origen:** en pantalla los montos se veían sin separador (`1500000.00`), mientras el PDF y el Word ya mostraban
 `$1,500,000.00`. El usuario lo aprobó el 23/11/2026.
 
@@ -9075,6 +9098,45 @@ Pruebas: `tests/architecture/test_motor_sin_base_de_datos.py` (3, en proceso apa
 **ninguna cifra cambia**. Verificado también con Python 3.13.
 
 **Siguiente (fase 2):** la API `bastium_api`, solo si el equipo la adopta (#7; Preguntas Abiertas, Sprint 124).
+
+---
+
+## Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Planificado
+
+**Origen:** el 27/11/2026 el despacho respondió las preguntas abiertas de los Sprints 18, 79, 97/98, 118, 119, 120,
+121, 122, 123, 124 y 129 (texto completo en `Preguntas-Para-Abogado-Respondidas.md`). Cinco puntos se contradicen y se
+repreguntaron (Preguntas Abiertas, Sprint 131; tarjeta #87); mientras tanto, esos cinco mantienen el comportamiento actual.
+
+**Regla para todo este plan** (pedida por el despacho): ninguna tabla legal se carga sin prueba que compare cada celda
+con la fuente oficial; los cambios que mueven cifras regeneran los valores de oro y dejan el diff documentado; cada
+alternativa queda como parámetro con valor por defecto visible en el documento.
+
+| # | Bloque | Qué cambia | ¿Mueve cifras? | Depende de | Tarjeta |
+|---|---|---|---|---|---|
+| A | **Formato colombiano** (129) | `$1.500.000,00`, `−$1.500.000,00`, `6,00 %` con espacio duro, en pantalla, PDF y Word (`app/core/formato.py`); tasas técnicas largas con 10 decimales solo en el anexo de parámetros | No (solo presentación) | — | #79 |
+| B | **Redondeo una vez por tramo** (118 P3) | `EXACTA_POR_PERIODO` pasa a ser el valor por defecto; `LEGADA_DIARIA_REDONDEADA` solo para reproducir documentos viejos, marcada en el dictamen | **Sí, todas** (centavos) | — | #9 |
+| C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | Repregunta 131 P1 (valor por defecto de `costas_primero`) | #15 |
+| D | **Calendario y plazos** (79, 118, 123) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P3 (Chiquinquirá; hoy se mantiene) | #8, #12 |
+| E | **Pagos anticipados** (118 P4) | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
+| F | **Laboral** (118, 119, 121, 122) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | Repregunta 131 P4 (solo el decreto citado como fuente) | #80 |
+| G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
+| H | **Retroactivo pensional** (118, 120 P2) | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
+| I | **Agencias en derecho** (18) | Override manual con alerta no bloqueante; rango [mín, máx] (nunca un punto) sin porcentaje del juez; numeral 11 del PCSJA25-12355 con tope de 6 SMMLV; ejecutivos según sentido de la sentencia; disparadores por oposición; transcribir el art. 5 del PSAA16-10554 a `tarifas.csv` con prueba por fila (hasta entonces esas filas bloquean); `fecha_corte_tarifa` | **Sí** (sugerencias de agencias) | Transcripción por una persona | #49 |
+| J | **Fruto civil** (120 P5, 121 P2) | `modo_buena_fe_frutos` (buena fe desde la contestación; mala fe desde el inicio de la posesión); gastos ordinarios, expensas y mejoras según arts. 964-966; costas sobre el total de frutos con `base_costas_frutos` alterno | **Sí** (Civil) | — | #83 |
+| K | **Cálculo actuarial y mortalidad de inválidos** (97/98, 120 P3) | Transcribir con doble digitación la tabla de inválidos de la Resolución 0585 de 1994 (hombres y mujeres) y la fórmula literal del Decreto 1296 de 2022; PR entra desde la resolución; prueba contra un ejemplo oficial de Colpensiones/UGPP; bloqueo con alerta mientras falten las tablas; la tabla FAC1/SMN anterior no se acepta | **Sí** (cuando se habilite) | Transcripción por una persona | #29 |
+| L | **Identidad en documentos** (122, 124) | Gráficas del juzgado: tinta #18181B sobre hueso #FAF9F6, sin trazo a mano, tabla de datos al pie, sin ejes truncados; semáforo de estado del cálculo (Verificado / Revise advertencias / Dato faltante); borgoña #AE1C21 en documentos; ladrillo #C82E2E solo en acentos grandes de la interfaz; "huella de verificación" (no "sello") | No | — | #65 |
+| M | **Vistas con/sin indexación** (120 P8) | Dos vistas no sumables con banner; `permitir_suma_indexacion_intereses` | Depende | Repregunta 131 P2 (alcance frente al 6 % civil) | #84 |
+| N | **Módulos Z.AI aprobados** (122 P3) | Salario integral (piso 13 SMMLV), prescripción tributaria (art. 817 E.T., 5 años con interrupciones), incapacidad con piso del salario mínimo diario (Ley 100 art. 227), cesantías e intereses (Ley 50/1990, Ley 52/1975). Retención en la fuente: fuera de alcance | **Sí** (nuevos cálculos) | — | #85 |
+| O | **Tasas pactadas** (119 P5) | `forma_tasa = EFECTIVA_ANUAL / NOMINAL_PERIODO / SIMPLE_MENSUAL` respetando lo pactado | **Sí** (Comercial) | Repregunta 131 P5 (base 365 o 360) | #86 |
+| P | **Plataforma** (123, 124) | Se adoptan la API FastAPI (`/v1/...`, el motor sigue como biblioteca) y el gestor de casos **dentro del repositorio** (monolito modular, SQLite → PostgreSQL si hay concurrencia; cifrado en reposo, roles, bitácora inmodificable, respaldos diarios cifrados con prueba de restauración trimestral; conflicto de interés con advertencia sin bloquear; vigilancia de la Rama sin extracción masiva con credenciales) | No (capa nueva) | Fases 2-5 del Sprint 123 | #64, #7 |
+| Q | **Otros criterios confirmados** | Título ejecutivo como lista de verificación (fecha_exigibilidad, fecha_ejecutoria si es sentencia, valor_liquido obligatorios); catálogo de procesos como tabla de datos; Suma Única ignora la tasa pactada con nota; mes comercial 30E/360 en el tramo a tramo con sensibilidad en 365; contrato realidad con `tope_decreto_0320` reajustable (53 %/38 %, nivel territorial); Ley 797 desde el 29/01/2003 e invalidez por la Ley 860/2003 desde el 26/12/2003; PDF maestro publicado solo en canales propios | Varios | — | — |
+
+**Orden sugerido:** A (no mueve cifras, rápido) → B y C juntos (regeneran los mismos valores de oro) → D y E → F, G, H,
+J, N por área → I y K cuando estén las transcripciones → L y M → P (plataforma).
+
+**Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
+comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
+decreto).
 
 ---
 
