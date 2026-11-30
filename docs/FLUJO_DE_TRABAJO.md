@@ -45,6 +45,8 @@ Describen el **tipo** de tarea o el **motivo** de un bloqueo, nunca el momento (
 | `decision-jose` | Bloqueado: espera una decisión del responsable del proyecto |
 | `decision-equipo` | Bloqueado: espera una decisión del equipo |
 | `dato-externo` | Bloqueado: espera un dato o documento externo (p. ej. una tabla oficial por transcribir) |
+| `aprobado` / `rechazado` | Decisión del responsable sobre un PR que le fue consultado |
+| `estado:backlog`, `estado:listo`, `estado:en-progreso`, `estado:en-revision`, `estado:bloqueado` | Reflejan la columna del tablero en el propio issue. **Se ponen solas** (ver Sincronización); también puedes poner una a mano para mover la tarjeta |
 
 ## Asignación: quién trabaja en qué
 
@@ -99,9 +101,11 @@ comprobar el arreglo), pone la etiqueta `cambios-solicitados` y la tarjeta vuelv
 6. afectan de otras maneras importantes: quitan o cambian algo que el usuario ya usa, el alcance del producto, la
    arquitectura, el contenido de los documentos que van al juzgado o el rendimiento de forma notable.
 
-En esos casos la tarjeta pasa a "Bloqueado" con `decision-jose` y el responsable decide comentando en el PR:
-- `/aprobar` → se integra;
-- `/rechazar` seguido de sus observaciones → se devuelven estructuradas como cambios solicitados.
+En esos casos la tarjeta pasa a "Bloqueado" con `decision-jose` y el responsable decide **con una etiqueta en el PR**
+(se puede hacer desde la app de GitHub en el celular):
+- etiqueta **`aprobado`** → se integra;
+- etiqueta **`rechazado`** + un comentario con sus observaciones → se devuelven estructuradas como cambios
+  solicitados.
 
 ## Bloqueos
 
@@ -116,8 +120,25 @@ Si falta algo para seguir (una respuesta del despacho, una decisión, un dato o 
 Cuando llega la respuesta, la tarjeta vuelve a "Listo" y la respuesta pasa a
 [Preguntas respondidas](Preguntas-Para-Abogado-Respondidas.md).
 
-## Sincronización tablero ↔ `Pendientes.md`
+## Sincronización
 
+**Tablero ↔ issues y PR (automática).** El flujo de GitHub Actions *Sincronizar tablero*
+(`.github/workflows/sincronizar-tablero.yml`) mueve las tarjetas solo, según lo que pasa en GitHub:
+
+| Cuando ocurre esto | La tarjeta pasa a |
+|---|---|
+| Se asigna el issue a alguien | En progreso |
+| Se abre un PR con `Closes #N` | En revisión |
+| El PR recibe `cambios-solicitados` / se la quitan | En progreso / En revisión |
+| El issue o su PR recibe `bloqueado-abogado`, `decision-jose`, `decision-equipo` o `dato-externo` | Bloqueado |
+| El issue recibe una etiqueta `estado:*` | Esa columna |
+| Se integra el PR o se cierra el issue | Hecho |
+
+Además, cada 30 minutos copia la columna de cada tarjeta abierta a su etiqueta `estado:*`, así que si alguien mueve
+una tarjeta a mano en el tablero, el issue también lo refleja. Las reglas están probadas en
+`tests/scripts/test_sincronizar_tablero.py`.
+
+**Tablero ↔ `Pendientes.md`:**
 - Cada cambio de estado se hace **en los dos lugares en el mismo paso** (normalmente en el mismo PR).
 - Cada sprint de `Pendientes.md` cita su tarjeta (`Tarjeta: #N`) y cada tarjeta enlaza su sprint.
 - La prueba `tests/docs/test_estados_pendientes.py` exige que todo sprint tenga uno de los 6 estados; la revisión

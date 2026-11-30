@@ -139,6 +139,8 @@ en [docs/FLUJO_DE_TRABAJO.md](docs/FLUJO_DE_TRABAJO.md)**: léelo antes de tomar
   `docs/Pendientes.md` en el título de cada sprint, y los dos se mantienen sincronizados.
 - Para tomar una tarea: asígnatela y muévela a "En progreso" a la vez. Una tarea a la vez.
 - El PR lleva **notas de entrega** (qué cambió, por qué, qué documentar y cómo probarlo).
+- Las tarjetas **se mueven solas** al asignar, abrir el PR, bloquear o integrar (flujo *Sincronizar tablero*); cada
+  issue muestra su columna con una etiqueta `estado:*`.
 
 ### Google Drive del equipo
 
