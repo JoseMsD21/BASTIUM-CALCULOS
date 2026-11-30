@@ -9089,7 +9089,7 @@ Pruebas: `tests/architecture/test_motor_sin_base_de_datos.py` (3, en proceso apa
 
 ---
 
-## Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Listo
+## Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 🔍 En revisión
 
 **Origen:** el 27/11/2026 el despacho respondió las preguntas abiertas de los Sprints 18, 79, 97/98, 118, 119, 120,
 121, 122, 123, 124 y 129 (texto completo en `Preguntas-Para-Abogado-Respondidas.md`). Cinco puntos se contradicen y se
