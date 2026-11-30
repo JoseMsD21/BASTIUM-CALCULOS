@@ -314,6 +314,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Hecho](#sprint-129--separador-de-miles-en-pantalla-con-el-mismo-formato-del-pdf--hecho)
 - [Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Hecho](#sprint-130--fase-1-del-parche-de-plataforma-motor-sin-base-de-datos--hecho)
 - [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Listo](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--listo)
+- [Sprint 132 — Suite de gestión `bastium/`: casos, clientes, conocimiento, documentos, verificador, vigilancia e IA 🔍 En revisión](#sprint-132--suite-de-gestión-bastium-casos-clientes-conocimiento-documentos-verificador-vigilancia-e-ia--en-revisión)
 
 ---
 
@@ -9141,6 +9142,37 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
 decreto).
+
+---
+
+## Sprint 132 — Suite de gestión `bastium/`: casos, clientes, conocimiento, documentos, verificador, vigilancia e IA 🔍 En revisión
+
+**Origen:** pedido del despacho (30/11/2026): gestor de casos local con IA intercambiable que vigile los
+casos; gestor de clientes con contacto semanal; conocimiento con NotebookLM; automatizador de documentos
+por área y proceso con verificador; vigilancia de la Rama Judicial y del expediente virtual con aviso
+inmediato; ventana de carga amable; separador de miles y cifra en letras al digitar. Implementa el bloque P
+del Sprint 131 (fases 2 y 3 del Sprint 123) sin tocar `app/engine`.
+
+**Hecho** (rama `feat/plataforma-suite-gestor`; ADR-010 a ADR-012; detalle en
+[ARQUITECTURA_SUITE.md](plataforma/ARQUITECTURA_SUITE.md), guía en [GUIA_RAPIDA.md](plataforma/GUIA_RAPIDA.md)):
+- `bastium/` con 8 módulos licenciables; cálculo solo por `bastium/motor.py` (`EXACTA_POR_PERIODO`,
+  costas → intereses → capital); calendario propio (bloque D: vacancia al 10 de enero, perfiles,
+  Chiquinquirá con la fecha más temprana mientras no se verifique, Ley 2213 art. 8 con acuse).
+- Catálogo de 23 procesos en 6 áreas como datos (`bastium/datos/catalogo_procesos.json`), con campos,
+  partes, etapas, documentos, términos por actuación y plazos de prescripción y caducidad.
+- Relato → propuesta con evidencia literal → preguntas de lo que falta; 9 plantillas .docx reproducibles;
+  verificador (letras, cifras, fechas, documentos, radicado, concordancia de género, citas contra el
+  corpus) y revisión por un segundo modelo.
+- Vigilancia con término provisional y aviso; carpeta sincronizada del expediente; bandeja, correo y
+  Telegram sin datos personales.
+- Interfaz web local con CSP estricta; cifras con puntos de miles al digitar y letras debajo;
+  `Bastium.bat` y `scripts/arranque_bastium.py` con ventana de carga sin consola (también para el
+  escritorio desde `Iniciar BASTIUM.bat` si existe `pyw`).
+- 107 pruebas en `tests/bastium/` (incluidas pruebas de arquitectura y de la interfaz de punta a punta).
+
+**Pendiente** (tabla §8 de la arquitectura): contrato real del portal (D1-2), revisión de plantillas y
+catálogo por el despacho, regímenes de usura/laboral/pensional en el gestor (D2-1, D2-2), roles (D1-7),
+cifrado (D1-5), prueba en Windows real (D1-3), verificación de la Ley 2578 de 2026.
 
 ---
 

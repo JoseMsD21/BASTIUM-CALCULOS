@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Verificación{% endblock %}
+{% block contenido %}
+<p class="tenue"><a href="/casos/{{ d.caso_id }}">← Volver al caso</a></p>
+<h1>{{ d.titulo }} · v{{ d.version }}</h1>
+<p><span class="semaforo {{ d.estado }}">{{ d.estado.replace("_", " ")|capitalize }}</span>
+{% if d.informe.modelo_revisor %} · revisión jurídica por {{ d.informe.modelo_revisor }}{% endif %}</p>
+<p class="ayuda">Huella SHA-256 del archivo: <span class="radicado">{{ d.huella }}</span></p>
+<table><thead><tr><th>Nivel</th><th>Control</th><th>Hallazgo</th><th>Dónde</th></tr></thead><tbody>
+{% for h in d.informe.hallazgos %}
+<tr><td><span class="semaforo {{ h.nivel }}">{{ h.nivel }}</span></td><td>{{ h.control.replace("_", " ") }}</td>
+<td>{{ h.mensaje }}</td><td class="evidencia">{{ h.fragmento }}</td></tr>
+{% else %}<tr><td colspan="4">Sin hallazgos.</td></tr>{% endfor %}
+</tbody></table>
+<p class="ayuda">El verificador señala; no aprueba. La revisión final y la firma son del abogado.</p>
+<a class="boton" href="/documentos/{{ d.id }}">Descargar .docx</a>
+{% endblock %}

@@ -1,0 +1,9 @@
+# Suite de gestión Bastium (bastium/): gestor de casos, clientes, conocimiento, documentos,
+# verificador, vigilancia judicial e IA multi-proveedor. Todo lo demás es biblioteca estándar.
+# Cada paquete nuevo exige una razón escrita (docs/plataforma/ARQUITECTURA_SUITE.md, §7).
+starlette>=0.40      # interfaz web local (ADR-010)
+jinja2>=3.1          # pantallas y plantillas .docx (ADR-012)
+python-multipart>=0.0.9  # formularios y carga de fuentes
+uvicorn>=0.30        # servidor local en 127.0.0.1
+python-docx>=1.1     # ya usado por el motor de escritorio (reportes Word)
+# Opcional: pypdf para leer PDF en el corpus de conocimiento (pip install pypdf)

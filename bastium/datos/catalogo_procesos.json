@@ -1,0 +1,523 @@
+{
+  "version": "2026-11-30",
+  "nota": "Catálogo de procesos como tabla de datos (Sprint 120, Q6). Cada proceso fija campos, partes, etapas, documentos, términos típicos y plazos sustantivos. 'revisado_por_despacho' = false significa que la cita normativa y los términos deben ser confirmados por el abogado antes de usar el proceso con casos reales.",
+  "areas": {
+    "FAMILIA": "Familia",
+    "CIVIL": "Civil",
+    "COMERCIAL": "Comercial",
+    "LABORAL": "Laboral y seguridad social",
+    "CONSTITUCIONAL": "Constitucional",
+    "ADMINISTRATIVO": "Contencioso administrativo"
+  },
+  "campos_comunes": [
+    {"clave": "ciudad_juzgado", "etiqueta": "Ciudad del juzgado", "tipo": "texto", "requerido": true,
+     "pregunta": "¿En qué ciudad se presentará o se tramita el proceso?"},
+    {"clave": "juzgado", "etiqueta": "Juzgado o autoridad", "tipo": "texto", "requerido": false,
+     "pregunta": "¿Ante qué juzgado o autoridad? (si aún no se sabe, déjelo en blanco: el reparto lo asigna)"}
+  ],
+  "procesos": [
+    {
+      "codigo": "FAM_EJECUTIVO_ALIMENTOS", "area": "FAMILIA", "nombre": "Ejecutivo de alimentos",
+      "clase": "ejecutivo", "via": "Proceso ejecutivo (CGP, arts. 422 y siguientes)",
+      "competencia": "Juez de familia, única instancia (CGP, art. 21, num. 7)",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "alimentos",
+      "revisado_por_despacho": false,
+      "partes": [
+        {"rol": "demandante", "etiqueta": "Representante legal del alimentario (quien demanda)"},
+        {"rol": "demandado", "etiqueta": "Alimentante (quien debe la cuota)"},
+        {"rol": "alimentario", "etiqueta": "Niño, niña o adolescente beneficiario", "multiple": true}
+      ],
+      "campos": [
+        {"clave": "titulo_ejecutivo", "etiqueta": "Título ejecutivo", "tipo": "opcion", "requerido": true,
+         "opciones": ["Acta de conciliación", "Sentencia judicial", "Resolución de comisaría o ICBF", "Escritura pública"],
+         "pregunta": "¿En qué documento consta la cuota de alimentos?"},
+        {"clave": "fecha_titulo", "etiqueta": "Fecha del título", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿En qué fecha se firmó el acta o quedó en firme la sentencia que fijó la cuota?"},
+        {"clave": "autoridad_titulo", "etiqueta": "Autoridad que expidió el título", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Ante quién se firmó el acta o qué juzgado dictó la sentencia?"},
+        {"clave": "cuota_mensual", "etiqueta": "Cuota mensual fijada", "tipo": "monto", "requerido": true,
+         "pregunta": "¿De cuánto es la cuota mensual que fijaron?"},
+        {"clave": "dia_pago", "etiqueta": "Día de pago de cada mes", "tipo": "entero", "requerido": true,
+         "pregunta": "¿Qué día de cada mes debía pagarse la cuota?"},
+        {"clave": "tipo_reajuste", "etiqueta": "Reajuste anual pactado", "tipo": "opcion", "requerido": true,
+         "opciones": ["SMMLV", "IPC", "Ninguno"],
+         "pregunta": "¿Cómo se reajusta la cuota cada año: con el salario mínimo, con el IPC o no se pactó reajuste?"},
+        {"clave": "cuotas_adeudadas_desde", "etiqueta": "Primera cuota no pagada", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Desde qué mes dejó de pagar (fecha de la primera cuota que no pagó)?"},
+        {"clave": "cuotas_adicionales", "etiqueta": "Cuotas adicionales (vestuario, educación)", "tipo": "texto", "requerido": false,
+         "pregunta": "¿El título fija cuotas adicionales de vestuario, educación o salud? ¿Cuánto y en qué meses?"},
+        {"clave": "salario_o_ingresos_demandado", "etiqueta": "Empleador o ingresos del alimentante", "tipo": "texto", "requerido": false,
+         "pregunta": "¿Dónde trabaja el alimentante o de qué vive? (sirve para pedir el embargo)"}
+      ],
+      "etapas": [
+        {"clave": "preparacion", "nombre": "Preparación de la demanda", "documentos": ["poder_especial", "demanda_ejecutiva_alimentos"]},
+        {"clave": "radicada", "nombre": "Demanda radicada", "documentos": ["memorial_impulso"]},
+        {"clave": "mandamiento", "nombre": "Mandamiento de pago y medidas cautelares", "documentos": ["memorial_impulso"]},
+        {"clave": "notificacion", "nombre": "Notificación al demandado", "documentos": ["memorial_impulso"]},
+        {"clave": "liquidacion", "nombre": "Liquidación del crédito", "documentos": ["liquidacion_credito"]},
+        {"clave": "terminado", "nombre": "Terminado", "documentos": []}
+      ],
+      "normas_base": ["Constitución Política, art. 44", "Ley 1098 de 2006, art. 24", "Ley 1098 de 2006, art. 129",
+                      "Ley 1098 de 2006, art. 130", "Código General del Proceso, art. 422", "Código Civil, art. 1617"],
+      "plazos_sustantivos": []
+    },
+    {
+      "codigo": "FAM_FIJACION_ALIMENTOS", "area": "FAMILIA", "nombre": "Fijación de cuota alimentaria (declarativo)",
+      "clase": "verbal_sumario", "via": "Proceso verbal sumario (CGP, art. 390)",
+      "competencia": "Juez de familia o promiscuo de familia; requisito previo de conciliación (Ley 2220 de 2022)",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [
+        {"rol": "demandante", "etiqueta": "Representante legal del alimentario"},
+        {"rol": "demandado", "etiqueta": "Presunto alimentante"},
+        {"rol": "alimentario", "etiqueta": "Beneficiario", "multiple": true}
+      ],
+      "campos": [
+        {"clave": "parentesco", "etiqueta": "Parentesco con el alimentario", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué relación tiene el demandado con el niño o la niña (padre, madre, otro)?"},
+        {"clave": "gastos_mensuales", "etiqueta": "Gastos mensuales del alimentario", "tipo": "monto", "requerido": true,
+         "pregunta": "¿Cuánto cuestan al mes la alimentación, estudio, salud, vivienda y transporte del niño o la niña?"},
+        {"clave": "cuota_pretendida", "etiqueta": "Cuota que se pide", "tipo": "monto", "requerido": true,
+         "pregunta": "¿Qué cuota mensual se pedirá al juez?"},
+        {"clave": "ingresos_demandado", "etiqueta": "Ingresos conocidos del demandado", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué se sabe de los ingresos, trabajo o bienes del demandado?"},
+        {"clave": "fecha_conciliacion_fallida", "etiqueta": "Fecha de la conciliación fallida", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿En qué fecha se intentó la conciliación y no hubo acuerdo (constancia de no acuerdo)?"}
+      ],
+      "etapas": [
+        {"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial", "demanda_fijacion_alimentos"]},
+        {"clave": "radicada", "nombre": "Radicada", "documentos": ["memorial_impulso"]},
+        {"clave": "audiencia", "nombre": "Audiencia", "documentos": []},
+        {"clave": "sentencia", "nombre": "Sentencia", "documentos": []},
+        {"clave": "terminado", "nombre": "Terminado", "documentos": []}
+      ],
+      "normas_base": ["Constitución Política, art. 44", "Código Civil, art. 411", "Ley 1098 de 2006, art. 24",
+                      "Ley 1098 de 2006, art. 129", "Código General del Proceso, art. 390"],
+      "plazos_sustantivos": []
+    },
+    {
+      "codigo": "FAM_REVISION_CUOTA", "area": "FAMILIA", "nombre": "Aumento, disminución o exoneración de cuota alimentaria",
+      "clase": "verbal_sumario", "via": "Proceso verbal sumario (CGP, art. 390)",
+      "competencia": "Juez de familia", "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno",
+      "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Quien pide la revisión"}, {"rol": "demandado", "etiqueta": "Contraparte"}],
+      "campos": [
+        {"clave": "pretension_revision", "etiqueta": "Qué se pide", "tipo": "opcion", "requerido": true,
+         "opciones": ["Aumento", "Disminución", "Exoneración"], "pregunta": "¿Se pide aumentar, disminuir o exonerar la cuota?"},
+        {"clave": "cuota_vigente", "etiqueta": "Cuota vigente", "tipo": "monto", "requerido": true, "pregunta": "¿De cuánto es la cuota hoy?"},
+        {"clave": "fecha_titulo", "etiqueta": "Fecha del título que fijó la cuota", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Cuándo se fijó la cuota vigente?"},
+        {"clave": "cambio_circunstancias", "etiqueta": "Cambio de circunstancias", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué cambió desde que se fijó la cuota (ingresos, necesidades, mayoría de edad)?"}
+      ],
+      "etapas": [
+        {"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+        {"clave": "radicada", "nombre": "Radicada", "documentos": ["memorial_impulso"]},
+        {"clave": "terminado", "nombre": "Terminado", "documentos": []}
+      ],
+      "normas_base": ["Código Civil, art. 422", "Código General del Proceso, art. 390"], "plazos_sustantivos": []
+    },
+    {
+      "codigo": "FAM_CUSTODIA", "area": "FAMILIA", "nombre": "Custodia y cuidado personal",
+      "clase": "verbal_sumario", "via": "Proceso verbal sumario (CGP, art. 390)",
+      "competencia": "Juez de familia; conciliación previa ante comisaría, ICBF o centro de conciliación",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Progenitor que pide la custodia"},
+                 {"rol": "demandado", "etiqueta": "Otro progenitor"},
+                 {"rol": "nna", "etiqueta": "Niño, niña o adolescente", "multiple": true}],
+      "campos": [
+        {"clave": "custodia_actual", "etiqueta": "Con quién vive hoy", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Con quién vive hoy el niño o la niña y desde cuándo?"},
+        {"clave": "motivos", "etiqueta": "Motivos de la solicitud", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Por qué la custodia debe quedar con su cliente (interés superior del niño)?"},
+        {"clave": "regimen_visitas_propuesto", "etiqueta": "Visitas propuestas", "tipo": "texto", "requerido": false,
+         "pregunta": "¿Qué régimen de visitas se propone para el otro progenitor?"}
+      ],
+      "etapas": [
+        {"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+        {"clave": "radicada", "nombre": "Radicada", "documentos": ["memorial_impulso"]},
+        {"clave": "terminado", "nombre": "Terminado", "documentos": []}
+      ],
+      "normas_base": ["Constitución Política, art. 44", "Ley 1098 de 2006, art. 8", "Ley 1098 de 2006, art. 23",
+                      "Código General del Proceso, art. 390"], "plazos_sustantivos": []
+    },
+    {
+      "codigo": "FAM_VISITAS", "area": "FAMILIA", "nombre": "Regulación de visitas",
+      "clase": "verbal_sumario", "via": "Proceso verbal sumario (CGP, art. 390)", "competencia": "Juez de familia",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Solicitante"}, {"rol": "demandado", "etiqueta": "Progenitor custodio"},
+                 {"rol": "nna", "etiqueta": "Niño, niña o adolescente", "multiple": true}],
+      "campos": [
+        {"clave": "regimen_pretendido", "etiqueta": "Régimen que se pide", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué días y horarios de visita se piden?"}
+      ],
+      "etapas": [{"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["Ley 1098 de 2006, art. 23", "Código General del Proceso, art. 390"], "plazos_sustantivos": []
+    },
+    {
+      "codigo": "FAM_UNION_MARITAL", "area": "FAMILIA",
+      "nombre": "Declaración de unión marital de hecho y disolución de la sociedad patrimonial",
+      "clase": "verbal", "via": "Proceso verbal (CGP, art. 368)", "competencia": "Juez de familia",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Compañero o compañera permanente"},
+                 {"rol": "demandado", "etiqueta": "Otro compañero o compañera (o herederos)"}],
+      "campos": [
+        {"clave": "fecha_inicio_union", "etiqueta": "Inicio de la convivencia", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Desde qué fecha convivieron como pareja?"},
+        {"clave": "fecha_separacion", "etiqueta": "Separación definitiva", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿En qué fecha se separaron definitivamente? (importa para la prescripción de un año)"},
+        {"clave": "hijos_comunes", "etiqueta": "Hijos en común", "tipo": "texto", "requerido": false,
+         "pregunta": "¿Tienen hijos en común? Nombres y fechas de nacimiento."},
+        {"clave": "bienes_sociales", "etiqueta": "Bienes adquiridos durante la unión", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué bienes adquirieron durante la convivencia (inmuebles, vehículos, cuentas)?"}
+      ],
+      "etapas": [
+        {"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+        {"clave": "radicada", "nombre": "Radicada", "documentos": ["memorial_impulso"]},
+        {"clave": "terminado", "nombre": "Terminado", "documentos": []}
+      ],
+      "normas_base": ["Ley 54 de 1990, art. 1", "Ley 54 de 1990, art. 2", "Ley 54 de 1990, art. 8",
+                      "Ley 979 de 2005", "Código General del Proceso, art. 368"],
+      "plazos_sustantivos": [
+        {"desde_campo": "fecha_separacion", "cantidad": 1, "unidad": "anios",
+         "descripcion": "Prescripción de las acciones para disolver y liquidar la sociedad patrimonial",
+         "norma": "Ley 54 de 1990, art. 8"}
+      ]
+    },
+    {
+      "codigo": "FAM_DIVORCIO", "area": "FAMILIA", "nombre": "Divorcio o cesación de efectos civiles (contencioso)",
+      "clase": "verbal", "via": "Proceso verbal (CGP, art. 368)", "competencia": "Juez de familia",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Cónyuge demandante"}, {"rol": "demandado", "etiqueta": "Cónyuge demandado"}],
+      "campos": [
+        {"clave": "fecha_matrimonio", "etiqueta": "Fecha del matrimonio", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿En qué fecha se casaron?"},
+        {"clave": "tipo_matrimonio", "etiqueta": "Civil o religioso", "tipo": "opcion", "requerido": true,
+         "opciones": ["Civil", "Religioso"], "pregunta": "¿El matrimonio fue civil o religioso?"},
+        {"clave": "causal", "etiqueta": "Causal", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué causal del artículo 154 del Código Civil se invoca y qué hechos la prueban?"}
+      ],
+      "etapas": [{"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["Código Civil, art. 154", "Ley 25 de 1992", "Código General del Proceso, art. 368"],
+      "plazos_sustantivos": []
+    },
+    {
+      "codigo": "FAM_FILIACION", "area": "FAMILIA", "nombre": "Investigación o impugnación de paternidad",
+      "clase": "verbal", "via": "Proceso verbal con prueba de ADN (CGP, art. 386; Ley 721 de 2001)",
+      "competencia": "Juez de familia", "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno",
+      "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Demandante"}, {"rol": "demandado", "etiqueta": "Presunto padre o madre"},
+                 {"rol": "nna", "etiqueta": "Hijo o hija", "multiple": true}],
+      "campos": [
+        {"clave": "hechos_filiacion", "etiqueta": "Hechos de la relación", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué hechos indican la paternidad (relación, fechas, trato)?"}
+      ],
+      "etapas": [{"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["Ley 721 de 2001", "Código General del Proceso, art. 386"], "plazos_sustantivos": []
+    },
+    {
+      "codigo": "FAM_ADOPCION", "area": "FAMILIA", "nombre": "Adopción",
+      "clase": "especial", "via": "Proceso de adopción (Ley 1098 de 2006)", "competencia": "Juez de familia",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Adoptante o adoptantes", "multiple": true},
+                 {"rol": "nna", "etiqueta": "Niño, niña o adolescente"}],
+      "campos": [
+        {"clave": "tipo_adopcion", "etiqueta": "Modalidad", "tipo": "opcion", "requerido": true,
+         "opciones": ["Del hijo del cónyuge o compañero", "Por declaratoria de adoptabilidad", "Otra"],
+         "pregunta": "¿Qué modalidad de adopción es?"},
+        {"clave": "acto_adoptabilidad", "etiqueta": "Declaratoria o consentimiento", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Existe declaratoria de adoptabilidad o consentimiento? ¿Fecha y autoridad?"}
+      ],
+      "etapas": [{"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["Ley 1098 de 2006, art. 61"], "plazos_sustantivos": []
+    },
+    {
+      "codigo": "FAM_VIOLENCIA_INTRAFAMILIAR", "area": "FAMILIA", "nombre": "Medida de protección por violencia intrafamiliar",
+      "clase": "administrativo_familia", "via": "Solicitud ante comisaría de familia (Ley 294 de 1996)",
+      "competencia": "Comisaría de familia del lugar de los hechos", "perfil_calendario": "ADMINISTRATIVO",
+      "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Víctima"}, {"rol": "demandado", "etiqueta": "Agresor"}],
+      "campos": [
+        {"clave": "fecha_ultimo_hecho", "etiqueta": "Fecha del último hecho", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Cuándo ocurrió el último hecho de violencia?"},
+        {"clave": "riesgo_actual", "etiqueta": "Riesgo actual", "tipo": "texto", "requerido": true,
+         "pregunta": "¿La persona está en riesgo hoy? ¿Convive con el agresor?"}
+      ],
+      "etapas": [{"clave": "preparacion", "nombre": "Preparación", "documentos": []},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["Ley 294 de 1996"], "plazos_sustantivos": []
+    },
+    {
+      "codigo": "CIV_EJECUTIVO_SINGULAR", "area": "CIVIL", "nombre": "Ejecutivo singular (obligación civil de pagar dinero)",
+      "clase": "ejecutivo", "via": "Proceso ejecutivo (CGP, arts. 422 y siguientes)",
+      "competencia": "Juez civil municipal o del circuito según la cuantía", "perfil_calendario": "JUDICIAL_ORDINARIO",
+      "modulo_calculo": "mora_civil", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Acreedor"}, {"rol": "demandado", "etiqueta": "Deudor"}],
+      "campos": [
+        {"clave": "documento_obligacion", "etiqueta": "Documento que contiene la obligación", "tipo": "texto", "requerido": true,
+         "pregunta": "¿En qué documento consta la deuda (contrato, acta, letra, sentencia)?"},
+        {"clave": "capital", "etiqueta": "Capital adeudado", "tipo": "monto", "requerido": true, "pregunta": "¿Cuánto debe de capital?"},
+        {"clave": "fecha_exigibilidad", "etiqueta": "Fecha de exigibilidad", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Desde qué fecha debía pagarse (vencimiento)?"},
+        {"clave": "abonos", "etiqueta": "Abonos recibidos", "tipo": "texto", "requerido": false,
+         "pregunta": "¿El deudor ha hecho abonos? Fecha y valor de cada uno."}
+      ],
+      "etapas": [
+        {"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial", "demanda_ejecutiva_singular"]},
+        {"clave": "radicada", "nombre": "Radicada", "documentos": ["memorial_impulso"]},
+        {"clave": "mandamiento", "nombre": "Mandamiento de pago", "documentos": ["memorial_impulso"]},
+        {"clave": "liquidacion", "nombre": "Liquidación del crédito", "documentos": ["liquidacion_credito"]},
+        {"clave": "terminado", "nombre": "Terminado", "documentos": []}
+      ],
+      "normas_base": ["Código General del Proceso, art. 422", "Código General del Proceso, art. 430",
+                      "Código General del Proceso, art. 446", "Código Civil, art. 1617", "Código Civil, art. 1653"],
+      "plazos_sustantivos": [
+        {"desde_campo": "fecha_exigibilidad", "cantidad": 5, "unidad": "anios",
+         "descripcion": "Prescripción de la acción ejecutiva", "norma": "Código Civil, art. 2536"}
+      ]
+    },
+    {
+      "codigo": "CIV_RESTITUCION_INMUEBLE", "area": "CIVIL", "nombre": "Restitución de inmueble arrendado",
+      "clase": "verbal", "via": "Proceso verbal de restitución (CGP, art. 384)", "competencia": "Juez civil municipal",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Arrendador"}, {"rol": "demandado", "etiqueta": "Arrendatario"}],
+      "campos": [
+        {"clave": "direccion_inmueble", "etiqueta": "Dirección del inmueble", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Cuál es la dirección del inmueble arrendado?"},
+        {"clave": "canon_mensual", "etiqueta": "Canon mensual", "tipo": "monto", "requerido": true, "pregunta": "¿De cuánto es el canon mensual?"},
+        {"clave": "fecha_contrato", "etiqueta": "Fecha del contrato", "tipo": "fecha", "requerido": true, "pregunta": "¿Cuándo se firmó el contrato?"},
+        {"clave": "causal_restitucion", "etiqueta": "Causal", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Por qué se pide la restitución (mora en cánones, vencimiento, otra)?"}
+      ],
+      "etapas": [{"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["Ley 820 de 2003", "Código General del Proceso, art. 384"], "plazos_sustantivos": []
+    },
+    {
+      "codigo": "CIV_RESPONSABILIDAD", "area": "CIVIL", "nombre": "Responsabilidad civil extracontractual",
+      "clase": "verbal", "via": "Proceso verbal (CGP, art. 368)", "competencia": "Juez civil según la cuantía",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Víctima"}, {"rol": "demandado", "etiqueta": "Responsable"}],
+      "campos": [
+        {"clave": "fecha_hecho_danoso", "etiqueta": "Fecha del hecho", "tipo": "fecha", "requerido": true, "pregunta": "¿Cuándo ocurrió el daño?"},
+        {"clave": "danos", "etiqueta": "Daños sufridos", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué daños sufrió su cliente (materiales, morales, a la salud)?"},
+        {"clave": "fecha_conciliacion_fallida", "etiqueta": "Conciliación previa", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Cuándo se agotó la conciliación previa?"}
+      ],
+      "etapas": [{"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["Código Civil, art. 2341", "Código General del Proceso, art. 368"],
+      "plazos_sustantivos": [
+        {"desde_campo": "fecha_hecho_danoso", "cantidad": 10, "unidad": "anios",
+         "descripcion": "Prescripción ordinaria de la acción", "norma": "Código Civil, art. 2536"}
+      ]
+    },
+    {
+      "codigo": "COM_EJECUTIVO_TITULO_VALOR", "area": "COMERCIAL", "nombre": "Ejecutivo con título valor (pagaré, letra, cheque)",
+      "clase": "ejecutivo", "via": "Proceso ejecutivo (CGP, art. 422)", "competencia": "Juez civil según la cuantía",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "mora_comercial", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Tenedor legítimo"}, {"rol": "demandado", "etiqueta": "Deudor u obligado cambiario"}],
+      "campos": [
+        {"clave": "clase_titulo", "etiqueta": "Clase de título", "tipo": "opcion", "requerido": true,
+         "opciones": ["Pagaré", "Letra de cambio", "Cheque", "Factura"], "pregunta": "¿Qué título valor es?"},
+        {"clave": "capital", "etiqueta": "Valor del título", "tipo": "monto", "requerido": true, "pregunta": "¿Por cuánto es el título?"},
+        {"clave": "fecha_vencimiento", "etiqueta": "Fecha de vencimiento", "tipo": "fecha", "requerido": true, "pregunta": "¿Cuándo venció?"},
+        {"clave": "tasa_pactada", "etiqueta": "Tasa de interés pactada", "tipo": "texto", "requerido": false,
+         "pregunta": "¿El título pacta intereses? ¿Qué tasa y si es efectiva anual o mensual?"}
+      ],
+      "etapas": [
+        {"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial", "demanda_ejecutiva_singular"]},
+        {"clave": "liquidacion", "nombre": "Liquidación del crédito", "documentos": ["liquidacion_credito"]},
+        {"clave": "terminado", "nombre": "Terminado", "documentos": []}
+      ],
+      "normas_base": ["Código de Comercio, art. 621", "Código de Comercio, art. 709", "Código de Comercio, art. 884",
+                      "Código General del Proceso, art. 422"],
+      "plazos_sustantivos": [
+        {"desde_campo": "fecha_vencimiento", "cantidad": 3, "unidad": "anios",
+         "descripcion": "Prescripción de la acción cambiaria directa", "norma": "Código de Comercio, art. 789"}
+      ]
+    },
+    {
+      "codigo": "LAB_ORDINARIO", "area": "LABORAL", "nombre": "Ordinario laboral (despido, prestaciones, contrato realidad)",
+      "clase": "ordinario_laboral", "via": "Proceso ordinario laboral (Ley 2452 de 2025)", "competencia": "Juez laboral",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "laboral", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Trabajador"}, {"rol": "demandado", "etiqueta": "Empleador"}],
+      "campos": [
+        {"clave": "fecha_inicio_relacion", "etiqueta": "Inicio de la relación", "tipo": "fecha", "requerido": true, "pregunta": "¿Cuándo empezó a trabajar?"},
+        {"clave": "fecha_terminacion", "etiqueta": "Terminación", "tipo": "fecha", "requerido": true, "pregunta": "¿Cuándo terminó la relación?"},
+        {"clave": "salario_mensual", "etiqueta": "Último salario mensual", "tipo": "monto", "requerido": true, "pregunta": "¿Cuál fue el último salario mensual?"},
+        {"clave": "forma_terminacion", "etiqueta": "Forma de terminación", "tipo": "opcion", "requerido": true,
+         "opciones": ["Despido sin justa causa", "Despido con justa causa", "Renuncia", "Vencimiento del plazo", "Sigue vigente"],
+         "pregunta": "¿Cómo terminó la relación?"},
+        {"clave": "tipo_contrato", "etiqueta": "Tipo de contrato", "tipo": "opcion", "requerido": true,
+         "opciones": ["Término indefinido", "Término fijo", "Obra o labor", "Prestación de servicios (contrato realidad)", "Verbal"],
+         "pregunta": "¿Qué tipo de contrato tenía?"},
+        {"clave": "pagos_pendientes", "etiqueta": "Qué le deben", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué le quedaron debiendo (salarios, cesantías, primas, vacaciones, aportes)?"}
+      ],
+      "etapas": [
+        {"clave": "reclamacion", "nombre": "Reclamación directa", "documentos": ["derecho_peticion"]},
+        {"clave": "preparacion", "nombre": "Preparación de la demanda", "documentos": ["poder_especial"]},
+        {"clave": "radicada", "nombre": "Radicada", "documentos": ["memorial_impulso"]},
+        {"clave": "terminado", "nombre": "Terminado", "documentos": []}
+      ],
+      "normas_base": ["Código Sustantivo del Trabajo, art. 64", "Código Sustantivo del Trabajo, art. 65",
+                      "Código Sustantivo del Trabajo, art. 249", "Código Sustantivo del Trabajo, art. 306",
+                      "Código Sustantivo del Trabajo, art. 488", "Ley 52 de 1975", "Ley 50 de 1990, art. 99"],
+      "plazos_sustantivos": [
+        {"desde_campo": "fecha_terminacion", "cantidad": 3, "unidad": "anios",
+         "descripcion": "Prescripción de los derechos laborales (desde la exigibilidad de cada uno)",
+         "norma": "Código Sustantivo del Trabajo, art. 488"}
+      ]
+    },
+    {
+      "codigo": "LAB_EJECUTIVO", "area": "LABORAL", "nombre": "Ejecutivo laboral", "clase": "ejecutivo",
+      "via": "Proceso ejecutivo laboral (Ley 2452 de 2025)", "competencia": "Juez laboral",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "mora_civil", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Acreedor laboral"}, {"rol": "demandado", "etiqueta": "Deudor"}],
+      "campos": [
+        {"clave": "titulo_ejecutivo", "etiqueta": "Título", "tipo": "texto", "requerido": true, "pregunta": "¿Qué sentencia o acta contiene la obligación?"},
+        {"clave": "capital", "etiqueta": "Valor ordenado", "tipo": "monto", "requerido": true, "pregunta": "¿Qué valor ordenó pagar?"},
+        {"clave": "fecha_exigibilidad", "etiqueta": "Exigibilidad", "tipo": "fecha", "requerido": true, "pregunta": "¿Desde cuándo es exigible?"}
+      ],
+      "etapas": [{"clave": "preparacion", "nombre": "Preparación", "documentos": ["poder_especial"]},
+                 {"clave": "liquidacion", "nombre": "Liquidación", "documentos": ["liquidacion_credito"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["Código General del Proceso, art. 422"], "plazos_sustantivos": []
+    },
+    {
+      "codigo": "LAB_PENSIONAL", "area": "LABORAL", "nombre": "Reconocimiento pensional (vejez, invalidez, sobrevivientes)",
+      "clase": "ordinario_laboral", "via": "Reclamación administrativa y proceso ordinario laboral",
+      "competencia": "Juez laboral", "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "pensional",
+      "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Afiliado o beneficiario"}, {"rol": "demandado", "etiqueta": "Administradora (Colpensiones, AFP)"}],
+      "campos": [
+        {"clave": "tipo_pension", "etiqueta": "Pensión", "tipo": "opcion", "requerido": true,
+         "opciones": ["Vejez", "Invalidez", "Sobrevivientes"], "pregunta": "¿Qué pensión se reclama?"},
+        {"clave": "fecha_solicitud", "etiqueta": "Fecha de la solicitud a la administradora", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Cuándo se radicó la solicitud completa ante la administradora?"},
+        {"clave": "semanas_cotizadas", "etiqueta": "Semanas cotizadas", "tipo": "entero", "requerido": true, "pregunta": "¿Cuántas semanas tiene cotizadas?"},
+        {"clave": "respuesta_administradora", "etiqueta": "Respuesta recibida", "tipo": "texto", "requerido": false,
+         "pregunta": "¿Qué respondió la administradora y en qué fecha?"}
+      ],
+      "etapas": [{"clave": "reclamacion", "nombre": "Reclamación administrativa", "documentos": ["derecho_peticion"]},
+                 {"clave": "preparacion", "nombre": "Demanda", "documentos": ["poder_especial"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["Ley 100 de 1993, art. 33", "Ley 100 de 1993, art. 141", "Ley 797 de 2003, art. 9"],
+      "plazos_sustantivos": [
+        {"desde_campo": "fecha_solicitud", "cantidad": 4, "unidad": "meses",
+         "descripcion": "Plazo de la administradora para reconocer la pensión (desde ahí corre la mora del art. 141)",
+         "norma": "Ley 797 de 2003, art. 9, parágrafo 1"}
+      ]
+    },
+    {
+      "codigo": "CONST_TUTELA", "area": "CONSTITUCIONAL", "nombre": "Acción de tutela", "clase": "constitucional",
+      "via": "Acción de tutela (Constitución Política, art. 86; Decreto 2591 de 1991)",
+      "competencia": "Juez del lugar de la vulneración (reglas de reparto del Decreto 333 de 2021)",
+      "perfil_calendario": "TUTELA", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Accionante"}, {"rol": "demandado", "etiqueta": "Entidad o persona accionada"}],
+      "campos": [
+        {"clave": "derechos_vulnerados", "etiqueta": "Derechos fundamentales vulnerados", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué derechos fundamentales se están vulnerando (salud, vida digna, petición, mínimo vital)?"},
+        {"clave": "accion_u_omision", "etiqueta": "Acción u omisión", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué hizo o dejó de hacer la entidad, y desde cuándo?"},
+        {"clave": "fecha_vulneracion", "etiqueta": "Fecha de la vulneración", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Desde qué fecha ocurre la vulneración? (inmediatez)"},
+        {"clave": "pretension_tutela", "etiqueta": "Qué se pide al juez", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué orden concreta se pide al juez?"},
+        {"clave": "otro_medio", "etiqueta": "Otro medio de defensa", "tipo": "texto", "requerido": false,
+         "pregunta": "¿Hay otro medio judicial? ¿Por qué no es eficaz o hay perjuicio irremediable?"},
+        {"clave": "juramento_no_otra_tutela", "etiqueta": "No se ha presentado otra tutela por los mismos hechos", "tipo": "booleano",
+         "requerido": true, "pregunta": "¿Confirma que no se ha presentado otra tutela por los mismos hechos y derechos?"}
+      ],
+      "etapas": [
+        {"clave": "preparacion", "nombre": "Preparación", "documentos": ["accion_tutela"]},
+        {"clave": "radicada", "nombre": "Radicada", "documentos": []},
+        {"clave": "fallo", "nombre": "Fallo de primera instancia", "documentos": []},
+        {"clave": "cumplimiento", "nombre": "Cumplimiento o desacato", "documentos": ["memorial_impulso"]},
+        {"clave": "terminado", "nombre": "Terminado", "documentos": []}
+      ],
+      "normas_base": ["Constitución Política, art. 86", "Decreto 2591 de 1991, art. 14", "Decreto 2591 de 1991, art. 37"],
+      "plazos_sustantivos": []
+    },
+    {
+      "codigo": "CONST_DERECHO_PETICION", "area": "CONSTITUCIONAL", "nombre": "Derecho de petición", "clase": "administrativo",
+      "via": "Petición (Constitución Política, art. 23; Ley 1755 de 2015)", "competencia": "Entidad o particular destinatario",
+      "perfil_calendario": "ADMINISTRATIVO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Peticionario"}, {"rol": "demandado", "etiqueta": "Destinatario"}],
+      "campos": [
+        {"clave": "objeto_peticion", "etiqueta": "Qué se pide", "tipo": "texto", "requerido": true, "pregunta": "¿Qué se pide a la entidad (información, documentos, reconocimiento)?"},
+        {"clave": "fecha_radicacion", "etiqueta": "Fecha de radicación", "tipo": "fecha", "requerido": false,
+         "pregunta": "Si ya se radicó, ¿en qué fecha? (para vigilar el plazo de respuesta)"}
+      ],
+      "etapas": [{"clave": "preparacion", "nombre": "Preparación", "documentos": ["derecho_peticion"]},
+                 {"clave": "radicada", "nombre": "Radicada, esperando respuesta", "documentos": []},
+                 {"clave": "terminado", "nombre": "Respondida", "documentos": []}],
+      "normas_base": ["Constitución Política, art. 23", "Ley 1755 de 2015"],
+      "plazos_sustantivos": [
+        {"desde_campo": "fecha_radicacion", "cantidad": 15, "unidad": "dias",
+         "descripcion": "Plazo general de respuesta (días hábiles); sin respuesta procede tutela",
+         "norma": "Ley 1755 de 2015 (CPACA, art. 14)"}
+      ]
+    },
+    {
+      "codigo": "ADM_REPARACION_DIRECTA", "area": "ADMINISTRATIVO", "nombre": "Reparación directa", "clase": "contencioso",
+      "via": "Medio de control de reparación directa (CPACA, art. 140)", "competencia": "Juez o tribunal administrativo según la cuantía",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Víctima o perjudicado"}, {"rol": "demandado", "etiqueta": "Entidad pública"}],
+      "campos": [
+        {"clave": "fecha_hecho_danoso", "etiqueta": "Fecha del hecho dañoso", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Cuándo ocurrió el hecho o cuándo se conoció el daño?"},
+        {"clave": "falla_servicio", "etiqueta": "Falla o título de imputación", "tipo": "texto", "requerido": true,
+         "pregunta": "¿Qué hizo o dejó de hacer el Estado?"},
+        {"clave": "fecha_solicitud_conciliacion", "etiqueta": "Solicitud de conciliación prejudicial", "tipo": "fecha", "requerido": false,
+         "pregunta": "¿Cuándo se radicó la solicitud de conciliación ante la Procuraduría? (suspende la caducidad)"}
+      ],
+      "etapas": [{"clave": "conciliacion", "nombre": "Conciliación prejudicial", "documentos": []},
+                 {"clave": "preparacion", "nombre": "Demanda", "documentos": ["poder_especial"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["CPACA, art. 140", "CPACA, art. 164", "Ley 2220 de 2022"],
+      "plazos_sustantivos": [
+        {"desde_campo": "fecha_hecho_danoso", "cantidad": 2, "unidad": "anios",
+         "descripcion": "Caducidad del medio de control de reparación directa (sin descontar la suspensión por conciliación)",
+         "norma": "CPACA, art. 164, num. 2, lit. i"}
+      ]
+    },
+    {
+      "codigo": "ADM_NULIDAD_RESTABLECIMIENTO", "area": "ADMINISTRATIVO", "nombre": "Nulidad y restablecimiento del derecho",
+      "clase": "contencioso", "via": "Medio de control (CPACA, art. 138)", "competencia": "Juez o tribunal administrativo",
+      "perfil_calendario": "JUDICIAL_ORDINARIO", "modulo_calculo": "ninguno", "revisado_por_despacho": false,
+      "partes": [{"rol": "demandante", "etiqueta": "Afectado por el acto"}, {"rol": "demandado", "etiqueta": "Entidad que expidió el acto"}],
+      "campos": [
+        {"clave": "acto_demandado", "etiqueta": "Acto administrativo", "tipo": "texto", "requerido": true, "pregunta": "¿Qué acto se demanda (número y fecha)?"},
+        {"clave": "fecha_notificacion_acto", "etiqueta": "Notificación del acto", "tipo": "fecha", "requerido": true,
+         "pregunta": "¿Cuándo se notificó, comunicó o publicó el acto definitivo?"}
+      ],
+      "etapas": [{"clave": "conciliacion", "nombre": "Conciliación prejudicial", "documentos": []},
+                 {"clave": "preparacion", "nombre": "Demanda", "documentos": ["poder_especial"]},
+                 {"clave": "terminado", "nombre": "Terminado", "documentos": []}],
+      "normas_base": ["CPACA, art. 138", "CPACA, art. 164", "CPACA, art. 161"],
+      "plazos_sustantivos": [
+        {"desde_campo": "fecha_notificacion_acto", "cantidad": 4, "unidad": "meses",
+         "descripcion": "Caducidad (sin descontar la suspensión por conciliación)", "norma": "CPACA, art. 164, num. 2, lit. d"}
+      ]
+    }
+  ],
+  "terminos_por_actuacion": [
+    {"tipo": "INADMISION", "aplica_a": "demandante", "cantidad": 5, "unidad": "dias", "descripcion": "Subsanar la demanda", "norma": "CGP, art. 90"},
+    {"tipo": "MANDAMIENTO_PAGO", "aplica_a": "demandado", "cantidad": 5, "unidad": "dias", "descripcion": "Pagar la obligación", "norma": "CGP, art. 431"},
+    {"tipo": "MANDAMIENTO_PAGO", "aplica_a": "demandado", "cantidad": 10, "unidad": "dias", "descripcion": "Proponer excepciones de mérito", "norma": "CGP, art. 442"},
+    {"tipo": "ADMISION", "aplica_a": "demandado", "clase": "verbal", "cantidad": 20, "unidad": "dias", "descripcion": "Contestar la demanda", "norma": "CGP, art. 369"},
+    {"tipo": "ADMISION", "aplica_a": "demandado", "clase": "verbal_sumario", "cantidad": 10, "unidad": "dias", "descripcion": "Contestar la demanda", "norma": "CGP, art. 391"},
+    {"tipo": "ADMISION", "aplica_a": "demandado", "clase": "contencioso", "cantidad": 30, "unidad": "dias", "descripcion": "Traslado de la demanda", "norma": "CPACA, art. 172"},
+    {"tipo": "AUTO", "aplica_a": "ambos", "cantidad": 3, "unidad": "dias", "descripcion": "Recurso de reposición", "norma": "CGP, art. 318"},
+    {"tipo": "SENTENCIA", "aplica_a": "ambos", "clase_excluida": "constitucional", "cantidad": 3, "unidad": "dias", "descripcion": "Apelar la sentencia (dictada por escrito)", "norma": "CGP, art. 322"},
+    {"tipo": "SENTENCIA", "aplica_a": "ambos", "clase": "constitucional", "cantidad": 3, "unidad": "dias", "descripcion": "Impugnar el fallo de tutela", "norma": "Decreto 2591 de 1991, art. 31"},
+    {"tipo": "LIQUIDACION_CREDITO", "aplica_a": "ambos", "cantidad": 3, "unidad": "dias", "descripcion": "Objetar la liquidación del crédito", "norma": "CGP, art. 446"},
+    {"tipo": "TRASLADO", "aplica_a": "ambos", "cantidad": 3, "unidad": "dias", "descripcion": "Pronunciarse sobre el traslado (verifique el término exacto en el auto)", "norma": "CGP, art. 110"}
+  ]
+}

@@ -36,7 +36,7 @@ jobs:
         # publica wheel para Windows en esta version de Python (paso con lxml 6.2.1
         # en 3.14/3.15), pip usa la ultima version con wheel en vez de intentar
         # compilar desde el codigo fuente y fallar.
-        run: pip install --prefer-binary -r requirements.txt
+        run: pip install --prefer-binary -r requirements.txt -r requirements-gestor.txt
 
       - name: Correr ruff (lint)
         run: python -m ruff check .
