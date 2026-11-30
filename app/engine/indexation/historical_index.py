@@ -285,8 +285,8 @@ def get_ipc_interpolado_for_date(fecha: date) -> Decimal:
 # solo usa la razon final_index/initial_index, cualquier base consistente dentro
 # del rango cargado da exactamente el mismo resultado -- no hay nada que
 # cambiar ahi. Los valores mensuales reales anteriores a 2003 que el despacho
-# da por existentes en su fuente siguen sin estar disponibles para esta
-# rutina (no viven en docs/datos_publicos_fuente/ ni en ningun archivo
+# da por existentes en su fuente siguen sin estar disponibles en el
+# repositorio (no viven en docs/datos_publicos_fuente/ ni en ningun archivo
 # commiteado) -- bloqueo de infraestructura, documentado en Sprint 8 de
 # Pendientes.md, no una decision pendiente.
 #

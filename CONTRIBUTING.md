@@ -130,20 +130,15 @@ La CI (ruff + pytest con cobertura mínima de 90%) también debe estar en verde.
 
 ### Tablero Kanban
 
-El trabajo se organiza en el tablero [BASTIUM - Kanban](https://github.com/users/JoseMsD21/projects/1)
-(GitHub Projects). Columnas: Backlog → Listo → En progreso → En revisión → Hecho, más Bloqueado para lo que
-espera algo externo (normalmente el despacho).
+El trabajo se organiza en el tablero [BASTIUM - Kanban](https://github.com/users/JoseMsD21/projects/1) (público; los
+colaboradores tienen rol **Write** para mover tarjetas). **Estados, etiquetas, asignación, revisión y bloqueos están
+en [docs/FLUJO_DE_TRABAJO.md](docs/FLUJO_DE_TRABAJO.md)**: léelo antes de tomar tu primera tarea. Lo esencial:
 
-- **Una tarjeta = un issue = una rama = un PR.** En la descripción del PR escribe `Closes #N` con el número
-  del issue, para que la tarjeta se cierre sola al integrarse.
-- **Límites WIP:** Listo 5, En progreso 1–2 por persona, En revisión 3. Si "En revisión" está llena, revisa
-  un PR ajeno antes de empezar algo nuevo.
-- Mueve tu tarjeta a "En progreso" al crear la rama y a "En revisión" al abrir el PR.
-- Una tarjeta bloqueada dice qué espera y de quién; si es una pregunta al despacho, enlaza su sección en
-  `docs/Preguntas-Para-Abogado-Abiertas.md`.
-
-El tablero es **público**: cualquiera puede **verlo** sin pedir acceso. Los colaboradores del equipo tienen rol
-**Write** en el tablero para mover tarjetas (ver [Permisos](#permisos-y-reglas-de-main)).
+- **Una tarjeta = un issue = una rama = un PR**, con `Closes #N` en la descripción del PR.
+- Estados: Backlog → Listo (máx. 5) → En progreso → En revisión → Hecho, más Bloqueado. Son los mismos que usa
+  `docs/Pendientes.md` en el título de cada sprint, y los dos se mantienen sincronizados.
+- Para tomar una tarea: asígnatela y muévela a "En progreso" a la vez. Una tarea a la vez.
+- El PR lleva **notas de entrega** (qué cambió, por qué, qué documentar y cómo probarlo).
 
 ### Google Drive del equipo
 

@@ -3,8 +3,8 @@
 Backlog técnico completo de todo lo que queda fuera del MVP de captura manual (área Civil/Familia,
 cerrado el 2026-07-15). Cada sección de abajo es un **sprint autocontenido**: trae objetivo, dependencias,
 qué documentos y código consultar, qué reutilizar, qué construir y cuándo darlo por terminado. La idea es
-que una sesión nueva de Claude (sin memoria de esta conversación) pueda abrir este archivo, leer un solo
-sprint, y ponerse a trabajar sin tener que releer todo el proyecto desde cero.
+que cualquier persona del equipo pueda abrir este archivo, leer un solo sprint y ponerse a trabajar sin tener que
+releer todo el proyecto desde cero.
 
 **Cómo usar este archivo:** copia el nombre del sprint (ej. "Sprint 2 — Área Comercial") y pide "trabaja en
 el Sprint 2 de Pendientes.md". Cada sprint dice explícitamente qué leer antes de tocar código.
@@ -15,37 +15,22 @@ sacar el módulo correspondiente de la lista "🚧 en desarrollo"/"🚧 no todav
 igual que se documentó Civil/Familia. Estos dos documentos nunca deben quedar desactualizados respecto
 al código real.
 
-**Estados de sprint (actualizado 2026-08-19):** cada título de sprint —tanto en este índice como en su
-propio encabezado `## Sprint N`— termina con exactamente uno de estos 7 estados, para que sea inmediato
-saber qué hacer sin tener que leer el cuerpo completo. El estado va siempre pegado al título, nunca como
-marca aparte dentro del cuerpo del sprint:
+**Estados de sprint (actualizado 2026-11-29):** cada título de sprint —en este índice y en su propio encabezado
+`## Sprint N`— termina con exactamente uno de estos 6 estados, **los mismos nombres que las columnas del
+[tablero Kanban](https://github.com/users/JoseMsD21/projects/1)**. El estado del sprint y el de su tarjeta siempre
+coinciden; quien cambia uno cambia el otro en el mismo paso. Detalle completo del flujo (etiquetas, asignación,
+revisión, bloqueos) en [`FLUJO_DE_TRABAJO.md`](FLUJO_DE_TRABAJO.md).
 
-- ✅ **Completado** — implementado, probado, sin ningún bug de dominio confirmado y sin corregir.
-- ⚠️ **Parcial** — una parte del alcance se implementó y funciona; el resto se difirió a propósito a
-  otro sprint ya existente (el propio sprint dice a cuál).
-- 🔴 **Bug confirmado sin corregir** — el despacho o una auditoría de código confirmó que el
-  comportamiento actual es incorrecto, y ese comportamiento sigue en producción tal cual — máxima
-  prioridad.
-- 🔵 **Bloqueado — pendiente de confirmación/decisión** — no se puede avanzar (o no se puede cerrar del
-  todo) sin una respuesta del despacho (ver `Preguntas-Para-Abogado-Abiertas.md`) o sin una decisión
-  explícita del usuario.
-- 📋 **Pendiente** — backlog puro: nadie lo ha empezado todavía, y no depende de ninguna respuesta o
-  decisión externa para arrancar.
-- 🟡 **En proceso** — la rutina autónoma (ver
-  `docs/superpowers/specs/2026-08-19-rutina-autonoma-sprints-design.md`) lo empezó y no llegó a
-  cerrarlo en su ventana; tiene una rama propia ya abierta y debe retomarse ahí, nunca abandonarse por
-  empezar otro sprint nuevo.
-- 🟠 **Reabierto** — un 🔵 Bloqueado que el usuario o el despacho ya contestaron, o un ✅ Completado
-  donde apareció un bug/observación nueva después del cierre; entra a la cola de trabajo casi con la
-  misma prioridad que un sprint 🟡 En proceso, antes que el backlog 📋 nuevo.
+- 📥 **Backlog** — hay que hacerlo, pero todavía no es su turno.
+- 📋 **Listo** — priorizado y claro: se puede empezar ya.
+- 🟡 **En progreso** — alguien lo tomó y tiene rama abierta.
+- 🔍 **En revisión** — tiene PR abierto, esperando CI y revisión.
+- 🔵 **Bloqueado** — espera algo externo (respuesta del despacho, decisión del responsable o del equipo, un dato);
+  el propio sprint dice qué falta y de quién depende.
+- ✅ **Hecho** — integrado a `main`. Si una parte se dejó para después, el título dice en qué tarjeta sigue.
 
-**Prioridad de la cola para trabajo autónomo:** 🟡 En proceso → 🟠 Reabierto → 🔴 Bug confirmado sin
-corregir → 📋 Pendiente → ⚠️ Parcial (actualizado 2026-08-26). El estado 🔵 Bloqueado nunca se toma
-directamente. ⚠️ Parcial es el único estado condicional: solo se toma si la nota "Cierre parcial" del
-propio sprint describe una tarea de ingeniería concreta sin decisión pendiente (ej. conectar una función
-ya construida y probada al pipeline real), y su pregunta de seguimiento en
-`Preguntas-Para-Abogado-Abiertas.md` (si existe) ya tiene respuesta — si esa pregunta sigue sin contestar,
-es un bloqueo disfrazado de Parcial y se trata igual que 🔵 Bloqueado.
+Lo que antes eran estados aparte ahora son **etiquetas** de la tarjeta: `bug` (bug confirmado sin corregir),
+`reabierto` (algo cerrado que volvió a abrirse) y `cambia-cifras` (la tarea cambia resultados de liquidaciones).
 
 **Contexto ya construido (no repetir):**
 - `docs/superpowers/specs/2026-07-14-mvp-captura-liquidacion-civil-familia-design.md` — diseño del MVP.
@@ -201,138 +186,138 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 
 ## Índice de sprints
 
-- [Sprint 2 — Área Comercial ✅ Completado](#sprint-2--área-comercial--completado)
-- [Sprint 3 — Área Laboral ✅ Completado](#sprint-3--área-laboral--completado)
-- [Sprint 4 — Área Sancionatorio y Honorarios ✅ Completado](#sprint-4--área-sancionatorio-y-honorarios--completado)
-- [Sprint 5 — Carga de datos históricos (IPC, SMLMV, IBC, Tasa de Usura, UVT) ✅ Completado](#sprint-5--carga-de-datos-históricos-ipc-smlmv-ibc-tasa-de-usura-uvt--completado)
-- [Sprint 6 — Calendario de días hábiles judiciales y términos procesales ✅ Completado](#sprint-6--calendario-de-días-hábiles-judiciales-y-términos-procesales--completado)
-- [Sprint 7 — Motor de prescripción y caducidad ✅ Completado](#sprint-7--motor-de-prescripción-y-caducidad--completado)
-- [Sprint 8 — Conectar indexación IPC al área Civil/Familia ✅ Completado](#sprint-8--conectar-indexación-ipc-al-área-civilfamilia--completado) — límite de vacío absoluto y estimación futura implementados (respuesta del despacho 2026-08-22); pendiente de infraestructura la tabla real anterior a 2003
-- [Sprint 9 — Motor de auditoría / bitácora ✅ Completado](#sprint-9--motor-de-auditoría--bitácora--completado)
-- [Sprint 10 — Exportación de liquidación a PDF/Word ✅ Completado](#sprint-10--exportación-de-liquidación-a-pdfword--completado)
-- [Sprint 11 — Derecho Tributario (DIAN) ✅ Completado (11a)](#sprint-11--derecho-tributario-dian--completado-11a) — ver corrección del Sprint 15 (11b)
-- [Sprint 12 — TRM y obligaciones en moneda extranjera ✅ Completado](#sprint-12--trm-y-obligaciones-en-moneda-extranjera--completado)
-- [Sprint 13 — Arquitectura de motor de reglas versionado (EFDJ) ✅ Completado](#sprint-13--arquitectura-de-motor-de-reglas-versionado-efdj--completado)
-- [Sprint 14 — Tabla histórica de UVT (DIAN) ✅ Completado](#sprint-14--tabla-histórica-de-uvt-dian--completado)
-- [Sprint 15 — Tributario completo: sanciones, imputación y modelo de Obligación Tributaria (cierre del Sprint 11b) ✅ Completado](#sprint-15--tributario-completo-sanciones-imputación-y-modelo-de-obligación-tributaria-cierre-del-sprint-11b--completado)
-- [Sprint 16 — Seguridad social, incapacidades y suspensiones contractuales (Laboral) ✅ Completado](#sprint-16--seguridad-social-incapacidades-y-suspensiones-contractuales-laboral--completado)
-- [Sprint 17 — Módulo pensional (IBL, tasa de reemplazo, densidad de semanas) ✅ Completado](#sprint-17--módulo-pensional-ibl-tasa-de-reemplazo-densidad-de-semanas--completado)
-- [Sprint 18 — Costas judiciales con tabla real de rangos (Acuerdo PSAA16-10554) ✅ Completado](#sprint-18--costas-judiciales-con-tabla-real-de-rangos-acuerdo-psaa16-10554--completado) — el despacho confirmó el acuerdo y la ponderación inversa (respuesta 2026-08-22); discrepancia numérica de una tabla adicional queda como pregunta de seguimiento, sin bloquear el cierre
-- [Sprint 19 — Anatocismo comercial condicionado (Art. 886 C.Co.) ✅ Completado](#sprint-19--anatocismo-comercial-condicionado-art-886-cco--completado)
-- [Sprint 20 — Indexación sobre capital ya indexado (algoritmo "Suma Única") ✅ Completado](#sprint-20--indexación-sobre-capital-ya-indexado-algoritmo-suma-única--completado)
-- [Sprint 21 — Múltiples tasas de interés simultáneas por expediente ✅ Completado](#sprint-21--múltiples-tasas-de-interés-simultáneas-por-expediente--completado)
-- [Sprint 22 — Limpieza técnica acumulada ✅ Completado](#sprint-22--limpieza-técnica-acumulada--completado)
-- [Sprint 23 — Bugs críticos de integridad financiera y auditoría ✅ Completado](#sprint-23--bugs-críticos-de-integridad-financiera-y-auditoría--completado)
-- [Sprint 24 — Validación de datos: formularios de obligaciones y parámetros legales versionados ✅ Completado](#sprint-24--validación-de-datos-formularios-de-obligaciones-y-parámetros-legales-versionados--completado)
-- [Sprint 25 — Rendimiento del motor de tasas, índices e historial ✅ Completado](#sprint-25--rendimiento-del-motor-de-tasas-índices-e-historial--completado)
-- [Sprint 26 — Responsividad de la interfaz: liquidar/exportar sin congelar la UI ✅ Completado](#sprint-26--responsividad-de-la-interfaz-liquidarexportar-sin-congelar-la-ui--completado)
-- [Sprint 27 — Limpieza de dependencias no usadas y código muerto adicional ✅ Completado](#sprint-27--limpieza-de-dependencias-no-usadas-y-código-muerto-adicional--completado)
-- [Sprint 28 — CI/CD, versionado, housekeeping de repositorio e higiene de tests ✅ Completado](#sprint-28--cicd-versionado-housekeeping-de-repositorio-e-higiene-de-tests--completado)
-- [Sprint 29 — Corrección de documentación desactualizada, inconsistente y con enlaces rotos ✅ Completado](#sprint-29--corrección-de-documentación-desactualizada-inconsistente-y-con-enlaces-rotos--completado)
-- [Sprint 30 — Verificación de reglas de dominio con posible error de un día ✅ Completado](#sprint-30--verificación-de-reglas-de-dominio-con-posible-error-de-un-día--completado)
-- [Sprint 31 — Sistema de diseño visual: tema, color, tipografía e íconos en la GUI ✅ Completado](#sprint-31--sistema-de-diseño-visual-tema-color-tipografía-e-íconos-en-la-gui--completado)
-- [Sprint 32 — Navegación: barra mejorada, breadcrumb y atajos de teclado ✅ Completado](#sprint-32--navegación-barra-mejorada-breadcrumb-y-atajos-de-teclado--completado)
-- [Sprint 33 — Pantalla de inicio real: dashboard con resumen y alertas ✅ Completado](#sprint-33--pantalla-de-inicio-real-dashboard-con-resumen-y-alertas--completado)
-- [Sprint 34 — UX de formularios: agrupación, ayuda contextual y feedback en tiempo real ✅ Completado](#sprint-34--ux-de-formularios-agrupación-ayuda-contextual-y-feedback-en-tiempo-real--completado)
-- [Sprint 35 — Búsqueda, filtros y estados vacíos en listados ✅ Completado](#sprint-35--búsqueda-filtros-y-estados-vacíos-en-listados--completado)
-- [Sprint 36 — Feedback no bloqueante y jerarquía visual de botones ✅ Completado](#sprint-36--feedback-no-bloqueante-y-jerarquía-visual-de-botones--completado)
-- [Sprint 37 — Comportamiento de ventana y accesibilidad de teclado ✅ Completado](#sprint-37--comportamiento-de-ventana-y-accesibilidad-de-teclado--completado)
-- [Sprint 38 — Elegir licencia de código abierto y publicar `LICENSE` ✅ Completado](#sprint-38--elegir-licencia-de-código-abierto-y-publicar-license--completado)
-- [Sprint 39 — Bug de UI: etiquetas huérfanas en QFormLayout (Sancionatorio y Laboral) ✅ Completado](#sprint-39--bug-de-ui-etiquetas-huérfanas-en-qformlayout-sancionatorio-y-laboral--completado)
-- [Sprint 40 — El interés causado no aparece en la tabla del PDF (bug transversal a todas las áreas) ✅ Completado](#sprint-40--el-interés-causado-no-aparece-en-la-tabla-del-pdf-bug-transversal-a-todas-las-áreas--completado)
-- [Sprint 41 — Familia: obligaciones recurrentes con reajuste anual, concepto por mes y cuotas seleccionables para abono ✅ Completado](#sprint-41--familia-obligaciones-recurrentes-con-reajuste-anual-concepto-por-mes-y-cuotas-seleccionables-para-abono--completado)
-- [Sprint 42 — Conectar el motor de prescripción/caducidad al flujo real de liquidación ✅ Completado](#sprint-42--conectar-el-motor-de-prescripcióncaducidad-al-flujo-real-de-liquidación--completado)
-- [Sprint 43 — Indexación IPC como opción disponible en todas las áreas (hoy exclusiva de Civil/Familia) ✅ Completado](#sprint-43--indexación-ipc-como-opción-disponible-en-todas-las-áreas-hoy-exclusiva-de-civilfamilia--completado) — el despacho confirmó que el interés civil sobre capital indexado en Honorarios es válido (respuesta 2026-08-22)
-- [Sprint 44 — Laboral: salario mínimo automático, descuentos, edición de obligaciones/eventos y fecha de corte ✅ Completado](#sprint-44--laboral-salario-mínimo-automático-descuentos-edición-de-obligacioneseventos-y-fecha-de-corte--completado)
-- [Sprint 45 — Sancionatorio: transparencia de la unidad SMLMV/UVT y aclaración del caso de capital creciente ✅ Completado](#sprint-45--sancionatorio-transparencia-de-la-unidad-smlmvuvt-y-aclaración-del-caso-de-capital-creciente--completado)
-- [Sprint 46 — El saldo a favor de un sobrepago no aparece en el PDF/Word ni en la pantalla de resultado ✅ Completado](#sprint-46--el-saldo-a-favor-de-un-sobrepago-no-aparece-en-el-pdfword-ni-en-la-pantalla-de-resultado--completado)
-- [Sprint 47 — Recalcular liquidaciones históricas afectadas por las correcciones del Sprint 30 ✅ Completado](#sprint-47--recalcular-liquidaciones-históricas-afectadas-por-las-correcciones-del-sprint-30--completado)
-- [Sprint 48 — Limpiar la deuda de `ruff` preexistente y agregar el chequeo de lint al pipeline de CI ✅ Completado](#sprint-48--limpiar-la-deuda-de-ruff-preexistente-y-agregar-el-chequeo-de-lint-al-pipeline-de-ci--completado)
-- [Sprint 49 — Bug de UI: los botones "Volver"/"Inicio" reaparecen visibles tras el primer render de la ventana ✅ Completado](#sprint-49--bug-de-ui-los-botones-volverinicio-reaparecen-visibles-tras-el-primer-render-de-la-ventana--completado)
-- [Sprint 50 — Mejoras de personalización y presentación diferidas de los Sprints 31-33 (modo oscuro, sidebar, gráficas del dashboard) ✅ Completado](#sprint-50--mejoras-de-personalización-y-presentación-diferidas-de-los-sprints-31-33-modo-oscuro-sidebar-gráficas-del-dashboard--completado)
-- [Sprint 51 — Migración automática de esquema y datos al arrancar la app ✅ Completado](#sprint-51--migración-automática-de-esquema-y-datos-al-arrancar-la-app--completado)
-- [Sprint 52 — Bug de integridad: `aplicar_migraciones_pendientes` ignora `db_path` al sembrar `parametros_legales` ✅ Completado](#sprint-52--bug-de-integridad-aplicar_migraciones_pendientes-ignora-db_path-al-sembrar-parametros_legales--completado)
-- [Sprint 53 — Rendimiento: patrón N+1 de consultas en el Dashboard ✅ Completado](#sprint-53--rendimiento-patrón-n1-de-consultas-en-el-dashboard--completado)
-- [Sprint 54 — Corrección de documentación desactualizada tras los Sprints 41, 42, 50 y 51 ✅ Completado](#sprint-54--corrección-de-documentación-desactualizada-tras-los-sprints-41-42-50-y-51--completado)
-- [Sprint 55 — 3 bugs de UI en el Dashboard: gráfica con colores viejos, etiquetas apretadas y tabla editable ✅ Completado](#sprint-55--3-bugs-de-ui-en-el-dashboard-gráfica-con-colores-viejos-etiquetas-apretadas-y-tabla-editable--completado)
-- [Sprint 56 — Diálogos redimensionables/maximizables (los 7 QDialog del proyecto) ✅ Completado](#sprint-56--diálogos-redimensionablesmaximizables-los-7-qdialog-del-proyecto--completado)
-- [Sprint 57 — Parámetros: columnas Área y Unidad por fila ✅ Completado](#sprint-57--parámetros-columnas-área-y-unidad-por-fila--completado)
-- [Sprint 58 — Parámetros: presentación inteligente (vigencia, IPC crudo vs. calculado, historial) ✅ Completado](#sprint-58--parámetros-presentación-inteligente-vigencia-ipc-crudo-vs-calculado-historial--completado)
-- [Sprint 59 — Tooltips ⓘ de ayuda en los 4 formularios principales ✅ Completado](#sprint-59--tooltips--de-ayuda-en-los-4-formularios-principales--completado)
-- [Sprint 60 — Editar/eliminar Obligaciones y Abonos ✅ Completado](#sprint-60--editareliminar-obligaciones-y-abonos--completado)
-- [Sprint 61 — Conectar los parámetros de prescripción/caducidad sin wiring a pantallas reales ✅ Completado](#sprint-61--conectar-los-parámetros-de-prescripcióncaducidad-sin-wiring-a-pantallas-reales--completado)
-- [Sprint 62 — Corregir referencias rotas tras mover Pendientes/Preguntas-Para-Abogado/SECURITY/PDF a docs/ ✅ Completado](#sprint-62--corregir-referencias-rotas-tras-mover-pendientespreguntas-para-abogadosecuritypdf-a-docs--completado)
-- [Sprint 63 — Documentar en README/GUIA_USUARIO las funciones de los Sprints 52-60 ✅ Completado](#sprint-63--documentar-en-readmeguia_usuario-las-funciones-de-los-sprints-52-60--completado)
-- [Sprint 64 — Reorganizar los backups de bastium.db en una carpeta backups/ ✅ Completado](#sprint-64--reorganizar-los-backups-de-bastiumdb-en-una-carpeta-backups--completado)
-- [Sprint 65 — Lanzador de doble clic "Iniciar BASTIUM.bat" ✅ Completado](#sprint-65--lanzador-de-doble-clic-iniciar-bastiumbat--completado)
-- [Sprint 66 — Reorganizar "Parametros" en "Configuraciones" con submenú Parámetros/Apariencia ✅ Completado](#sprint-66--reorganizar-parametros-en-configuraciones-con-submenú-parámetrosapariencia--completado)
-- [Sprint 67 — Checkbox invisible en modo claro y oscuro (indicador de QCheckBox) ✅ Completado](#sprint-67--checkbox-invisible-en-modo-claro-y-oscuro-indicador-de-qcheckbox--completado)
-- [Sprint 68 — Parámetros: editar/eliminar de usuario, vigencia clara, unidad desplegable y tooltips homologados ✅ Completado](#sprint-68--parámetros-editareliminar-de-usuario-vigencia-clara-unidad-desplegable-y-tooltips-homologados--completado)
-- [Sprint 69 — Configuraciones: Restablecer datos de fábrica ✅ Completado](#sprint-69--configuraciones-restablecer-datos-de-fábrica--completado)
-- [Sprint 70 — Motor de vigencia de leyes por año (Ley 100/1993, Ley 797/2003, Ley 2381/2024 y transiciones CST/CPT) ⚠️ Parcial](#sprint-70--motor-de-vigencia-de-leyes-por-año-ley-1001993-ley-7972003-ley-23812024-y-transiciones-cstcpt--parcial) — 4 fórmulas de régimen pensional implementadas; router por fecha de causación pendiente de fechas exactas de vigencia (ver Sprint 91)
-- [Sprint 71 — Checkbox "aplica indexación IPC" invisible en Agregar Obligación (seguimiento Sprint 67) ✅ Completado](#sprint-71--checkbox-aplica-indexación-ipc-invisible-en-agregar-obligación-seguimiento-sprint-67--completado)
-- [Sprint 72 — Rediseño del formulario "Agregar Obligación": tamaño inicial y layout responsivo ✅ Completado](#sprint-72--rediseño-del-formulario-agregar-obligación-tamaño-inicial-y-layout-responsivo--completado)
-- [Sprint 73 — Obligaciones recurrentes con fechas personalizadas no mensuales (ej. gastos de vestuario) ✅ Completado](#sprint-73--obligaciones-recurrentes-con-fechas-personalizadas-no-mensuales-ej-gastos-de-vestuario--completado)
-- [Sprint 74 — Familia: intake inicial de edad, beneficiario y tipo de alimentos (árbol de decisión) ✅ Completado](#sprint-74--familia-intake-inicial-de-edad-beneficiario-y-tipo-de-alimentos-árbol-de-decisión--completado) — fecha de corte obligatoria para beneficiarios no determinables (respuesta del despacho 2026-08-22)
-- [Sprint 75 — Cuotas recurrentes en Civil/Familia y Comercial, con selección de pago por rango e imputación en cascada ✅ Completado](#sprint-75--cuotas-recurrentes-en-civilfamilia-y-comercial-con-selección-de-pago-por-rango-e-imputación-en-cascada--completado)
-- [Sprint 76 — Hallazgos de una prueba práctica en Civil/Familia (reporte, reajuste anual, tasa diaria) ✅ Completado](#sprint-76--hallazgos-de-una-prueba-práctica-en-civilfamilia-reporte-reajuste-anual-tasa-diaria--completado) — la respuesta del despacho (2026-08-22) exige rediseñar el motor central de tasas; bloqueo no previsto, ver correo enviado
-- [Sprint 77 — Persistir `LiquidationResult.alertas` en las exportaciones PDF/Word ✅ Completado](#sprint-77--persistir-liquidationresultalertas-en-las-exportaciones-pdfword--completado)
-- [Sprint 78 — Conteo inclusivo (`+1`) en `calcular_densidad_semanas` — confirmar con el despacho ✅ Completado](#sprint-78--conteo-inclusivo-1-en-calcular_densidad_semanas--confirmar-con-el-despacho--completado) — el despacho confirmó que sí aplica el "+1" (respuesta 2026-08-22)
-- [Sprint 79 — Confirmar si las costas procesales deben entrar en la base de interés de "Suma Única" ⚠️ Parcial](#sprint-79--confirmar-si-las-costas-procesales-deben-entrar-en-la-base-de-interés-de-suma-única--parcial) — el despacho contestó (2026-08-22) pero la implementación exige una decisión de prioridad de imputación no especificada; bloqueo no previsto, ver correo enviado
-- [Sprint 80 — Cargar la serie mensual real de IPC (2003-2026) y avanzar el desbloqueo del Sprint 8 ✅ Completado](#sprint-80--cargar-la-serie-mensual-real-de-ipc-2003-2026-y-avanzar-el-desbloqueo-del-sprint-8--completado)
-- [Sprint 81 — Extender la serie de IBC/Usura ("Consumo y Ordinario") hacia atrás hasta 1971 con la certificación real de la Superfinanciera ✅ Completado](#sprint-81--extender-la-serie-de-ibcusura-consumo-y-ordinario-hacia-atrás-hasta-1971-con-la-certificación-real-de-la-superfinanciera--completado)
-- [Sprint 82 — Cargar la serie histórica semanal de DTF (Banco de la República) como parámetro legal reutilizable 📋 Desbloqueado — prioridad baja](#sprint-82--cargar-la-serie-histórica-semanal-de-dtf-banco-de-la-república-como-parámetro-legal-reutilizable--desbloqueado--prioridad-baja) — fórmula de interés DTF implementada y probada, aislada; falta confirmar en qué área de BASTIUM vive
-- [Sprint 83 — Documentar y decidir la convención "tasa mensual con prorrateo de 30 días" que usan la mayoría de plantillas del despacho (i1, i2, i7, i9, i13) ✅ Completado (parte de implementación; decisión de comportamiento sigue condicionada a la respuesta del despacho)](#sprint-83--documentar-y-decidir-la-convención-tasa-mensual-con-prorrateo-de-30-días-que-usan-la-mayoría-de-plantillas-del-despacho-i1-i2-i7-i9-i13--completado-parte-de-implementación-decisión-de-comportamiento-sigue-condicionada-a-la-respuesta-del-despacho)
-- [Sprint 84 — Alinear el interés moratorio tributario (E.T. art. 635) con la convención literal de la DIAN (366 días, lineal) o confirmar que el cálculo actual es el correcto ✅ Completado](#sprint-84--alinear-el-interés-moratorio-tributario-et-art-635-con-la-convención-literal-de-la-dian-366-días-lineal-o-confirmar-que-el-cálculo-actual-es-el-correcto--completado) — división lineal implementada (respuesta del despacho 2026-08-22); imputación proporcional y tope suspensivo quedan pendientes
-- [Sprint 85 — Retroactivo y reliquidación pensional: mesada por mesada, incrementos e intereses de mora (Art. 141 Ley 100) ⚠️ Parcial — motor listo](#sprint-85--retroactivo-y-reliquidación-pensional-mesada-por-mesada-incrementos-e-intereses-de-mora-art-141-ley-100--parcial--motor-listo) — reclasificado 2026-08-25: no tenía código implementado pese a estar marcado Parcial
-- [Sprint 86 — Bono pensional Tipo A (modalidades 1 y 2) con intereses DTF pensional ⚠️ Parcial — motor listo](#sprint-86--bono-pensional-tipo-a-modalidades-1-y-2-con-intereses-dtf-pensional--parcial--motor-listo) — respuesta parcial del despacho (2026-08-22); falta la tabla actuarial completa, la serie DTF Pensional y resolver una ambigüedad que el propio despacho señaló en FAC3
-- [Sprint 87 — Cálculo actuarial de cotizaciones omisas, intereses de mora en cotizaciones y salario básico deflactado (Decreto 1225/2024) ⚠️ Parcial — motor listo](#sprint-87--cálculo-actuarial-de-cotizaciones-omisas-intereses-de-mora-en-cotizaciones-y-salario-básico-deflactado-decreto-12252024--parcial--motor-listo) — misma respuesta parcial del Sprint 86, mismos datos faltantes
-- [Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — pendiente de confirmación](#sprint-88--indemnización-sustitutiva-de-pensión--bloqueado--pendiente-de-confirmación)
-- [Sprint 89 — Monto mensual de pensión en Régimen de Ahorro Individual (RAIS) 📋 Desbloqueado — rediseño en 2 módulos](#sprint-89--monto-mensual-de-pensión-en-régimen-de-ahorro-individual-rais--desbloqueado--rediseño-en-2-módulos)
-- [Sprint 90 — IBL del régimen ISS anterior a la Ley 100: últimas 100 y 150 semanas ✅ Completado](#sprint-90--ibl-del-régimen-iss-anterior-a-la-ley-100-últimas-100-y-150-semanas--completado)
-- [Sprint 91 — Tasa de reemplazo: extender a pensión de invalidez (grados 1 y 2), régimen 1993-2003 y régimen de transición ⚠️ Parcial](#sprint-91--tasa-de-reemplazo-extender-a-pensión-de-invalidez-grados-1-y-2-régimen-1993-2003-y-régimen-de-transición--parcial) — invalidez grado 2 y régimen 1994-2003 implementados; grado 1 bloqueado por discrepancia de tope (60% vs. 75%)
-- [Sprint 92 — Laboral: indemnización por despido injustificado (Art. 64 CST) ✅ Completado](#sprint-92--laboral-indemnización-por-despido-injustificado-art-64-cst--completado)
-- [Sprint 93 — Laboral: salarios y prestaciones dejadas de percibir con reajuste anual (IPC o SMMLV) — reabre la exclusión del Sprint 75 ✅ Completado](#sprint-93--laboral-salarios-y-prestaciones-dejadas-de-percibir-con-reajuste-anual-ipc-o-smmlv--reabre-la-exclusión-del-sprint-75--completado)
-- [Sprint 94 — Laboral: contrato realidad (privado y sector público) ⚠️ Parcial — motor listo](#sprint-94--laboral-contrato-realidad-privado-y-sector-público--parcial--motor-listo)
-- [Sprint 95 — Laboral: horas extra diurnas/nocturnas y recargos dominicales/festivos ✅ Completado (falta 1 confirmación)](#sprint-95--laboral-horas-extra-diurnasnocturnas-y-recargos-dominicalesfestivos--completado-falta-1-confirmación)
-- [Sprint 96 — Laboral: liquidación de prestaciones para trabajo doméstico por días/jornada parcial ✅ Completado](#sprint-96--laboral-liquidación-de-prestaciones-para-trabajo-doméstico-por-díasjornada-parcial--completado)
-- [Sprint 97 — Nuevo dominio: Responsabilidad Civil Extracontractual / Indemnización de Perjuicios (decisión de alcance y arquitectura) 📋 Desbloqueado — arquitectura decidida](#sprint-97--nuevo-dominio-responsabilidad-civil-extracontractual--indemnización-de-perjuicios-decisión-de-alcance-y-arquitectura--desbloqueado--arquitectura-decidida)
+- [Sprint 2 — Área Comercial ✅ Hecho](#sprint-2--área-comercial--hecho)
+- [Sprint 3 — Área Laboral ✅ Hecho](#sprint-3--área-laboral--hecho)
+- [Sprint 4 — Área Sancionatorio y Honorarios ✅ Hecho](#sprint-4--área-sancionatorio-y-honorarios--hecho)
+- [Sprint 5 — Carga de datos históricos (IPC, SMLMV, IBC, Tasa de Usura, UVT) ✅ Hecho](#sprint-5--carga-de-datos-históricos-ipc-smlmv-ibc-tasa-de-usura-uvt--hecho)
+- [Sprint 6 — Calendario de días hábiles judiciales y términos procesales ✅ Hecho](#sprint-6--calendario-de-días-hábiles-judiciales-y-términos-procesales--hecho)
+- [Sprint 7 — Motor de prescripción y caducidad ✅ Hecho](#sprint-7--motor-de-prescripción-y-caducidad--hecho)
+- [Sprint 8 — Conectar indexación IPC al área Civil/Familia ✅ Hecho](#sprint-8--conectar-indexación-ipc-al-área-civilfamilia--hecho) — límite de vacío absoluto y estimación futura implementados (respuesta del despacho 2026-08-22); pendiente de infraestructura la tabla real anterior a 2003
+- [Sprint 9 — Motor de auditoría / bitácora ✅ Hecho](#sprint-9--motor-de-auditoría--bitácora--hecho)
+- [Sprint 10 — Exportación de liquidación a PDF/Word ✅ Hecho](#sprint-10--exportación-de-liquidación-a-pdfword--hecho)
+- [Sprint 11 — Derecho Tributario (DIAN) ✅ Hecho (11a)](#sprint-11--derecho-tributario-dian--hecho-11a) — ver corrección del Sprint 15 (11b)
+- [Sprint 12 — TRM y obligaciones en moneda extranjera ✅ Hecho](#sprint-12--trm-y-obligaciones-en-moneda-extranjera--hecho)
+- [Sprint 13 — Arquitectura de motor de reglas versionado (EFDJ) ✅ Hecho](#sprint-13--arquitectura-de-motor-de-reglas-versionado-efdj--hecho)
+- [Sprint 14 — Tabla histórica de UVT (DIAN) ✅ Hecho](#sprint-14--tabla-histórica-de-uvt-dian--hecho)
+- [Sprint 15 — Tributario completo: sanciones, imputación y modelo de Obligación Tributaria (cierre del Sprint 11b) ✅ Hecho](#sprint-15--tributario-completo-sanciones-imputación-y-modelo-de-obligación-tributaria-cierre-del-sprint-11b--hecho)
+- [Sprint 16 — Seguridad social, incapacidades y suspensiones contractuales (Laboral) ✅ Hecho](#sprint-16--seguridad-social-incapacidades-y-suspensiones-contractuales-laboral--hecho)
+- [Sprint 17 — Módulo pensional (IBL, tasa de reemplazo, densidad de semanas) ✅ Hecho](#sprint-17--módulo-pensional-ibl-tasa-de-reemplazo-densidad-de-semanas--hecho)
+- [Sprint 18 — Costas judiciales con tabla real de rangos (Acuerdo PSAA16-10554) ✅ Hecho](#sprint-18--costas-judiciales-con-tabla-real-de-rangos-acuerdo-psaa16-10554--hecho) — el despacho confirmó el acuerdo y la ponderación inversa (respuesta 2026-08-22); discrepancia numérica de una tabla adicional queda como pregunta de seguimiento, sin bloquear el cierre
+- [Sprint 19 — Anatocismo comercial condicionado (Art. 886 C.Co.) ✅ Hecho](#sprint-19--anatocismo-comercial-condicionado-art-886-cco--hecho)
+- [Sprint 20 — Indexación sobre capital ya indexado (algoritmo "Suma Única") ✅ Hecho](#sprint-20--indexación-sobre-capital-ya-indexado-algoritmo-suma-única--hecho)
+- [Sprint 21 — Múltiples tasas de interés simultáneas por expediente ✅ Hecho](#sprint-21--múltiples-tasas-de-interés-simultáneas-por-expediente--hecho)
+- [Sprint 22 — Limpieza técnica acumulada ✅ Hecho](#sprint-22--limpieza-técnica-acumulada--hecho)
+- [Sprint 23 — Bugs críticos de integridad financiera y auditoría ✅ Hecho](#sprint-23--bugs-críticos-de-integridad-financiera-y-auditoría--hecho)
+- [Sprint 24 — Validación de datos: formularios de obligaciones y parámetros legales versionados ✅ Hecho](#sprint-24--validación-de-datos-formularios-de-obligaciones-y-parámetros-legales-versionados--hecho)
+- [Sprint 25 — Rendimiento del motor de tasas, índices e historial ✅ Hecho](#sprint-25--rendimiento-del-motor-de-tasas-índices-e-historial--hecho)
+- [Sprint 26 — Responsividad de la interfaz: liquidar/exportar sin congelar la UI ✅ Hecho](#sprint-26--responsividad-de-la-interfaz-liquidarexportar-sin-congelar-la-ui--hecho)
+- [Sprint 27 — Limpieza de dependencias no usadas y código muerto adicional ✅ Hecho](#sprint-27--limpieza-de-dependencias-no-usadas-y-código-muerto-adicional--hecho)
+- [Sprint 28 — CI/CD, versionado, housekeeping de repositorio e higiene de tests ✅ Hecho](#sprint-28--cicd-versionado-housekeeping-de-repositorio-e-higiene-de-tests--hecho)
+- [Sprint 29 — Corrección de documentación desactualizada, inconsistente y con enlaces rotos ✅ Hecho](#sprint-29--corrección-de-documentación-desactualizada-inconsistente-y-con-enlaces-rotos--hecho)
+- [Sprint 30 — Verificación de reglas de dominio con posible error de un día ✅ Hecho](#sprint-30--verificación-de-reglas-de-dominio-con-posible-error-de-un-día--hecho)
+- [Sprint 31 — Sistema de diseño visual: tema, color, tipografía e íconos en la GUI ✅ Hecho](#sprint-31--sistema-de-diseño-visual-tema-color-tipografía-e-íconos-en-la-gui--hecho)
+- [Sprint 32 — Navegación: barra mejorada, breadcrumb y atajos de teclado ✅ Hecho](#sprint-32--navegación-barra-mejorada-breadcrumb-y-atajos-de-teclado--hecho)
+- [Sprint 33 — Pantalla de inicio real: dashboard con resumen y alertas ✅ Hecho](#sprint-33--pantalla-de-inicio-real-dashboard-con-resumen-y-alertas--hecho)
+- [Sprint 34 — UX de formularios: agrupación, ayuda contextual y feedback en tiempo real ✅ Hecho](#sprint-34--ux-de-formularios-agrupación-ayuda-contextual-y-feedback-en-tiempo-real--hecho)
+- [Sprint 35 — Búsqueda, filtros y estados vacíos en listados ✅ Hecho](#sprint-35--búsqueda-filtros-y-estados-vacíos-en-listados--hecho)
+- [Sprint 36 — Feedback no bloqueante y jerarquía visual de botones ✅ Hecho](#sprint-36--feedback-no-bloqueante-y-jerarquía-visual-de-botones--hecho)
+- [Sprint 37 — Comportamiento de ventana y accesibilidad de teclado ✅ Hecho](#sprint-37--comportamiento-de-ventana-y-accesibilidad-de-teclado--hecho)
+- [Sprint 38 — Elegir licencia de código abierto y publicar `LICENSE` ✅ Hecho](#sprint-38--elegir-licencia-de-código-abierto-y-publicar-license--hecho)
+- [Sprint 39 — Bug de UI: etiquetas huérfanas en QFormLayout (Sancionatorio y Laboral) ✅ Hecho](#sprint-39--bug-de-ui-etiquetas-huérfanas-en-qformlayout-sancionatorio-y-laboral--hecho)
+- [Sprint 40 — El interés causado no aparece en la tabla del PDF (bug transversal a todas las áreas) ✅ Hecho](#sprint-40--el-interés-causado-no-aparece-en-la-tabla-del-pdf-bug-transversal-a-todas-las-áreas--hecho)
+- [Sprint 41 — Familia: obligaciones recurrentes con reajuste anual, concepto por mes y cuotas seleccionables para abono ✅ Hecho](#sprint-41--familia-obligaciones-recurrentes-con-reajuste-anual-concepto-por-mes-y-cuotas-seleccionables-para-abono--hecho)
+- [Sprint 42 — Conectar el motor de prescripción/caducidad al flujo real de liquidación ✅ Hecho](#sprint-42--conectar-el-motor-de-prescripcióncaducidad-al-flujo-real-de-liquidación--hecho)
+- [Sprint 43 — Indexación IPC como opción disponible en todas las áreas (hoy exclusiva de Civil/Familia) ✅ Hecho](#sprint-43--indexación-ipc-como-opción-disponible-en-todas-las-áreas-hoy-exclusiva-de-civilfamilia--hecho) — el despacho confirmó que el interés civil sobre capital indexado en Honorarios es válido (respuesta 2026-08-22)
+- [Sprint 44 — Laboral: salario mínimo automático, descuentos, edición de obligaciones/eventos y fecha de corte ✅ Hecho](#sprint-44--laboral-salario-mínimo-automático-descuentos-edición-de-obligacioneseventos-y-fecha-de-corte--hecho)
+- [Sprint 45 — Sancionatorio: transparencia de la unidad SMLMV/UVT y aclaración del caso de capital creciente ✅ Hecho](#sprint-45--sancionatorio-transparencia-de-la-unidad-smlmvuvt-y-aclaración-del-caso-de-capital-creciente--hecho)
+- [Sprint 46 — El saldo a favor de un sobrepago no aparece en el PDF/Word ni en la pantalla de resultado ✅ Hecho](#sprint-46--el-saldo-a-favor-de-un-sobrepago-no-aparece-en-el-pdfword-ni-en-la-pantalla-de-resultado--hecho)
+- [Sprint 47 — Recalcular liquidaciones históricas afectadas por las correcciones del Sprint 30 ✅ Hecho](#sprint-47--recalcular-liquidaciones-históricas-afectadas-por-las-correcciones-del-sprint-30--hecho)
+- [Sprint 48 — Limpiar la deuda de `ruff` preexistente y agregar el chequeo de lint al pipeline de CI ✅ Hecho](#sprint-48--limpiar-la-deuda-de-ruff-preexistente-y-agregar-el-chequeo-de-lint-al-pipeline-de-ci--hecho)
+- [Sprint 49 — Bug de UI: los botones "Volver"/"Inicio" reaparecen visibles tras el primer render de la ventana ✅ Hecho](#sprint-49--bug-de-ui-los-botones-volverinicio-reaparecen-visibles-tras-el-primer-render-de-la-ventana--hecho)
+- [Sprint 50 — Mejoras de personalización y presentación diferidas de los Sprints 31-33 (modo oscuro, sidebar, gráficas del dashboard) ✅ Hecho](#sprint-50--mejoras-de-personalización-y-presentación-diferidas-de-los-sprints-31-33-modo-oscuro-sidebar-gráficas-del-dashboard--hecho)
+- [Sprint 51 — Migración automática de esquema y datos al arrancar la app ✅ Hecho](#sprint-51--migración-automática-de-esquema-y-datos-al-arrancar-la-app--hecho)
+- [Sprint 52 — Bug de integridad: `aplicar_migraciones_pendientes` ignora `db_path` al sembrar `parametros_legales` ✅ Hecho](#sprint-52--bug-de-integridad-aplicar_migraciones_pendientes-ignora-db_path-al-sembrar-parametros_legales--hecho)
+- [Sprint 53 — Rendimiento: patrón N+1 de consultas en el Dashboard ✅ Hecho](#sprint-53--rendimiento-patrón-n1-de-consultas-en-el-dashboard--hecho)
+- [Sprint 54 — Corrección de documentación desactualizada tras los Sprints 41, 42, 50 y 51 ✅ Hecho](#sprint-54--corrección-de-documentación-desactualizada-tras-los-sprints-41-42-50-y-51--hecho)
+- [Sprint 55 — 3 bugs de UI en el Dashboard: gráfica con colores viejos, etiquetas apretadas y tabla editable ✅ Hecho](#sprint-55--3-bugs-de-ui-en-el-dashboard-gráfica-con-colores-viejos-etiquetas-apretadas-y-tabla-editable--hecho)
+- [Sprint 56 — Diálogos redimensionables/maximizables (los 7 QDialog del proyecto) ✅ Hecho](#sprint-56--diálogos-redimensionablesmaximizables-los-7-qdialog-del-proyecto--hecho)
+- [Sprint 57 — Parámetros: columnas Área y Unidad por fila ✅ Hecho](#sprint-57--parámetros-columnas-área-y-unidad-por-fila--hecho)
+- [Sprint 58 — Parámetros: presentación inteligente (vigencia, IPC crudo vs. calculado, historial) ✅ Hecho](#sprint-58--parámetros-presentación-inteligente-vigencia-ipc-crudo-vs-calculado-historial--hecho)
+- [Sprint 59 — Tooltips ⓘ de ayuda en los 4 formularios principales ✅ Hecho](#sprint-59--tooltips--de-ayuda-en-los-4-formularios-principales--hecho)
+- [Sprint 60 — Editar/eliminar Obligaciones y Abonos ✅ Hecho](#sprint-60--editareliminar-obligaciones-y-abonos--hecho)
+- [Sprint 61 — Conectar los parámetros de prescripción/caducidad sin wiring a pantallas reales ✅ Hecho](#sprint-61--conectar-los-parámetros-de-prescripcióncaducidad-sin-wiring-a-pantallas-reales--hecho)
+- [Sprint 62 — Corregir referencias rotas tras mover Pendientes/Preguntas-Para-Abogado/SECURITY/PDF a docs/ ✅ Hecho](#sprint-62--corregir-referencias-rotas-tras-mover-pendientespreguntas-para-abogadosecuritypdf-a-docs--hecho)
+- [Sprint 63 — Documentar en README/GUIA_USUARIO las funciones de los Sprints 52-60 ✅ Hecho](#sprint-63--documentar-en-readmeguia_usuario-las-funciones-de-los-sprints-52-60--hecho)
+- [Sprint 64 — Reorganizar los backups de bastium.db en una carpeta backups/ ✅ Hecho](#sprint-64--reorganizar-los-backups-de-bastiumdb-en-una-carpeta-backups--hecho)
+- [Sprint 65 — Lanzador de doble clic "Iniciar BASTIUM.bat" ✅ Hecho](#sprint-65--lanzador-de-doble-clic-iniciar-bastiumbat--hecho)
+- [Sprint 66 — Reorganizar "Parametros" en "Configuraciones" con submenú Parámetros/Apariencia ✅ Hecho](#sprint-66--reorganizar-parametros-en-configuraciones-con-submenú-parámetrosapariencia--hecho)
+- [Sprint 67 — Checkbox invisible en modo claro y oscuro (indicador de QCheckBox) ✅ Hecho](#sprint-67--checkbox-invisible-en-modo-claro-y-oscuro-indicador-de-qcheckbox--hecho)
+- [Sprint 68 — Parámetros: editar/eliminar de usuario, vigencia clara, unidad desplegable y tooltips homologados ✅ Hecho](#sprint-68--parámetros-editareliminar-de-usuario-vigencia-clara-unidad-desplegable-y-tooltips-homologados--hecho)
+- [Sprint 69 — Configuraciones: Restablecer datos de fábrica ✅ Hecho](#sprint-69--configuraciones-restablecer-datos-de-fábrica--hecho)
+- [Sprint 70 — Motor de vigencia de leyes por año (Ley 100/1993, Ley 797/2003, Ley 2381/2024 y transiciones CST/CPT) ✅ Hecho (lo que falta sigue en #13)](#sprint-70--motor-de-vigencia-de-leyes-por-año-ley-1001993-ley-7972003-ley-23812024-y-transiciones-cstcpt--hecho-lo-que-falta-sigue-en-13) — 4 fórmulas de régimen pensional implementadas; router por fecha de causación pendiente de fechas exactas de vigencia (ver Sprint 91)
+- [Sprint 71 — Checkbox "aplica indexación IPC" invisible en Agregar Obligación (seguimiento Sprint 67) ✅ Hecho](#sprint-71--checkbox-aplica-indexación-ipc-invisible-en-agregar-obligación-seguimiento-sprint-67--hecho)
+- [Sprint 72 — Rediseño del formulario "Agregar Obligación": tamaño inicial y layout responsivo ✅ Hecho](#sprint-72--rediseño-del-formulario-agregar-obligación-tamaño-inicial-y-layout-responsivo--hecho)
+- [Sprint 73 — Obligaciones recurrentes con fechas personalizadas no mensuales (ej. gastos de vestuario) ✅ Hecho](#sprint-73--obligaciones-recurrentes-con-fechas-personalizadas-no-mensuales-ej-gastos-de-vestuario--hecho)
+- [Sprint 74 — Familia: intake inicial de edad, beneficiario y tipo de alimentos (árbol de decisión) ✅ Hecho](#sprint-74--familia-intake-inicial-de-edad-beneficiario-y-tipo-de-alimentos-árbol-de-decisión--hecho) — fecha de corte obligatoria para beneficiarios no determinables (respuesta del despacho 2026-08-22)
+- [Sprint 75 — Cuotas recurrentes en Civil/Familia y Comercial, con selección de pago por rango e imputación en cascada ✅ Hecho](#sprint-75--cuotas-recurrentes-en-civilfamilia-y-comercial-con-selección-de-pago-por-rango-e-imputación-en-cascada--hecho)
+- [Sprint 76 — Hallazgos de una prueba práctica en Civil/Familia (reporte, reajuste anual, tasa diaria) ✅ Hecho](#sprint-76--hallazgos-de-una-prueba-práctica-en-civilfamilia-reporte-reajuste-anual-tasa-diaria--hecho) — la respuesta del despacho (2026-08-22) exige rediseñar el motor central de tasas; bloqueo no previsto, ver correo enviado
+- [Sprint 77 — Persistir `LiquidationResult.alertas` en las exportaciones PDF/Word ✅ Hecho](#sprint-77--persistir-liquidationresultalertas-en-las-exportaciones-pdfword--hecho)
+- [Sprint 78 — Conteo inclusivo (`+1`) en `calcular_densidad_semanas` — confirmar con el despacho ✅ Hecho](#sprint-78--conteo-inclusivo-1-en-calcular_densidad_semanas--confirmar-con-el-despacho--hecho) — el despacho confirmó que sí aplica el "+1" (respuesta 2026-08-22)
+- [Sprint 79 — Confirmar si las costas procesales deben entrar en la base de interés de "Suma Única" ✅ Hecho (lo que falta sigue en #15)](#sprint-79--confirmar-si-las-costas-procesales-deben-entrar-en-la-base-de-interés-de-suma-única--hecho-lo-que-falta-sigue-en-15) — el despacho contestó (2026-08-22) pero la implementación exige una decisión de prioridad de imputación no especificada; bloqueo no previsto, ver correo enviado
+- [Sprint 80 — Cargar la serie mensual real de IPC (2003-2026) y avanzar el desbloqueo del Sprint 8 ✅ Hecho](#sprint-80--cargar-la-serie-mensual-real-de-ipc-2003-2026-y-avanzar-el-desbloqueo-del-sprint-8--hecho)
+- [Sprint 81 — Extender la serie de IBC/Usura ("Consumo y Ordinario") hacia atrás hasta 1971 con la certificación real de la Superfinanciera ✅ Hecho](#sprint-81--extender-la-serie-de-ibcusura-consumo-y-ordinario-hacia-atrás-hasta-1971-con-la-certificación-real-de-la-superfinanciera--hecho)
+- [Sprint 82 — Cargar la serie histórica semanal de DTF (Banco de la República) como parámetro legal reutilizable 📥 Backlog](#sprint-82--cargar-la-serie-histórica-semanal-de-dtf-banco-de-la-república-como-parámetro-legal-reutilizable--backlog) — fórmula de interés DTF implementada y probada, aislada; falta confirmar en qué área de BASTIUM vive
+- [Sprint 83 — Documentar y decidir la convención "tasa mensual con prorrateo de 30 días" que usan la mayoría de plantillas del despacho (i1, i2, i7, i9, i13) ✅ Hecho (parte de implementación; decisión de comportamiento sigue condicionada a la respuesta del despacho)](#sprint-83--documentar-y-decidir-la-convención-tasa-mensual-con-prorrateo-de-30-días-que-usan-la-mayoría-de-plantillas-del-despacho-i1-i2-i7-i9-i13--hecho-parte-de-implementación-decisión-de-comportamiento-sigue-condicionada-a-la-respuesta-del-despacho)
+- [Sprint 84 — Alinear el interés moratorio tributario (E.T. art. 635) con la convención literal de la DIAN (366 días, lineal) o confirmar que el cálculo actual es el correcto ✅ Hecho](#sprint-84--alinear-el-interés-moratorio-tributario-et-art-635-con-la-convención-literal-de-la-dian-366-días-lineal-o-confirmar-que-el-cálculo-actual-es-el-correcto--hecho) — división lineal implementada (respuesta del despacho 2026-08-22); imputación proporcional y tope suspensivo quedan pendientes
+- [Sprint 85 — Retroactivo y reliquidación pensional: mesada por mesada, incrementos e intereses de mora (Art. 141 Ley 100) ✅ Hecho (lo que falta sigue en #19)](#sprint-85--retroactivo-y-reliquidación-pensional-mesada-por-mesada-incrementos-e-intereses-de-mora-art-141-ley-100--hecho-lo-que-falta-sigue-en-19) — reclasificado 2026-08-25: no tenía código implementado pese a estar marcado Parcial
+- [Sprint 86 — Bono pensional Tipo A (modalidades 1 y 2) con intereses DTF pensional ✅ Hecho (lo que falta sigue en #20)](#sprint-86--bono-pensional-tipo-a-modalidades-1-y-2-con-intereses-dtf-pensional--hecho-lo-que-falta-sigue-en-20) — respuesta parcial del despacho (2026-08-22); falta la tabla actuarial completa, la serie DTF Pensional y resolver una ambigüedad que el propio despacho señaló en FAC3
+- [Sprint 87 — Cálculo actuarial de cotizaciones omisas, intereses de mora en cotizaciones y salario básico deflactado (Decreto 1225/2024) ✅ Hecho (lo que falta sigue en #21)](#sprint-87--cálculo-actuarial-de-cotizaciones-omisas-intereses-de-mora-en-cotizaciones-y-salario-básico-deflactado-decreto-12252024--hecho-lo-que-falta-sigue-en-21) — misma respuesta parcial del Sprint 86, mismos datos faltantes
+- [Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — decisión del despacho](#sprint-88--indemnización-sustitutiva-de-pensión--bloqueado--decisión-del-despacho)
+- [Sprint 89 — Monto mensual de pensión en Régimen de Ahorro Individual (RAIS) 📥 Backlog](#sprint-89--monto-mensual-de-pensión-en-régimen-de-ahorro-individual-rais--backlog)
+- [Sprint 90 — IBL del régimen ISS anterior a la Ley 100: últimas 100 y 150 semanas ✅ Hecho](#sprint-90--ibl-del-régimen-iss-anterior-a-la-ley-100-últimas-100-y-150-semanas--hecho)
+- [Sprint 91 — Tasa de reemplazo: extender a pensión de invalidez (grados 1 y 2), régimen 1993-2003 y régimen de transición ✅ Hecho (lo que falta sigue en #24)](#sprint-91--tasa-de-reemplazo-extender-a-pensión-de-invalidez-grados-1-y-2-régimen-1993-2003-y-régimen-de-transición--hecho-lo-que-falta-sigue-en-24) — invalidez grado 2 y régimen 1994-2003 implementados; grado 1 bloqueado por discrepancia de tope (60% vs. 75%)
+- [Sprint 92 — Laboral: indemnización por despido injustificado (Art. 64 CST) ✅ Hecho](#sprint-92--laboral-indemnización-por-despido-injustificado-art-64-cst--hecho)
+- [Sprint 93 — Laboral: salarios y prestaciones dejadas de percibir con reajuste anual (IPC o SMMLV) — reabre la exclusión del Sprint 75 ✅ Hecho](#sprint-93--laboral-salarios-y-prestaciones-dejadas-de-percibir-con-reajuste-anual-ipc-o-smmlv--reabre-la-exclusión-del-sprint-75--hecho)
+- [Sprint 94 — Laboral: contrato realidad (privado y sector público) ✅ Hecho (lo que falta sigue en #25)](#sprint-94--laboral-contrato-realidad-privado-y-sector-público--hecho-lo-que-falta-sigue-en-25)
+- [Sprint 95 — Laboral: horas extra diurnas/nocturnas y recargos dominicales/festivos ✅ Hecho (falta 1 confirmación)](#sprint-95--laboral-horas-extra-diurnasnocturnas-y-recargos-dominicalesfestivos--hecho-falta-1-confirmación)
+- [Sprint 96 — Laboral: liquidación de prestaciones para trabajo doméstico por días/jornada parcial ✅ Hecho](#sprint-96--laboral-liquidación-de-prestaciones-para-trabajo-doméstico-por-díasjornada-parcial--hecho)
+- [Sprint 97 — Nuevo dominio: Responsabilidad Civil Extracontractual / Indemnización de Perjuicios (decisión de alcance y arquitectura) 📥 Backlog](#sprint-97--nuevo-dominio-responsabilidad-civil-extracontractual--indemnización-de-perjuicios-decisión-de-alcance-y-arquitectura--backlog)
 - [Sprint 98 — Motor actuarial de lucro cesante (fórmula Baremo judicial + tablas de mortalidad Resolución 1555/2010) 🔵 Bloqueado — faltan datos](#sprint-98--motor-actuarial-de-lucro-cesante-fórmula-baremo-judicial--tablas-de-mortalidad-resolución-15552010--bloqueado--faltan-datos)
-- [Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 🔵 Bloqueado — pendiente de confirmación](#sprint-99--daño-emergente-consolidado-ledger-mensual-de-gastos-indexados-por-concepto--bloqueado--pendiente-de-confirmación)
-- [Sprint 100 — Beneficio dejado de percibir como fruto civil ✅ Completado](#sprint-100--beneficio-dejado-de-percibir-como-fruto-civil--completado)
-- [Sprint 101 — Desindexación / deflactación de cantidad única (IPC inverso) ✅ Completado (calculadora aislada; caso de uso real e integración condicionados a confirmación del despacho)](#sprint-101--desindexación--deflactación-de-cantidad-única-ipc-inverso--completado-calculadora-aislada-caso-de-uso-real-e-integración-condicionados-a-confirmación-del-despacho)
-- [Sprint 102 — Verificación: indexación de cantidad única con abonos secuenciales (Suma Única + abonos) ✅ Completado (bug de dominio confirmado, corrección diferida al Sprint 104)](#sprint-102--verificación-indexación-de-cantidad-única-con-abonos-secuenciales-suma-única--abonos--completado-bug-de-dominio-confirmado-corrección-diferida-al-sprint-104)
-- [Sprint 103 — Bug de test: `test_pago_por_rango_dialog_con_remanente_no_confirma_ni_crea_abonos` cuelga la suite indefinidamente ✅ Completado](#sprint-103--bug-de-test-test_pago_por_rango_dialog_con_remanente_no_confirma_ni_crea_abonos-cuelga-la-suite-indefinidamente--completado)
-- [Sprint 104 — Bug de dominio: Suma Única + abonos no reindexa progresivamente (no reproduce el patrón X9) ✅ Completado](#sprint-104--bug-de-dominio-suma-única--abonos-no-reindexa-progresivamente-no-reproduce-el-patrón-x9--completado)
-- [Sprint 105 — Intake de caso: Área del derecho → Tipo de proceso → Subtipo, con checklist de obligaciones predefinidas ✅ Completado (sin checklist)](#sprint-105--intake-de-caso-área-del-derecho--tipo-de-proceso--subtipo-con-checklist-de-obligaciones-predefinidas--completado-sin-checklist)
-- [Sprint 106 — Formato de fecha único día/mes/año y año del acta/título capturado una sola vez por caso ✅ Completado](#sprint-106--formato-de-fecha-único-díamesaño-y-año-del-actatítulo-capturado-una-sola-vez-por-caso--completado)
-- [Sprint 107 — Mover la decisión de indexación IPC / interés sobre capital indexado a después de proyectar la liquidación ✅ Completado](#sprint-107--mover-la-decisión-de-indexación-ipc--interés-sobre-capital-indexado-a-después-de-proyectar-la-liquidación--completado)
-- [Sprint 108 — Bug confirmado: bordes de tabla en borgoña (deben ser negro) y fila TOTALES en negro (debe ser borgoña) en PDF/Word ✅ Completado](#sprint-108--bug-confirmado-bordes-de-tabla-en-borgoña-deben-ser-negro-y-fila-totales-en-negro-debe-ser-borgoña-en-pdfword--completado)
-- [Sprint 109 — Especificación de color para gráficas de línea/curva con degradado borgoña (estándar a futuro) ✅ Completado](#sprint-109--especificación-de-color-para-gráficas-de-líneacurva-con-degradado-borgoña-estándar-a-futuro--completado)
-- [Sprint 110 — Bug confirmado: el motor de tasas IBC/Usura no extrapola más allá de 2026-07-31 (crash en Laboral y Tributario) ✅ Completado](#sprint-110--bug-confirmado-el-motor-de-tasas-ibcusura-no-extrapola-más-allá-de-2026-07-31-crash-en-laboral-y-tributario--completado)
-- [Sprint 111 — Validación de datos: regresiones del Sprint 24 en formularios nuevos (Tributario, contrato a término fijo, descuentos laborales) ✅ Completado](#sprint-111--validación-de-datos-regresiones-del-sprint-24-en-formularios-nuevos-tributario-contrato-a-término-fijo-descuentos-laborales--completado)
-- [Sprint 112 — Concurrencia y rendimiento: operaciones nuevas sin threading, N+1 reintroducido y migraciones sin recalcular índices ✅ Completado](#sprint-112--concurrencia-y-rendimiento-operaciones-nuevas-sin-threading-n1-reintroducido-y-migraciones-sin-recalcular-índices--completado)
-- [Sprint 113 — Seguridad, versionado y housekeeping organizacional (auditoría 2026-08-25) ✅ Completado](#sprint-113--seguridad-versionado-y-housekeeping-organizacional-auditoría-2026-08-25--completado)
-- [Sprint 114 — Mantenibilidad: duplicación de fixtures de test, `LaboralStrategy` monolítico y boilerplate de diálogos sin base común ✅ Completado](#sprint-114--mantenibilidad-duplicación-de-fixtures-de-test-laboralstrategy-monolítico-y-boilerplate-de-diálogos-sin-base-común--completado)
-- [Sprint 115 — Documentación desactualizada tras los Sprints 76-109 (specs, matriz de riesgos, CHANGELOG y enlaces rotos) ✅ Completado](#sprint-115--documentación-desactualizada-tras-los-sprints-76-109-specs-matriz-de-riesgos-changelog-y-enlaces-rotos--completado)
-- [Sprint 116 — Bug de test: `test_ventana_restaura_tamano_guardado_entre_sesiones` rompe CI en main desde hace un mes ✅ Completado](#sprint-116--bug-de-test-test_ventana_restaura_tamano_guardado_entre_sesiones-rompe-ci-en-main-desde-hace-un-mes--completado)
-- [Sprint 117 — Bug: `Iniciar BASTIUM.bat` no instalaba dependencias y la migración del Sprint 96 nunca se ejecutaba al arrancar ✅ Completado](#sprint-117--bug-iniciar-bastiumbat-no-instalaba-dependencias-y-la-migración-del-sprint-96-nunca-se-ejecutaba-al-arrancar--completado)
-- [Sprint 118 — Integración selectiva del paquete "BASTIUM VERSION NOVIEMBRE": mejoras sin cambio de resultados, el resto a preguntas ⚠️ Parcial](#sprint-118--integración-selectiva-del-paquete-bastium-version-noviembre-mejoras-sin-cambio-de-resultados-el-resto-a-preguntas--parcial)
-- [Sprint 119 — Respuestas del despacho del 16/11/2026: triaje, 6 implementaciones y repreguntas ⚠️ Parcial](#sprint-119--respuestas-del-despacho-del-16112026-triaje-6-implementaciones-y-repreguntas--parcial)
-- [Sprint 120 — Segunda y tercera tanda de implementaciones con agentes (respuestas del 16/11/2026) ⚠️ Parcial](#sprint-120--segunda-y-tercera-tanda-de-implementaciones-con-agentes-respuestas-del-16112026--parcial)
-- [Sprint 121 — Cuarta tanda: horas extra y fruto civil en la UI, Suma Única con abonos tramo a tramo ✅ Completado](#sprint-121--cuarta-tanda-horas-extra-y-fruto-civil-en-la-ui-suma-única-con-abonos-tramo-a-tramo--completado)
-- [Sprint 122 — Identidad visual oficial, guía de estilo y material del equipo ✅ Completado](#sprint-122--identidad-visual-oficial-guía-de-estilo-y-material-del-equipo--completado)
-- [Sprint 123 — Integración por fases del parche de plataforma (API forense y gestor de casos) 🔴 Bloqueado](#sprint-123--integración-por-fases-del-parche-de-plataforma-api-forense-y-gestor-de-casos--bloqueado)
-- [Sprint 125 — Pantalla de Inicio: gráfica por área legible y tablas compactas ✅ Completado](#sprint-125--pantalla-de-inicio-gráfica-por-área-legible-y-tablas-compactas--completado)
-- [Sprint 127 — Cifras alineadas a la derecha y área legible en las tablas ✅ Completado](#sprint-127--cifras-alineadas-a-la-derecha-y-área-legible-en-las-tablas--completado)
-- [Sprint 128 — Mascota en los estados vacíos ✅ Completado](#sprint-128--mascota-en-los-estados-vacíos--completado)
-- [Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Completado](#sprint-129--separador-de-miles-en-pantalla-con-el-mismo-formato-del-pdf--completado)
-- [Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Completado](#sprint-130--fase-1-del-parche-de-plataforma-motor-sin-base-de-datos--completado)
-- [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Planificado](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--planificado)
+- [Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 🔵 Bloqueado — decisión del despacho](#sprint-99--daño-emergente-consolidado-ledger-mensual-de-gastos-indexados-por-concepto--bloqueado--decisión-del-despacho)
+- [Sprint 100 — Beneficio dejado de percibir como fruto civil ✅ Hecho](#sprint-100--beneficio-dejado-de-percibir-como-fruto-civil--hecho)
+- [Sprint 101 — Desindexación / deflactación de cantidad única (IPC inverso) ✅ Hecho (calculadora aislada; caso de uso real e integración condicionados a confirmación del despacho)](#sprint-101--desindexación--deflactación-de-cantidad-única-ipc-inverso--hecho-calculadora-aislada-caso-de-uso-real-e-integración-condicionados-a-confirmación-del-despacho)
+- [Sprint 102 — Verificación: indexación de cantidad única con abonos secuenciales (Suma Única + abonos) ✅ Hecho (bug de dominio confirmado, corrección diferida al Sprint 104)](#sprint-102--verificación-indexación-de-cantidad-única-con-abonos-secuenciales-suma-única--abonos--hecho-bug-de-dominio-confirmado-corrección-diferida-al-sprint-104)
+- [Sprint 103 — Bug de test: `test_pago_por_rango_dialog_con_remanente_no_confirma_ni_crea_abonos` cuelga la suite indefinidamente ✅ Hecho](#sprint-103--bug-de-test-test_pago_por_rango_dialog_con_remanente_no_confirma_ni_crea_abonos-cuelga-la-suite-indefinidamente--hecho)
+- [Sprint 104 — Bug de dominio: Suma Única + abonos no reindexa progresivamente (no reproduce el patrón X9) ✅ Hecho](#sprint-104--bug-de-dominio-suma-única--abonos-no-reindexa-progresivamente-no-reproduce-el-patrón-x9--hecho)
+- [Sprint 105 — Intake de caso: Área del derecho → Tipo de proceso → Subtipo, con checklist de obligaciones predefinidas ✅ Hecho (sin checklist)](#sprint-105--intake-de-caso-área-del-derecho--tipo-de-proceso--subtipo-con-checklist-de-obligaciones-predefinidas--hecho-sin-checklist)
+- [Sprint 106 — Formato de fecha único día/mes/año y año del acta/título capturado una sola vez por caso ✅ Hecho](#sprint-106--formato-de-fecha-único-díamesaño-y-año-del-actatítulo-capturado-una-sola-vez-por-caso--hecho)
+- [Sprint 107 — Mover la decisión de indexación IPC / interés sobre capital indexado a después de proyectar la liquidación ✅ Hecho](#sprint-107--mover-la-decisión-de-indexación-ipc--interés-sobre-capital-indexado-a-después-de-proyectar-la-liquidación--hecho)
+- [Sprint 108 — Bug confirmado: bordes de tabla en borgoña (deben ser negro) y fila TOTALES en negro (debe ser borgoña) en PDF/Word ✅ Hecho](#sprint-108--bug-confirmado-bordes-de-tabla-en-borgoña-deben-ser-negro-y-fila-totales-en-negro-debe-ser-borgoña-en-pdfword--hecho)
+- [Sprint 109 — Especificación de color para gráficas de línea/curva con degradado borgoña (estándar a futuro) ✅ Hecho](#sprint-109--especificación-de-color-para-gráficas-de-líneacurva-con-degradado-borgoña-estándar-a-futuro--hecho)
+- [Sprint 110 — Bug confirmado: el motor de tasas IBC/Usura no extrapola más allá de 2026-07-31 (crash en Laboral y Tributario) ✅ Hecho](#sprint-110--bug-confirmado-el-motor-de-tasas-ibcusura-no-extrapola-más-allá-de-2026-07-31-crash-en-laboral-y-tributario--hecho)
+- [Sprint 111 — Validación de datos: regresiones del Sprint 24 en formularios nuevos (Tributario, contrato a término fijo, descuentos laborales) ✅ Hecho](#sprint-111--validación-de-datos-regresiones-del-sprint-24-en-formularios-nuevos-tributario-contrato-a-término-fijo-descuentos-laborales--hecho)
+- [Sprint 112 — Concurrencia y rendimiento: operaciones nuevas sin threading, N+1 reintroducido y migraciones sin recalcular índices ✅ Hecho](#sprint-112--concurrencia-y-rendimiento-operaciones-nuevas-sin-threading-n1-reintroducido-y-migraciones-sin-recalcular-índices--hecho)
+- [Sprint 113 — Seguridad, versionado y housekeeping organizacional (auditoría 2026-08-25) ✅ Hecho](#sprint-113--seguridad-versionado-y-housekeeping-organizacional-auditoría-2026-08-25--hecho)
+- [Sprint 114 — Mantenibilidad: duplicación de fixtures de test, `LaboralStrategy` monolítico y boilerplate de diálogos sin base común ✅ Hecho](#sprint-114--mantenibilidad-duplicación-de-fixtures-de-test-laboralstrategy-monolítico-y-boilerplate-de-diálogos-sin-base-común--hecho)
+- [Sprint 115 — Documentación desactualizada tras los Sprints 76-109 (specs, matriz de riesgos, CHANGELOG y enlaces rotos) ✅ Hecho](#sprint-115--documentación-desactualizada-tras-los-sprints-76-109-specs-matriz-de-riesgos-changelog-y-enlaces-rotos--hecho)
+- [Sprint 116 — Bug de test: `test_ventana_restaura_tamano_guardado_entre_sesiones` rompe CI en main desde hace un mes ✅ Hecho](#sprint-116--bug-de-test-test_ventana_restaura_tamano_guardado_entre_sesiones-rompe-ci-en-main-desde-hace-un-mes--hecho)
+- [Sprint 117 — Bug: `Iniciar BASTIUM.bat` no instalaba dependencias y la migración del Sprint 96 nunca se ejecutaba al arrancar ✅ Hecho](#sprint-117--bug-iniciar-bastiumbat-no-instalaba-dependencias-y-la-migración-del-sprint-96-nunca-se-ejecutaba-al-arrancar--hecho)
+- [Sprint 118 — Integración selectiva del paquete "BASTIUM VERSION NOVIEMBRE": mejoras sin cambio de resultados, el resto a preguntas ✅ Hecho (lo que falta sigue en #8, #9, #11 y #12)](#sprint-118--integración-selectiva-del-paquete-bastium-version-noviembre-mejoras-sin-cambio-de-resultados-el-resto-a-preguntas--hecho-lo-que-falta-sigue-en-8-9-11-y-12)
+- [Sprint 119 — Respuestas del despacho del 16/11/2026: triaje, 6 implementaciones y repreguntas ✅ Hecho (lo que falta sigue en #80 y #86)](#sprint-119--respuestas-del-despacho-del-16112026-triaje-6-implementaciones-y-repreguntas--hecho-lo-que-falta-sigue-en-80-y-86)
+- [Sprint 120 — Segunda y tercera tanda de implementaciones con agentes (respuestas del 16/11/2026) ✅ Hecho (lo que falta sigue en #81, #82, #83 y #84)](#sprint-120--segunda-y-tercera-tanda-de-implementaciones-con-agentes-respuestas-del-16112026--hecho-lo-que-falta-sigue-en-81-82-83-y-84)
+- [Sprint 121 — Cuarta tanda: horas extra y fruto civil en la UI, Suma Única con abonos tramo a tramo ✅ Hecho](#sprint-121--cuarta-tanda-horas-extra-y-fruto-civil-en-la-ui-suma-única-con-abonos-tramo-a-tramo--hecho)
+- [Sprint 122 — Identidad visual oficial, guía de estilo y material del equipo ✅ Hecho](#sprint-122--identidad-visual-oficial-guía-de-estilo-y-material-del-equipo--hecho)
+- [Sprint 123 — Integración por fases del parche de plataforma (API forense y gestor de casos) 📥 Backlog](#sprint-123--integración-por-fases-del-parche-de-plataforma-api-forense-y-gestor-de-casos--backlog)
+- [Sprint 125 — Pantalla de Inicio: gráfica por área legible y tablas compactas ✅ Hecho](#sprint-125--pantalla-de-inicio-gráfica-por-área-legible-y-tablas-compactas--hecho)
+- [Sprint 127 — Cifras alineadas a la derecha y área legible en las tablas ✅ Hecho](#sprint-127--cifras-alineadas-a-la-derecha-y-área-legible-en-las-tablas--hecho)
+- [Sprint 128 — Mascota en los estados vacíos ✅ Hecho](#sprint-128--mascota-en-los-estados-vacíos--hecho)
+- [Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Hecho](#sprint-129--separador-de-miles-en-pantalla-con-el-mismo-formato-del-pdf--hecho)
+- [Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Hecho](#sprint-130--fase-1-del-parche-de-plataforma-motor-sin-base-de-datos--hecho)
+- [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Listo](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--listo)
 
 ---
 
-## Sprint 2 — Área Comercial ✅ Completado
+## Sprint 2 — Área Comercial ✅ Hecho
 
 **Prioridad sugerida:** Alta (ya tiene entrada en el registry, es el área con más demanda real).
 **Depende de:** Nada estrictamente. Idealmente correr después del Sprint 5 (datos históricos) para tener
@@ -425,7 +410,7 @@ con tasas distintas — la tasa se busca por fecha calendario, no por obligació
 
 ---
 
-## Sprint 3 — Área Laboral ✅ Completado
+## Sprint 3 — Área Laboral ✅ Hecho
 
 **Prioridad sugerida:** Alta.
 **Depende de:** Nada estrictamente. Se beneficia del Sprint 5 (SMLMV histórico) para liquidaciones de años
@@ -509,7 +494,7 @@ en el Sprint 30. No queda ningún pendiente de este sprint sin sprint propio ya 
 
 ---
 
-## Sprint 4 — Área Sancionatorio y Honorarios ✅ Completado
+## Sprint 4 — Área Sancionatorio y Honorarios ✅ Hecho
 
 **Prioridad sugerida:** Media.
 **Depende de:** Nada estrictamente; se beneficia del Sprint 5 (UVT/SMLMV históricos) pero puede arrancar
@@ -595,7 +580,7 @@ sanción de usura del Sprint 2 donde el despacho prohibió expresamente bloquear
 
 ---
 
-## Sprint 5 — Carga de datos históricos (IPC, SMLMV, IBC, Tasa de Usura, UVT) ✅ Completado
+## Sprint 5 — Carga de datos históricos (IPC, SMLMV, IBC, Tasa de Usura, UVT) ✅ Hecho
 
 **Prioridad sugerida:** Alta — es la dependencia común de los Sprints 2, 3, 4 y 8 para liquidaciones
 históricamente exactas (aunque ninguno de ellos está estrictamente bloqueado por este, todos mejoran
@@ -678,7 +663,7 @@ contra 3 fuentes independientes) — no queda ningún pendiente de este sprint s
 
 ---
 
-## Sprint 6 — Calendario de días hábiles judiciales y términos procesales ✅ Completado
+## Sprint 6 — Calendario de días hábiles judiciales y términos procesales ✅ Hecho
 
 **Prioridad sugerida:** Media — es dependencia del Sprint 7 (prescripción/caducidad).
 
@@ -767,7 +752,7 @@ de lo que Sprint 6 pedía, pero relevantes para quien tome el Sprint 7):
 
 ---
 
-## Sprint 7 — Motor de prescripción y caducidad ✅ Completado
+## Sprint 7 — Motor de prescripción y caducidad ✅ Hecho
 
 **Prioridad sugerida:** Media.
 **Depende de:** Sprint 6 (calendario de días hábiles) para cómputo preciso de plazos.
@@ -859,7 +844,7 @@ o caducadas sin advertirlo ni excluirlas. Ese gap de integración (no de cálcul
 
 ---
 
-## Sprint 8 — Conectar indexación IPC al área Civil/Familia ✅ Completado
+## Sprint 8 — Conectar indexación IPC al área Civil/Familia ✅ Hecho
 
 **Prioridad sugerida:** Media.
 **Depende de:** Sprint 5 (sin datos históricos de IPC, no hay forma de resolver `IPC_inicial`/`IPC_final`
@@ -981,7 +966,7 @@ que pidió el despacho en su respuesta anterior; y (b) no cubre fechas anteriore
 el plan de implementación completo, y la pregunta nueva "Sprint 80" en `Preguntas-Para-Abogado-Abiertas.md`
 para esos dos detalles.
 
-**Cierre (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, "Sprint 8 (seguimiento 2)")
+**Cierre (2026-08-23):** el despacho respondió (22/08/2026, "Sprint 8 (seguimiento 2)")
 con las fórmulas exactas de "Límite de Vacío Absoluto" y "Estimación Futura" — ver
 `docs/Preguntas-Para-Abogado-Respondidas.md`, Sprint 8. Ambas ya implementadas y probadas en
 `app/engine/indexation/historical_index.py`: `get_ipc_interpolado_for_date` retorna `1.000000` para fechas
@@ -999,12 +984,12 @@ nube) en verde. `docs/specifications/03_motor_indexacion.md`, `README.md` y `doc
 actualizados (esta última corrigiendo además una descripción de la sección 7.7 que seguía documentando el
 comportamiento anual previo al Sprint 80). **Sigue sin resolver, documentado como bloqueo de
 infraestructura, no de decisión:** los valores mensuales reales anteriores a 2003 (base Dic-2008=100) que
-el despacho da por existentes en su fuente no están disponibles para esta rutina en ningún archivo
+el despacho da por existentes en su fuente no están disponibles para esta sesión de trabajo en ningún archivo
 commiteado — ver la pregunta de seguimiento 3 en `docs/Preguntas-Para-Abogado-Abiertas.md`.
 
 ---
 
-## Sprint 9 — Motor de auditoría / bitácora ✅ Completado
+## Sprint 9 — Motor de auditoría / bitácora ✅ Hecho
 
 **Prioridad sugerida:** Baja (solo relevante si el producto pasa a multi-usuario; para uso individual de
 un solo abogado, el valor es menor).
@@ -1065,7 +1050,7 @@ hacer doble clic (ver
 
 ---
 
-## Sprint 10 — Exportación de liquidación a PDF/Word ✅ Completado
+## Sprint 10 — Exportación de liquidación a PDF/Word ✅ Hecho
 
 **Prioridad sugerida:** Media (valor visible para el usuario final, útil para presentar en juzgado).
 
@@ -1128,7 +1113,7 @@ existieran y funcionaran ya.
 
 ---
 
-## Sprint 11 — Derecho Tributario (DIAN) ✅ Completado (11a)
+## Sprint 11 — Derecho Tributario (DIAN) ✅ Hecho (11a)
 
 **Prioridad sugerida:** Baja / exploratoria — es un dominio jurídico completamente nuevo para BASTIUM
 (hoy 0% implementado, ni un archivo), no una extensión de algo existente. Antes de planificarlo en detalle
@@ -1180,7 +1165,7 @@ la respuesta del despacho está documentada ahí, no aquí.
 
 ---
 
-## Sprint 12 — TRM y obligaciones en moneda extranjera ✅ Completado
+## Sprint 12 — TRM y obligaciones en moneda extranjera ✅ Hecho
 
 **Prioridad sugerida:** Baja.
 **Depende de:** Nada.
@@ -1272,7 +1257,7 @@ no romper ninguna obligación Comercial existente en la suite de pruebas.
 
 ---
 
-## Sprint 13 — Arquitectura de motor de reglas versionado (EFDJ) ✅ Completado
+## Sprint 13 — Arquitectura de motor de reglas versionado (EFDJ) ✅ Hecho
 
 **Prioridad sugerida:** Decisión arquitectónica, no un sprint de features — leer la nota antes de
 planificar nada.
@@ -1378,7 +1363,7 @@ Suite completa en verde (1162 passed).
 
 ---
 
-## Sprint 14 — Tabla histórica de UVT (DIAN) ✅ Completado
+## Sprint 14 — Tabla histórica de UVT (DIAN) ✅ Hecho
 
 **Prioridad sugerida:** Alta — es el desbloqueador común de dos piezas ya pendientes: la conversión
 SMLMV→UVT del Sprint 4 (hoy lanza `UVTNoDisponibleError` para hechos posteriores a 2020-01-01) y el
@@ -1471,7 +1456,7 @@ cualquier fecha posterior a 2020 como antes.
 
 ---
 
-## Sprint 15 — Tributario completo: sanciones, imputación y modelo de Obligación Tributaria (cierre del Sprint 11b) ✅ Completado
+## Sprint 15 — Tributario completo: sanciones, imputación y modelo de Obligación Tributaria (cierre del Sprint 11b) ✅ Hecho
 
 **Prioridad sugerida:** Media — es la continuación directa y ya presupuestada del Sprint 11 (11a se
 completó el 2026-07-20; esta es la segunda mitad, aplazada a propósito para trabajarla con calma en su
@@ -1630,7 +1615,7 @@ demás áreas desde el Sprint 21. `README.md`/`docs/GUIA_USUARIO.md` actualizado
 
 ---
 
-## Sprint 16 — Seguridad social, incapacidades y suspensiones contractuales (Laboral) ✅ Completado
+## Sprint 16 — Seguridad social, incapacidades y suspensiones contractuales (Laboral) ✅ Hecho
 
 **Prioridad sugerida:** Media — el Sprint 3 (Laboral) dejó esto fuera a propósito, pendiente de decisión
 de alcance con el usuario.
@@ -1740,7 +1725,7 @@ estaba por debajo del tope). Suite completa en verde (648 passed, 1 skipped).
 
 ---
 
-## Sprint 17 — Módulo pensional (IBL, tasa de reemplazo, densidad de semanas) ✅ Completado
+## Sprint 17 — Módulo pensional (IBL, tasa de reemplazo, densidad de semanas) ✅ Hecho
 
 **Prioridad sugerida:** Baja — el propio Sprint 3 lo señaló como "un dominio aparte", y el PDF lo trata
 como un régimen de liquidación mucho más largo (vida laboral completa) que el resto de obligaciones
@@ -1832,7 +1817,7 @@ Suite completa en verde (653 passed, 1 skipped).
 
 ---
 
-## Sprint 18 — Costas judiciales con tabla real de rangos (Acuerdo PSAA16-10554) ✅ Completado
+## Sprint 18 — Costas judiciales con tabla real de rangos (Acuerdo PSAA16-10554) ✅ Hecho
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque I (agencias en derecho).
 
@@ -1979,7 +1964,7 @@ limitación conocida. No se agregó campo de captura en el formulario de UI (alc
 mismo criterio que `costas_tipo_proceso`/`costas_instancia` en su momento). Suite completa en verde (1162
 tras el merge final del lote).
 
-**Cierre definitivo (2026-08-23, rutina autónoma):** el despacho respondió la pregunta de seguimiento 2
+**Cierre definitivo (2026-08-23):** el despacho respondió la pregunta de seguimiento 2
 (22/08/2026, ver `Preguntas-Para-Abogado-Respondidas.md`, Sprint 18): confirmó que el **Acuerdo
 PSAA16-10554** es el que rige (coincide exactamente con lo ya implementado y verificado contra
 ramajudicial.gov.co — sin cambios de código) y confirmó la "ponderación inversa" tal cual ya la implementa
@@ -1993,7 +1978,7 @@ actualización solo resuelve la pregunta pendiente que mantenía el sprint reabi
 
 ---
 
-## Sprint 19 — Anatocismo comercial condicionado (Art. 886 C.Co.) ✅ Completado
+## Sprint 19 — Anatocismo comercial condicionado (Art. 886 C.Co.) ✅ Hecho
 
 **Prioridad sugerida:** Media — pendiente explícito documentado desde el cierre del Sprint 2, con el
 motor matemático (`CompoundInterest`) ya implementado y huérfano desde antes del MVP.
@@ -2067,7 +2052,7 @@ saldos por obligación) — heredado de la arquitectura ya existente, no introdu
 
 ---
 
-## Sprint 20 — Indexación sobre capital ya indexado (algoritmo "Suma Única") ✅ Completado
+## Sprint 20 — Indexación sobre capital ya indexado (algoritmo "Suma Única") ✅ Hecho
 
 **Prioridad sugerida:** Baja/exploratoria — es un cambio de fondo en el motor core que afecta las 5 áreas
 operables hoy; el Sprint 8 documentó esta limitación deliberadamente sin corregirla porque el impacto es
@@ -2162,7 +2147,7 @@ interés" se eliminó junto con el test que lo cubría.
 
 ---
 
-## Sprint 21 — Múltiples tasas de interés simultáneas por expediente ✅ Completado
+## Sprint 21 — Múltiples tasas de interés simultáneas por expediente ✅ Hecho
 
 **Prioridad sugerida:** Media — limitación conocida desde el Sprint 2, documentada como pendiente en el
 backlog técnico desde entonces.
@@ -2242,7 +2227,7 @@ Sprint 22, como ya anticipaba la nota de coordinación en ese sprint.
 
 ---
 
-## Sprint 22 — Limpieza técnica acumulada ✅ Completado
+## Sprint 22 — Limpieza técnica acumulada ✅ Hecho
 
 **Prioridad sugerida:** Baja — deuda técnica de calidad de código, no funcionalidad faltante del PDF de
 requisitos; conviene agruparla en un solo sprint de "housekeeping" antes de que crezca más con cada área
@@ -2321,7 +2306,7 @@ Suite completa verde tras cada paso (657 passed, 1 skipped, sin cambios de resul
 
 ---
 
-## Sprint 23 — Bugs críticos de integridad financiera y auditoría ✅ Completado
+## Sprint 23 — Bugs críticos de integridad financiera y auditoría ✅ Hecho
 
 **Prioridad sugerida:** Alta — son bugs reales de ejecución encontrados en auditoría de código
 (2026-07-21), no gaps de alcance; afectan la exactitud de liquidaciones en áreas ya operables y la
@@ -2394,7 +2379,7 @@ campo `saldo_a_favor` como algo ya existente.
 
 ---
 
-## Sprint 24 — Validación de datos: formularios de obligaciones y parámetros legales versionados ✅ Completado
+## Sprint 24 — Validación de datos: formularios de obligaciones y parámetros legales versionados ✅ Hecho
 
 **Prioridad sugerida:** Alta — hoy es posible guardar datos absurdos (tasas negativas, fechas invertidas,
 tramos de parámetros solapados) sin ningún aviso, y el error solo aparece más tarde como un resultado de
@@ -2461,7 +2446,7 @@ cierre, ver `CHANGELOG.md`). No se tocó código para cerrar este sprint, solo s
 
 ---
 
-## Sprint 25 — Rendimiento del motor de tasas, índices e historial ✅ Completado
+## Sprint 25 — Rendimiento del motor de tasas, índices e historial ✅ Hecho
 
 **Prioridad sugerida:** Media — no degrada hoy con el volumen actual de un solo abogado, pero son mejoras
 baratas que evitan degradación futura conforme crezcan expedientes y años de historial.
@@ -2533,7 +2518,7 @@ baratas que evitan degradación futura conforme crezcan expedientes y años de h
 
 ---
 
-## Sprint 26 — Responsividad de la interfaz: liquidar/exportar sin congelar la UI ✅ Completado
+## Sprint 26 — Responsividad de la interfaz: liquidar/exportar sin congelar la UI ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — impacto directo de UX en operaciones que ya son lentas por diseño
 (loops día a día en el motor).
@@ -2593,7 +2578,7 @@ realmente se cuelga (mismo riesgo que ya existía con la UI congelada, no es una
 
 ---
 
-## Sprint 27 — Limpieza de dependencias no usadas y código muerto adicional ✅ Completado
+## Sprint 27 — Limpieza de dependencias no usadas y código muerto adicional ✅ Hecho
 
 **Prioridad sugerida:** Baja — housekeeping, no afecta comportamiento, pero reduce superficie de
 mantenimiento y tamaño de instalación. Complementa al Sprint 22 con hallazgos nuevos de la auditoría
@@ -2702,7 +2687,7 @@ llega a conectarse alguna vez a texto libre real.
 
 ---
 
-## Sprint 28 — CI/CD, versionado, housekeeping de repositorio e higiene de tests ✅ Completado
+## Sprint 28 — CI/CD, versionado, housekeeping de repositorio e higiene de tests ✅ Hecho
 
 **Prioridad sugerida:** Media-alta para CI (protege contra regresiones subidas sin querer); baja para el
 resto (housekeeping).
@@ -2833,7 +2818,7 @@ no se agregó como paso de CI porque haría fallar la primera corrida sin culpa 
 
 ---
 
-## Sprint 29 — Corrección de documentación desactualizada, inconsistente y con enlaces rotos ✅ Completado
+## Sprint 29 — Corrección de documentación desactualizada, inconsistente y con enlaces rotos ✅ Hecho
 
 **Prioridad sugerida:** Alta para las rutas rotas y la numeración duplicada de la guía (afectan
 directamente al usuario final); media para el resto.
@@ -2919,7 +2904,7 @@ agregados en GUIA_USUARIO.md secciones 7.1 (interés civil), 7.7 (indexación IP
 
 ---
 
-## Sprint 30 — Verificación de reglas de dominio con posible error de un día ✅ Completado
+## Sprint 30 — Verificación de reglas de dominio con posible error de un día ✅ Hecho
 
 **Prioridad sugerida:** ~~Media~~ **Alta (actualizado 2026-08-01)** — la confirmación jurídica que este
 sprint pedía como bloqueante ya llegó (ver bloque de abajo); pasa de "pendiente de confirmar" a "bug
@@ -3010,7 +2995,7 @@ riesgo documentado arriba, interactúa con el Sprint 9 de auditoría). Suite com
 
 ---
 
-## Sprint 31 — Sistema de diseño visual: tema, color, tipografía e íconos en la GUI ✅ Completado
+## Sprint 31 — Sistema de diseño visual: tema, color, tipografía e íconos en la GUI ✅ Hecho
 
 **Prioridad sugerida:** Alta — es la base de la que dependen casi todos los demás sprints de UX (32-37);
 sin un sistema de estilos centralizado, cada pantalla seguiría viéndose distinta.
@@ -3098,7 +3083,7 @@ ejecutados después en dos streams paralelos. Suite completa en verde tras el me
 
 ---
 
-## Sprint 32 — Navegación: barra mejorada, breadcrumb y atajos de teclado ✅ Completado
+## Sprint 32 — Navegación: barra mejorada, breadcrumb y atajos de teclado ✅ Hecho
 
 **Prioridad sugerida:** Alta — la navegación es el primer punto de contacto con la app y hoy es mínima.
 
@@ -3157,7 +3142,7 @@ los mismos archivos; se combinaron sin pérdida de ninguno de los dos lados. Sui
 
 ---
 
-## Sprint 33 — Pantalla de inicio real: dashboard con resumen y alertas ✅ Completado
+## Sprint 33 — Pantalla de inicio real: dashboard con resumen y alertas ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — hoy `app/views/dashboard.py` está vacío (0 bytes) y no se usa; la app
 abre directo a un listado plano de expedientes sin ningún resumen ni contexto.
@@ -3231,7 +3216,7 @@ existen en `parametros_legales` pero ningún botón los dispara.
 
 ---
 
-## Sprint 34 — UX de formularios: agrupación, ayuda contextual y feedback en tiempo real ✅ Completado
+## Sprint 34 — UX de formularios: agrupación, ayuda contextual y feedback en tiempo real ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — los formularios (`ObligacionFormDialog`, `ExpedienteFormDialog`) son
 donde el abogado pasa más tiempo y hoy son una lista plana de campos sin jerarquía visual.
@@ -3288,7 +3273,7 @@ final a `main`.
 
 ---
 
-## Sprint 35 — Búsqueda, filtros y estados vacíos en listados ✅ Completado
+## Sprint 35 — Búsqueda, filtros y estados vacíos en listados ✅ Hecho
 
 **Prioridad sugerida:** Media.
 
@@ -3336,7 +3321,7 @@ Implementado junto con el Sprint 34 en un mismo stream secuencial (35 antes de 3
 
 ---
 
-## Sprint 36 — Feedback no bloqueante y jerarquía visual de botones ✅ Completado
+## Sprint 36 — Feedback no bloqueante y jerarquía visual de botones ✅ Hecho
 
 **Prioridad sugerida:** Media.
 
@@ -3384,7 +3369,7 @@ Sprints 37/39/40).
 
 ---
 
-## Sprint 37 — Comportamiento de ventana y accesibilidad de teclado ✅ Completado
+## Sprint 37 — Comportamiento de ventana y accesibilidad de teclado ✅ Hecho
 
 **Prioridad sugerida:** Baja-media.
 
@@ -3431,7 +3416,7 @@ resuelto reconstruyendo ambos tests completos por separado.
 
 ---
 
-## Sprint 38 — Elegir licencia de código abierto y publicar `LICENSE` ✅ Completado
+## Sprint 38 — Elegir licencia de código abierto y publicar `LICENSE` ✅ Hecho
 
 **Prioridad sugerida:** Baja — no bloquea nada técnico; el usuario pidió explícitamente posponer esta
 decisión (2026-07-26) para pensarla con calma, separada del resto de la profesionalización del repo
@@ -3495,7 +3480,7 @@ código.
 
 ---
 
-## Sprint 39 — Bug de UI: etiquetas huérfanas en QFormLayout (Sancionatorio y Laboral) ✅ Completado
+## Sprint 39 — Bug de UI: etiquetas huérfanas en QFormLayout (Sancionatorio y Laboral) ✅ Hecho
 
 **Prioridad sugerida:** Alta — bug confirmado, de esfuerzo pequeño (una línea por caso), pero visible en
 cada liquidación de dos áreas completas; reportado directamente por un usuario real probando la app
@@ -3580,7 +3565,7 @@ tras el merge final).
 
 ---
 
-## Sprint 40 — El interés causado no aparece en la tabla del PDF (bug transversal a todas las áreas) ✅ Completado
+## Sprint 40 — El interés causado no aparece en la tabla del PDF (bug transversal a todas las áreas) ✅ Hecho
 
 **Prioridad sugerida:** Alta — bug real de cálculo/reporte, no de UI; afecta la credibilidad del documento
 que se entrega al juzgado en las 6 áreas operables (Civil/Familia, Comercial, Laboral, Sancionatorio,
@@ -3654,7 +3639,7 @@ este sprint individual, 863 tras el merge final).
 
 ---
 
-## Sprint 41 — Familia: obligaciones recurrentes con reajuste anual, concepto por mes y cuotas seleccionables para abono ✅ Completado
+## Sprint 41 — Familia: obligaciones recurrentes con reajuste anual, concepto por mes y cuotas seleccionables para abono ✅ Hecho
 
 **Prioridad sugerida:** Alta — reportado por un usuario real usando el módulo de Familia recién cerrado
 (Sprint 20/21, "Suma Única"/múltiples tasas, 2026-07-31 → 2026-08-01), describe una funcionalidad central
@@ -3800,7 +3785,7 @@ queda como trabajo pendiente de un sprint de seguimiento.
 
 ---
 
-## Sprint 42 — Conectar el motor de prescripción/caducidad al flujo real de liquidación ✅ Completado
+## Sprint 42 — Conectar el motor de prescripción/caducidad al flujo real de liquidación ✅ Hecho
 
 **Prioridad sugerida:** Alta — el motor matemático (Sprint 7) es correcto y está probado, pero aislado; hoy
 cualquier liquidación de cualquier área incluye obligaciones prescritas o caducadas sin advertirlo ni
@@ -3862,7 +3847,7 @@ tests tras el merge final).
 
 ---
 
-## Sprint 43 — Indexación IPC como opción disponible en todas las áreas (hoy exclusiva de Civil/Familia) ✅ Completado
+## Sprint 43 — Indexación IPC como opción disponible en todas las áreas (hoy exclusiva de Civil/Familia) ✅ Hecho
 
 **Prioridad sugerida:** Media — no es un bug, es un límite de alcance documentado desde el Sprint 8, pero el
 usuario pide explícitamente que la indexación sea "opcional para cualquier liquidación de cualquier área",
@@ -3981,7 +3966,7 @@ correcta de áreas. Suite completa en verde (1251 tests).
 
 Suite completa en verde tras ambas correcciones (1258 tests).
 
-**Cierre definitivo (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Cierre definitivo (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, Sprint 43) confirmando que el interés civil del 6% sobre el
 capital de Honorarios ya indexado **es jurídicamente válido** ("no constituye anatocismo") — exactamente
 la fórmula ya implementada desde el 2026-08-17, sin cambios de código. La misma respuesta trajo además una
@@ -3991,7 +3976,7 @@ en esa sección, no aquí.
 
 ---
 
-## Sprint 44 — Laboral: salario mínimo automático, descuentos, edición de obligaciones/eventos y fecha de corte ✅ Completado
+## Sprint 44 — Laboral: salario mínimo automático, descuentos, edición de obligaciones/eventos y fecha de corte ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — agrupa varios gaps de UX/alcance reales reportados por el usuario
 probando el área Laboral; ninguno es un bug de cálculo del motor, todos son huecos de formulario/edición.
@@ -4073,7 +4058,7 @@ conflicto real con el Sprint 41 sobre `obligaciones.py`/`expediente_detalle.py`,
 
 ---
 
-## Sprint 45 — Sancionatorio: transparencia de la unidad SMLMV/UVT y aclaración del caso de capital creciente ✅ Completado
+## Sprint 45 — Sancionatorio: transparencia de la unidad SMLMV/UVT y aclaración del caso de capital creciente ✅ Hecho
 
 **Prioridad sugerida:** Media — un punto es una mejora de UX confirmada (transparencia de unidad), el otro
 es una queja de usuario que **no se pudo reproducir** revisando el código; necesita más información antes
@@ -4129,7 +4114,7 @@ verde (867 tests tras este sprint individual, 953 tras el merge final).
 
 ---
 
-## Sprint 46 — El saldo a favor de un sobrepago no aparece en el PDF/Word ni en la pantalla de resultado ✅ Completado
+## Sprint 46 — El saldo a favor de un sobrepago no aparece en el PDF/Word ni en la pantalla de resultado ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — sigue de cerca al Sprint 23: el dato ya no desaparece del modelo de
 datos, pero sigue siendo invisible en todo documento que un abogado o un juez realmente lee. Detectado por
@@ -4195,7 +4180,7 @@ ya existente cambió de valor. Suite completa en verde (970 tests tras este spri
 
 ---
 
-## Sprint 47 — Recalcular liquidaciones históricas afectadas por las correcciones del Sprint 30 ✅ Completado
+## Sprint 47 — Recalcular liquidaciones históricas afectadas por las correcciones del Sprint 30 ✅ Hecho
 
 **Prioridad sugerida:** Media-alta si hay liquidaciones reales ya entregadas a un juzgado o cliente con los
 valores antiguos; baja si el uso hasta ahora fue solo de prueba/desarrollo.
@@ -4282,7 +4267,7 @@ Sprint 3/30. Suite completa en verde (1258 passed).
 
 ---
 
-## Sprint 48 — Limpiar la deuda de `ruff` preexistente y agregar el chequeo de lint al pipeline de CI ✅ Completado
+## Sprint 48 — Limpiar la deuda de `ruff` preexistente y agregar el chequeo de lint al pipeline de CI ✅ Hecho
 
 **Prioridad sugerida:** Baja-media — housekeeping, no afecta comportamiento, pero cierra un hueco real de
 la red de seguridad de CI que el Sprint 28 dejó documentado a propósito.
@@ -4340,7 +4325,7 @@ tests tras el merge final), mismo conteo que antes de la limpieza.
 
 ---
 
-## Sprint 49 — Bug de UI: los botones "Volver"/"Inicio" reaparecen visibles tras el primer render de la ventana ✅ Completado
+## Sprint 49 — Bug de UI: los botones "Volver"/"Inicio" reaparecen visibles tras el primer render de la ventana ✅ Hecho
 
 **Prioridad sugerida:** Media — bug real y reproducible en cada arranque de la app, pero de bajo impacto
 funcional (los botones funcionan igual, solo aparecen visibles cuando no deberían).
@@ -4413,7 +4398,7 @@ estructura final combinada, no por suposición. Suite completa en verde tras el 
 
 ---
 
-## Sprint 50 — Mejoras de personalización y presentación diferidas de los Sprints 31-33 (modo oscuro, sidebar, gráficas del dashboard) ✅ Completado
+## Sprint 50 — Mejoras de personalización y presentación diferidas de los Sprints 31-33 (modo oscuro, sidebar, gráficas del dashboard) ✅ Hecho
 
 **Prioridad sugerida:** Baja — ninguno de los 3 puntos es un bug ni un gap funcional; son mejoras
 explícitamente diferidas por decisión de diseño al cerrar los Sprints 31, 32 y 33, agrupadas aquí para que
@@ -4474,7 +4459,7 @@ Suite completa en verde (984 tests tras el merge final combinado con el Sprint 4
 
 ---
 
-## Sprint 51 — Migración automática de esquema y datos al arrancar la app ✅ Completado
+## Sprint 51 — Migración automática de esquema y datos al arrancar la app ✅ Hecho
 
 **Prioridad sugerida:** Alta — bloqueaba el uso real de la app para el usuario (crash al abrir, y el motor
 de cálculo entero sin parámetros legales sembrados).
@@ -4546,7 +4531,7 @@ base confirmando que ya no crashea.
 
 ---
 
-## Sprint 52 — Bug de integridad: `aplicar_migraciones_pendientes` ignora `db_path` al sembrar `parametros_legales` ✅ Completado
+## Sprint 52 — Bug de integridad: `aplicar_migraciones_pendientes` ignora `db_path` al sembrar `parametros_legales` ✅ Hecho
 
 **Prioridad sugerida:** Alta — es un bug en la propia infraestructura de migraciones que el Sprint 51
 construyó para evitar exactamente este tipo de inconsistencia de datos. Hoy no afecta al usuario final
@@ -4636,7 +4621,7 @@ original (falla contra el código pre-fix). Suite completa en verde (985 tests t
 
 ---
 
-## Sprint 53 — Rendimiento: patrón N+1 de consultas en el Dashboard ✅ Completado
+## Sprint 53 — Rendimiento: patrón N+1 de consultas en el Dashboard ✅ Hecho
 
 **Prioridad sugerida:** Media — no es un bug de resultado (el Dashboard sigue mostrando los datos
 correctos), pero repite exactamente el patrón que el Sprint 25 ya identificó y corrigió para
@@ -4709,7 +4694,7 @@ este sprint).
 
 ---
 
-## Sprint 54 — Corrección de documentación desactualizada tras los Sprints 41, 42, 50 y 51 ✅ Completado
+## Sprint 54 — Corrección de documentación desactualizada tras los Sprints 41, 42, 50 y 51 ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — dos de los hallazgos (prescripción/caducidad y navegación) le dicen al
 usuario final algo que ya no es cierto sobre una función jurídicamente relevante y sobre cómo usar la app;
@@ -4782,7 +4767,7 @@ cambió (anclas internas intactas).
 
 ---
 
-## Sprint 55 — 3 bugs de UI en el Dashboard: gráfica con colores viejos, etiquetas apretadas y tabla editable ✅ Completado
+## Sprint 55 — 3 bugs de UI en el Dashboard: gráfica con colores viejos, etiquetas apretadas y tabla editable ✅ Hecho
 
 **Prioridad sugerida:** Media — ninguno rompe un cálculo ni pierde datos, pero los 3 son visibles de inmediato
 en la primera pantalla que ve el usuario en cada arranque, y el tercero (tabla editable) puede hacerle creer
@@ -4879,7 +4864,7 @@ pasa contra la nueva). Suite completa en verde (1010 tests tras este sprint).
 
 ---
 
-## Sprint 56 — Diálogos redimensionables/maximizables (los 7 QDialog del proyecto) ✅ Completado
+## Sprint 56 — Diálogos redimensionables/maximizables (los 7 QDialog del proyecto) ✅ Hecho
 
 **Prioridad sugerida:** Media — no bloquea ningún flujo, pero `HistorialParametroDialog` puede mostrar
 cientos de filas (IPC: 683) sin ninguna forma cómoda de agrandar la ventana.
@@ -4914,7 +4899,7 @@ tests tras este sprint).
 
 ---
 
-## Sprint 57 — Parámetros: columnas Área y Unidad por fila ✅ Completado
+## Sprint 57 — Parámetros: columnas Área y Unidad por fila ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — el usuario no puede saber hoy a qué área del derecho corresponde
 cada uno de los 39 parámetros legales, ni la unidad del valor que está viendo.
@@ -4992,7 +4977,7 @@ migrada (backup previo `bastium.db.bak-20260812221510`), datos existentes verifi
 
 ---
 
-## Sprint 58 — Parámetros: presentación inteligente (vigencia, IPC crudo vs. calculado, historial) ✅ Completado
+## Sprint 58 — Parámetros: presentación inteligente (vigencia, IPC crudo vs. calculado, historial) ✅ Hecho
 
 **Prioridad sugerida:** Media.
 
@@ -5042,7 +5027,7 @@ propio, 1086 tras el fix de integración final).
 
 ---
 
-## Sprint 59 — Tooltips ⓘ de ayuda en los 4 formularios principales ✅ Completado
+## Sprint 59 — Tooltips ⓘ de ayuda en los 4 formularios principales ✅ Hecho
 
 **Prioridad sugerida:** Media.
 
@@ -5079,7 +5064,7 @@ jerarquía de contenedores. Suite completa en verde (1070 tests tras este sprint
 
 ---
 
-## Sprint 60 — Editar/eliminar Obligaciones y Abonos ✅ Completado
+## Sprint 60 — Editar/eliminar Obligaciones y Abonos ✅ Hecho
 
 **Prioridad sugerida:** Alta — gap funcional real: hoy no hay forma de corregir un error de captura sin
 recrear el expediente.
@@ -5146,7 +5131,7 @@ regresión sobre este sprint, no un gap nuevo.
 
 ---
 
-## Sprint 61 — Conectar los parámetros de prescripción/caducidad sin wiring a pantallas reales ✅ Completado
+## Sprint 61 — Conectar los parámetros de prescripción/caducidad sin wiring a pantallas reales ✅ Hecho
 
 **Prioridad sugerida:** Baja-media — ninguno de los 18 parámetros afectados bloqueaba el uso actual de la
 app (solo `PRESCRIPCION_EJECUTIVA_MESES`, el default de `UniversalLiquidationService`, estaba realmente
@@ -5214,7 +5199,7 @@ branches), `ruff check .` limpio.
 
 ---
 
-## Sprint 62 — Corregir referencias rotas tras mover Pendientes/Preguntas-Para-Abogado/SECURITY/PDF a docs/ ✅ Completado
+## Sprint 62 — Corregir referencias rotas tras mover Pendientes/Preguntas-Para-Abogado/SECURITY/PDF a docs/ ✅ Hecho
 
 **Prioridad sugerida:** Alta — hay ~130 archivos que citan la ruta vieja de estos 5 documentos; varios son
 documentación viva que el usuario final (README, Guía de Usuario) o un colaborador (CONTRIBUTING, plantilla
@@ -5265,7 +5250,7 @@ verde (1162 passed), `ruff check .` limpio.
 
 ---
 
-## Sprint 63 — Documentar en README/GUIA_USUARIO las funciones de los Sprints 52-60 ✅ Completado
+## Sprint 63 — Documentar en README/GUIA_USUARIO las funciones de los Sprints 52-60 ✅ Hecho
 
 **Prioridad sugerida:** Alta — viola la regla obligatoria que el propio `Pendientes.md` se puso al cerrar
 cualquier sprint ("hay que actualizar README.md y docs/GUIA_USUARIO.md... nunca deben quedar
@@ -5314,7 +5299,7 @@ sigue vigente y sin contenido duplicado.
 
 ---
 
-## Sprint 64 — Reorganizar los backups de bastium.db en una carpeta backups/ ✅ Completado
+## Sprint 64 — Reorganizar los backups de bastium.db en una carpeta backups/ ✅ Hecho
 
 **Prioridad sugerida:** Media — housekeeping puro, no afecta comportamiento de la app.
 
@@ -5351,7 +5336,7 @@ archivos no están versionados y no existen en ninguna copia de git (ver commit 
 
 ---
 
-## Sprint 65 — Lanzador de doble clic "Iniciar BASTIUM.bat" ✅ Completado
+## Sprint 65 — Lanzador de doble clic "Iniciar BASTIUM.bat" ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — el usuario (abogado, sin experiencia en terminal) reportó que
 `.venv\Scripts\python.exe main.py` en una terminal no es intuitivo para el público real de la app.
@@ -5394,7 +5379,7 @@ recomendada, dejando el comando de terminal como alternativa.
 
 ---
 
-## Sprint 66 — Reorganizar "Parametros" en "Configuraciones" con submenú Parámetros/Apariencia ✅ Completado
+## Sprint 66 — Reorganizar "Parametros" en "Configuraciones" con submenú Parámetros/Apariencia ✅ Hecho
 
 **Prioridad sugerida:** Media — mejora de organización de la navegación; no bloquea uso actual (la tabla
 de parámetros y el interruptor de tema ya funcionaban, solo cambian de ubicación).
@@ -5452,7 +5437,7 @@ señala sus propios hallazgos de alcance. `ruff check .` queda limpio al final (
 
 ---
 
-## Sprint 67 — Checkbox invisible en modo claro y oscuro (indicador de QCheckBox) ✅ Completado
+## Sprint 67 — Checkbox invisible en modo claro y oscuro (indicador de QCheckBox) ✅ Hecho
 
 **Prioridad sugerida:** Alta — bug visual real que afecta el flujo de captura en todas las pantallas con
 checkboxes (Agregar obligación, Agregar valor de parámetro, Modo oscuro).
@@ -5493,7 +5478,7 @@ confirmar visualmente el renderizado real en la app (clic a través de "Agregar 
 
 ---
 
-## Sprint 68 — Parámetros: editar/eliminar de usuario, vigencia clara, unidad desplegable y tooltips homologados ✅ Completado
+## Sprint 68 — Parámetros: editar/eliminar de usuario, vigencia clara, unidad desplegable y tooltips homologados ✅ Hecho
 
 **Prioridad sugerida:** Alta — gap funcional real: el usuario no tenía forma de corregir parámetros de
 prueba mal cargados.
@@ -5553,7 +5538,7 @@ usuario lo revise.
 
 ---
 
-## Sprint 69 — Configuraciones: Restablecer datos de fábrica ✅ Completado
+## Sprint 69 — Configuraciones: Restablecer datos de fábrica ✅ Hecho
 
 **Prioridad sugerida:** Media — feature nueva pedida por el usuario para poder empezar de cero tras cargar
 datos de prueba, sin bloquear el uso actual.
@@ -5605,7 +5590,7 @@ pudo confirmar de forma headless — queda para que el usuario lo revise.
 
 ---
 
-## Sprint 70 — Motor de vigencia de leyes por año (Ley 100/1993, Ley 797/2003, Ley 2381/2024 y transiciones CST/CPT) ⚠️ Parcial
+## Sprint 70 — Motor de vigencia de leyes por año (Ley 100/1993, Ley 797/2003, Ley 2381/2024 y transiciones CST/CPT) ✅ Hecho (lo que falta sigue en #13)
 
 **Actualización 2026-11-19 (Sprint 119):** Fechas exactas de vigencia de Ley 33/1985, Ley 71/1988, Acuerdo 049/1990, Ley 100/1993 (nacional) y Ley 797/2003 implementadas en `app/engine/labor/vigencia_pensional.py` (PR #42). Falta: conectarlo a una estrategia/pantalla, la Ley 2381/2024 (sin fecha ni fórmula confirmadas) y la fecha territorial de la Ley 100 (no se captura el sector).
 
@@ -5668,7 +5653,7 @@ de "caso de uso concreto" que este sprint necesitaba. La pregunta de este sprint
 vez de partir de cero. Sigue bloqueado — la fuente es una plantilla comercial de terceros, no verificación
 directa de la norma.
 
-**Cierre parcial (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Cierre parcial (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 70/91") con las fórmulas de 4 regímenes de tasa de
 reemplazo (1985-1989, ISS Pre-Ley 100/Acuerdo 049-1990, Ley 100 original 1994-2003 —además de invalidez
 grado 2, que confirma la Ley 797/2003 ya implementada desde el Sprint 17). Implementadas y probadas como
@@ -5684,7 +5669,7 @@ seguimiento acotada (fechas exactas de vigencia, más los 2 puntos del Sprint 91
 
 ---
 
-## Sprint 71 — Checkbox "aplica indexación IPC" invisible en Agregar Obligación (seguimiento Sprint 67) ✅ Completado
+## Sprint 71 — Checkbox "aplica indexación IPC" invisible en Agregar Obligación (seguimiento Sprint 67) ✅ Hecho
 
 **Prioridad sugerida:** Alta — el Sprint 67 (cerrado 2026-08-13) corrigió la falta de estilos
 `QCheckBox::indicator` mismo día, pero cerró con una nota explícita de "pendiente de verificación manual...
@@ -5733,7 +5718,7 @@ lote).
 
 ---
 
-## Sprint 72 — Rediseño del formulario "Agregar Obligación": tamaño inicial y layout responsivo ✅ Completado
+## Sprint 72 — Rediseño del formulario "Agregar Obligación": tamaño inicial y layout responsivo ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — no es un bug de cálculo, pero afecta la usabilidad de la pantalla más
 usada del software (Sprint 56 ya permitió redimensionar el diálogo, pero no corrigió el tamaño inicial ni
@@ -5795,7 +5780,7 @@ interno (fuera de alcance de este sprint). Suite completa en verde (1196 tests e
 
 ---
 
-## Sprint 73 — Obligaciones recurrentes con fechas personalizadas no mensuales (ej. gastos de vestuario) ✅ Completado
+## Sprint 73 — Obligaciones recurrentes con fechas personalizadas no mensuales (ej. gastos de vestuario) ✅ Hecho
 
 **Prioridad sugerida:** Media — extiende un mecanismo ya construido (Sprint 41) a un patrón de recurrencia
 distinto, no es un bug.
@@ -5847,9 +5832,9 @@ tests en el momento del cierre).
 
 ---
 
-## Sprint 74 — Familia: intake inicial de edad, beneficiario y tipo de alimentos (árbol de decisión) ✅ Completado
+## Sprint 74 — Familia: intake inicial de edad, beneficiario y tipo de alimentos (árbol de decisión) ✅ Hecho
 
-**Rama de trabajo:** `sprint-74-tipos-beneficiario-alimentos` (rutina autónoma, 2026-08-20).
+**Rama de trabajo:** `sprint-74-tipos-beneficiario-alimentos` (2026-08-20).
 
 **Prioridad sugerida:** Alta — es información base que condiciona hasta cuándo es exigible cualquier
 obligación alimentaria; sin esto, el sistema no puede calcular automáticamente la fecha de terminación de
@@ -5901,7 +5886,7 @@ enteramente nueva, no una corrección.
 - Un caso con beneficiario cónyuge/padres no aplica el límite de edad de los niños.
 - Suite completa en verde.
 
-**Cierre (2026-08-20, rutina autónoma):** Completado el alcance que la Definición de Hecho exigía, sin
+**Cierre (2026-08-20):** Completado el alcance que la Definición de Hecho exigía, sin
 necesitar la respuesta del despacho -- las 2 reglas que la Definición de Hecho pide calcular (niño 18/25
 según si estudia; niño con discapacidad permanente, vitalicio) ya estaban afirmadas como hecho conocido en
 el propio reporte del usuario (2026-08-13), no eran la pregunta abierta. Modelo de datos: entidad
@@ -5945,7 +5930,7 @@ criterio operacional exacto de cónyuge/padres/otro sigue condicionado a esa mis
 `ruff check .` en verde (incluye la corrección de 4 líneas >99 caracteres preexistentes en `main`, sin
 relación con este sprint, encontradas al validar el bar de CI antes de mergear).
 
-**Cierre definitivo (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Cierre definitivo (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, Sprint 74) confirmando exactamente las reglas ya implementadas
 para Niño/Niño con discapacidad permanente, y "no determinable automáticamente" para Cónyuge/Padres/Otro
 (también ya implementado) — más una instrucción nueva y accionable: la fecha de corte debe ser
@@ -5957,12 +5942,12 @@ RECURRENTE y el beneficiario no es determinable automáticamente; `guardar()` bl
 persiste `Obligacion.fecha_fin` (reutilizado por `fecha_fin_efectiva_recurrente`, que ya esperaba este
 campo como `fecha_fin_manual` desde el cierre original). 12 tests nuevos (servicio + UI).
 `docs/GUIA_USUARIO.md` actualizado (sección 5.4.2). Suite completa: 1529 passed (incluye, por primera vez
-en esta rutina, la suite completa de `tests/views/` — el sandbox de la nube no tenía instalado `libEGL`
-hasta esta corrida; ver correo resumen de la corrida).
+en esta sesión, la suite completa de `tests/views/` — el sandbox de la nube no tenía instalado `libEGL`
+hasta esta sesión; ver resumen de esa sesión).
 
 ---
 
-## Sprint 75 — Cuotas recurrentes en Civil/Familia y Comercial, con selección de pago por rango e imputación en cascada ✅ Completado
+## Sprint 75 — Cuotas recurrentes en Civil/Familia y Comercial, con selección de pago por rango e imputación en cascada ✅ Hecho
 
 **Prioridad sugerida:** Alta — extiende a Comercial un mecanismo que antes solo existía para Familia
 (Sprint 41), y agrega una capacidad de imputación de pagos parciales más rica que la que existía antes en
@@ -6042,7 +6027,7 @@ sin que ninguna revisión previa corriera `ruff check .` sobre el repo completo)
 
 ---
 
-## Sprint 76 — Hallazgos de una prueba práctica en Civil/Familia (reporte, reajuste anual, tasa diaria) ✅ Completado
+## Sprint 76 — Hallazgos de una prueba práctica en Civil/Familia (reporte, reajuste anual, tasa diaria) ✅ Hecho
 
 **Actualización 2026-11-19 (Sprint 119):** Interés civil del 6 % (Art. 1617/2232 C.C.) y tasas pactadas sin capitalización en Civil/Familia, Honorarios y Comercial modo IPC + civil pasan a fórmula lineal `tasa_anual / 365` (PR #46). El caso Radicado 2224 reproduce el Gran Total esperado al centavo ($8.002.521,44). Siguen en efectiva compuesta: tasas comerciales pactadas del Art. 884, usura/IBC, mora laboral, DTF, Sancionatorio y E.T. 635. La tasa 0,0048676 de perjuicios queda para los Sprints 97/104.
 
@@ -6097,9 +6082,9 @@ código, no solo por lectura. Suite completa tras los 4 fixes de código: 1147/1
 `app/reports/pdf.py`, `app/reports/word.py`, `app/views/obligaciones.py`,
 `tests/views/test_obligaciones.py`, `docs/GUIA_USUARIO.md`.
 
-**Bloqueo no previsto (2026-08-23, rutina autónoma) — fecha de la pregunta: 27/07/2026 (hallazgo original);
+**Bloqueo no previsto (2026-08-23) — fecha de la pregunta: 27/07/2026 (hallazgo original);
 fecha de esta respuesta del despacho: 22/08/2026; decisión pendiente del usuario, no del despacho (el
-despacho ya contestó, pero la implementación que propone es demasiado grande/riesgosa para que la rutina
+despacho ya contestó, pero la implementación que propone es demasiado grande/riesgosa para resolverla
 la ejecute sola sin que el usuario la revise primero):**
 
 El despacho respondió (ver `Preguntas-Para-Abogado-Abiertas.md`, Sprint 76) que la conversión de tasa
@@ -6110,7 +6095,7 @@ completamente distinta y nueva: una constante mensual fija (`0,48676%`), aplicad
 "meses comerciales" (`n = años×12 + meses + días_restantes/30`, con `Gran_Total = Capital_Actualizado ×
 (1 + tasa_mensual)^n`) — un régimen de conteo de tiempo que el motor no usa en ningún otro lado hoy.
 
-**Por qué esta rutina NO implementó esto directamente, en vez de solo documentarlo:**
+**Por qué esta sesión de trabajo NO implementó esto directamente, en vez de solo documentarlo:**
 1. **Alcance:** `EffectiveRateConverter.annual_to_daily` (`app/engine/interest/rate_conversion.py`) es el
    conversor de tasa que usan las 6 áreas del derecho, no solo Civil/Familia — cambiarlo (o bifurcarlo)
    afecta el resultado numérico de cualquier liquidación futura en toda la aplicación.
@@ -6144,7 +6129,7 @@ bloqueado hasta esa respuesta.
 
 ---
 
-## Sprint 77 — Persistir `LiquidationResult.alertas` en las exportaciones PDF/Word ✅ Completado
+## Sprint 77 — Persistir `LiquidationResult.alertas` en las exportaciones PDF/Word ✅ Hecho
 
 **Prioridad sugerida:** Media — no es un error de cálculo (ningún saldo queda mal), pero es la pérdida de una
 advertencia legal explícita que el despacho pidió (Sprint 43: "Doble Actualización Prohibida", "Techo de
@@ -6169,7 +6154,7 @@ en esos mismos reportes (Sprint 42).
 - Un PDF/Word sin alertas no muestra la sección (no agregar ruido visual cuando no aplica).
 - Suite completa en verde.
 
-**✅ Cerrado (rutina autónoma, 2026-08-20):** `JudicialPDFGenerator.generate()` y
+**✅ Cerrado (2026-08-20):** `JudicialPDFGenerator.generate()` y
 `WordReportGenerator.generate()` (`app/reports/pdf.py`/`word.py`) aceptan ahora un parámetro opcional
 `alertas: list[str] | None`, mismo patrón aditivo que `renta_liquida`/`diferencia_recalculo`/`cuerpo_legal`:
 agrega una sección "Advertencias" (⚠, color `#ED6C02`, el mismo naranja que ya usa
@@ -6189,9 +6174,9 @@ confirmado reproduciéndolo también en `main`, sin relación con este cambio). 
 
 ---
 
-## Sprint 78 — Conteo inclusivo (`+1`) en `calcular_densidad_semanas` — confirmar con el despacho ✅ Completado
+## Sprint 78 — Conteo inclusivo (`+1`) en `calcular_densidad_semanas` — confirmar con el despacho ✅ Hecho
 
-**Nota de la rutina autónoma (2026-08-20):** revisado al llegarle el turno en la cola — el propio sprint
+**Nota (2026-08-20):** revisado al llegarle el turno en la cola — el propio sprint
 ya dice explícitamente "no cambiar el código sin esta confirmación" y no hay ninguna pieza de código
 aislable que se pueda construir sin la respuesta del despacho (a diferencia de los Sprints 74/83/84/92/101,
 que sí tenían partes implementables). Se corrige el estado de `📋 Pendiente` a `🔵 Bloqueado` para que la
@@ -6226,7 +6211,7 @@ confirmación — mismo criterio de rigor que el resto del proyecto (Sprints 5/7
   específico es una excepción).
 - Suite completa en verde.
 
-**Cierre (2026-08-23, rutina autónoma):** el despacho confirmó (22/08/2026, ver
+**Cierre (2026-08-23):** el despacho confirmó (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, Sprint 78) que sí aplica el "+1" inclusivo. Implementado en
 `calcular_densidad_semanas` (`app/engine/labor/ibl.py`): cada período fusionado suma `(fin - inicio).days +
 1` antes de dividir por 7. El caso de prueba judicial ya citado (348 días → 50 semanas) da el mismo
@@ -6236,13 +6221,13 @@ passed). Función aislada, sigue sin conectar a ningún flujo real de liquidaci�
 
 ---
 
-## Sprint 79 — Confirmar si las costas procesales deben entrar en la base de interés de "Suma Única" ⚠️ Parcial
+## Sprint 79 — Confirmar si las costas procesales deben entrar en la base de interés de "Suma Única" ✅ Hecho (lo que falta sigue en #15)
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque C (imputación) y D (plazos).
 
 **Actualización 2026-11-19 (Sprint 119):** Las costas procesales son un componente aparte que nunca genera interés (todas las áreas y algoritmos) y se pagan primero en la imputación (PR #44); PDF/Word/pantalla las muestran como rubro propio. Repreguntado al despacho: si después de las costas van intereses antes que indexación (contradice el orden vigente del motor).
 
-**Nota de la rutina autónoma (2026-08-20):** revisado al llegarle el turno en la cola — la Definición de
+**Nota (2026-08-20):** revisado al llegarle el turno en la cola — la Definición de
 Hecho de este sprint exige registrar la respuesta real del despacho (confirmando SÍ o NO) antes de poder
 cerrarlo, sea cambiando código o documentando la decisión ya tomada; sin esa respuesta no hay ningún cierre
 honesto posible (documentar "comportamiento actual" como si fuera la decisión confirmada sería inventarla).
@@ -6278,7 +6263,7 @@ esa base (sumadas al final, sin generar interés adicional)?
   docstring de `_evento_costas_procesales`/Suma Única, sin cambiar código.
 - Suite completa en verde.
 
-**Bloqueo no previsto (2026-08-23, rutina autónoma) — decisión pendiente del usuario, no del despacho (el
+**Bloqueo no previsto (2026-08-23) — decisión pendiente del usuario, no del despacho (el
 despacho ya contestó la pregunta legal; lo que falta es una decisión de implementación que la respuesta no
 cubrió):**
 
@@ -6317,12 +6302,12 @@ decidirlos sin ellos — pregunta de seguimiento agregada en `Preguntas-Para-Abo
 
 ---
 
-## Sprint 80 — Cargar la serie mensual real de IPC (2003-2026) y avanzar el desbloqueo del Sprint 8 ✅ Completado
+## Sprint 80 — Cargar la serie mensual real de IPC (2003-2026) y avanzar el desbloqueo del Sprint 8 ✅ Hecho
 
 **Prioridad sugerida:** Alta — Sprint 8 lleva bloqueado desde 2026-08-01 exclusivamente por falta de este dato real; esta serie lo resuelve para el 90%+ de los casos recientes.
 **Depende de:** Sprint 5 (series históricas), Sprint 8 (motor de interpolación mensual ya construido y probado, solo falta la tabla de datos).
 
-**Contexto:** `app/engine/indexation/historical_index.py`, líneas 234-257, documenta que `_IPC_MENSUAL: dict[tuple[int, int], Decimal] = {}` está deliberadamente vacía porque no se consiguió "una tabla transcribible con confianza" (nota del 2026-08-01 en el Sprint 8 de `Pendientes.md`, líneas 802-805). Ese bloqueo ya se resolvió: **`docs/datos_publicos_fuente/ipc_mensual_dane_2003_2026.csv`** (extraído programáticamente el 2026-08-20, ver el README de esa carpeta) trae exactamente ese dato — 279 filas `anio, mes, mes_nombre, indice_ipc_base_dic2018_100`, con la base confirmada (diciembre-2018 = 100.00 exacto) y pie "Índices - Serie de empalme 2003 - 2026 / Fuente: DANE / Actualizado el 9 de Abril de 2026". Cubre enero-2003 (50.42) hasta **marzo-2026 (156.94)** — **corrección importante:** el propio archivo original fuente (`docs/Archivos de referencia abogado/Historico IPC.xlsx`, gitignoreado, no accesible desde la rutina en la nube) hizo pensar en una versión anterior de este sprint que el último dato era "Abril-2026 (Abril=149.66)"; extrayendo directo de la celda, 149.66 es en realidad **abril-2025** (encaja entre marzo-2025=148.68 y mayo-2025=150.14), no 2026. Usar el CSV como fuente de verdad, no esa cita. Abril-2026 en adelante todavía no está certificado (blanco). A diferencia de lo que pidió el despacho en su respuesta del Sprint 8 (dos bases, Dic-2008=100 y Dic-2018=100, enlazadas por un Factor de Enlace calculado por el software en el mes de traslape — `Preguntas-Para-Abogado-Respondidas.md`, Sprint 8), esta tabla **ya viene enlazada por el DANE en una sola base continua** (2018=100) — es decir, el trabajo de "Factor de Enlace" que el despacho pidió que el software hiciera ya está resuelto en el origen. No cubre 1967-2002: para esas fechas la única fuente que existe sigue siendo `_IPC_VARIACION_ANUAL` (variación % anual, ya cargada desde el Sprint 5).
+**Contexto:** `app/engine/indexation/historical_index.py`, líneas 234-257, documenta que `_IPC_MENSUAL: dict[tuple[int, int], Decimal] = {}` está deliberadamente vacía porque no se consiguió "una tabla transcribible con confianza" (nota del 2026-08-01 en el Sprint 8 de `Pendientes.md`, líneas 802-805). Ese bloqueo ya se resolvió: **`docs/datos_publicos_fuente/ipc_mensual_dane_2003_2026.csv`** (extraído programáticamente el 2026-08-20, ver el README de esa carpeta) trae exactamente ese dato — 279 filas `anio, mes, mes_nombre, indice_ipc_base_dic2018_100`, con la base confirmada (diciembre-2018 = 100.00 exacto) y pie "Índices - Serie de empalme 2003 - 2026 / Fuente: DANE / Actualizado el 9 de Abril de 2026". Cubre enero-2003 (50.42) hasta **marzo-2026 (156.94)** — **corrección importante:** el propio archivo original fuente (`docs/Archivos de referencia abogado/Historico IPC.xlsx`, gitignoreado, no accesible desde la sesión de trabajo en la nube) hizo pensar en una versión anterior de este sprint que el último dato era "Abril-2026 (Abril=149.66)"; extrayendo directo de la celda, 149.66 es en realidad **abril-2025** (encaja entre marzo-2025=148.68 y mayo-2025=150.14), no 2026. Usar el CSV como fuente de verdad, no esa cita. Abril-2026 en adelante todavía no está certificado (blanco). A diferencia de lo que pidió el despacho en su respuesta del Sprint 8 (dos bases, Dic-2008=100 y Dic-2018=100, enlazadas por un Factor de Enlace calculado por el software en el mes de traslape — `Preguntas-Para-Abogado-Respondidas.md`, Sprint 8), esta tabla **ya viene enlazada por el DANE en una sola base continua** (2018=100) — es decir, el trabajo de "Factor de Enlace" que el despacho pidió que el software hiciera ya está resuelto en el origen. No cubre 1967-2002: para esas fechas la única fuente que existe sigue siendo `_IPC_VARIACION_ANUAL` (variación % anual, ya cargada desde el Sprint 5).
 
 **Código existente a reutilizar:**
 - `app/engine/indexation/historical_index.py:260-270` — `get_ipc_mensual_for_month(anio, mes)`, ya implementada y probada, solo lee de `_IPC_MENSUAL`.
@@ -6341,9 +6326,9 @@ decidirlos sin ellos — pregunta de seguimiento agregada en `Preguntas-Para-Abo
 - `docs/specifications/03_motor_indexacion.md` actualizado.
 - Suite completa en verde.
 
-**Cierre (2026-08-20):** Completado. Trabajado en local el 2026-08-19 (rama `sprint-80-...`, con revisión de calidad aplicada) usando el archivo original con acceso directo; quedó divergido de `main` por unos días mientras la rutina autónoma en la nube avanzaba otros sprints en paralelo. Reconciliado hoy contra el `main` actual (fusión manual, sin pérdida de trabajo de ningún lado): `_IPC_MENSUAL` poblada 2003-01 a 2026-03 (último dato real certificado — ver corrección en el párrafo de contexto sobre el dato de abril-2026 que en realidad era abril-2025), `CivilFamiliaStrategy._evento_indexacion` usa `get_ipc_interpolado_mensual_for_date` dentro de ese rango con fallback documentado a la interpolación anual fuera de rango, `docs/specifications/03_motor_indexacion.md` y `README.md` actualizados. Suite completa: 1483 passed (incluye la recalculación del test de divergencia X9 del Sprint 102/104, cuyo resultado numérico cambió al pasar de interpolación anual a mensual — la brecha conceptual sigue documentada igual en el Sprint 104).
+**Cierre (2026-08-20):** Completado. Trabajado en local el 2026-08-19 (rama `sprint-80-...`, con revisión de calidad aplicada) usando el archivo original con acceso directo; quedó divergido de `main` por unos días mientras la sesión de trabajo en la nube avanzaba otros sprints en paralelo. Reconciliado hoy contra el `main` actual (fusión manual, sin pérdida de trabajo de ningún lado): `_IPC_MENSUAL` poblada 2003-01 a 2026-03 (último dato real certificado — ver corrección en el párrafo de contexto sobre el dato de abril-2026 que en realidad era abril-2025), `CivilFamiliaStrategy._evento_indexacion` usa `get_ipc_interpolado_mensual_for_date` dentro de ese rango con fallback documentado a la interpolación anual fuera de rango, `docs/specifications/03_motor_indexacion.md` y `README.md` actualizados. Suite completa: 1483 passed (incluye la recalculación del test de divergencia X9 del Sprint 102/104, cuyo resultado numérico cambió al pasar de interpolación anual a mensual — la brecha conceptual sigue documentada igual en el Sprint 104).
 
-**Cierre definitivo (2026-08-23, rutina autónoma):** la pregunta de seguimiento sobre las dos fronteras sin
+**Cierre definitivo (2026-08-23):** la pregunta de seguimiento sobre las dos fronteras sin
 índice mensual (antes de 2003 y después del último mes certificado) quedó contestada por el despacho el
 22/08/2026 e implementada en el Sprint 8 (mismo commit): la frontera posterior al último mes certificado
 ya no cae al fallback anual — se estima con media geométrica ("Estimación Futura"); la frontera anterior a
@@ -6353,7 +6338,7 @@ código propios de este sprint — ver Sprint 8 para el detalle técnico complet
 
 ---
 
-## Sprint 81 — Extender la serie de IBC/Usura ("Consumo y Ordinario") hacia atrás hasta 1971 con la certificación real de la Superfinanciera ✅ Completado
+## Sprint 81 — Extender la serie de IBC/Usura ("Consumo y Ordinario") hacia atrás hasta 1971 con la certificación real de la Superfinanciera ✅ Hecho
 
 **Prioridad sugerida:** Media — no bloquea nada activo, pero cierra una laguna real (1971-1997) con una fuente primaria verificable, y el rango actual (desde 1997-07-01) ya cubre la gran mayoría de casos de un despacho civil/comercial.
 **Depende de:** Sprint 5 (`_TRAMOS_IBC_USURA` ya existe y este sprint solo la extiende, no la rediseña).
@@ -6377,7 +6362,7 @@ código propios de este sprint — ver Sprint 8 para el detalle técnico complet
 
 ---
 
-## Sprint 82 — Cargar la serie histórica semanal de DTF (Banco de la República) como parámetro legal reutilizable 📋 Desbloqueado — prioridad baja
+## Sprint 82 — Cargar la serie histórica semanal de DTF (Banco de la República) como parámetro legal reutilizable 📥 Backlog
 
 **Actualización 2026-11-19 (Sprint 119):** El despacho confirma un módulo independiente "Condenas Estado CPACA" (7ª área o submódulo aislado), pero pide priorizar familia, civil y laboral.
 
@@ -6401,7 +6386,7 @@ código propios de este sprint — ver Sprint 8 para el detalle técnico complet
 
 **Cierre (2026-08-20):** Completado (solo carga de datos, tal como definía el alcance — el calculador de intereses DTF sigue explícitamente fuera de alcance). Trabajado en local el 2026-08-19 con acceso directo al archivo original; reconciliado hoy contra el `main` actual. `app/engine/indexation/historical_dtf.py` (módulo nuevo) trae la serie semanal 1984-2026 y `get_dtf_for_date(fecha)`, con `_DTF_FECHAS` ordenada explícitamente. Suite completa: 1483 passed. La pregunta de qué área de BASTIUM debería alojar el calculador de condenas administrativas (`i10`) sigue abierta en `Preguntas-Para-Abogado-Abiertas.md`.
 
-**Cierre parcial (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Cierre parcial (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, Sprint 82) con la fórmula completa del interés de mora (régimen
 dual DTF/1,5x IBC, Art. 195 núm. 4 Ley 1437/2011), pero sin contestar la pregunta original sobre si maneja
 este tipo de casos y en qué área deberían vivir. Implementada y probada como función aislada
@@ -6414,7 +6399,7 @@ Pregunta de seguimiento acotada (solo la asignación de área) en `Preguntas-Par
 
 ---
 
-## Sprint 83 — Documentar y decidir la convención "tasa mensual con prorrateo de 30 días" que usan la mayoría de plantillas del despacho (i1, i2, i7, i9, i13) ✅ Completado (parte de implementación; decisión de comportamiento sigue condicionada a la respuesta del despacho)
+## Sprint 83 — Documentar y decidir la convención "tasa mensual con prorrateo de 30 días" que usan la mayoría de plantillas del despacho (i1, i2, i7, i9, i13) ✅ Hecho (parte de implementación; decisión de comportamiento sigue condicionada a la respuesta del despacho)
 
 **Prioridad sugerida:** Alta — afecta directamente la pregunta abierta del Sprint 76 (que hoy solo contempla 2 opciones) y toca el motor central de conversión de tasas que usan las 6 áreas.
 **Depende de:** Sprint 76 (pregunta abierta existente — ampliada con este hallazgo).
@@ -6435,7 +6420,7 @@ Pregunta de seguimiento acotada (solo la asignación de área) en `Preguntas-Par
 - El hallazgo queda documentado en el código (docstring) y enlazado a la pregunta ampliada del Sprint 76 — sin cambiar el comportamiento real de ninguna área todavía (eso es un sprint de implementación posterior, condicionado a la respuesta del despacho).
 - Suite completa en verde.
 
-**Cierre (2026-08-20, rutina autónoma):** Completado el alcance no condicionado a la respuesta del
+**Cierre (2026-08-20):** Completado el alcance no condicionado a la respuesta del
 despacho. `EffectiveRateConverter.annual_to_monthly` agregada en `app/engine/interest/rate_conversion.py`
 con 3 tests nuevos (`tests/engine/test_rate_conversion.py`): valor exacto contra `i7` (EA=6% → tasa mensual
 0,49%), caso cero, y verificación de round-trip (`(1+mensual)^12 == EA` para 6%/20%/28,79%). Docstring de
@@ -6448,7 +6433,7 @@ que colgaba la suite indefinidamente — ver Sprint 103.
 
 ---
 
-## Sprint 84 — Alinear el interés moratorio tributario (E.T. art. 635) con la convención literal de la DIAN (366 días, lineal) o confirmar que el cálculo actual es el correcto ✅ Completado
+## Sprint 84 — Alinear el interés moratorio tributario (E.T. art. 635) con la convención literal de la DIAN (366 días, lineal) o confirmar que el cálculo actual es el correcto ✅ Hecho
 
 **Actualización 2026-11-22 (Sprint 120):** Imputación proporcional Art. 804 E.T. (`AllocationEngine.allocate_proporcional_art_804`, solo Tributario; costas primero) y tope suspensivo: fecha de admisión de la demanda y de notificación de la sentencia en el formulario, interés en 0 % entre admisión + 24 meses y notificación + 11 días, con alerta (PR #53).
 
@@ -6469,7 +6454,7 @@ que colgaba la suite indefinidamente — ver Sprint 103.
 - Discrepancia documentada en el docstring de `moratory_interest.py` con referencia cruzada a la pregunta nueva de este sprint.
 - Suite completa en verde (sin cambios de comportamiento).
 
-**Cierre (2026-08-20, rutina autónoma):** Completado el alcance de documentación (sin cambio de
+**Cierre (2026-08-20):** Completado el alcance de documentación (sin cambio de
 comportamiento). Discrepancia 365-compuesto (BASTIUM) vs. 366-lineal (plantillas i4/i4A del despacho)
 documentada en el docstring de `app/engine/tax/moratory_interest.py`. Pregunta nueva agregada como sección
 propia "Sprint 84" en `docs/Preguntas-Para-Abogado-Abiertas.md` (con su entrada en el índice). No se tocó
@@ -6477,7 +6462,7 @@ propia "Sprint 84" en `docs/Preguntas-Para-Abogado-Abiertas.md` (con su entrada 
 fórmula compuesta de 365 días hasta que el despacho confirme cuál de las dos convenciones aplica. Suite
 completa: 1331 passed (`tests/engine/tax/test_moratory_interest.py`: 8/8 sin cambios).
 
-**Cierre parcial (2026-08-23, rutina autónoma):** el despacho confirmó (22/08/2026, ver
+**Cierre parcial (2026-08-23):** el despacho confirmó (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, Sprint 84) la división lineal (365/366 días según año bisiesto,
 sin exponente) — implementada en `moratory_interest.py` (`tasa_diaria_lineal_tributaria`, función
 compartida) y también en `calcular_interes_usura_plena` (`actualizacion_867_1.py`, el techo del Art.
@@ -6495,7 +6480,7 @@ el estado ⚠️ Parcial en vez de ✅ Completado.
 
 ---
 
-## Sprint 85 — Retroactivo y reliquidación pensional: mesada por mesada, incrementos e intereses de mora (Art. 141 Ley 100) ⚠️ Parcial — motor listo
+## Sprint 85 — Retroactivo y reliquidación pensional: mesada por mesada, incrementos e intereses de mora (Art. 141 Ley 100) ✅ Hecho (lo que falta sigue en #19)
 
 **Actualización 2026-11-22 (Sprint 120):** Motor `app/engine/labor/retroactivo_pensional.py` (PR #51): mesadas 12/13/14 desde la causación, mora Art. 141 a la usura certificada de cada día (con el corte del Sprint 110) o solo IPC por buena fe; sin incremento 14 %/7 %. Falta conectarlo a la UI y las dudas del Sprint 120.
 
@@ -6556,7 +6541,7 @@ Bloqueado, el estado que refleja la realidad.
 
 ---
 
-## Sprint 86 — Bono pensional Tipo A (modalidades 1 y 2) con intereses DTF pensional ⚠️ Parcial — motor listo
+## Sprint 86 — Bono pensional Tipo A (modalidades 1 y 2) con intereses DTF pensional ✅ Hecho (lo que falta sigue en #20)
 
 **Actualización 2026-11-22 (Sprint 120):** Motor actuarial del Decreto 1296/2022 en `app/engine/labor/calculo_actuarial.py` + tablas transcritas por script (PR #50). Falta conectarlo a la UI y definir cómo se obtiene la pensión de referencia (PR).
 
@@ -6604,7 +6589,7 @@ Pensional, y cuál de las dos variantes de FAC3 es la correcta) en `Preguntas-Pa
 
 ---
 
-## Sprint 87 — Cálculo actuarial de cotizaciones omisas, intereses de mora en cotizaciones y salario básico deflactado (Decreto 1225/2024) ⚠️ Parcial — motor listo
+## Sprint 87 — Cálculo actuarial de cotizaciones omisas, intereses de mora en cotizaciones y salario básico deflactado (Decreto 1225/2024) ✅ Hecho (lo que falta sigue en #21)
 
 **Actualización 2026-11-22 (Sprint 120):** Mismo motor que el Sprint 86 (PR #50): FAC1/FAC2/SMN interpolados por días, FAC3 en sus dos variantes, VRA/CA/VR y actualización con DTF pensional. Falta la UI y las dudas del Sprint 120.
 
@@ -6648,7 +6633,7 @@ ambigüedad de FAC3 sigue sin resolver. Ver el detalle completo en el Sprint 86.
 
 ---
 
-## Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — pendiente de confirmación
+## Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — decisión del despacho
 
 **Prioridad sugerida:** Media — feature nueva, autocontenida, y con la fórmula y todos los datos necesarios ya disponibles en la plantilla (no requiere
 factores actuariales indeterminados como Sprint 86/87).
@@ -6676,7 +6661,7 @@ Decimal`.
 
 ---
 
-## Sprint 89 — Monto mensual de pensión en Régimen de Ahorro Individual (RAIS) 📋 Desbloqueado — rediseño en 2 módulos
+## Sprint 89 — Monto mensual de pensión en Régimen de Ahorro Individual (RAIS) 📥 Backlog
 
 **Actualización 2026-11-19 (Sprint 119):** Renta Vitalicia (depende de tablas de mortalidad) y Retiro Programado + test de Saldo de Pensión Mínima. La mesada de Retiro Programado no tiene fórmula universal (depende de la nota técnica de cada AFP). Ver Respondidas, Sprint 89.
 
@@ -6708,10 +6693,10 @@ la anualidad simplificada que la propia plantilla admite como aproximada). Pendi
 transcribir el texto exacto de esa resolución (es una norma pública, no depende del despacho) antes de
 poder codificarla.
 
-**Bloqueo no previsto (2026-09-20, rutina autónoma):** se investigó la Resolución 3023 de 2017 (vía
+**Bloqueo no previsto (2026-09-20):** se investigó la Resolución 3023 de 2017 (vía
 búsqueda web pública; el acceso directo a `funcionpublica.gov.co`, `alcaldiabogota.gov.co` y `vlex.com.co`
 está bloqueado por el proxy de red del sandbox — bloqueo de infraestructura, reportado aparte en el correo
-resumen de esta corrida, no como bloqueo de este sprint). Varias fuentes independientes (extracto de una
+resumen de esta sesión, no como bloqueo de este sprint). Varias fuentes independientes (extracto de una
 "memoria justificativa" oficial de una resolución posterior que la cita, y una ficha de Redjurista que
 transcribe su encabezado oficial) coinciden en que la norma que modifica/desarrolla junto con la
 Resolución 3099 de 2015 del Ministerio de Hacienda **no regula una "mesada mensual de pensión RAIS" genérica
@@ -6739,7 +6724,7 @@ usa el despacho en sus casos RAIS.
 
 ---
 
-## Sprint 90 — IBL del régimen ISS anterior a la Ley 100: últimas 100 y 150 semanas ✅ Completado
+## Sprint 90 — IBL del régimen ISS anterior a la Ley 100: últimas 100 y 150 semanas ✅ Hecho
 
 **Prioridad sugerida:** Baja-Media — régimen histórico (aplica a hechos generadores anteriores a 1994), menos frecuente que el resto pero con una fórmula
 genuinamente distinta a la que ya existe.
@@ -6765,7 +6750,7 @@ tope) -> Decimal`.
 - Test de 100 semanas y test de 150 semanas con datos sintéticos.
 - Suite completa en verde.
 
-**Cierre (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Cierre (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 90"): confirma el Acuerdo 049 de 1990 como norma aplicable,
 pero **rechaza explícitamente** el mecanismo distinto de las plantillas P15/P16 (promedio de las últimas
 100/150 semanas cotizadas × factor fijo 4.33) — "el factor 4.33 (semanas/mes) no se exige legalmente como
@@ -6780,7 +6765,7 @@ documentación. Suite completa en verde (sin tocar código de producción).
 
 ---
 
-## Sprint 91 — Tasa de reemplazo: extender a pensión de invalidez (grados 1 y 2), régimen 1993-2003 y régimen de transición ⚠️ Parcial
+## Sprint 91 — Tasa de reemplazo: extender a pensión de invalidez (grados 1 y 2), régimen 1993-2003 y régimen de transición ✅ Hecho (lo que falta sigue en #24)
 
 **Actualización 2026-11-19 (Sprint 119):** Invalidez grado 1 implementada: 45 % a 500 semanas + 1,5 % por cada 50 adicionales, tope 60 % a 1.000 (PR #42). El régimen de transición (solo edad, semanas y tasa) requiere saber el régimen anterior del afiliado, dato que hoy no se captura.
 
@@ -6820,7 +6805,7 @@ futura `PensionalStrategy`).
 - Fórmula 1993-2003 y régimen de transición confirmados con el despacho antes de codificar.
 - Suite completa en verde.
 
-**Cierre parcial (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Cierre parcial (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 70/91"). De los 3 puntos originales de este sprint:
 - **Régimen 1993-2003**: confirmado como "Régimen Ley 100 Original (1994-2003)" — implementado y probado
   en `calcular_tasa_reemplazo_ley_100_original` (`app/engine/labor/ibl.py`), tests en
@@ -6841,7 +6826,7 @@ seguimiento (tope de invalidez Grado 1 + régimen de transición, junto con el S
 
 ---
 
-## Sprint 92 — Laboral: indemnización por despido injustificado (Art. 64 CST) ✅ Completado
+## Sprint 92 — Laboral: indemnización por despido injustificado (Art. 64 CST) ✅ Hecho
 
 **Cierre (2026-08-20):** implementado en la rama `sprint-92-indemnizacion-despido-injustificado` (mergeada a
 `main`). `app/engine/labor/dismissal_indemnity.py::DismissalIndemnityCalculator` calcula:
@@ -6925,7 +6910,7 @@ para el umbral de 10 SMMLV; `LaboralStrategy` (`area_strategy.py:1052`) para el 
 - Confirmación del despacho sobre la fecha de corte 1990/1992 registrada en `Preguntas-Para-Abogado-Abiertas.md`.
 - Suite completa en verde.
 
-**Reapertura cerrada (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Reapertura cerrada (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 92") con las 3 tablas que faltaban, con cifras exactas y
 fechas de corte concretas. Implementado en `app/engine/labor/dismissal_indemnity.py`:
 - **Dos fechas de corte, no una**: Ley 50/1990 desde 01-Ene-1991 (ya asumida por defecto, ahora confirmada
@@ -6948,7 +6933,7 @@ de mergear.
 
 ---
 
-## Sprint 93 — Laboral: salarios y prestaciones dejadas de percibir con reajuste anual (IPC o SMMLV) — reabre la exclusión del Sprint 75 ✅ Completado
+## Sprint 93 — Laboral: salarios y prestaciones dejadas de percibir con reajuste anual (IPC o SMMLV) — reabre la exclusión del Sprint 75 ✅ Hecho
 
 **Cierre (2026-08-20):** implementado en la rama `sprint-93-salarios-dejados-de-percibir` (mergeada a
 `main`). Nueva categoría `SALARIOS_DEJADOS_DE_PERCIBIR` en `app/core/constants.py::CATEGORIAS_LABORAL`,
@@ -7056,7 +7041,7 @@ categorías Laboral).
 - Mismo test para L6 con incrementos SMMLV conocidos.
 - Suite completa en verde.
 
-**Reapertura cerrada (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Reapertura cerrada (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 93") que la elección del índice **no es discrecional del
 abogado** — trajo una regla concreta: si el salario base coincide exactamente con el SMLMV del año de
 causación, corresponde SMMLV; en cualquier otro caso, IPC. Implementado en
@@ -7074,13 +7059,13 @@ Suite completa en verde (1549 tests) y `ruff check .` limpio antes de mergear.
 
 ---
 
-## Sprint 94 — Laboral: contrato realidad (privado y sector público) ⚠️ Parcial — motor listo
+## Sprint 94 — Laboral: contrato realidad (privado y sector público) ✅ Hecho (lo que falta sigue en #25)
 
 **Actualización 2026-11-22 (Sprint 120):** Motor de contrato realidad privado (L7) y público (L8) en `app/engine/labor/contrato_realidad.py` (PR #55): salud y pensión al 100 % a cargo del empleador, cálculo actuarial opcional para la pensión, bonificación del Decreto 0320/2026 solo en el sector público. Falta la UI.
 
 **Actualización 2026-11-19 (Sprint 119):** El empleador cubre el 100 % de la cotización omisa (no descuenta el 4 % del trabajador); el Decreto 0320/2026 no aplica al sector privado (plantilla L8). Ver Respondidas, Sprint 94.
 
-**Nota de la rutina autónoma (2026-08-22):** revisado al llegarle el turno en la cola — las dos piezas
+**Nota (2026-08-22):** revisado al llegarle el turno en la cola — las dos piezas
 implementables sin la respuesta del despacho (`calcular_aporte_contrato_realidad` y
 `calcular_bonificacion_por_servicio_escalonada`) ya están hechas y mergeadas a `main`; no queda ningún
 código nuevo aislable del motor consolidado multi-año que no dependa de la base de aportes y la regla de
@@ -7143,7 +7128,7 @@ transporte/alimentación indexados).
   registrada en `Preguntas-Para-Abogado-Abiertas.md`.
 - Suite completa en verde.
 
-**Avance parcial (2026-08-21, rutina autónoma):** se entregaron, aisladas y probadas, las dos piezas
+**Avance parcial (2026-08-21):** se entregaron, aisladas y probadas, las dos piezas
 aritméticas que NO dependen de la respuesta del despacho (mismo criterio que los Sprints 83/84/95/96):
 `calcular_aporte_contrato_realidad` (base × porcentaje, sin ningún porcentaje hardcodeado — ni el 16%/12.5%
 ya confirmado del Sprint 16 ni el 8.5%/12%/8% de L7/L8) y `calcular_bonificacion_por_servicio_escalonada`
@@ -7157,7 +7142,7 @@ bonificación de servicio, bonificación de recreación y auxilios indexados) ni
 bonificación, ya registrada en `Preguntas-Para-Abogado-Abiertas.md` (Sprint 94). Por eso el sprint queda
 📋 Pendiente, no Completado. Suite completa: 1493 passed. Rama: `sprint-94-contrato-realidad`.
 
-**Sigue bloqueado (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Sigue bloqueado (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 94"), pero la respuesta no resuelve el bloqueo original y
 abre una inconsistencia nueva:
 - **Aporte a pensión**: la respuesta no da un porcentaje/base simple (ni el total del Sprint 16 ni el
@@ -7187,13 +7172,13 @@ sin esa respuesta.
 
 ---
 
-## Sprint 95 — Laboral: horas extra diurnas/nocturnas y recargos dominicales/festivos ✅ Completado (falta 1 confirmación)
+## Sprint 95 — Laboral: horas extra diurnas/nocturnas y recargos dominicales/festivos ✅ Hecho (falta 1 confirmación)
 
 **Actualización 2026-11-22 (Sprint 121):** Conectado a la UI (PR #59): grupo "Horas extra" en el Detalle de un expediente Laboral (tabla `horas_extra_laborales`), evento `HORAS_EXTRA` en `LaboralStrategy` y rubro propio en resultados y PDF/Word. Festivas antes del 1-jul-2025: porcentaje digitado hasta que el despacho confirme el factor.
 
 **Actualización 2026-11-19 (Sprint 119):** Factores HED 1,25, HEN 1,75 y HEFD/HEFN por tramo de la Ley 2466 (2,05/2,55 → 2,15/2,65 → 2,25/2,75) implementados en `app/engine/labor/horas_extra.py` (PR #41). Falta: conectarlo al formulario Laboral y confirmar el factor de horas festivas antes del 1-jul-2025.
 
-**Nota de la rutina autónoma (2026-08-22):** revisado al llegarle el turno en la cola — la única pieza
+**Nota (2026-08-22):** revisado al llegarle el turno en la cola — la única pieza
 implementable sin la respuesta del despacho (`calcular_hora_extra`/`calcular_recargo`) ya está hecha y
 mergeada a `main`; no queda ningún código nuevo aislable sin la tabla de transición de la Ley 2466/2025. Se
 corrige el estado de `📋 Pendiente` a `🔵 Bloqueado` para que la cola no lo vuelva a tomar hasta que haya
@@ -7234,7 +7219,7 @@ horas por concepto; wiring en `LaboralStrategy`.
 - Confirmación del despacho registrada en `Preguntas-Para-Abogado-Abiertas.md`.
 - Suite completa en verde.
 
-**Avance parcial (2026-08-21, rutina autónoma):** se entregó la única pieza no condicionada a la respuesta
+**Avance parcial (2026-08-21):** se entregó la única pieza no condicionada a la respuesta
 del despacho (mismo criterio que los Sprints 83/84/96): la distinción aritmética entre "hora extra" (tiempo
 no remunerado por ningún otro concepto, se paga la hora completa más el recargo:
 `horas × valor_hora × (1 + porcentaje/100)`) y "recargo" (horas ya remuneradas como salario base, solo se
@@ -7248,7 +7233,7 @@ sigue condicionado a la tabla de transición que debe confirmar el despacho, ya 
 `Preguntas-Para-Abogado-Abiertas.md` (Sprint 95). Por eso el sprint queda 📋 Pendiente, no Completado. Suite
 completa: 1450 passed. Rama: `sprint-95-horas-extra-recargos`.
 
-**Cierre parcial (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Cierre parcial (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 95") con la tabla de transición para 3 de los 7 conceptos de
 L3. Implementado en `app/engine/labor/horas_extra.py`:
 - **Jornada nocturna**: `hora_inicio_jornada_nocturna(fecha_hecho)` — 21:00 antes del 25/12/2025, 19:00 desde
@@ -7269,11 +7254,11 @@ de seguimiento en `Preguntas-Para-Abogado-Abiertas.md`, "Sprint 95 (seguimiento)
 
 ---
 
-## Sprint 96 — Laboral: liquidación de prestaciones para trabajo doméstico por días/jornada parcial ✅ Completado
+## Sprint 96 — Laboral: liquidación de prestaciones para trabajo doméstico por días/jornada parcial ✅ Hecho
 
 **Actualización 2026-11-19 (Sprint 119):** Seguimiento (PR #43): auxilio de transporte para trabajo doméstico por días = auxilio mensual / 30 × días laborados del mes, hasta 2 SMMLV, incluido en la base de cesantías y prima. Nuevo parámetro legal AUXILIO_TRANSPORTE (2010-2026), pendiente de verificación del despacho contra los decretos.
 
-**Nota de la rutina autónoma (2026-08-22):** revisado al llegarle el turno en la cola — la única pieza
+**Nota (2026-08-22):** revisado al llegarle el turno en la cola — la única pieza
 implementable sin la respuesta del despacho (`salario_diario_a_mensual`) ya está hecha y mergeada a `main`;
 el resto (cableado al formulario y decisión sobre diferencia de fórmula tras la Ley 1788/2016) depende
 completamente de la respuesta del despacho. Se corrige el estado de `📋 Pendiente` a `🔵 Bloqueado` para que
@@ -7319,19 +7304,19 @@ conversión automática al `valor` mensual que ya consume `LaborScheduler` — s
 - Test de conversión salario_diario→mensual con el ejemplo de la plantilla L2A.
 - Suite completa en verde.
 
-**Avance parcial (2026-08-20, rutina autónoma):** se entregó la única pieza no condicionada a la respuesta
+**Avance parcial (2026-08-20):** se entregó la única pieza no condicionada a la respuesta
 del despacho (mismo criterio que los Sprints 83/84): el conversor puro `salario_diario_a_mensual`
 (`app/engine/labor/salario_domestico.py`, fórmula `salario_diario × días_laborados_semana / 7 × 30`), con
 9 tests (`tests/engine/labor/test_salario_domestico.py`) verificados sintéticamente contra la fórmula que
 documenta la plantilla L2A (no contra el ejemplo numérico literal de L2A, cuyo archivo no está disponible en
-el entorno de la rutina — `docs/Archivos de referencia abogado/` es gitignored). El conversor **no se cablea**
+el entorno de trabajo — `docs/Archivos de referencia abogado/` es gitignored). El conversor **no se cablea**
 al formulario Laboral ni a `LaboralStrategy`: el resto del sprint (captura `salario_diario`/`dias_laborados_semana`
 /`auxilio_transporte_diario` en el formulario y decisión de si el régimen prestacional del trabajo doméstico
 difiere en fórmula del general tras la Ley 1788/2016) sigue condicionado a la respuesta del despacho, ya
 registrada en `Preguntas-Para-Abogado-Abiertas.md` (Sprint 96). Por eso el sprint queda 📋 Pendiente, no
 Completado. Suite completa: 1436 passed. Rama: `sprint-96-conversion-salario-diario-domestico`.
 
-**Cierre parcial (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Cierre parcial (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 96") confirmando que no hay diferencia algebraica de
 fórmula tras la Ley 1788/2016, y agregando una regla nueva de piso para el IBC de seguridad social.
 Implementado:
@@ -7357,7 +7342,7 @@ el motor de liquidación hoy (`grep -i "auxilio"` sin resultados en `app/engine/
 despacho no lo mencionó — construirlo desde cero está fuera del alcance de esta respuesta. Suite completa en
 verde (1574 tests) y `ruff check .` limpio antes de mergear.
 
-**Cierre (rutina autónoma, 2026-08-26):** la propia pregunta de seguimiento ("Sprint 96 (seguimiento)" en
+**Cierre (2026-08-26):** la propia pregunta de seguimiento ("Sprint 96 (seguimiento)" en
 `Preguntas-Para-Abogado-Abiertas.md`) confirma explícitamente que la captura de `salario_diario`/
 `dias_laborados_semana` "no depende de ninguna respuesta adicional del despacho, es trabajo de UI
 pendiente" — se cierra ese único punto que faltaba de la Definición de Hecho original:
@@ -7379,7 +7364,7 @@ pendiente" — se cierra ese único punto que faltaba de la Definición de Hecho
 
 ---
 
-## Sprint 97 — Nuevo dominio: Responsabilidad Civil Extracontractual / Indemnización de Perjuicios (decisión de alcance y arquitectura) 📋 Desbloqueado — arquitectura decidida
+## Sprint 97 — Nuevo dominio: Responsabilidad Civil Extracontractual / Indemnización de Perjuicios (decisión de alcance y arquitectura) 📥 Backlog
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque K (mortalidad de inválidos).
 
@@ -7417,7 +7402,7 @@ Las 8 plantillas de Ediciones Sistematizadas Equidad que cubren este dominio (`X
 - Si se aprueba, esqueleto de `AreaStrategy`/modelo de datos creado y testeado, sin fórmulas de negocio todavía.
 - Suite completa en verde.
 
-**Sigue bloqueado, avance parcial (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Sigue bloqueado, avance parcial (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 97"), pero **no contestó la pregunta de arquitectura**
 (séptima área de derecho vs. submodo de Civil/Familia, ni cuáles de las 6 variantes de reparto de
 beneficiario usa realmente el despacho) — en su lugar, adelantó las fórmulas matemáticas que el propio sprint
@@ -7476,7 +7461,7 @@ Diferencias entre las 6 variantes (todas reutilizan el mismo núcleo de arriba, 
 - Al menos la variante X2 (víctima incapacitado) implementada y testeada end-to-end.
 - Suite completa en verde.
 
-**Sigue bloqueado (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Sigue bloqueado (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 98") con el mismo contenido que ya llegó bajo la pregunta
 del Sprint 97 (misma ronda de respuestas) — las dos fórmulas de anualidad, ya implementadas de forma aislada
 en el Sprint 97 (`app/engine/civil/lucro_cesante_actuarial.py`). La tabla de mortalidad completa que pedía
@@ -7490,7 +7475,7 @@ completa). Suite completa en verde (sin tocar código de producción).
 
 ---
 
-## Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 🔵 Bloqueado — pendiente de confirmación
+## Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 🔵 Bloqueado — decisión del despacho
 
 **Prioridad sugerida:** Media — más simple que Sprint 98 (no usa fórmula de anualidad ni mortalidad), pero depende de la misma decisión de arquitectura.
 
@@ -7513,7 +7498,7 @@ arquitectura del Sprint 97 (¿área nueva o submodo de Civil/Familia?), de la qu
 
 ---
 
-## Sprint 100 — Beneficio dejado de percibir como fruto civil ✅ Completado
+## Sprint 100 — Beneficio dejado de percibir como fruto civil ✅ Hecho
 
 **Actualización 2026-11-22 (Sprint 121):** Conectado a la UI (PR #60): categoría "Fruto civil (beneficio dejado de percibir)" en Civil/Familia, con canon, fecha de referencia, período de privación y gasto de conservación (2 columnas nuevas con migración); una fila por mes en resultados y PDF/Word; sin intereses hasta que el despacho lo confirme.
 
@@ -7544,7 +7529,7 @@ arquitectura del Sprint 97 y esta confirmación de doctrina.
 
 ---
 
-## Sprint 101 — Desindexación / deflactación de cantidad única (IPC inverso) ✅ Completado (calculadora aislada; caso de uso real e integración condicionados a confirmación del despacho)
+## Sprint 101 — Desindexación / deflactación de cantidad única (IPC inverso) ✅ Hecho (calculadora aislada; caso de uso real e integración condicionados a confirmación del despacho)
 
 **Prioridad sugerida:** Baja — pieza pequeña y aislada, no requiere la decisión de dominio nuevo de Sprint 97 (es una extensión del motor de indexación IPC ya existente en Civil/Familia, no una figura jurídica nueva).
 
@@ -7561,7 +7546,7 @@ Verificado en el código: `IPCIndexation.calculate()` (`app/engine/indexation/ip
 - Test con un ejemplo numérico verificado manualmente (la plantilla no trae ninguno resuelto).
 - Suite completa en verde.
 
-**Cierre (2026-08-20, rutina autónoma):** Completado el alcance de calculadora aislada.
+**Cierre (2026-08-20):** Completado el alcance de calculadora aislada.
 `IPCIndexation.deflactar(capital, initial_index, final_index)` agregada en `app/engine/indexation/ipc.py`
 con la fórmula literal `VA = VH × IPC_Inicial/IPC_Final` (a diferencia de `calculate()`, devuelve el valor
 actualizado completo, no un delta, y no tiene el guard de "deflación = 0" — son casos de uso distintos,
@@ -7576,7 +7561,7 @@ passed.
 
 ---
 
-## Sprint 102 — Verificación: indexación de cantidad única con abonos secuenciales (Suma Única + abonos) ✅ Completado (bug de dominio confirmado, corrección diferida al Sprint 104)
+## Sprint 102 — Verificación: indexación de cantidad única con abonos secuenciales (Suma Única + abonos) ✅ Hecho (bug de dominio confirmado, corrección diferida al Sprint 104)
 
 **Prioridad sugerida:** Baja/exploratoria — probablemente ya funciona con el motor actual; este sprint es de verificación, no de motor nuevo.
 
@@ -7593,7 +7578,7 @@ Esto es, en esencia, la misma secuencia que el motor genérico ya produce cuando
 - Si el test revela una discrepancia con el motor actual, documentar el gap y decidir si amerita un sprint de corrección aparte.
 - Suite completa en verde.
 
-**Cierre (2026-08-20, rutina autónoma):** Completado. `tests/services/test_area_strategy.py::test_civil_familia_suma_unica_con_abonos_no_reproduce_el_patron_x9`
+**Cierre (2026-08-20):** Completado. `tests/services/test_area_strategy.py::test_civil_familia_suma_unica_con_abonos_no_reproduce_el_patron_x9`
 construye un caso sintético (capital $1.000.000, `fecha_origen=2024-07-01`, abonos de $400.000 el
 2025-01-01 y $300.000 el 2025-06-01, `fecha_corte=2025-12-31`, tasa de interés casi nula para aislar el
 efecto) y compara el resultado real del motor contra un cálculo manual paso a paso replicando exactamente
@@ -7609,14 +7594,14 @@ Sprint 102 en `Preguntas-Para-Abogado-Abiertas.md` actualizada con el hallazgo. 
 
 ---
 
-## Sprint 103 — Bug de test: `test_pago_por_rango_dialog_con_remanente_no_confirma_ni_crea_abonos` cuelga la suite indefinidamente ✅ Completado
+## Sprint 103 — Bug de test: `test_pago_por_rango_dialog_con_remanente_no_confirma_ni_crea_abonos` cuelga la suite indefinidamente ✅ Hecho
 
 **Prioridad sugerida:** Alta — no es un bug de dominio, pero bloquea correr la suite completa (`pytest` sin
 filtros se queda colgado para siempre, nunca termina ni falla).
 
 **Depende de:** Nada.
 
-**Contexto (hallado por la rutina autónoma al validar Sprints 83/84, 2026-08-20):** `PagoPorRangoDialog.confirmar()`
+**Contexto (hallado al validar Sprints 83/84, 2026-08-20):** `PagoPorRangoDialog.confirmar()`
 (`app/views/pago_por_rango.py:150`) muestra un `QMessageBox.warning(...)` modal cuando hay remanente sin
 cubrir, antes de bloquear la confirmación. `tests/views/test_pago_por_rango.py::test_pago_por_rango_dialog_con_remanente_no_confirma_ni_crea_abonos`
 llama a `dialogo.confirmar()` en ese mismo escenario (remanente > 0) sin mockear `QMessageBox.warning`
@@ -7641,7 +7626,7 @@ indefinido). Suite completa (`tests` menos `tests/views`): 857 passed en 41s. Si
 
 ---
 
-## Sprint 104 — Bug de dominio: Suma Única + abonos no reindexa progresivamente (no reproduce el patrón X9) ✅ Completado
+## Sprint 104 — Bug de dominio: Suma Única + abonos no reindexa progresivamente (no reproduce el patrón X9) ✅ Hecho
 
 **Actualización 2026-11-22 (Sprint 121):** Suma Única con abonos liquida tramo a tramo según el patrón X9 (PR #61): indexación por tramo, tasa pura mensual 0,0048676 en meses comerciales e imputación costas → intereses → indexación → capital, solo para PUNTUAL con Suma Única y abonos. Al integrar se corrigieron 3 problemas (ver Sprint 121).
 
@@ -7655,7 +7640,7 @@ parciales durante un proceso largo).
 **Depende de:** Sprint 102 (verificación que encontró este hallazgo), Sprint 20 (Suma Única), Sprint 75
 (imputación en cascada).
 
-**Contexto (hallado por la rutina autónoma al trabajar el Sprint 102, 2026-08-20):**
+**Contexto (hallado al trabajar el Sprint 102, 2026-08-20):**
 `AreaStrategy._evento_indexacion_ipc` (`app/services/area_strategy.py:306-325`) emite, para cada obligación
 PUNTUAL con `aplica_indexacion_ipc=True`, un **único** evento `INDEXATION` fechado en `fecha_causacion`
 (la fecha de origen de la obligación), cuyo monto ya es el delta **completo** de IPC entre `fecha_causacion`
@@ -7708,7 +7693,7 @@ un caso real resuelto para validar la reescritura del motor.
   `_evento_indexacion_ipc` y se cierra sin cambios de código.
 - Suite completa en verde.
 
-**Cierre parcial (2026-08-23, rutina autónoma):** el despacho respondió (22/08/2026, ver
+**Cierre parcial (2026-08-23):** el despacho respondió (22/08/2026, ver
 `Preguntas-Para-Abogado-Respondidas.md`, "Sprint 102") confirmando que el patrón X9 (reindexar tramo por
 tramo) es el criterio correcto — "la indexación global restando abonos al final es un error matemático y
 jurídico que genera enriquecimiento sin causa" — y aportó el algoritmo completo, incluida la imputación
@@ -7734,7 +7719,7 @@ la brecha del motor actual sin cambios — no se tocó el comportamiento en prod
 
 **Nota de recuperación (2026-08-25):** los Sprints 105-109 de abajo salieron del análisis de novedades del
 despacho del 2026-08-23 (10/08 y 22/08/2026) — un lote de UX/UI transversal independiente de las preguntas
-legales que procesó la rutina en la nube (Sprints 70-104 arriba), por lo que la nube no tenía forma de
+legales que se procesaron en la nube (Sprints 70-104 arriba), por lo que la nube no tenía forma de
 saber que existían. Quedaron fuera de `main` por un descuido al sincronizar con la nube (se guardaron en un
 `git stash` que se descartó sin re-aplicar); se recuperaron del commit del stash todavía presente en la base
 de objetos de git y se re-verificaron los 4 hallazgos de código contra el estado actual del repositorio
@@ -7743,7 +7728,7 @@ en `c_burgundy`; `app/views/expedientes.py` sigue sin `tipo_proceso`; `app/views
 `campo_fecha_inicio` y el placeholder `MM-DD`; no existe ningún `Line2D`/`fill_between`/`LineCollection` en
 `app/`).
 
-## Sprint 105 — Intake de caso: Área del derecho → Tipo de proceso → Subtipo, con checklist de obligaciones predefinidas ✅ Completado (sin checklist)
+## Sprint 105 — Intake de caso: Área del derecho → Tipo de proceso → Subtipo, con checklist de obligaciones predefinidas ✅ Hecho (sin checklist)
 
 **Actualización 2026-11-22 (Sprint 120):** Catálogo del despacho (6 ramas, 13 tipos) en `app/services/catalogo_tipos_proceso.py`, combo "Tipo de proceso" filtrado por área en el expediente y columna `expedientes.tipo_proceso` con migración (PR #56). La checklist de obligaciones predefinidas no la definió el despacho y queda pendiente.
 
@@ -7800,7 +7785,7 @@ intake. Es alcance enteramente nuevo.
   catálogo predefinido se lo impida.
 - Suite completa en verde.
 
-**Reclasificación (rutina autónoma, 2026-08-26):** estaba marcado 📋 Pendiente pero su propia sección
+**Reclasificación (2026-08-26):** estaba marcado 📋 Pendiente pero su propia sección
 "Decisión de diseño a tomar con el usuario antes de codificar" exige un catálogo jurídico (tipos de
 proceso/subtipos por área y qué obligaciones trae cada uno) que nadie ha confirmado todavía — es un bloqueo
 real disfrazado de Pendiente, mismo patrón que ya se vigila para los sprints ⚠️ Parcial. No se encontró
@@ -7810,7 +7795,7 @@ de arriba, no se duplica aquí.
 
 ---
 
-## Sprint 106 — Formato de fecha único día/mes/año y año del acta/título capturado una sola vez por caso ✅ Completado
+## Sprint 106 — Formato de fecha único día/mes/año y año del acta/título capturado una sola vez por caso ✅ Hecho
 
 **Actualización 2026-11-22 (Sprint 120):** Formato dd/mm/aaaa en toda la UI (`app/views/fecha_widgets.py`, con prueba de guardia), selector día/mes para fechas anuales fijas, y datos del título ejecutivo en el expediente con fecha límite de prescripción calculada (PR #57).
 
@@ -7863,7 +7848,7 @@ vigencia), en vez de repetirlo en cada obligación.
   obligaciones nuevas de ese expediente lo usan por defecto.
 - Suite completa en verde.
 
-**Reclasificación (rutina autónoma, 2026-08-26):** estaba marcado 📋 Pendiente pero su propia sección
+**Reclasificación (2026-08-26):** estaba marcado 📋 Pendiente pero su propia sección
 "Decisión de diseño a tomar antes de codificar" exige confirmar el widget del campo de fechas anuales fijas
 y el modelo de datos para "año/fecha de vigencia del acta o título" (depende además del catálogo del Sprint
 105, también bloqueado) — mismo bloqueo real disfrazado de Pendiente. No hay pregunta formal ya hecha al
@@ -7871,7 +7856,7 @@ despacho sobre esto. Se reclasifica a 🔵 Bloqueado sin tocar código.
 
 ---
 
-## Sprint 107 — Mover la decisión de indexación IPC / interés sobre capital indexado a después de proyectar la liquidación ✅ Completado
+## Sprint 107 — Mover la decisión de indexación IPC / interés sobre capital indexado a después de proyectar la liquidación ✅ Hecho
 
 **Actualización 2026-11-22 (Sprint 120):** Interruptor "Ver con/sin indexación" en resultados: recalcula en memoria sin tocar la BD ni el AuditLog, con aviso de vista de sensibilidad y exportación bloqueada (PR #52).
 
@@ -7919,7 +7904,7 @@ con el checkbox distinto hoy exige volver a editar la obligación y liquidar de 
   indexado, donde aplique) sin tener que volver a capturar la obligación desde cero.
 - Suite completa en verde.
 
-**Reclasificación (rutina autónoma, 2026-08-26):** estaba marcado 📋 Pendiente pero su propia sección
+**Reclasificación (2026-08-26):** estaba marcado 📋 Pendiente pero su propia sección
 "Decisión de diseño a tomar con el usuario antes de codificar" pregunta explícitamente entre dos
 arquitecturas distintas (mover el checkbox por completo a `ResultadoLiquidacionView` con recálculo in situ,
 o agregar un segundo control puramente de presentación) sin que el despacho/usuario haya elegido una — mismo
@@ -7928,7 +7913,7 @@ a 🔵 Bloqueado sin tocar código.
 
 ---
 
-## Sprint 108 — Bug confirmado: bordes de tabla en borgoña (deben ser negro) y fila TOTALES en negro (debe ser borgoña) en PDF/Word ✅ Completado
+## Sprint 108 — Bug confirmado: bordes de tabla en borgoña (deben ser negro) y fila TOTALES en negro (debe ser borgoña) en PDF/Word ✅ Hecho
 
 **Prioridad sugerida:** Media-alta — es un bug de identidad visual confirmado leyendo el código, no una
 hipótesis, y afecta a todos los documentos judiciales que la app genera hoy.
@@ -7974,7 +7959,7 @@ si sus tablas de cronología tienen el mismo mismatch de bordes/totales antes de
 - Suite completa en verde, con tests que verifiquen los estilos de `TableStyle` (no solo que el PDF se genere
   sin excepción).
 
-**Cierre (rutina autónoma, 2026-08-26):**
+**Cierre (2026-08-26):**
 - `app/reports/pdf.py`: las 5 tablas (`generar_documento` legado + las 4 de `generate()`) ahora usan
   `GRID` negro (`self.c_black`), la fila de totales/gran-total/renta-gravable/diferencia-recuperada queda
   con `TEXTCOLOR` en `self.c_burgundy` (sumado al `Helvetica-Bold` que ya tenían), y el encabezado usa la
@@ -8002,15 +7987,15 @@ si sus tablas de cronología tienen el mismo mismatch de bordes/totales antes de
   excepción. Suite completa: 1604 passed (1597 previos + 7 nuevos), `ruff check .` limpio.
 - `docs/GUIA_USUARIO.md` (sección 5.8) actualizado: ya no dice que Word tiene "un estilo visual más simple"
   que el PDF — ahora comparte el mismo criterio de identidad de marca en sus tablas.
-- Entorno de pruebas de esta corrida: el `python3` por defecto del sandbox es 3.11 y el repo usa sintaxis
+- Entorno de pruebas de esta sesión: el `python3` por defecto del sandbox es 3.11 y el repo usa sintaxis
   de generics de PEP 695 (`target-version = "py314"` en `pyproject.toml`, ej.
   `app/services/cascada_cuotas.py`), así que la suite completa solo corre con `python3.13` (o superior) —
-  se creó un venv con `python3.13 -m venv` para esta corrida. Documentado acá porque no estaba explícito en
-  el spec de la rutina autónoma junto con el hallazgo ya documentado de `libEGL.so.1`.
+  se creó un venv con `python3.13 -m venv` para esta sesión. Documentado acá porque no estaba explícito en
+  el spec de la sesión de trabajo junto con el hallazgo ya documentado de `libEGL.so.1`.
 
 ---
 
-## Sprint 109 — Especificación de color para gráficas de línea/curva con degradado borgoña (estándar a futuro) ✅ Completado
+## Sprint 109 — Especificación de color para gráficas de línea/curva con degradado borgoña (estándar a futuro) ✅ Hecho
 
 **Prioridad sugerida:** Baja — no hay ninguna gráfica de línea/curva en el código hoy; este sprint deja el
 estándar documentado para cuando se construya una, en vez de dejar la regla suelta en un mensaje del
@@ -8053,7 +8038,7 @@ paleta.
 - Si se construye una gráfica de curva real en este sprint o uno posterior, cumple exactamente esta
   especificación, verificado visualmente (no solo que el código compile).
 
-**Cierre (rutina autónoma, 2026-08-26):** documentado en `docs/DISENO_UI_UX.md` (sección "Gráficas", tabla
+**Cierre (2026-08-26):** documentado en `docs/DISENO_UI_UX.md` (sección "Gráficas", tabla
 con los 4 colores exactos que pidió el despacho), no en `app/core/theme_colors.py` — ese módulo declara
 explícitamente (docstring de `theme_colors_dark.py`) que todos sus nombres de constante deben espejarse
 1:1 en modo oscuro con luminancia invertida, una convención que no aplica a estos colores: son de
@@ -8066,7 +8051,7 @@ cambio, es documentación pura), `ruff check .` limpio.
 
 ---
 
-## Sprint 110 — Bug confirmado: el motor de tasas IBC/Usura no extrapola más allá de 2026-07-31 (crash en Laboral y Tributario) ✅ Completado
+## Sprint 110 — Bug confirmado: el motor de tasas IBC/Usura no extrapola más allá de 2026-07-31 (crash en Laboral y Tributario) ✅ Hecho
 
 **Actualización 2026-11-19 (Sprint 119):** Criterio del despacho (opción b): el interés moratorio se calcula solo hasta el último día con usura certificada (hoy 31/07/2026, leído de la tabla de parámetros) y el resto queda "Pendiente de Certificación Oficial" con alerta en pantalla y PDF/Word (PR #45). Aplica a Tributario (E.T. 635 y Art. 867-1) y Laboral (Art. 65 CST fase 2).
 
@@ -8174,7 +8159,7 @@ Sprint 114 la había refactorizado mientras tanto):
 
 ---
 
-## Sprint 111 — Validación de datos: regresiones del Sprint 24 en formularios nuevos (Tributario, contrato a término fijo, descuentos laborales) ✅ Completado
+## Sprint 111 — Validación de datos: regresiones del Sprint 24 en formularios nuevos (Tributario, contrato a término fijo, descuentos laborales) ✅ Hecho
 
 **Prioridad sugerida:** Alta — el Sprint 24 (2026-07-21, cerrado 2026-08-17) ya había corregido exactamente
 este tipo de falta en 5 de 6 áreas; el formulario Tributario se agregó 4 días después de ese cierre
@@ -8238,7 +8223,7 @@ este tipo de falta en 5 de 6 áreas; el formulario Tributario se agregó 4 días
 - Test que confirma la advertencia de sobrepago en `DescuentoLaboralFormDialog`.
 - Suite completa en verde.
 
-**Cierre (rutina autónoma, 2026-08-26):**
+**Cierre (2026-08-26):**
 - `_guardar_tributario`: `valor` (IMPUESTO_A_CARGO) y `base_sancion` (las 3 categorías de sanción) ahora
   exigen `> 0`, mismo criterio que `_guardar_laboral`/el resto de áreas. Los 5 campos de renta líquida
   gravable exigen `>= 0` (permiten cero — ej. sin devoluciones ese periodo — pero no negativo).
@@ -8256,7 +8241,7 @@ este tipo de falta en 5 de 6 áreas; el formulario Tributario se agregó 4 días
 
 ---
 
-## Sprint 112 — Concurrencia y rendimiento: operaciones nuevas sin threading, N+1 reintroducido y migraciones sin recalcular índices ✅ Completado
+## Sprint 112 — Concurrencia y rendimiento: operaciones nuevas sin threading, N+1 reintroducido y migraciones sin recalcular índices ✅ Hecho
 
 **Prioridad sugerida:** Media-alta para el hallazgo 1 (operación destructiva sin feedback); media para el
 resto.
@@ -8315,7 +8300,7 @@ el patrón de migración idempotente de `migrate_add_indices_rendimiento.py`).
 - Migración de índices aplicada y verificada.
 - Suite completa en verde, sin cambios de resultado numérico.
 
-**Cierre (rutina autónoma, 2026-08-26):**
+**Cierre (2026-08-26):**
 - **Hallazgo 1:** `RestablecerView` ahora corre el backup + borrado en `QThreadPool` (mismo patrón
   `TareaEnHilo`/`QProgressDialog` del Sprint 26), con el botón deshabilitado mientras corre y una señal
   nueva (`restablecimiento_finalizado`) para poder esperarla desde los tests, igual que
@@ -8365,7 +8350,7 @@ el patrón de migración idempotente de `migrate_add_indices_rendimiento.py`).
 
 ---
 
-## Sprint 113 — Seguridad, versionado y housekeeping organizacional (auditoría 2026-08-25) ✅ Completado
+## Sprint 113 — Seguridad, versionado y housekeeping organizacional (auditoría 2026-08-25) ✅ Hecho
 
 **Prioridad sugerida:** Alta para el hallazgo 1 (dato sensible de cliente sin protección); media para el
 resto.
@@ -8419,17 +8404,17 @@ explícitamente en `docs/SECURITY.md` (hoy solo cubre inyección/RCE/exposición
 - CI reporta cobertura en cada corrida.
 - Ramas huérfanas resueltas.
 
-**Cierre (rutina autónoma, 2026-08-26):**
+**Cierre (2026-08-26):**
 - **Hallazgo 1 (cifrado):** se tomó el camino "mínimo" que el propio sprint habilita mientras no haya
   decisión — nueva sección en `docs/SECURITY.md` documentando el riesgo (Habeas Data, Ley 1581/2012),
   las 2 opciones (SQLCipher vs. cifrado de disco del sistema operativo) y una mitigación operativa
   mientras tanto (no sincronizar `bastium.db`/`backups/` a la nube sin cifrado propio). No se implementó
   cifrado de código — sigue condicionado a que el usuario elija entre las 2 opciones, cada una con
-  trade-offs distintos de UX/recuperación de clave que no le corresponde decidir a esta rutina.
+  trade-offs distintos de UX/recuperación de clave que no le corresponde decidir en esta sesión.
 - **Hallazgo 2 (CHANGELOG):** `CHANGELOG.md` actualizado con la narrativa + entradas Added/Fixed de todos
   los sprints ✅ Completado del 77 al 112 (Sprints 79/82/84-89/91/94-100/104-107/110/113-115 excluidos por
   seguir Bloqueado/Parcial/Pendiente/en curso). `app/_version.py` **no se tocó** — decidir si corresponde
-  cortar `0.2.0` (crear el tag de git) es una decisión de gestión de release que esta rutina deja para el
+  cortar `0.2.0` (crear el tag de git) es una decisión de gestión de release que esta sesión de trabajo deja para el
   usuario; todo el contenido nuevo quedó dentro de `## [Unreleased]`, consistente con el formato ya
   existente del archivo.
 - **Hallazgo 3 (CI):** `pytest-cov` agregado a `requirements.txt`; `.github/workflows/ci.yml` corre
@@ -8438,14 +8423,14 @@ explícitamente en `docs/SECURITY.md` (hoy solo cubre inyección/RCE/exposición
   Python agregada (3.13 además del 3.14 ya usado) — "evaluar" del sprint original, se decidió agregarlo
   porque es una verificación adicional barata sin ambigüedad de diseño.
 - **Hallazgo 4 (ramas huérfanas):** verificado con `git ls-remote --heads origin` — `sprint-77-alertas-en-
-  exportaciones` y `worktree-agent-af895c49fdb41c9bc` ya no existen (limpiadas en una corrida anterior de
-  esta misma rutina). Nada que hacer.
+  exportaciones` y `worktree-agent-af895c49fdb41c9bc` ya no existen (limpiadas en una sesión
+  anterior). Nada que hacer.
 - Suite completa: 1628 passed (sin tests nuevos — cambios de este sprint son documentación/CI/CHANGELOG),
   `ruff check .` limpio, YAML del workflow validado con `pyyaml`.
 
 ---
 
-## Sprint 114 — Mantenibilidad: duplicación de fixtures de test, `LaboralStrategy` monolítico y boilerplate de diálogos sin base común ✅ Completado
+## Sprint 114 — Mantenibilidad: duplicación de fixtures de test, `LaboralStrategy` monolítico y boilerplate de diálogos sin base común ✅ Hecho
 
 **Prioridad sugerida:** Media para el hallazgo 2 (riesgo de regresión al agregar la próxima categoría
 laboral); baja para el resto (housekeeping).
@@ -8506,7 +8491,7 @@ accidentales; `AreaRegistry` sigue desacoplado, 0 ramas `if area ==`/`isinstance
 - Los 6 diálogos heredan de `FormDialogBase`.
 - Suite completa en verde tras el refactor, sin cambios de comportamiento.
 
-**Cierre (rutina autónoma, 2026-08-26):**
+**Cierre (2026-08-26):**
 - Hallazgo 1: se creó `tests/views/conftest.py` (`crear_sesion_en_memoria`) y se migraron los 8 archivos
   (`test_dashboard.py`, `test_form_utils.py`, `test_pago_por_rango.py`, `test_descuentos_laborales.py`,
   `test_eventos_laborales.py`, `test_expedientes.py`, `test_abonos.py`, `test_obligaciones.py`) a usarla.
@@ -8529,7 +8514,7 @@ accidentales; `AreaRegistry` sigue desacoplado, 0 ramas `if area ==`/`isinstance
 
 ---
 
-## Sprint 115 — Documentación desactualizada tras los Sprints 76-109 (specs, matriz de riesgos, CHANGELOG y enlaces rotos) ✅ Completado
+## Sprint 115 — Documentación desactualizada tras los Sprints 76-109 (specs, matriz de riesgos, CHANGELOG y enlaces rotos) ✅ Hecho
 
 **Prioridad sugerida:** Alta para los hallazgos 1-2 (documentación que oculta bugs ya confirmados); baja-
 media para el resto.
@@ -8591,7 +8576,7 @@ ya cerró).
   documento se compromete a reflejar.
 - Enlaces verificados (todas las rutas citadas resuelven a un archivo real).
 
-**Cierre (rutina autónoma, 2026-08-26):**
+**Cierre (2026-08-26):**
 - Hallazgo 1: agregada la limitación conocida del Sprint 104 (bug de reindexación de Suma Única + abonos,
   con las cifras exactas del caso sintético) a `docs/specifications/03_motor_indexacion.md`.
 - Hallazgo 2: agregadas las filas R9 (Sprint 108, ✅ Mitigado) y R10 (Sprint 104, ⚠️ Parcial) a
@@ -8615,7 +8600,7 @@ ya cerró).
 
 ---
 
-## Sprint 116 — Bug de test: `test_ventana_restaura_tamano_guardado_entre_sesiones` rompe CI en main desde hace un mes ✅ Completado
+## Sprint 116 — Bug de test: `test_ventana_restaura_tamano_guardado_entre_sesiones` rompe CI en main desde hace un mes ✅ Hecho
 
 **Prioridad sugerida:** Alta — no es un bug de dominio jurídico, pero invalida la señal de CI (GitHub
 Actions) de todo el repositorio: nadie puede confiar en que "CI en verde" signifique algo si CI lleva
@@ -8624,12 +8609,12 @@ roto desde hace semanas.
 **Depende de:** Nada — bug aislado en un solo test de infraestructura, sin relación con ningún cálculo
 jurídico.
 
-**Hallazgo (rutina autónoma, 2026-09-20):** al llegarle el turno a la cola con los 7 sprints ⚠️ Parcial
+**Hallazgo (2026-09-20):** al llegarle el turno a la cola con los 7 sprints ⚠️ Parcial
 existentes (70/91, 82, 84, 95, 104, 110) todos bloqueados por preguntas de seguimiento sin responder —
-mismo diagnóstico ya alcanzado por la corrida anterior de hoy mismo (12:23 hora Bogotá, ver
+mismo diagnóstico ya alcanzado por la sesión anterior de hoy mismo (12:23 hora Bogotá, ver
 `Preguntas-Para-Abogado-Abiertas.md`) —, se revisó el correo de notificación de GitHub Actions
 "[JoseMsD21/BASTIUM-CALCULOS] Run failed: CI - main (6a89be1)" (2026-09-20T17:27 UTC), algo que ninguna
-corrida anterior de esta rutina había hecho: todas verifican `pytest` localmente antes de mergear, pero
+sesión anterior había hecho: todas verifican `pytest` localmente antes de mergear, pero
 ninguna había consultado el resultado real del workflow de GitHub Actions después del push.
 
 Revisando el historial de `mcp__github__actions_list` sobre la rama `main`: **los últimos ~60 runs
@@ -8669,7 +8654,7 @@ contenido en el sidebar/breadcrumb, etc.) sin necesidad de volver a tocarlo.
 - Suite completa en verde.
 - `ruff check .` limpio.
 
-**Cierre (2026-09-20, rutina autónoma):** corregido como se describe arriba. Suite completa: 1638 passed
+**Cierre (2026-09-20):** corregido como se describe arriba. Suite completa: 1638 passed
 (antes: 1637 passed + 1 failed, mismo total — confirma que este era el único test roto). `ruff check .`
 limpio. Verificado después de mergear a `main` que el run de CI subsiguiente (push del merge) pasa en
 ambos jobs de la matriz (`test (3.13)`, `test (3.14)`) — ver nota de seguimiento en
@@ -8678,7 +8663,7 @@ real de GitHub Actions tras el push).
 
 ---
 
-## Sprint 117 — Bug: `Iniciar BASTIUM.bat` no instalaba dependencias y la migración del Sprint 96 nunca se ejecutaba al arrancar ✅ Completado
+## Sprint 117 — Bug: `Iniciar BASTIUM.bat` no instalaba dependencias y la migración del Sprint 96 nunca se ejecutaba al arrancar ✅ Hecho
 
 **Prioridad sugerida:** Alta — la app no abría en absoluto para quien clonara/reinstalara el proyecto, y la
 segunda falla (BD desactualizada) habría aparecido de inmediato después.
@@ -8733,7 +8718,7 @@ importados en esa función, para que este olvido falle en CI.
 **Cierre (2026-11-14):** corregido como se describe arriba; verificado arrancando `main.py` con
 `QT_QPA_PLATFORM=offscreen` (sin errores) y confirmado por el usuario ejecutando la app con normalidad.
 
-## Sprint 118 — Integración selectiva del paquete "BASTIUM VERSION NOVIEMBRE": mejoras sin cambio de resultados, el resto a preguntas ⚠️ Parcial
+## Sprint 118 — Integración selectiva del paquete "BASTIUM VERSION NOVIEMBRE": mejoras sin cambio de resultados, el resto a preguntas ✅ Hecho (lo que falta sigue en #8, #9, #11 y #12)
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque B, C, D, E y F.
 
@@ -8804,7 +8789,7 @@ redondeo, pagos anticipados, notificación) o decisión del equipo (API).
 
 ---
 
-## Sprint 119 — Respuestas del despacho del 16/11/2026: triaje, 6 implementaciones y repreguntas ⚠️ Parcial
+## Sprint 119 — Respuestas del despacho del 16/11/2026: triaje, 6 implementaciones y repreguntas ✅ Hecho (lo que falta sigue en #80 y #86)
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque F, O y Q.
 
@@ -8855,7 +8840,7 @@ desbloqueados por implementar (tablero Kanban, columna "Listo").
 
 ---
 
-## Sprint 120 — Segunda y tercera tanda de implementaciones con agentes (respuestas del 16/11/2026) ⚠️ Parcial
+## Sprint 120 — Segunda y tercera tanda de implementaciones con agentes (respuestas del 16/11/2026) ✅ Hecho (lo que falta sigue en #81, #82, #83 y #84)
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque G, H, J, M y Q.
 
@@ -8894,7 +8879,7 @@ repreguntas.
 
 ---
 
-## Sprint 121 — Cuarta tanda: horas extra y fruto civil en la UI, Suma Única con abonos tramo a tramo ✅ Completado
+## Sprint 121 — Cuarta tanda: horas extra y fruto civil en la UI, Suma Única con abonos tramo a tramo ✅ Hecho
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque F, J y Q.
 
@@ -8928,7 +8913,7 @@ motores de los Sprints 70/91, 85, 86/87 y 94.
 
 ---
 
-## Sprint 122 — Identidad visual oficial, guía de estilo y material del equipo ✅ Completado
+## Sprint 122 — Identidad visual oficial, guía de estilo y material del equipo ✅ Hecho
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque L y N.
 
@@ -8969,7 +8954,7 @@ conexiones SQLite abiertas (`ResourceWarning`), sin efecto en cifras (tarjeta #6
 
 ---
 
-## Sprint 123 — Integración por fases del parche de plataforma (API forense y gestor de casos) 🔴 Bloqueado
+## Sprint 123 — Integración por fases del parche de plataforma (API forense y gestor de casos) 📥 Backlog
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque P.
 
@@ -8997,7 +8982,7 @@ entregue PRs separados (API, gestor).
 
 ---
 
-## Sprint 125 — Pantalla de Inicio: gráfica por área legible y tablas compactas ✅ Completado
+## Sprint 125 — Pantalla de Inicio: gráfica por área legible y tablas compactas ✅ Hecho
 
 **Tarjeta:** #66. **Origen:** el usuario reportó el 23/11/2026 que la gráfica del Inicio "no está quedando bien"
 (captura con nombres de área montados en el eje X, eje con 0.2/0.4, gráfica arrinconada y tabla con barra de
@@ -9023,7 +9008,7 @@ junto con el resto.
 
 ---
 
-## Sprint 127 — Cifras alineadas a la derecha y área legible en las tablas ✅ Completado
+## Sprint 127 — Cifras alineadas a la derecha y área legible en las tablas ✅ Hecho
 
 **Origen:** la guía de identidad pide alinear las cifras en columna "como un reloj suizo" para auditar a simple
 vista (`docs/identidad/GUIA_DE_IDENTIDAD.md`, "Tipografía"). No depende de la decisión de paleta (#65).
@@ -9041,7 +9026,7 @@ ajustadas al nombre legible.
 
 ---
 
-## Sprint 128 — Mascota en los estados vacíos ✅ Completado
+## Sprint 128 — Mascota en los estados vacíos ✅ Hecho
 
 **Origen:** guía de identidad ("Estados vacíos: ilustración de trazo a mano, no íconos genéricos"). El usuario lo
 aprobó el 23/11/2026. No depende de la paleta (#65).
@@ -9060,7 +9045,7 @@ Pruebas: `tests/views/test_estado_vacio.py` (4).
 
 ---
 
-## Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Completado
+## Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Hecho
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque A.
 
@@ -9083,7 +9068,7 @@ formato (las cifras son las mismas).
 
 ---
 
-## Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Completado
+## Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Hecho
 
 **Tarjeta:** #64 (fase 1 de 5). **Origen:** la [revisión de plataforma](REVISION_PLATAFORMA_2026-11-17.md) encontró
 que, desde el Sprint 104, importar el motor cargaba SQLAlchemy, `database` y `holidays`, lo que impedía una API
@@ -9101,7 +9086,7 @@ Pruebas: `tests/architecture/test_motor_sin_base_de_datos.py` (3, en proceso apa
 
 ---
 
-## Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Planificado
+## Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Listo
 
 **Origen:** el 27/11/2026 el despacho respondió las preguntas abiertas de los Sprints 18, 79, 97/98, 118, 119, 120,
 121, 122, 123, 124 y 129 (texto completo en `Preguntas-Para-Abogado-Respondidas.md`). Cinco puntos se contradicen y se
@@ -9161,17 +9146,17 @@ decreto).
 - El `.venv` local también tiene `markitdown[all]` y `pywin32` instalados desde 2026-08-19 (usados para
   convertir a Markdown las plantillas de referencia del despacho, ver Sprints 80-102) — tampoco están en
   `requirements.txt` porque no son dependencias de la app, solo herramienta puntual de conversión.
-- **CI real de GitHub Actions vs. `pytest` local (encontrado 2026-09-20, Sprint 116):** todas las corridas
-  de esta rutina (y del propio usuario) validan el cierre de un sprint corriendo `pytest` localmente en
-  Linux (`QT_QPA_PLATFORM=offscreen`), pero ninguna corrida anterior había revisado el resultado real del
+- **CI real de GitHub Actions vs. `pytest` local (encontrado 2026-09-20, Sprint 116):** todas las sesiones
+  de trabajo validan el cierre de un sprint corriendo `pytest` localmente en
+  Linux (`QT_QPA_PLATFORM=offscreen`), pero ninguna sesión anterior había revisado el resultado real del
   workflow `CI` en GitHub Actions (`windows-latest`) después del push a `main` — el correo de notificación
   de GitHub llega, pero nadie lo abría. Consecuencia real: **~60 runs consecutivos de CI en `main`
   fallaron sin excepción entre el 2026-08-20 y el 2026-09-20** (un mes completo) por un solo test roto
   (`test_ventana_restaura_tamano_guardado_entre_sesiones`, corregido en el Sprint 116), sin que ninguna
-  corrida se diera cuenta porque el fallo no aparecía en la suite local ejecutada antes de cada merge (la
+  sesión se diera cuenta porque el fallo no aparecía en la suite local ejecutada antes de cada merge (la
   causa real no era una diferencia de plataforma Windows/Linux, sino que el test leía un tamaño de ventana
   antes de que Qt terminara de aplicar el layout — ver Sprint 116 para el detalle). **Recomendación para
-  corridas futuras:** después de mergear y pushear a `main`, revisar el correo de GitHub Actions (o
+  sesiones futuras:** después de mergear y pushear a `main`, revisar el correo de GitHub Actions (o
   `mcp__github__actions_list`/`get_job_logs`) para confirmar que el run de CI del propio merge también
   pasa, no solo la suite local — el estándar de calidad "suite completa en verde" que exige cada cierre de
   sprint debe incluir esta verificación, no solo la corrida local.

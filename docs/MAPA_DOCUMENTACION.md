@@ -15,6 +15,7 @@ otro lugar.
 | Diseño | [Guía de identidad](identidad/GUIA_DE_IDENTIDAD.md) | Identidad oficial del equipo: colores, tipografía, logos, UX, redacción, layout del PDF, mockups de la plataforma; resume `identidad/ESTILO_Y_LOGICA_DE_BASTIUM.pdf` |
 | Diseño | [Diseño UI/UX](DISENO_UI_UX.md) | Sistema de diseño visual, navegación, patrones de interacción, con enlaces a los specs de diseño puntuales |
 | Planificación | [Pendientes.md](Pendientes.md) | Plan de proyecto / backlog / cronograma: todo el trabajo organizado en sprints autocontenidos, con su propio estado |
+| Planificación | [Flujo de trabajo](FLUJO_DE_TRABAJO.md) | Estados (iguales en tablero y Pendientes), etiquetas, asignación, ciclo de una tarea, revisión, bloqueos y sincronización |
 | Planificación | [Tablero Kanban](https://github.com/users/JoseMsD21/projects/1) (público) | Vista viva del trabajo en curso (GitHub Projects): una tarjeta por issue/PR, con columna Bloqueado para lo que espera al despacho |
 | Planificación | Google Drive del equipo: [actas](https://drive.google.com/drive/project/1Vf9_sVuHZXNbO3Z8IKPsw2zZyB8jVodV) y [propuestas/mockups/auditorías](https://drive.google.com/drive/folders/1ZYauFW9pEKFfjMCC1RIHtDJ2pwrut78f) | Actas de reunión y material de trabajo (acceso solo para el equipo); lo decidido se pasa al repo |
 | Planificación | [Revisión del parche de plataforma](REVISION_PLATAFORMA_2026-11-17.md) | Qué trae el parche del 17-nov (API forense, gestor de casos), qué se puede tomar y qué necesita decisión |

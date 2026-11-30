@@ -115,7 +115,7 @@ Sprint 80, ahora acotado a ese único hueco histórico real.
   Diciembre-2008=100 no cambia ningún resultado dentro del rango cargado — `IPCIndexation.calculate` solo
   usa la razón entre dos índices de la misma base, y la serie ya es la que el DANE enlazó en una única base
   continua — así que no se aplicó. **Sigue sin resolver**: el índice mensual real entre el 01/08/1954 y
-  2003-01 (el propio despacho da por hecho que esa serie existe sin huecos, pero esta rutina no tiene
+  2003-01 (el propio despacho da por hecho que esa serie existe sin huecos, pero esta sesión de trabajo no tiene
   acceso a esos valores en ningún archivo commiteado ni en `docs/datos_publicos_fuente/` — bloqueo de
   infraestructura, no de decisión, ver Sprint 8 en `docs/Pendientes.md`); para ese tramo intermedio
   (1954-08 a 1966, donde tampoco hay variación anual cargada) y para antes de 1967 en general, la

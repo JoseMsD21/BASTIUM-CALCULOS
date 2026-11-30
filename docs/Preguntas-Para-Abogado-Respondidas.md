@@ -333,7 +333,7 @@ sugerencia de reparametrizar a la base Diciembre-2008=100 no requirió ningún c
 la serie única que el DANE enlazó (ver Sprint 80), y `IPCIndexation.calculate` solo usa la razón entre dos
 índices de la misma base — cualquier base consistente da el mismo resultado dentro del rango ya cargado
 (2003-2026). **Sigue sin resolver**: los valores mensuales reales anteriores a 2003 que el despacho da por
-existentes en su fuente (base Dic-2008=100, continuidad desde antes de 2003) — esta rutina no tiene acceso
+existentes en su fuente (base Dic-2008=100, continuidad desde antes de 2003) — esta sesión de trabajo no tiene acceso
 a esos valores en ningún archivo commiteado ni en `docs/datos_publicos_fuente/` (que solo cubre 2003-2026,
 ver su README). Es un bloqueo de infraestructura (falta el archivo/dato accesible), no una decisión
 pendiente — ver la pregunta de seguimiento 3 en
@@ -366,7 +366,7 @@ arriba) — la serie aplicable es la de base Diciembre-2008=100 con continuidad 
 despacho, mismo commit). La frontera de fechas posteriores al último mes certificado ya no cae al fallback
 de interpolación anual — se estima con la media geométrica. La frontera anterior a 2003 sigue usando el
 fallback a interpolación anual documentado: es la única opción posible sin el dato real, que el despacho
-da por existente pero que esta rutina no tiene forma de obtener (bloqueo de infraestructura, no de
+da por existente pero que esta sesión de trabajo no tiene forma de obtener (bloqueo de infraestructura, no de
 decisión — ver Sprint 8 (seguimiento 3) en `Preguntas-Para-Abogado-Abiertas.md`).
 
 ---
@@ -634,7 +634,7 @@ lo que ya está implementado y verificado contra la fuente oficial (ramajudicial
 cambio de código. La "ponderación inversa" también quedó confirmada tal cual ya la implementa
 `_interpolar_dentro_de_rango`, citando el mismo fundamento (Parágrafo 3, Art. 3 del Acuerdo). La tabla de
 "tarifas duras" que trae la respuesta, en cambio, no coincide numéricamente con la tabla granular ya
-verificada — esta rutina NO la usó para sobrescribir el motor de cálculo (más detalle, y la pregunta de
+verificada — esta sesión de trabajo NO la usó para sobrescribir el motor de cálculo (más detalle, y la pregunta de
 seguimiento 3 pendiente, en
 [la sección "Sprint 18 (seguimiento 3)" de este archivo](#sprint-18-seguimiento-3--discrepancia-numérica-entre-la-tabla-granular-verificada-psaa16-10554-y-las-tarifas-duras-que-aportó-el-despacho)).
 Ver `Pendientes.md`, Sprint 18.
@@ -968,7 +968,7 @@ y `Pendientes.md`, Sprints 70 y 91.
 
 **Contexto:** el software no distinguía quién es el beneficiario de una obligación alimentaria más allá de
 un campo de texto libre. El reporte del usuario (2026-08-13) ya afirmaba como hecho conocido las reglas de
-Niño (18/25 años según si estudia) y Niño con discapacidad permanente (vitalicio) — la rutina autónoma
+Niño (18/25 años según si estudia) y Niño con discapacidad permanente (vitalicio) — la sesión de trabajo
 implementó esas dos sin esperar respuesta (2026-08-20). Quedaba sin confirmar el criterio para Cónyuge,
 Padres, y Otro (donante, abuelos, etc.).
 
@@ -1486,7 +1486,7 @@ de seguimiento — la ya registrada en "Sprint 97 (seguimiento)" cubre lo que fa
 
 ## Sprint 102 — Ejemplo numérico resuelto de indexación con abonos (X9)
 
-**Contexto (actualizado 2026-08-20, rutina autónoma):** la plantilla `X9.INDEXACION-CON-ABONOS.md` documenta
+**Contexto (actualizado 2026-08-20):** la plantilla `X9.INDEXACION-CON-ABONOS.md` documenta
 un algoritmo de indexar un capital único, aplicar abonos parciales sucesivos, y reindexar el saldo restante
 tras cada abono. El Sprint 102 verificó con un caso sintético
 (`test_civil_familia_suma_unica_con_abonos_no_reproduce_el_patron_x9`, `tests/services/test_area_strategy.py`)
@@ -1708,7 +1708,7 @@ de archivo (Excel/CSV) que ya aportaron para 2003-2026?
 **Contexto:** la respuesta del despacho del 22/08/2026 (ver `Preguntas-Para-Abogado-Respondidas.md`,
 "Sprint 70/91") confirmó 4 fórmulas de tasa de reemplazo pensional que ya se implementaron y probaron como
 funciones aisladas en `app/engine/labor/ibl.py` (régimen 1985-1989, ISS Pre-Ley 100/Acuerdo 049-1990, Ley
-100 original 1994-2003, e invalidez grado 2). Quedaron 3 puntos sin resolver que esta rutina no adivinó:
+100 original 1994-2003, e invalidez grado 2). Quedaron 3 puntos sin resolver que esta sesión de trabajo no adivinó:
 
 1. **Fechas exactas de vigencia de cada régimen** — la respuesta pidió un patrón "Factory" que enrute el
    cálculo por fecha de los hechos, pero no dio el día exacto en que empieza/termina cada régimen (solo
@@ -1883,7 +1883,7 @@ Gran_Total = Capital_Actualizado * ((1.0 + tasa_mensual_pura) ** n_meses)
 legal (qué fórmula usar según el tipo de obligación), pero la implementación que propone (un "conmutador"
 que bifurca el motor central de tasas — usado por las 6 áreas — entre esta fórmula y la lineal, con un
 régimen de conteo de tiempo nuevo de "meses comerciales") es demasiado grande y de demasiado impacto
-retroactivo para que la rutina autónoma la ejecute sola. Ver `Pendientes.md`, Sprint 76, sección "Bloqueo
+retroactivo para que se ejecute sin supervisión. Ver `Pendientes.md`, Sprint 76, sección "Bloqueo
 no previsto" para el detalle completo de por qué se detuvo, y qué necesita confirmar el usuario antes de
 que se pueda programar (el mapeo exacto de "crédito ordinario simple" vs. "liquidación de perjuicios" a
 los datos que ya captura BASTIUM, y si aplica con o sin recálculo retroactivo de liquidaciones existentes).
@@ -2588,7 +2588,7 @@ en vez de la anualidad simplificada de la plantilla `P11.MONTO-MENSUAL-DE-PENSIO
 (`MMP = VP × i × (1+i)^n / ((1+i)^n - 1)`, Renta Vitalicia con tasa técnica del 4% EA y tabla de mortalidad
 de rentistas). Al investigar esa resolución (búsqueda web pública; el acceso directo a los sitios oficiales
 `funcionpublica.gov.co`, `alcaldiabogota.gov.co` y a `vlex.com.co` está bloqueado por el proxy de red del
-entorno donde corre esta rutina — no se pudo leer el texto completo palabra por palabra), varias fuentes
+entorno donde corre esta sesión de trabajo — no se pudo leer el texto completo palabra por palabra), varias fuentes
 independientes coinciden en que la norma que la acompaña/modifica (Resolución 3099 de 2015 del Ministerio de
 Hacienda, sobre RAIS) regula dos cosas que **no son** una mesada mensual de Renta Vitalicia:
 
@@ -2607,8 +2607,8 @@ jurídicamente distinto al que promete el título del sprint.
 **Pregunta:** (a) ¿el despacho necesita liquidar RAIS bajo la modalidad **Renta Vitalicia** (la anualidad de
 P11, o su versión más precisa), bajo **Retiro Programado** (los parámetros técnicos de la Resolución
 3099/2015 y su modificatoria), o ambas? (b) Si es Retiro Programado y/o el SPM/Garantía de Pensión Mínima,
-¿puede el despacho aportar el texto completo de la resolución (PDF o copia), dado que el entorno de esta
-rutina no tiene acceso directo a los sitios oficiales colombianos para verificarlo por su cuenta?
+¿puede el despacho aportar el texto completo de la resolución (PDF o copia), dado que el entorno de trabajo
+no tiene acceso directo a los sitios oficiales colombianos para verificarlo por su cuenta?
 
 **Qué necesito exactamente:** confirmación de cuál modalidad de RAIS (Renta Vitalicia / Retiro Programado /
 ambas) debe implementar este sprint, y si aplica, el texto de la norma correspondiente.
@@ -2741,7 +2741,7 @@ distinto al que trae la tabla granular actual para esa misma categoría). Como l
 verificada independientemente contra la fuente oficial del acuerdo, y como el propio despacho ya se
 equivocó una vez citando un número de acuerdo inexistente ("PCSJA20-11556", Sprint 18 original) y ahora
 enmarca esta tabla como una sugerencia tentativa ("por ahora se sabe", "qué **podría** hacerse", no una
-instrucción categórica de reemplazo), esta rutina NO sobrescribió la tabla ya verificada con estos números
+instrucción categórica de reemplazo), esta sesión de trabajo NO sobrescribió la tabla ya verificada con estos números
 nuevos — el riesgo de introducir una cifra legal incorrecta sin una fuente primaria que la respalde es
 mayor que el de dejar la pregunta abierta.
 

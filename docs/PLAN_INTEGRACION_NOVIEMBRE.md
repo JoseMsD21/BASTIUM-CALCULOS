@@ -74,6 +74,10 @@ validación año por año.
 
 ## 5. Forma de trabajo: Kanban
 
+> **Actualizado 2026-11-29:** la referencia vigente del flujo (6 estados iguales en tablero y `Pendientes.md`,
+> etiquetas, asignación, revisión y bloqueos) es [FLUJO_DE_TRABAJO.md](FLUJO_DE_TRABAJO.md). Esta sección queda como
+> registro de cómo se acordó en noviembre.
+
 Tablero: **[BASTIUM - Kanban](https://github.com/users/JoseMsD21/projects/1)** (GitHub Projects, **público** desde
 el 2026-11-23: cualquier compañero lo ve sin pedir acceso).
 
