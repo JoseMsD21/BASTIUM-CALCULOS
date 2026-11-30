@@ -3005,6 +3005,9 @@ lo aplicó según la fecha de presentación de la demanda. La Rama Judicial anun
 "Término iniciado antes de la vigencia del nuevo Código Procesal del Trabajo: se aplica la ley vigente al iniciar el
 término".
 
+> **Aplicado** en el Sprint 131, bloque D, parte 3 (PR #95): `ley_aplicable(fecha_inicio_termino)` con el parámetro
+> `fecha_vigencia_cpt = 06/04/2026` y la alerta. Falta usarla en los cálculos y pantallas.
+
 **Bordes de suspensión (P4):** parámetro `borde_suspension`: `INCLUSIVO_INICIO_Y_FIN` (por defecto; el día de inicio y
 el de reanudación cuentan como suspendidos y el término sigue al día siguiente) o `EXCLUSIVO_FIN` (el día de
 reanudación cuenta como corrido). El documento imprime el borde elegido. La nueva regla del art. 634 par. 2 E.T. (24
