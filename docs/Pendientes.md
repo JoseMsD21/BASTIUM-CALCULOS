@@ -313,7 +313,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 128 — Mascota en los estados vacíos ✅ Hecho](#sprint-128--mascota-en-los-estados-vacíos--hecho)
 - [Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Hecho](#sprint-129--separador-de-miles-en-pantalla-con-el-mismo-formato-del-pdf--hecho)
 - [Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Hecho](#sprint-130--fase-1-del-parche-de-plataforma-motor-sin-base-de-datos--hecho)
-- [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Listo](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--listo)
+- [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 🔍 En revisión](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--en-revisión)
 
 ---
 
@@ -9089,7 +9089,7 @@ Pruebas: `tests/architecture/test_motor_sin_base_de_datos.py` (3, en proceso apa
 
 ---
 
-## Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Listo
+## Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 🔍 En revisión
 
 **Origen:** el 27/11/2026 el despacho respondió las preguntas abiertas de los Sprints 18, 79, 97/98, 118, 119, 120,
 121, 122, 123, 124 y 129 (texto completo en `Preguntas-Para-Abogado-Respondidas.md`). Cinco puntos se contradicen y se
@@ -9169,9 +9169,23 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   02/03/2026 vencen el 09/03/2026 (el 07/03 es sábado).
 - Pruebas: `tests/temporal/test_calendar.py` (6 nuevas: perfil mercantil, trazabilidad, meses en vacancia, años y
   días calendario, cantidad no positiva); CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
+- Lo que faltaba de esta parte sigue en la parte 3 (abajo).
+
+**Bloque D, parte 3 — ✅ Hecho (2026-11-30, PR #95, tarjeta #8 sigue abierta):**
+- Nuevo `app/engine/time/ley_aplicable.py` con `ley_aplicable(fecha_inicio_termino, fecha_vigencia_cpt)`: fija la
+  ley procesal laboral de un término en la fecha en que empezó a correr (`LeyProcesalLaboral.CPT_ANTERIOR` o
+  `NUEVO_CPT`). Parámetro `FECHA_VIGENCIA_CPT = 06/04/2026` (anuncio de la Rama Judicial; otras fuentes citan el 2 de
+  abril, a cotejar con el Diario Oficial). Si el término empezó antes, devuelve la alerta "Término iniciado antes de la
+  vigencia del nuevo Código Procesal del Trabajo: se aplica la ley vigente al iniciar el término". Fuente: art. 624
+  CGP (art. 40 Ley 153 de 1887) y art. 330 de la Ley 2452 de 2025; respuesta del despacho del 27/11/2026, Sprint 79
+  P3.
+- Ninguna cifra cambia: la función es nueva y todavía no la usan los cálculos ni las pantallas. Ejemplo reproducido
+  en la revisión: el 05/04/2026 da `CPT_ANTERIOR` con la alerta; el 06/04/2026 da `NUEVO_CPT` sin alerta.
+- Pruebas: `tests/temporal/test_ley_aplicable.py` (4 nuevas); suite completa en verde (2134), CI en verde en 3.13,
+  3.14 y 3.15 y `ruff` limpio.
 - **Falta del bloque D:** perfil `PENAL` (elegido por despacho, sin cálculo automático); `modo_cierre_plazo`;
-  `ley_aplicable`; `fecha_vigencia_cpt`; `borde_suspension` (va con el bloque G, #81); notificación Ley 2213 art. 8
-  con acuse (#12); usar `calcular_vencimiento` en los cálculos y pantallas que hoy usan `sumar_dias_habiles` o
+  `borde_suspension` (va con el bloque G, #81); notificación Ley 2213 art. 8 con acuse (#12); usar
+  `calcular_vencimiento` y `ley_aplicable` en los cálculos y pantallas que hoy usan `sumar_dias_habiles` o
   `vencimiento_calendario`; y reemplazar la librería `holidays` (espera la repregunta 131 P3, Chiquinquirá; hoy se
   mantiene).
 

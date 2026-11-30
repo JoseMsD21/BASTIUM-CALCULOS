@@ -153,6 +153,12 @@ Civil/Familia (#60) y Suma Única con abonos tramo a tramo (#61). Suite: 2045 pr
 membrete en PDF/Word), guía de identidad, README reorganizado y revisión del parche de plataforma del 17-nov.
 
 ### Added
+- **Ley procesal aplicable según la fecha de inicio del término** (Sprint 131, bloque D, parte 3; respuesta del
+  despacho del 27/11/2026, Sprint 79 P3; PR #95): nuevo `ley_aplicable(fecha_inicio_termino)` en
+  `app/engine/time/ley_aplicable.py`, que devuelve el Código Procesal del Trabajo anterior o el nuevo (Ley 2452 de
+  2025) según la fecha en que empezó a correr el término (art. 624 CGP; art. 330 Ley 2452), con el parámetro
+  `fecha_vigencia_cpt = 06/04/2026` y una alerta cuando el término empezó antes. Código nuevo, aún sin uso en los
+  cálculos: ninguna cifra cambia.
 - **Perfil mercantil convencional y cálculo de vencimiento con trazabilidad** (Sprint 131, bloque D, parte 2;
   respuesta del despacho del 27/11/2026, Sprint 79 P2 y P5; PR #94): nuevo `PerfilCalendario.MERCANTIL_CONVENCIONAL`
   (los días del término convencional son comunes y el cierre pasa al primer hábil; Ley 4/1913 art. 62, C.Co. art. 829)
