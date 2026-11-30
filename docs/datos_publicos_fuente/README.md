@@ -1,12 +1,11 @@
-# Datos públicos de fuente — extraídos para desbloquear la rutina autónoma en la nube
+# Datos públicos de fuente — extraídos para trabajar sin la carpeta privada del despacho
 
 **Por qué existe esta carpeta:** `docs/Archivos de referencia abogado/` está en `.gitignore`
 (contiene plantillas Excel propietarias del despacho y al menos un caso real de cliente
 identificado por nombre — nunca debe subirse a git). El problema es que esa carpeta, al no
-estar en git, tampoco existe en el sandbox de la nube donde corre la rutina autónoma
-(`docs/superpowers/specs/2026-08-19-rutina-autonoma-sprints-design.md`) — así que los Sprints
-80, 81 y 82 de `Pendientes.md`, que necesitan esos datos, quedaban permanentemente inalcanzables
-para ella.
+estar en git, no existe en ningún clon nuevo del repositorio (otro computador, un entorno en la nube, la
+CI) — así que los Sprints 80, 81 y 82 de `Pendientes.md`, que necesitan esos datos, no se podían trabajar
+fuera del computador donde está esa carpeta.
 
 **Qué contiene esta carpeta y por qué es seguro commitearla:** son series numéricas públicas
 oficiales (índices y tasas de interés certificados por DANE, Superintendencia Financiera y Banco
@@ -46,7 +45,7 @@ celda. Fecha de extracción: 2026-08-20.
 ## Para quien trabaje los Sprints 80/81/82
 
 Usar estos CSV en vez de `docs/Archivos de referencia abogado/` como fuente de datos — son
-accesibles tanto en local como en el sandbox de la rutina autónoma en la nube. La carpeta
+accesibles en cualquier clon del repositorio. La carpeta
 original gitignoreada sigue siendo la fuente primaria para auditoría/verificación manual si hace
 falta releer el documento original completo (con su formato, resoluciones citadas, etc.), pero
 ya no es necesaria para cargar los datos al motor.

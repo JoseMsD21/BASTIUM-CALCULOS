@@ -1,7 +1,7 @@
 """Sprint 93: salarios y prestaciones sociales dejadas de percibir, con
 reajuste anual IPC (L5) o SMMLV (L6). Los archivos de referencia del despacho
 NO estan disponibles en este entorno (docs/Pendientes.md, Sprint 93, nota de
-la rutina autonoma) -- estos tests usan casos sinteticos con cifras redondas,
+cierre) -- estos tests usan casos sinteticos con cifras redondas,
 verificados a mano (con una calculadora Decimal auxiliar, NO llamando al
 propio codigo bajo prueba) contra la formula legal descrita en el docstring
 de app/services/salarios_dejados_de_percibir.py, no contra la planilla real.

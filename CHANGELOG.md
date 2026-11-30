@@ -80,7 +80,7 @@ Sprint 62 (2026-08-14): 37 referencias rotas al archivo `Preguntas-Para-Abogado.
 tiempo) corregidas en comentarios/docstrings de 20 archivos `.py`. Sprint 13 (2026-08-14): la sección de
 Parámetros en `docs/GUIA_USUARIO.md` gana un tono pedagógico dirigido a un perfil "Abogado Junior/Estudiante
 de Consultorio Jurídico", con ejemplos de cómo traducir un hecho del caso a una fila de la tabla.
-Sprint 77 (rutina autónoma, 2026-08-20): las alertas no bloqueantes de liquidación (`LiquidationResult.
+Sprint 77 (2026-08-20): las alertas no bloqueantes de liquidación (`LiquidationResult.
 alertas`, Sprint 43) llegan ahora también a las exportaciones PDF/Word, no solo a pantalla — quedaba
 pendiente desde el code review del propio Sprint 43. Sprint 80 (2026-08-20/23): serie mensual real de IPC
 (2003-2026) cargada desde una fuente DANE certificada, con `CivilFamiliaStrategy` usando interpolación
@@ -132,7 +132,7 @@ duplicarla), `LaboralStrategy.liquidar()` reducido de ~300 a ~107 líneas extray
 método privado, `FormDialogBase` nueva para los 6 diálogos de formulario que repetían el mismo patrón
 "guardar y cerrar", y la convención "validación de forma → vista; validación de dominio/cálculo → services"
 documentada como ADR-006. Ningún cambio de comportamiento en ninguno de los dos sprints. Sprint 116
-(rutina autónoma, 2026-09-20): corregido un test roto que llevaba **~60 runs consecutivos de CI en
+(2026-09-20): corregido un test roto que llevaba **~60 runs consecutivos de CI en
 `main` fallando sin excepción desde el 2026-08-20** (un mes completo, nunca notado porque la suite
 local en Linux, usada para validar cada cierre de sprint, no reproducía el fallo). Sprint 117
 (2026-11-14, reportado por el usuario): `Iniciar BASTIUM.bat` fallaba con `No module named 'PySide6'` en un
@@ -516,6 +516,10 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- Flujo de trabajo unificado (2026-11-29): 6 estados iguales en el tablero y en `Pendientes.md` (Backlog, Listo, En
+  progreso, En revisión, Bloqueado, Hecho); los estados viejos (Parcial, Bug, Reabierto) pasan a etiquetas o a
+  tarjetas propias. Nueva guía `docs/FLUJO_DE_TRABAJO.md` (asignación, notas de entrega, revisión, bloqueos y
+  sincronización) y prueba `tests/docs/test_estados_pendientes.py` que exige los 6 estados.
 - Documentación (2026-11-29): respuestas del despacho del 27/11/2026 transcritas a Preguntas Respondidas
   (Sprints 18, 79, 97/98, 118-124 y 129); 5 repreguntas en Abiertas (Sprint 131); plan de implementación por bloques
   en Pendientes (Sprint 131); decisiones de paleta, gráficas, huella de verificación y adopción de API y gestor
