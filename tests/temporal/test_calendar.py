@@ -32,7 +32,8 @@ def test_es_dia_habil_vacancia_judicial_fin_de_anio():
     # judicial del 20 de diciembre al 10 de enero, inclusive (corregido el 27/11/2026).
     assert CalendarUtils.es_dia_habil(date(2025, 12, 19)) is True  # víspera, aún hábil
     assert CalendarUtils.es_dia_habil(date(2025, 12, 20)) is False  # primer día de vacancia
-    assert CalendarUtils.es_dia_habil(date(2026, 1, 11)) is False  # último día de vacancia
+    assert CalendarUtils.es_dia_habil(date(2024, 1, 10)) is False  # último día de vacancia
+    assert CalendarUtils.es_dia_habil(date(2026, 1, 11)) is False  # domingo, no hábil
     assert (
         CalendarUtils.es_dia_habil(date(2026, 1, 13)) is True
     )  # ya fuera de vacancia y sin festivo
