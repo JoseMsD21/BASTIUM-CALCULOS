@@ -8,6 +8,8 @@ Nunca utiliza float.
 
 from decimal import ROUND_HALF_UP, Decimal
 
+from app.core.formato import formatear_porcentaje
+
 
 class Percentage:
 
@@ -44,7 +46,7 @@ class Percentage:
 
     def __str__(self):
 
-        return f"{self.value * 100}%"
+        return formatear_porcentaje(self.value * 100)
 
     def __repr__(self):
 

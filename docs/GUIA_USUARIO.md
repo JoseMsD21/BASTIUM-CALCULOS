@@ -567,6 +567,12 @@ la vez, no la reemplaza.
 Si el expediente no tiene ninguna obligación cargada, el botón "Liquidar" te muestra el mensaje
 "No se pudo liquidar" en vez de calcular.
 
+**Cómo se ven las cifras (formato colombiano, desde el Sprint 131):** en la pantalla, el PDF y el Word los montos
+se muestran con punto de miles, coma decimal y siempre dos decimales: `$1.500.000,00`. Los negativos llevan el signo
+menos delante del símbolo: `−$1.500.000,00`. Los porcentajes llevan dos decimales, coma decimal y un espacio antes del
+signo: `6,00 %`. Es solo presentación: las cifras calculadas no cambian (el redondeo a centavos sigue siendo hacia
+arriba desde la mitad, ROUND_HALF_UP).
+
 **Ver con/sin indexación (desde el Sprint 107):** en la pantalla de resultado hay una casilla **"Ver con/sin
 indexación"** y un selector "Sin indexación IPC" / "Con indexación IPC". Al marcarla, el programa recalcula
 el expediente completo en memoria con la indexación apagada o encendida, para comparar (por ejemplo, para un

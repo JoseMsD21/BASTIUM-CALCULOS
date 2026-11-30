@@ -216,9 +216,9 @@ def test_summary_muestra_costas_como_rubro_propio_solo_si_existen():
 
     summary = ReportSummaryBuilder().build_summary(resultado)
 
-    assert summary["saldo_final_capital"] == "$1,000.00"
-    assert summary["saldo_final_costas"] == "$200.00"
-    assert summary["gran_total_adeudado"] == "$1,300.00"
+    assert summary["saldo_final_capital"] == "$1.000,00"
+    assert summary["saldo_final_costas"] == "$200,00"
+    assert summary["gran_total_adeudado"] == "$1.300,00"
 
     sin_costas = LiquidationCore(default_daily_rate=_RATE_1PCT).process(
         _eventos_capital_y_costas()[:1], cutoff_date=date(2026, 1, 11)

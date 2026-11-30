@@ -19,6 +19,8 @@
   vigencia pensional por fecha exacta e invalidez grado 1 en el motor (aún sin pantalla).
 - **Expediente:** tipo de proceso según el catálogo del despacho, datos del título ejecutivo con fecha límite de
   prescripción calculada, y fechas en formato día/mes/año en toda la aplicación.
+- **Formato colombiano de cifras:** `$1.500.000,00`, `−$1.500.000,00` y `6,00 %` en pantalla, PDF y Word, desde
+  una sola función (`app/core/formato.py`); solo cambia la presentación, no las cifras.
 - **Resultados:** interruptor "Ver con/sin indexación" para análisis de sensibilidad, sin alterar lo guardado.
 - **Tributario:** imputación proporcional de abonos (Art. 804 E.T.) y suspensión del interés por demanda
   contenciosa.

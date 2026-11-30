@@ -10,6 +10,7 @@ from sqlalchemy.orm import sessionmaker
 
 import database.session as session_module
 from app.core.exceptions import CuotaLitisExcedeTopeError
+from app.core.formato import formatear_porcentaje
 from app.engine.indexation.historical_index import (
     _AUXILIO_TRANSPORTE_POR_ANIO,
     _IPC_INDICE_ACUMULADO,
@@ -2379,7 +2380,7 @@ def test_evento_costas_procesales_manual_fuera_de_rango_lanza_error():
         costas_pct_manual=_Decimal("8.00"), fecha_origen=_date(2026, 1, 1)
     )
     # SMLMV 2026 = 1.750.905 -> 300.000.000 / 1.750.905 = ~171 SMMLV -> Mayor Cuantia.
-    with pytest.raises(CostasFueraDeRangoError):
+    with pytest.raises(CostasFueraDeRangoError, match=r"8,00\u00a0%.*1,00\u00a0%-5,00\u00a0%"):
         _evento_costas_procesales(obligacion, pretensiones_reconocidas=_Decimal("300000000.00"))
 
 
@@ -2487,7 +2488,7 @@ class TestHonorariosStrategy:
             cuota_litis_pactada_pct=Decimal("45.00"),
         )
 
-        with pytest.raises(CuotaLitisExcedeTopeError, match="Ley 1123/2007"):
+        with pytest.raises(CuotaLitisExcedeTopeError, match=r"Ley 1123/2007.*\$.*\u00a0%"):
             HonorariosStrategy().liquidar(
                 obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 1)
             )
@@ -2946,6 +2947,10 @@ class TestLaboralStrategy:
             item for item in resultado.items if item.balance.event_type == "INCAPACIDAD_EMPLEADOR"
         ]
         assert eventos_incapacidad_empleador[0].capital_base >= Decimal("133340.00")
+        # P2 del despacho: el porcentaje de la etiqueta usa coma decimal y espacio duro.
+        etiquetas = " ".join(item.concept for item in eventos_incapacidad_empleador)
+        assert "66,67\u00a0%" in etiquetas
+        assert "66.67" not in etiquetas
 
     def test_incapacidad_laboral_no_agrega_nada_a_la_deuda_pero_deja_traza(self):
         from database.models import EventoLaboral, TipoEventoLaboral
@@ -3723,7 +3728,7 @@ class TestLaboralStrategy:
         assert resultado.final_balance().principal == Decimal("1777735.93")
         assert resultado.alertas == []
         conceptos = [item.concept for item in resultado.items]
-        assert any("auxilio de transporte $44,080.29" in c for c in conceptos)
+        assert any("auxilio de transporte $44.080,29" in c for c in conceptos)
 
     def test_salario_diario_por_encima_de_2_smmlv_no_suma_auxilio_transporte(self):
         # 100.000 x 7 / 7 x 30 = 3.000.000 > 2 x 877.803 = 1.755.606 (2020):
@@ -4708,7 +4713,7 @@ def test_civil_familia_tramo_a_tramo_ignora_tasa_pactada_distinta_y_alerta():
     )
     assert con_pactada.final_balance() == legal.final_balance()
     assert len(con_pactada.alertas) == 1
-    assert "12.00" in con_pactada.alertas[0]
+    assert formatear_porcentaje(Decimal("12.00")) + " EA" in con_pactada.alertas[0]
     assert "0,48676" in con_pactada.alertas[0]
 
 

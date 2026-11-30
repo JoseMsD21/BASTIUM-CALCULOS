@@ -21,6 +21,8 @@ Puede representar:
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
+from app.core.formato import formatear_porcentaje
+
 
 @dataclass(frozen=True)
 class Rate:
@@ -72,4 +74,4 @@ class Rate:
 
     def __str__(self):
 
-        return f"{self.percent()}%"
+        return formatear_porcentaje(self.percent())

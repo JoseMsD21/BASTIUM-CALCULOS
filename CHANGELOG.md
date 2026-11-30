@@ -520,6 +520,11 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- **Formato colombiano de cifras** (Sprint 131, bloque A; respuesta del despacho del 27/11/2026, PR #90): montos
+  `$1.500.000,00` (punto de miles, coma decimal, siempre dos decimales), negativos `−$1.500.000,00` y porcentajes
+  `6,00 %` con espacio duro, en pantalla, PDF, Word, memoriales, avisos y mensajes de error. Todo sale de
+  `app/core/formato.py` (también `Money`, `Rate` y `Percentage` al convertirse en texto); nueva
+  `formatear_tasa_tecnica` con diez decimales para el anexo de parámetros. Solo presentación: ninguna cifra cambia.
 - Flujo de trabajo unificado (2026-11-29): 6 estados iguales en el tablero y en `Pendientes.md` (Backlog, Listo, En
   progreso, En revisión, Bloqueado, Hecho); los estados viejos (Parcial, Bug, Reabierto) pasan a etiquetas o a
   tarjetas propias. Nueva guía `docs/FLUJO_DE_TRABAJO.md` (asignación, notas de entrega, revisión, bloqueos y

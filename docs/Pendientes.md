@@ -9049,6 +9049,9 @@ Pruebas: `tests/views/test_estado_vacio.py` (4).
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque A.
 
+**Actualización 2026-11-30:** formato colombiano implementado (Sprint 131, bloque A, PR #90): `$1.500.000,00` y
+`6,00 %` en pantalla, PDF y Word.
+
 **Origen:** en pantalla los montos se veían sin separador (`1500000.00`), mientras el PDF y el Word ya mostraban
 `$1,500,000.00`. El usuario lo aprobó el 23/11/2026.
 
@@ -9098,7 +9101,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 
 | # | Bloque | Qué cambia | ¿Mueve cifras? | Depende de | Tarjeta |
 |---|---|---|---|---|---|
-| A | **Formato colombiano** (129) | `$1.500.000,00`, `−$1.500.000,00`, `6,00 %` con espacio duro, en pantalla, PDF y Word (`app/core/formato.py`); tasas técnicas largas con 10 decimales solo en el anexo de parámetros | No (solo presentación) | — | #79 |
+| A | **Formato colombiano** (129) — ✅ Hecho (PR #90) | `$1.500.000,00`, `−$1.500.000,00`, `6,00 %` con espacio duro, en pantalla, PDF y Word (`app/core/formato.py`); tasas técnicas largas con 10 decimales solo en el anexo de parámetros | No (solo presentación) | — | #79 |
 | B | **Redondeo una vez por tramo** (118 P3) | `EXACTA_POR_PERIODO` pasa a ser el valor por defecto; `LEGADA_DIARIA_REDONDEADA` solo para reproducir documentos viejos, marcada en el dictamen | **Sí, todas** (centavos) | — | #9 |
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | Repregunta 131 P1 (valor por defecto de `costas_primero`) | #15 |
 | D | **Calendario y plazos** (79, 118, 123) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P3 (Chiquinquirá; hoy se mantiene) | #8, #12 |
@@ -9118,6 +9121,22 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 
 **Orden sugerido:** A (no mueve cifras, rápido) → B y C juntos (regeneran los mismos valores de oro) → D y E → F, G, H,
 J, N por área → I y K cuando estén las transcripciones → L y M → P (plataforma).
+
+**Bloque A — ✅ Hecho (2026-11-30, PR #90, tarjeta #79):**
+- `app/core/formato.py`: `formatear_moneda` → `$1.500.000,00` (siempre dos decimales; negativos `−$1.500.000,00` con
+  el signo menos U+2212) y `formatear_porcentaje` → `6,00 %` (espacio duro U+00A0 antes del signo). Redondeo
+  `ROUND_HALF_UP` explícito, como desde el Sprint 129. Nueva `formatear_tasa_tecnica` (diez decimales,
+  `0,4867550565 %`) para el anexo de parámetros.
+- Se reemplazaron los formateos sueltos (`f"${x:,.2f}"`, `{x}%`) por esas funciones en: tabla y totales del PDF,
+  memoriales (diferencia del recálculo), recálculo histórico, etiquetas de eventos (base laboral, fruto civil,
+  incapacidades, horas extra), avisos de sobrepago (abonos y descuentos), pago por rango, mensajes de error de costas
+  y de tope de honorarios, aviso de Suma Única y `Money`/`Rate`/`Percentage.__str__`.
+- Solo presentación: ninguna cifra cambia. Pruebas: `tests/core/test_formato.py` ampliada y aserciones de texto
+  ajustadas al nuevo formato; suite completa en verde (2117) y `ruff` limpio.
+- **Queda pendiente (menor):** cablear `formatear_tasa_tecnica` cuando el anexo de parámetros muestre tasas técnicas;
+  tres textos aún con el formato anterior: la fuente de tasa del ajuste de usura (`area_strategy.py`, "Tope de usura
+  vigente: …%", hoy no se muestra en pantalla ni en los documentos), la etiqueta de las gráficas (`charts.py`,
+  `(40%)` sin espacio duro) y el signo del recálculo histórico (`recalculo_historico.py`, guion `-` en vez de `−`).
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por

@@ -6,6 +6,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QFormLayout, QLineEdit, QMessageBox, QPushButton
 
 import database.session as session_module
+from app.core.formato import formatear_moneda
 from app.views.fecha_widgets import crear_campo_fecha
 from app.views.form_utils import (
     FormDialogBase,
@@ -123,8 +124,8 @@ class AbonoFormDialog(FormDialogBase):
                 self,
                 "Posible sobrepago",
                 "El total de abonos para esta obligación "
-                f"(${abonos_previos + monto:,.2f}) supera el valor registrado "
-                f"(${obligacion.valor:,.2f}). Verifique el monto antes de continuar: "
+                f"({formatear_moneda(abonos_previos + monto)}) supera el valor registrado "
+                f"({formatear_moneda(obligacion.valor)}). Verifique el monto antes de continuar: "
                 "el excedente quedará reflejado como saldo a favor al liquidar.",
             )
 

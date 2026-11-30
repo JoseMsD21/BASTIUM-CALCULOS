@@ -32,6 +32,6 @@ def test_celda_moneda_y_porcentaje(qtbot):
     from app.views.celdas import celda_moneda, celda_porcentaje
 
     moneda = celda_moneda(Decimal("1500000"))
-    assert moneda.text() == "$1,500,000.00"
+    assert moneda.text() == "$1.500.000,00"
     assert moneda.textAlignment() == ALINEACION_NUMERO
-    assert celda_porcentaje(Decimal("6")).text() == "6.00%"
+    assert celda_porcentaje(Decimal("6")).text() == "6,00\u00a0%"
