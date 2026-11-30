@@ -34,15 +34,15 @@ def test_table_builder_formats_currency_and_dates_correctly():
     # Validamos que los formatos sean humanamente legibles para el juzgado
     assert row["fecha"] == "15/04/2026"
     assert row["concepto"] == "Abono a capital"
-    assert row["base_capital"] == "$1,500,000.50"
-    assert row["tasa"] == "1.50%"
-    assert row["interes"] == "$0.00"
-    assert row["pago"] == "$500,000.00"
-    assert row["saldo_capital"] == "$1,500,000.50"
-    assert row["saldo_interes"] == "$125,000.00"
-    assert row["saldo_total"] == "$1,625,000.50"
+    assert row["base_capital"] == "$1.500.000,50"
+    assert row["tasa"] == "1,50\u00a0%"
+    assert row["interes"] == "$0,00"
+    assert row["pago"] == "$500.000,00"
+    assert row["saldo_capital"] == "$1.500.000,50"
+    assert row["saldo_interes"] == "$125.000,00"
+    assert row["saldo_total"] == "$1.625.000,50"
     assert row["prescrita"] is False
-    assert row["saldo_a_favor"] == "$0.00"
+    assert row["saldo_a_favor"] == "$0,00"
 
 
 def test_table_builder_marca_fila_prescrita_en_el_concepto_y_expone_bandera():
@@ -94,7 +94,7 @@ def test_table_builder_fila_no_prescrita_no_modifica_el_texto_del_concepto():
 
 def test_table_builder_expone_saldo_a_favor_formateado_igual_que_pago():
     # Sprint 46: mismo patron que "prescrita" (Sprint 42) -- la clave siempre
-    # esta presente en la fila, formateada en "$0.00" cuando no aplica, y
+    # esta presente en la fila, formateada en "$0,00" cuando no aplica, y
     # los consumidores (pdf.py/word.py) deciden si la muestran.
     debt = PendingDebt(Decimal("0.00"), Decimal("0.00"), Decimal("0.00"))
     rb = RunningBalance(date(2026, 1, 10), debt, "PAYMENT")
@@ -112,4 +112,4 @@ def test_table_builder_expone_saldo_a_favor_formateado_igual_que_pago():
 
     row = ReportTableBuilder().build_matrix(LiquidationResult([item]))[0]
 
-    assert row["saldo_a_favor"] == "$3,000,000.00"
+    assert row["saldo_a_favor"] == "$3.000.000,00"

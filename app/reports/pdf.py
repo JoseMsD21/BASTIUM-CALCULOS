@@ -10,6 +10,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app.assets.logos import LOGO_HORIZONTAL
+from app.core.formato import formatear_moneda
 
 # Sprint 108: encabezados de columna en extrabold color crema sobre fondo negro
 # (pedido del despacho, 2026-08-22) -- la fuente ya existia en
@@ -132,10 +133,10 @@ class JudicialPDFGenerator:
             datos_tabla.append(
                 [
                     rubro["concepto"],
-                    f"${rubro['capital']:,.2f}",
+                    f"{formatear_moneda(rubro['capital'])}",
                     str(rubro["dias_mora"]),
-                    f"${rubro['intereses']:,.2f}",
-                    f"${rubro['total_rubro']:,.2f}",
+                    f"{formatear_moneda(rubro['intereses'])}",
+                    f"{formatear_moneda(rubro['total_rubro'])}",
                 ]
             )
             total_capital += Decimal(str(rubro["capital"]))
@@ -145,10 +146,10 @@ class JudicialPDFGenerator:
         datos_tabla.append(
             [
                 "TOTALES",
-                f"${total_capital:,.2f}",
+                f"{formatear_moneda(total_capital)}",
                 "-",
-                f"${total_intereses:,.2f}",
-                f"${total_capital + total_intereses:,.2f}",
+                f"{formatear_moneda(total_intereses)}",
+                f"{formatear_moneda(total_capital + total_intereses)}",
             ]
         )
 

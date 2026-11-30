@@ -200,7 +200,7 @@ def test_etiqueta_del_rubro_muestra_horas_valor_factor_y_porcentaje_digitado():
     concepto = _items_horas_extra(_liquidar(obligacion))[0].concept
 
     assert concepto == (
-        "Horas extra HEFD (2 h x valor hora $10,000.00 x factor 2, porcentaje digitado "
+        "Horas extra HEFD (2 h x valor hora $10.000,00 x factor 2, porcentaje digitado "
         "100 % -- sin factor confirmado antes del 01/07/2025, causadas el 01/05/2020)"
     )
 
@@ -217,4 +217,4 @@ def test_rubro_horas_extra_llega_a_la_tabla_del_reporte_pdf_word():
     filas = [fila for fila in matriz if fila["concepto"].startswith("Horas extra HED")]
     assert len(filas) == 1
     assert filas[0]["fecha"] == "15/03/2020"
-    assert filas[0]["saldo_capital"] == "$125,000.00"
+    assert filas[0]["saldo_capital"] == "$125.000,00"

@@ -155,7 +155,7 @@ def test_resumen_expone_el_total_de_fruto_civil_como_rubro_propio():
 
     assert resultado.total_fruto_civil() == Decimal("2731013.92")
     summary = ReportSummaryBuilder().build_summary(resultado)
-    assert summary["total_fruto_civil"] == "$2,731,013.92"
+    assert summary["total_fruto_civil"] == "$2.731.013,92"
 
 
 def test_resumen_omite_fruto_civil_cuando_no_hay():

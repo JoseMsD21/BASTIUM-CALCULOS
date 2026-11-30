@@ -34,6 +34,7 @@ from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ParametroNoDisponibleError
+from app.core.formato import formatear_moneda
 from app.engine.audit.service import reconstruir_liquidacion, registrar_liquidacion
 from app.engine.liquidation.registry import AreaRegistry
 from app.engine.liquidation.result import LiquidationResult
@@ -178,7 +179,7 @@ def _dias_cubiertos(resultado: LiquidationResult) -> int | None:
 
 def _formatear_pesos(valor: Decimal) -> str:
     signo = "+" if valor > Decimal("0.00") else ("-" if valor < Decimal("0.00") else "")
-    return f"{signo}${abs(valor):,.2f} pesos"
+    return f"{signo}{formatear_moneda(abs(valor))} pesos"
 
 
 def calcular_diferencia(

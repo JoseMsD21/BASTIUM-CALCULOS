@@ -67,16 +67,16 @@ def test_liquidacion_con_sobrepago_aparece_en_el_pdf(tmp_path, monkeypatch):
 
     assert ruta.exists()
     datos_resumen = llamadas[0]
-    assert ["Saldo a favor del deudor", "$3,000,000.00"] in datos_resumen
+    assert ["Saldo a favor del deudor", "$3.000.000,00"] in datos_resumen
 
     datos_cronologia = llamadas[1]
     indice_columna = datos_cronologia[0].index("Saldo a favor")
     fila_pago = next(
-        fila for fila in datos_cronologia[1:] if fila[indice_columna] == "$3,000,000.00"
+        fila for fila in datos_cronologia[1:] if fila[indice_columna] == "$3.000.000,00"
     )
     assert fila_pago is not None
     # El total adeudado sigue en cero -- el sobrepago no altera ningun otro monto.
-    assert summary["gran_total_adeudado"] == "$0.00"
+    assert summary["gran_total_adeudado"] == "$0,00"
 
 
 def test_liquidacion_con_sobrepago_aparece_en_el_word(tmp_path):
@@ -92,7 +92,7 @@ def test_liquidacion_con_sobrepago_aparece_en_el_word(tmp_path):
     documento = Document(str(ruta))
     tabla_resumen = documento.tables[0]
     filas_resumen = [(fila.cells[0].text, fila.cells[1].text) for fila in tabla_resumen.rows]
-    assert ("Saldo a favor del deudor", "$3,000,000.00") in filas_resumen
+    assert ("Saldo a favor del deudor", "$3.000.000,00") in filas_resumen
 
     tabla_cronologia = documento.tables[1]
     encabezados = [celda.text for celda in tabla_cronologia.rows[0].cells]
@@ -100,7 +100,7 @@ def test_liquidacion_con_sobrepago_aparece_en_el_word(tmp_path):
     valores_columna = [
         fila.cells[indice_columna].text for fila in tabla_cronologia.rows[1:]
     ]
-    assert "$3,000,000.00" in valores_columna
+    assert "$3.000.000,00" in valores_columna
 
 
 def test_liquidacion_con_sobrepago_aparece_en_la_pantalla_de_resultado(qtbot):
@@ -112,7 +112,7 @@ def test_liquidacion_con_sobrepago_aparece_en_la_pantalla_de_resultado(qtbot):
     view.mostrar(resultado, expediente_id=1)
 
     assert view.etiqueta_saldo_a_favor.isVisible()
-    assert "$3,000,000.00" in view.etiqueta_saldo_a_favor.text()
+    assert "$3.000.000,00" in view.etiqueta_saldo_a_favor.text()
     # El saldo final mostrado sigue siendo el correcto (cero), sin contaminarse
     # con el saldo a favor.
-    assert "Saldo final: $0.00" in view.etiqueta_saldo_final.text()
+    assert "Saldo final: $0,00" in view.etiqueta_saldo_final.text()

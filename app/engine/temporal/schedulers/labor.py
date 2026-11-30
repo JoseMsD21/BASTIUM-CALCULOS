@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
+from app.core.formato import formatear_moneda
 from app.engine.math.rounding import Rounding
 from app.engine.temporal.schedulers.base import Event, Scheduler
 
@@ -48,8 +49,8 @@ class LaborScheduler(Scheduler):
         return {
             "amount": monto,
             "label": (
-                f"{concepto} (base: salario ${self.salario:,.2f} + auxilio de "
-                f"transporte ${self.auxilio_transporte:,.2f})"
+                f"{concepto} (base: salario {formatear_moneda(self.salario)} + auxilio de "
+                f"transporte {formatear_moneda(self.auxilio_transporte)})"
             ),
         }
 

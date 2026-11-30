@@ -229,7 +229,7 @@ def test_calcular_diferencia_reporta_monto_y_dias(session):
     assert diferencia.dias_cubiertos_anterior == 1
     assert diferencia.dias_cubiertos_recalculado == 4  # 2020-12-28 a 2020-12-31 inclusive
     assert diferencia.diferencia_dias == 3
-    assert diferencia.resumen_texto == "Diferencia recuperada: +3 días / +$170,000.00 pesos"
+    assert diferencia.resumen_texto == "Diferencia recuperada: +3 días / +$170.000,00 pesos"
 
 
 def test_calcular_diferencia_sin_diferencia_de_dias_omite_esa_parte_del_resumen():
@@ -239,7 +239,7 @@ def test_calcular_diferencia_sin_diferencia_de_dias_omite_esa_parte_del_resumen(
     diferencia = calcular_diferencia(anterior, nuevo, audit_log_anterior_id=1)
 
     assert diferencia.diferencia_dias == 0
-    assert diferencia.resumen_texto == "Diferencia recuperada: +$30,000.00 pesos"
+    assert diferencia.resumen_texto == "Diferencia recuperada: +$30.000,00 pesos"
 
 
 def test_calcular_diferencia_con_disminucion_reporta_signo_negativo():
@@ -249,7 +249,7 @@ def test_calcular_diferencia_con_disminucion_reporta_signo_negativo():
     diferencia = calcular_diferencia(anterior, nuevo, audit_log_anterior_id=1)
 
     assert diferencia.diferencia_monto == Decimal("-140000.00")
-    assert diferencia.resumen_texto == "Diferencia recuperada: -$140,000.00 pesos"
+    assert diferencia.resumen_texto == "Diferencia recuperada: -$140.000,00 pesos"
 
 
 # ---------------------------------------------------------------------------
@@ -287,7 +287,7 @@ def test_recalcular_liquidacion_crea_fila_nueva_vinculada_sin_sobrescribir_la_an
     assert diferencia.monto_recalculado == Decimal("7860000.00")
     assert diferencia.monto_anterior == Decimal("7830000.00")
     assert diferencia.diferencia_monto == Decimal("30000.00")
-    assert "30,000.00" in diferencia.resumen_texto
+    assert "30.000,00" in diferencia.resumen_texto
 
     assert session.query(AuditLog).count() == 2
 

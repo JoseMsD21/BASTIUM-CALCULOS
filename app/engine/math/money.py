@@ -15,6 +15,8 @@ Proyecto LEXIA
 
 from decimal import ROUND_HALF_UP, Decimal
 
+from app.core.formato import formatear_moneda
+
 
 class Money:
 
@@ -37,7 +39,7 @@ class Money:
 
     def __str__(self):
 
-        return f"${self.amount:,.2f}"
+        return formatear_moneda(self.amount)
 
     def __add__(self, other):
 

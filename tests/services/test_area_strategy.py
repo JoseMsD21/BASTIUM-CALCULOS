@@ -3723,7 +3723,7 @@ class TestLaboralStrategy:
         assert resultado.final_balance().principal == Decimal("1777735.93")
         assert resultado.alertas == []
         conceptos = [item.concept for item in resultado.items]
-        assert any("auxilio de transporte $44,080.29" in c for c in conceptos)
+        assert any("auxilio de transporte $44.080,29" in c for c in conceptos)
 
     def test_salario_diario_por_encima_de_2_smmlv_no_suma_auxilio_transporte(self):
         # 100.000 x 7 / 7 x 30 = 3.000.000 > 2 x 877.803 = 1.755.606 (2020):

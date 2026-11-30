@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 import database.session as session_module
+from app.core.formato import formatear_moneda
 from app.views.fecha_widgets import crear_campo_fecha
 from app.views.form_utils import FormDialogBase, hacer_redimensionable
 from app.views.icons import icon
@@ -95,8 +96,8 @@ class DescuentoLaboralFormDialog(FormDialogBase):
                 self,
                 "Posible sobrepago",
                 "El total de descuentos del empleador para esta obligación "
-                f"(${descuentos_previos + monto:,.2f}) supera el valor registrado "
-                f"(${obligacion.valor:,.2f}). Verifique el monto antes de continuar.",
+                f"({formatear_moneda(descuentos_previos + monto)}) supera el valor registrado "
+                f"({formatear_moneda(obligacion.valor)}). Verifique el monto antes de continuar.",
             )
 
         descuento = DescuentoLaboral(

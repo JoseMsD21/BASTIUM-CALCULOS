@@ -20,6 +20,7 @@ Sprint 47), segun estado procesal del Expediente:
 
 from __future__ import annotations
 
+from app.core.formato import formatear_moneda
 from app.engine.audit.service import reconstruir_liquidacion
 from app.engine.reports.summary import ReportSummaryBuilder
 from app.engine.reports.table_builder import ReportTableBuilder
@@ -121,11 +122,11 @@ def _construir_datos_memorial(
 
     diferencia_recalculo = {
         "audit_log_anterior": f"AuditLog #{audit_log_anterior.id}",
-        "monto_anterior": f"${diferencia.monto_anterior:,.2f}",
-        "monto_recalculado": f"${diferencia.monto_recalculado:,.2f}",
+        "monto_anterior": f"{formatear_moneda(diferencia.monto_anterior)}",
+        "monto_recalculado": f"{formatear_moneda(diferencia.monto_recalculado)}",
         "diferencia_monto": (
             f"{'+' if diferencia.diferencia_monto > 0 else ''}"
-            f"${diferencia.diferencia_monto:,.2f}"
+            f"{formatear_moneda(diferencia.diferencia_monto)}"
         ),
         "dias_cubiertos_anterior": _formatear_dias(diferencia.dias_cubiertos_anterior),
         "dias_cubiertos_recalculado": _formatear_dias(diferencia.dias_cubiertos_recalculado),

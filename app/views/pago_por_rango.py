@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 
 import database.session as session_module
 from app.core.exceptions import IPCMensualNoDisponibleError, ParametroNoDisponibleError
+from app.core.formato import formatear_moneda
 from app.engine.temporal.prescripcion import CLAVE_POR_TIPO_ACCION
 from app.services.area_strategy import CivilFamiliaStrategy, ComercialStrategy
 from app.services.cascada_cuotas import deuda_pendiente_cuota, distribuir_pago_en_cascada
@@ -161,7 +162,8 @@ class PagoPorRangoDialog(QDialog):
 
         if self._remanente > Decimal("0.00"):
             self.etiqueta_remanente.setText(
-                f"Sobran ${self._remanente:,.2f} sin cubrir en las cuotas seleccionadas. "
+                f"Sobran {formatear_moneda(self._remanente)} sin cubrir en las cuotas "
+                "seleccionadas. "
                 "Reduzca el monto o amplíe la selección para confirmar."
             )
         else:

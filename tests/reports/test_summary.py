@@ -25,10 +25,10 @@ def test_summary_builder_aggregates_totals_correctly():
     builder = ReportSummaryBuilder()
     summary = builder.build_summary(result)
     
-    assert summary["total_abonos"] == "$500,000.00"
-    assert summary["saldo_final_capital"] == "$1,000,000.00"
-    assert summary["saldo_final_intereses"] == "$250,000.00"
-    assert summary["gran_total_adeudado"] == "$1,250,000.00"
+    assert summary["total_abonos"] == "$500.000,00"
+    assert summary["saldo_final_capital"] == "$1.000.000,00"
+    assert summary["saldo_final_intereses"] == "$250.000,00"
+    assert summary["gran_total_adeudado"] == "$1.250.000,00"
 
 
 def test_summary_incluye_saldo_a_favor_cuando_hay_sobrepago():
@@ -51,11 +51,11 @@ def test_summary_incluye_saldo_a_favor_cuando_hay_sobrepago():
     result = LiquidationResult([item])
     summary = ReportSummaryBuilder().build_summary(result)
 
-    assert summary["saldo_a_favor"] == "$3,000,000.00"
+    assert summary["saldo_a_favor"] == "$3.000.000,00"
 
 
 def test_summary_omite_saldo_a_favor_cuando_no_hay_sobrepago():
-    # La clave debe estar completamente ausente del diccionario (no "$0.00") para
+    # La clave debe estar completamente ausente del diccionario (no "$0,00") para
     # que cada consumidor (pdf.py/word.py/liquidaciones.py) pueda decidir con un
     # simple `if "saldo_a_favor" in summary:` en vez de comparar contra cero.
     debt = PendingDebt(Decimal("1000000"), Decimal("250000"), Decimal("0"))
@@ -105,8 +105,8 @@ def test_build_renta_liquida_formatea_los_5_campos():
 
     datos = builder.build_renta_liquida(result)
 
-    assert datos["ingresos_netos"] == "$100,000,000.00"
-    assert datos["renta_bruta"] == "$60,000,000.00"
-    assert datos["renta_liquida"] == "$40,000,000.00"
+    assert datos["ingresos_netos"] == "$100.000.000,00"
+    assert datos["renta_bruta"] == "$60.000.000,00"
+    assert datos["renta_liquida"] == "$40.000.000,00"
     assert datos["hubo_perdida_liquida"] == "No"
-    assert datos["renta_liquida_gravable"] == "$35,000,000.00"
+    assert datos["renta_liquida_gravable"] == "$35.000.000,00"
