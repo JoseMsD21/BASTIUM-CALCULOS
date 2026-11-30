@@ -313,7 +313,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 128 — Mascota en los estados vacíos ✅ Hecho](#sprint-128--mascota-en-los-estados-vacíos--hecho)
 - [Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Hecho](#sprint-129--separador-de-miles-en-pantalla-con-el-mismo-formato-del-pdf--hecho)
 - [Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Hecho](#sprint-130--fase-1-del-parche-de-plataforma-motor-sin-base-de-datos--hecho)
-- [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Listo](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--listo)
+- [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 🔍 En revisión](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--en-revisión)
 
 ---
 
