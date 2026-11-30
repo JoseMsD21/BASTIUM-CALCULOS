@@ -126,9 +126,98 @@ para el mes comercial del tramo a tramo (Sprint 121 P4)?
 "mantener" o "esperar verificación"; (4) el decreto de 2025 y el de 2026; (5) "365" o "360".
 
 **Respuesta del despacho:**
+Gracias, pensé que había eliminado las anteriores respuestas y dejado sólo las actualizadas. A continuación hago claridad de las correcciones:
+Pregunta 1. Costas primero por defecto, costas_primero = VERDADERO en las áreas Civil, Comercial, Laboral, Pensional y Sancionatorio. El orden de imputación es:
 
+Costas aprobadas.
+Intereses.
+Capital.
 
-**Fecha:**
+Una providencia puede llegar a establecer otro orden. En ese caso el abogado cambiaría el parámetro y el documento imprime la providencia que lo ordena.
+
+Se eliminaría entonces la frase "el indicador se activa únicamente si una providencia lo ordena", puede revisarse la mejor opción para tener todas las opciones contempladas a la vista.
+
+Regla del motor:
+Solo entran al saldo las costas que estén aprobadas con el auto de liquidación. Las costas no aprobadas no se imputan y deben generar alerta.
+Los abonos siguen el orden de imputación vigente en su fecha.
+
+Ejemplo: Capital $1.000.000; intereses $200.000; costas aprobadas $100.000; abono de $150.000 en la fecha de la liquidación.
+
+Costas primero: $100.000 a costas y $50.000 a intereses. Quedan intereses por $150.000 y capital por $1.000.000. Saldo: $1.150.000.
+
+Se puede poner una alerta visible que diga: "Imputación: costas aprobadas, intereses, capital (criterio del despacho). Otra providencia puede ordenar un orden distinto".
+
+Pregunta 2. Hay dos reglas distintas que se programan por separado.
+
+A. Intereses moratorios laborales, pensionales y comerciales. Son incompatibles con la indexación sobre el mismo capital, en virtud del art. 65 del Código Sustantivo del Trabajo (laboral), art. 141 de la Ley 100 de 1993 (pensional) y art. 884 del Código de Comercio (comercial). Parámetro: permitir_suma_indexacion_intereses = FALSO. Solo se muestran como vistas separadas, sin suma.
+
+B. Interés civil legal del 6%. Es compatible con la indexación. Se calcula sobre el capital ya indexado, igual que en Suma Única (Sprint 104). Parámetro: permitir_suma_indexacion_intereses = VERDADERO para el módulo civil de 6%.
+
+Corrección. En la versión anterior el Sprint 120 decía que indexación e intereses eran incompatibles en todas las áreas. Eso queda corregido por esta decisión en virtud del art. 1 de la Ley 45 de 1923 y el art. 1617 del Código Civil. Mejor verificar el texto vigente antes de imprimir la fuente.
+
+Alguna jurisprudencia reciente emitida por la Sala de Casación Civil de la Corte Suprema de Justicia señala que cobrar el interés legal civil del 6% anual junto con la indexación es compatible y no constituye doble reparación. Por lo tanto, no debe cambiar el parámetro del módulo civil a FALSO.
+
+Alerta visible en documentos laborales o pensionales: "Indexación e intereses moratorios no se suman sobre el mismo capital".
+
+Pregunta 3. Festivo de Chiquinquirá debe mantenerse en el motor. El art. 6 de la Ley 2578 del 1 de junio de 2026 confirma que el 9 de julio de cada año es festivo con descanso remunerado.
+
+Pregunta 4. Decretos del auxilio de transporte 2025 y 2026: Cada año tiene una sola fuente, que debe estar en los documentos.
+
+Año	Valor mensual	Decreto fuente
+2025	$200.000	Decreto 1573 de 2024
+2026	$249.095	Decreto 1470 de 2025
+
+Se descarta:
+
+"Decreto 1470 de 2024": no es fuente del auxilio de ningún año.
+"Decreto 0159 de 2026": es el decreto transitorio del salario mínimo, no el del auxilio.
+
+Pregunta 5. Tasa efectiva anual: Para tasas efectivas anuales (EFECTIVA_ANUAL), se usan días reales sobre 365. Es lo que el software ya se supone que hace y se confirmó en los Sprints 1 y 76.
+
+Entonces para un período de d días reales:
+
+i_período = (1 + ea)^(d / 365) − 1
+
+Se redondea solo al final del tramo, con ROUND_HALF_UP.
+
+Dónde sí se usa 30/360:
+En el mes comercial de tramo (Sprint 121, P4), solo cuando el contrato o la providencia lo pacte.
+En SIMPLE_MENSUAL, donde la tasa es mensual y no se capitaliza.
+
+La versión anterior decía (1 + ea)^(días/360) con base 30E/360 para todas las tasas efectivas. Error mío, debe cambiarse porque la base sube el interés de todas las liquidaciones comerciales con tasa pactada, así que queda descartado.
+
+Regla del motor: Parámetro base_dias_ea = REALES_365 por defecto. Solo el contrato o la providencia puede cambiarlo, y el documento debe imprimir la base usada.
+
+Ejemplo de control: Capital $1.000.000 al 6% efectivo anual durante 365 días reales: interés $60.000,00 exactos. Con 30E/360 la misma tasa daría una cifra distinta; por eso el documento imprime la base.
+
+Correcciones a la versión del 30 de noviembre:
+Lugar	Antes	Ahora
+
+Transversal T3	Convención 30E/360 para la tasa mensual	Días reales sobre 365 para tasas efectivas anuales; 30E/360 solo en mes comercial pactado
+
+Sprint 119, P5	(1 + ea)^(días/360) − 1	(1 + ea)^(d/365) − 1
+
+Sprint 120, Q8	Indexación e intereses incompatibles en todas las áreas	Incompatibles en laboral, pensional y comercial; compatible con el 6 % civil
+
+Sprint 79, P1	Frase sobre activación solo por providencia	Eliminada; vale Pregunta 1 de este documento
+
+Sprint 118, P2	Festivo no cargado hasta verificación	Festivo cargado con regla de fecha más temprana hasta verificación
+
+Sprint 121, Q4	Mes comercial 30E/360 como regla general	Solo cuando el contrato o la providencia lo pacte
+___________________________
+
+Trabajo que sigue:
+Lo siguiente debe programarse después de cerrar el Sprint 131.
+
+Pantalla de carga: Debe aparecer la ventana con el logo actualizado del oso, nombre de la aplicación y un texto breve en español, por ejemplo "Preparando su cuaderno de cálculo". No se muestra la consola. Implementación: QSplashScreen en PySide6. El ejecutable se empaqueta sin consola (PyInstaller --noconsole). Los registros técnicos van a un archivo de log, nunca a la pantalla.
+
+Separadores de miles en cifras: Todo campo monetario da formato 1.500.000,00 al escribir o al salir del campo. Internamente guarda un Decimal. Si se pega un texto, se normaliza igual. Regla de ambigüedad: un punto seguido de exactamente tres dígitos se interpreta como miles.
+
+Cifra en letras: Función determinista monto_en_letras(Decimal) que produce, por ejemplo: "Un millón quinientos mil pesos con 00/100 M/CTE ($1.500.000,00)". Aparece en la pantalla de confirmación y en el documento mismo. Se prueba con una tabla fija de casos, incluidos los ceros intermedios y los centavos.
+
+Con la estructura compartida la semana pasada, debemos avanzar en la programación de archivos del gestor de conocimiento, el gestor de clientes, el buscador de actualizaciones juridicas en las plataformas de la rama judicial o en los links de procesos, el automatizador de documentos y el sistema verificador de información conectandose con los datos del expediente que reposan en el gestor de casos y con los analisis juridicos y respuestas del gestor de conocimientos. Son sistemas grandes. Se pueden entregar por fases, cada una con su propio prompt y su propio conjunto de pruebas. No se incluyen en este documento porque requieren definir primero la estructura de carpetas del repositorio.
+
+**Fecha:**29/11/2026
 
 ---
 
