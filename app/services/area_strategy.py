@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from app.core.exceptions import CuotaLitisExcedeTopeError, IPCMensualNoDisponibleError
-from app.core.formato import formatear_moneda
+from app.core.formato import formatear_moneda, formatear_porcentaje
 from app.domain.obligation.payment import Payment
 from app.engine.civil.fruto_civil import calcular_fruto_civil
 from app.engine.costs.agencias_en_derecho import (
@@ -490,7 +490,8 @@ class CivilFamiliaStrategy(AreaStrategy):
                     resultado,
                     f"'{obligacion.concepto}': Suma Única con abonos se liquida tramo a tramo "
                     f"con la tasa pura mensual 0,48676 % (6 % EA) que fijó el despacho; la tasa "
-                    f"pactada de {tasa_pactada}% EA NO se aplicó. Verifique si corresponde.",
+                    f"pactada de {formatear_porcentaje(tasa_pactada)} EA NO se aplicó. "
+                    "Verifique si corresponde.",
                 )
         # Sprint 100: aviso no bloqueante cuando el periodo de privacion de un
         # fruto civil va mas alla de la fecha de corte (solo se liquida hasta
@@ -1790,7 +1791,8 @@ class LaboralStrategy(AreaStrategy):
                                 "amount": tramo.monto if es_empleador else Decimal("0.00"),
                                 "label": (
                                     f"Incapacidad {evento.tipo.value} dias {tramo.dias} - "
-                                    f"{tramo.pagador} ({tramo.porcentaje:.2%}): "
+                                    f"{tramo.pagador} "
+                                    f"({formatear_porcentaje(tramo.porcentaje * 100)}): "
                                     f"{formatear_moneda(tramo.monto)}"
                                 ),
                             },
@@ -2300,9 +2302,10 @@ class HonorariosStrategy(AreaStrategy):
         if total_honorarios > tope_total:
             raise CuotaLitisExcedeTopeError(
                 f"Honorarios Desproporcionados - Art. 35 Num. 4 Ley 1123/2007: la suma de "
-                f"honorarios fijos + cuota litis de '{obligacion.concepto}' ({total_honorarios}) "
-                f"excede el tope legal del {tope_total_pct}% del beneficio obtenido "
-                f"({tope_total})."
+                f"honorarios fijos + cuota litis de '{obligacion.concepto}' "
+                f"({formatear_moneda(total_honorarios)}) "
+                f"excede el tope legal del {formatear_porcentaje(tope_total_pct)} del beneficio "
+                f"obtenido ({formatear_moneda(tope_total)})."
             )
 
     def _cuota_litis_monto(self, obligacion) -> Decimal:

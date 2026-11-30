@@ -19,6 +19,7 @@ from app.core.exceptions import (
     TarifaNoDisponibleError,
     TarifaPreCGPNoDisponibleError,
 )
+from app.core.formato import formatear_porcentaje
 from app.engine.indexation.historical_index import get_smlmv_for_year
 from app.engine.math.rounding import Rounding
 
@@ -139,8 +140,10 @@ def validar_costas_pct_manual(
     rango = RANGO_COSTAS_MANUAL_POR_TIER[tier]
     if not (rango.minimo <= costas_pct_manual <= rango.maximo):
         raise CostasFueraDeRangoError(
-            f"El porcentaje de costas manual ({costas_pct_manual}%) está fuera del rango "
-            f"permitido para {tier.value} cuantía ({rango.minimo}%-{rango.maximo}%, CGP art. 25)."
+            f"El porcentaje de costas manual ({formatear_porcentaje(costas_pct_manual)}) "
+            f"está fuera del rango permitido para {tier.value} cuantía "
+            f"({formatear_porcentaje(rango.minimo)}-{formatear_porcentaje(rango.maximo)}, "
+            "CGP art. 25)."
         )
 
 
