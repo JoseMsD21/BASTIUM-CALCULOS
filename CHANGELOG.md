@@ -153,6 +153,10 @@ Civil/Familia (#60) y Suma Única con abonos tramo a tramo (#61). Suite: 2045 pr
 membrete en PDF/Word), guía de identidad, README reorganizado y revisión del parche de plataforma del 17-nov.
 
 ### Added
+- Flujo *Sincronizar tablero* (2026-11-29): GitHub Actions mueve las tarjetas del tablero según issues y PR
+  (asignar, PR abierto, bloqueos, integrar) y refleja la columna en etiquetas `estado:*`; reglas probadas en
+  `tests/scripts/test_sincronizar_tablero.py`. Decisiones del responsable sobre un PR con etiquetas `aprobado` /
+  `rechazado`.
 - Estados vacíos con la mascota (Sprint 128): el Inicio y el listado de expedientes muestran la mascota y un mensaje
   claro cuando no hay datos, en vez de tablas en blanco.
 - Identidad visual oficial (Sprint 122): logos del equipo en `app/assets/marca/` (horizontal, mascota, wordmark,
