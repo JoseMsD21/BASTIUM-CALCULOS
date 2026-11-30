@@ -122,8 +122,16 @@ efectivas anuales con días reales sobre 365 (Sprints 1 y 76, confirmado antes).
 las liquidaciones comerciales con tasa pactada. ¿Se confirma 30E/360 para las tasas efectivas anuales, o 30/360 era solo
 para el mes comercial del tramo a tramo (Sprint 121 P4)?
 
+**Pregunta 6 — Cierre del plazo (`modo_cierre_plazo`): ¿cuándo termina el último día?** *Por qué:* la respuesta del
+Sprint 118 P2 dice que el art. 59 de la Ley 4/1913 cierra los plazos a medianoche, pero que parte de la doctrina
+sostiene que eso no rige el proceso civil, y lo deja como parámetro `modo_cierre_plazo`, sin decir qué opciones tiene
+ni cuál va por defecto. Sin eso no se puede programar ni cablear el cómputo de plazos en las pantallas. ¿Qué opciones
+se ofrecen (por ejemplo, "medianoche" y "hora de cierre del despacho") y cuál es la predeterminada por perfil de
+calendario?
+
 **Qué necesito exactamente:** (1) "por defecto" o "solo con providencia"; (2) sí/no, y a qué intereses aplica; (3)
-"mantener" o "esperar verificación"; (4) el decreto de 2025 y el de 2026; (5) "365" o "360".
+"mantener" o "esperar verificación"; (4) el decreto de 2025 y el de 2026; (5) "365" o "360"; (6) las opciones de cierre del plazo y la
+predeterminada.
 
 **Respuesta del despacho:**
 

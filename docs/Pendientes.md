@@ -9221,6 +9221,11 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   usar `calcular_vencimiento` y `ley_aplicable` en los cálculos y pantallas que hoy usan `sumar_dias_habiles` o
   `vencimiento_calendario`; y reemplazar la librería `holidays` (espera la repregunta 131 P3, Chiquinquirá; hoy se
   mantiene).
+- **🔵 Bloqueado (tarjeta #8, `bloqueado-abogado`, 2026-11-30):** lo que queda del bloque D no se puede programar sin
+  respuesta del despacho: (1) `modo_cierre_plazo` — la respuesta lo nombra como parámetro pero no define sus valores
+  ni el valor por defecto (repregunta 131 P6); (2) reemplazar `holidays` espera la repregunta 131 P3; (3) cablear
+  `calcular_vencimiento` en prescripción y notificaciones cambia plazos ya mostrados y depende de (1);
+  (4) `borde_suspension` va con #81. Rama de partida: `main` (sin código a medias).
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
