@@ -254,3 +254,68 @@ def test_sumar_y_contar_dias_habiles_respetan_el_perfil():
     assert CalendarUtils.sumar_dias_habiles(date(2027, 12, 28), 5, adm) == date(2028, 1, 4)
     assert CalendarUtils.dias_habiles_entre(date(2027, 12, 28), date(2028, 1, 4), adm) == 5
     assert CalendarUtils.vencimiento_calendario(date(2027, 12, 3), 1, adm) == date(2028, 1, 3)
+
+
+# --- Bloque D, parte 2: perfil MERCANTIL_CONVENCIONAL y calcular_vencimiento -------------
+
+
+def test_mercantil_convencional_cuenta_dias_comunes_pero_cierra_en_habil():
+    from app.engine.time.calendar import PerfilCalendario as P
+    from app.engine.time.calendar import UnidadPlazo
+
+    # Plazo convencional de 5 días: cuenta todos los días (sáb. y dom. incluidos).
+    # Desde lun 02/03/2026 el día 5 es sáb 07/03; el cierre pasa al lunes hábil 09/03.
+    r = CalendarUtils.calcular_vencimiento(
+        date(2026, 3, 2), 5, UnidadPlazo.DIAS_CALENDARIO, P.MERCANTIL_CONVENCIONAL
+    )
+    assert r.fecha == date(2026, 3, 9)
+    assert [s.fecha for s in r.saltos] == [date(2026, 3, 7), date(2026, 3, 8)]
+    assert all("fin de semana" in s.motivo for s in r.saltos)
+
+
+def test_mercantil_convencional_no_aplica_vacancia_judicial():
+    from app.engine.time.calendar import PerfilCalendario as P
+
+    assert CalendarUtils.es_dia_habil(date(2027, 12, 28), P.MERCANTIL_CONVENCIONAL) is True
+    assert CalendarUtils.es_dia_habil(date(2027, 12, 28)) is False
+
+
+def test_calcular_vencimiento_dias_habiles_registra_dias_saltados_con_motivo():
+    from app.engine.time.calendar import UnidadPlazo
+
+    # 5 días hábiles desde 05/01/2028 (oro del despacho): vence 17/01/2028.
+    r = CalendarUtils.calcular_vencimiento(date(2028, 1, 5), 5, UnidadPlazo.DIAS_HABILES)
+    assert r.fecha == date(2028, 1, 17)
+    motivos = {s.fecha: s.motivo for s in r.saltos}
+    assert "fin de semana" in motivos[date(2028, 1, 8)]
+    assert "festivo" in motivos[date(2028, 1, 10)]  # Reyes Magos trasladado
+
+
+def test_calcular_vencimiento_meses_en_vacancia_pasa_al_primer_habil():
+    from app.engine.time.calendar import UnidadPlazo
+
+    r = CalendarUtils.calcular_vencimiento(date(2027, 12, 3), 1, UnidadPlazo.MESES)
+    assert r.fecha == date(2028, 1, 11)
+    assert any("vacancia judicial" in s.motivo for s in r.saltos)
+    assert r.saltos[0].fecha == date(2028, 1, 3)
+
+
+def test_calcular_vencimiento_anios_y_dias_calendario_en_dia_inhabil():
+    from app.engine.time.calendar import UnidadPlazo
+
+    # 1 año desde 15/03/2025 cae en domingo 15/03/2026: pasa al lunes hábil 16/03.
+    r = CalendarUtils.calcular_vencimiento(date(2025, 3, 15), 1, UnidadPlazo.ANIOS)
+    assert r.fecha == date(2026, 3, 16)
+    # 10 días calendario desde 01/03/2026 vencen el miércoles 11/03: hábil, sin saltos.
+    r2 = CalendarUtils.calcular_vencimiento(date(2026, 3, 1), 10, UnidadPlazo.DIAS_CALENDARIO)
+    assert r2.fecha == date(2026, 3, 11)
+    assert r2.saltos == ()
+
+
+def test_calcular_vencimiento_rechaza_cantidad_no_positiva():
+    import pytest
+
+    from app.engine.time.calendar import UnidadPlazo
+
+    with pytest.raises(ValueError):
+        CalendarUtils.calcular_vencimiento(date(2026, 3, 2), 0, UnidadPlazo.DIAS_HABILES)

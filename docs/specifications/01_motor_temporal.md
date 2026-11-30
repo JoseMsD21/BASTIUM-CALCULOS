@@ -27,7 +27,14 @@ prescripcion/caducidad.
   Sprint 6, 2026-08-01, tras confirmacion del despacho -- Jueves y Viernes Santo ya eran festivos).
   `PerfilCalendario` (Sprint 131, bloque D) cambia esas exclusiones por actuacion: `JUDICIAL_ORDINARIO` (por
   defecto, todas), `TUTELA` y `HABEAS_CORPUS` (todos los dias son habiles, Decreto 2591/1991 art. 1) y
-  `ADMINISTRATIVO` (sin vacancia judicial ni Semana Santa); las reglas viven en `REGLAS_POR_PERFIL`.
+  `ADMINISTRATIVO` (sin vacancia judicial ni Semana Santa) y `MERCANTIL_CONVENCIONAL` (Ley 4/1913 art. 62;
+  C.Co. art. 829: los dias del termino convencional son comunes y el cierre pasa al primer habil; sin vacancia
+  judicial ni Semana Santa); las reglas viven en `REGLAS_POR_PERFIL` (campo `cuenta_dias_comunes`).
+  `calcular_vencimiento(inicio, cantidad, unidad, perfil)` (Sprint 131, bloque D, parte 2; respuesta del despacho
+  del 27/11/2026, Sprint 79 P2) devuelve un `Vencimiento` con la fecha y los `DiaSaltado` (fecha y motivo: fin de
+  semana, festivo, vacancia judicial, Semana Santa). `UnidadPlazo.DIAS_HABILES` cuenta solo dias habiles del perfil
+  (salvo perfiles de dias comunes); `DIAS_CALENDARIO`, `MESES` y `ANIOS` cuentan por calendario (tope de fin de mes
+  con `safe_create_date`) y, si el ultimo dia es inhabil, pasan al primer habil. Aun no lo usan los calculos.
 - `app/engine/temporal/terminos.py`: `EstadoTermino` (inmutable) y las funciones puras
   `iniciar_termino`/`dias_restantes`/`esta_vencido`/`interrumpir`/`suspender`/`reanudar`, para el manejo de
   terminos procesales con interrupcion y suspension.

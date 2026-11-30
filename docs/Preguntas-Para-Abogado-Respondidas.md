@@ -2992,6 +2992,9 @@ parámetro, no norma). Regla: `calcular_vencimiento(inicio, cantidad, unidad, pe
 trazabilidad (días saltados con su motivo). Se aplica el art. 867-1 E.T.: suspensión de la indexación por falta de
 tasa de usura certificada.
 
+> **Aplicado** en el Sprint 131, bloque D, parte 2 (PR #94): `calcular_vencimiento` con trazabilidad y el perfil
+> `MERCANTIL_CONVENCIONAL`. Quedan pendientes `modo_cierre_plazo` y la notificación entre particulares.
+
 **Ley procesal en el tiempo (P3):** el art. 624 CGP (que reformó el art. 40 de la Ley 153 de 1887): las leyes de
 ritualidad rigen desde su vigencia, pero los términos que empezaron a correr, las notificaciones en curso y las
 diligencias iniciadas siguen la ley vigente al comenzar. El motor fija la ley aplicable al término en la **fecha de

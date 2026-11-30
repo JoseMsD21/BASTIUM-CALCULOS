@@ -137,6 +137,9 @@ docs/           Documentación del proyecto (ver el mapa)
 - **Vacancia judicial hasta el 10 de enero y perfiles de calendario (Sprint 131, bloque D, parte 1):** el 11 de enero
   vuelve a ser hábil (Ley 31/1971); el calendario distingue judicial ordinario, tutela, hábeas corpus y
   administrativo. Cambian algunos plazos de enero, ningún monto.
+- **Perfil mercantil convencional y vencimientos con trazabilidad (Sprint 131, bloque D, parte 2):** el motor calcula
+  el vencimiento de un término (días hábiles, días calendario, meses o años) y lista cada día que saltó y por qué.
+  Todavía no se usa en las liquidaciones; ninguna cifra cambia.
 
 - **Respuestas del despacho del 27/11/2026:** respondió las preguntas de los Sprints 18, 79, 97/98 y 118-129. Plan de
   implementación por bloques en [Pendientes, Sprint 131](docs/Pendientes.md) (formato colombiano de cifras, redondeo
