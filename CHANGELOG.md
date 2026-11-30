@@ -153,6 +153,11 @@ Civil/Familia (#60) y Suma Única con abonos tramo a tramo (#61). Suite: 2045 pr
 membrete en PDF/Word), guía de identidad, README reorganizado y revisión del parche de plataforma del 17-nov.
 
 ### Added
+- **Perfil de calendario PENAL que exige elegir el perfil por despacho** (Sprint 131, bloque D, parte 5; respuesta del
+  despacho del 27/11/2026, Sprint 118 P5/P6; PR #97): nuevo `PerfilCalendario.PENAL`. Como algunos despachos penales y
+  de menores están exceptuados de la vacancia (Ley 31/1971 art. 1; Ley 270/1996), los cálculos de plazos con ese perfil
+  no dan una fecha automática: lanzan `PerfilPorDespachoError` pidiendo elegir el perfil del despacho. Código nuevo,
+  aún sin uso en los cálculos: ninguna cifra cambia.
 - **Notificación por mensaje de datos con acuse** (Sprint 131, bloque D, parte 4; respuesta del despacho del
   27/11/2026, Sprint 118 P5; PR #96): nuevo `notificar_por_mensaje_de_datos(fecha_envio, fecha_acuse)` en
   `app/engine/time/notificacion.py`, que calcula cuándo se entiende notificado un mensaje de datos (envío + 2 días

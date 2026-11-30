@@ -319,3 +319,42 @@ def test_calcular_vencimiento_rechaza_cantidad_no_positiva():
 
     with pytest.raises(ValueError):
         CalendarUtils.calcular_vencimiento(date(2026, 3, 2), 0, UnidadPlazo.DIAS_HABILES)
+
+
+def test_perfil_penal_no_se_calcula_automaticamente():
+    import pytest
+
+    from app.engine.time.calendar import PerfilCalendario, PerfilPorDespachoError, UnidadPlazo
+
+    perfil = PerfilCalendario.PENAL
+    with pytest.raises(PerfilPorDespachoError, match="por despacho"):
+        CalendarUtils.es_dia_habil(date(2026, 3, 2), perfil)
+    with pytest.raises(PerfilPorDespachoError):
+        CalendarUtils.sumar_dias_habiles(date(2026, 3, 2), 5, perfil)
+    with pytest.raises(PerfilPorDespachoError):
+        CalendarUtils.dias_habiles_entre(date(2026, 3, 2), date(2026, 3, 9), perfil)
+    with pytest.raises(PerfilPorDespachoError):
+        CalendarUtils.vencimiento_calendario(date(2026, 3, 2), 1, perfil)
+    with pytest.raises(PerfilPorDespachoError):
+        CalendarUtils.calcular_vencimiento(date(2026, 3, 2), 5, UnidadPlazo.DIAS_HABILES, perfil)
+
+
+def test_perfil_penal_es_error_de_valor_y_cita_la_norma():
+    from app.engine.time.calendar import (
+        REGLAS_POR_PERFIL,
+        PerfilCalendario,
+        PerfilPorDespachoError,
+    )
+
+    assert issubclass(PerfilPorDespachoError, ValueError)
+    assert REGLAS_POR_PERFIL[PerfilCalendario.PENAL].requiere_perfil_por_despacho
+    assert "Ley 31/1971" in REGLAS_POR_PERFIL[PerfilCalendario.PENAL].norma
+
+
+def test_los_demas_perfiles_siguen_calculando():
+    from app.engine.time.calendar import REGLAS_POR_PERFIL, PerfilCalendario
+
+    for perfil, reglas in REGLAS_POR_PERFIL.items():
+        if perfil is not PerfilCalendario.PENAL:
+            assert not reglas.requiere_perfil_por_despacho
+            CalendarUtils.es_dia_habil(date(2026, 3, 2), perfil)

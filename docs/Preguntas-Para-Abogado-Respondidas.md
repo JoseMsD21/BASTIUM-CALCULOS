@@ -3205,6 +3205,9 @@ proceso es tutela, penal o administrativo. El bufete llevará todo tipo de casos
 tributario, administrativo, tutelas y sancionatorios), así que debe considerarse que los despachos penales y de menores
 están excluidos de la vacancia.
 
+> **Aplicado** en el Sprint 131, bloque D, parte 5 (PR #97): perfil `PENAL` en la lista cerrada; cualquier cálculo con
+> él lanza `PerfilPorDespachoError`, que pide elegir el perfil del despacho en lugar de dar una fecha automática.
+
 **Datos laborales base (muy importantes).** Tablas `smmlv_historico` y `auxilio_historico` (cada fila: `vigente_desde`,
 `vigente_hasta`, valor, norma). 2026: SMMLV $1.750.905; auxilio de transporte $249.095 (Decreto 1470 de 2025, expedido
 el 29/12/2025, que derogó el Decreto 1573 de 2024, de $200.000 para 2025); tope 2 SMMLV = $3.501.810. Tarea S118-2:
