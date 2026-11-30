@@ -130,7 +130,10 @@ docs/           Documentación del proyecto (ver el mapa)
 | Qué cambió en cada versión | [CHANGELOG](CHANGELOG.md) |
 | Cualquier otro documento | [Mapa de documentación](docs/MAPA_DOCUMENTACION.md) |
 
-## Estado actual (2026-11-29)
+## Estado actual (2026-11-30)
+
+- **Formato colombiano de cifras (Sprint 131, bloque A):** pantalla, PDF y Word muestran `$1.500.000,00`,
+  `−$1.500.000,00` y `6,00 %`, como pidió el despacho el 27/11/2026. Solo cambia la presentación.
 
 - **Respuestas del despacho del 27/11/2026:** respondió las preguntas de los Sprints 18, 79, 97/98 y 118-129. Plan de
   implementación por bloques en [Pendientes, Sprint 131](docs/Pendientes.md) (formato colombiano de cifras, redondeo
