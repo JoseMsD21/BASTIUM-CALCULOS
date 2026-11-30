@@ -9,14 +9,19 @@ import holidays
 
 class PerfilCalendario(StrEnum):
     """Perfil de calendario de una actuación (respuesta del despacho del 27/11/2026,
-    Sprint 118 P6, docs/Preguntas-Para-Abogado-Respondidas.md). Falta por programar
-    PENAL (el despacho pide elegir el perfil por despacho, sin cálculo automático)."""
+    Sprint 118 P6, docs/Preguntas-Para-Abogado-Respondidas.md). PENAL existe en la lista,
+    pero no calcula: el despacho pide elegir el perfil por despacho, sin cálculo automático."""
 
     JUDICIAL_ORDINARIO = "JUDICIAL_ORDINARIO"
     TUTELA = "TUTELA"
     HABEAS_CORPUS = "HABEAS_CORPUS"
     ADMINISTRATIVO = "ADMINISTRATIVO"
     MERCANTIL_CONVENCIONAL = "MERCANTIL_CONVENCIONAL"
+    PENAL = "PENAL"
+
+
+class PerfilPorDespachoError(ValueError):
+    """El perfil no se calcula solo: hay que elegir el perfil real del despacho."""
 
 
 @dataclass(frozen=True)
@@ -31,6 +36,8 @@ class ReglasPerfil:
     # Plazos convencionales: los días del término se cuentan todos (días comunes); las
     # exclusiones de arriba solo deciden si el día de cierre es hábil.
     cuenta_dias_comunes: bool = False
+    # Algunos despachos están exceptuados de la vacancia: no se calcula sin elegir el perfil.
+    requiere_perfil_por_despacho: bool = False
 
 
 REGLAS_POR_PERFIL: dict[PerfilCalendario, ReglasPerfil] = {
@@ -54,7 +61,28 @@ REGLAS_POR_PERFIL: dict[PerfilCalendario, ReglasPerfil] = {
         "Ley 4/1913 art. 62; C.Co. art. 829: plazo convencional en días comunes, cierre en hábil",
         cuenta_dias_comunes=True,
     ),
+    PerfilCalendario.PENAL: ReglasPerfil(
+        True,
+        True,
+        True,
+        True,
+        "Ley 31/1971 art. 1; Ley 270/1996: algunos despachos penales y de menores están "
+        "exceptuados de la vacancia",
+        requiere_perfil_por_despacho=True,
+    ),
 }
+
+
+def _reglas_de(perfil: PerfilCalendario) -> ReglasPerfil:
+    reglas = REGLAS_POR_PERFIL[perfil]
+    if reglas.requiere_perfil_por_despacho:
+        raise PerfilPorDespachoError(
+            f"El perfil {perfil.value} no se calcula automáticamente: elija el perfil por "
+            "despacho "
+            "(algunos despachos penales y de menores están exceptuados de la vacancia; "
+            "Ley 31/1971 art. 1)."
+        )
+    return reglas
 
 
 class UnidadPlazo(StrEnum):
@@ -134,7 +162,7 @@ class CalendarUtils:
     def es_dia_habil(
         fecha: date, perfil: PerfilCalendario = PerfilCalendario.JUDICIAL_ORDINARIO
     ) -> bool:
-        reglas = REGLAS_POR_PERFIL[perfil]
+        reglas = _reglas_de(perfil)
         if reglas.excluye_fines_de_semana and fecha.weekday() >= 5:  # 5=sábado, 6=domingo
             return False
         if reglas.excluye_festivos and fecha in CalendarUtils._festivos_colombia(fecha.year):
@@ -150,7 +178,7 @@ class CalendarUtils:
 
     @staticmethod
     def _motivo_inhabil(fecha: date, perfil: PerfilCalendario) -> str:
-        reglas = REGLAS_POR_PERFIL[perfil]
+        reglas = _reglas_de(perfil)
         if reglas.excluye_fines_de_semana and fecha.weekday() >= 5:
             return "fin de semana"
         if reglas.excluye_festivos and fecha in CalendarUtils._festivos_colombia(fecha.year):
@@ -174,7 +202,7 @@ class CalendarUtils:
         calendario y, si el último día es inhábil, pasan al primer hábil."""
         if cantidad < 1:
             raise ValueError("cantidad debe ser al menos 1")
-        reglas = REGLAS_POR_PERFIL[perfil]
+        reglas = _reglas_de(perfil)
         saltos: list[DiaSaltado] = []
 
         if unidad is UnidadPlazo.DIAS_HABILES and not reglas.cuenta_dias_comunes:
