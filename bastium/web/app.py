@@ -17,6 +17,7 @@ from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from starlette.routing import Mount, Route
@@ -64,7 +65,7 @@ def leer_abonos(texto: str) -> list[Abono]:
 
 class UnaPeticionALaVez:
     """Serializa las peticiones: la interfaz comparte una conexión SQLite y es de un solo
-    usuario local; así ninguna transacción se mezcla con otra (ni con `asyncio.to_thread`)."""
+    usuario local; así ninguna transacción se mezcla con otra (ni con el trabajo en hilos)."""
 
     def __init__(self, app: Any) -> None:
         self.app = app
@@ -151,7 +152,7 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
         proceso = sistema.casos.proceso_de(caso_id)
         nombres = tuple(p["nombre"] for p in sistema.casos.partes(caso_id))
         extractor = Extractor(sistema.enrutador)
-        propuesta = await asyncio.to_thread(
+        propuesta = await run_in_threadpool(
             extractor.proponer, relato, proceso, sistema.catalogo.campos_comunes, caso_id,
             nombres)
         sistema.casos.registrar_relato(caso_id, relato, propuesta.como_dict())
@@ -259,7 +260,7 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
                                        parametros)
                 return ir(destino + "#liquidacion", ok="Liquidación calculada y sellada.")
             if accion == "documento" and sistema.documentos:
-                resultado = await asyncio.to_thread(sistema.documentos.generar, caso_id,
+                resultado = await run_in_threadpool(sistema.documentos.generar, caso_id,
                                                     f["plantilla"],
                                                     {"solicitud": f.get("solicitud", "")})
                 estado = resultado["estado"].replace("_", " ")
@@ -334,7 +335,7 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
         q = request.query_params.get("q", "")
         coleccion = request.query_params.get("coleccion") or None
         if q:
-            respuesta = await asyncio.to_thread(sistema.conocimiento.responder, q,
+            respuesta = await run_in_threadpool(sistema.conocimiento.responder, q,
                                                 coleccion)
         return pagina(request, "conocimiento.html", colecciones=sistema.corpus.colecciones(),
                       documentos=sistema.corpus.documentos(), respuesta=respuesta, q=q,
@@ -383,7 +384,7 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
     async def vigilar_ahora(request: Request) -> RedirectResponse:
         if sistema.vigilancia is None:
             return ir("/", error="La vigilancia judicial no está en esta licencia.")
-        resumen = await asyncio.to_thread(sistema.vigilancia.revisar_todo)
+        resumen = await run_in_threadpool(sistema.vigilancia.revisar_todo)
         return ir("/", ok=f"Expedientes revisados: {resumen['revisadas']}; novedades: "
                           f"{resumen['novedades']}; con error: {resumen['errores']}.")
 
