@@ -77,8 +77,9 @@ class SeguridadLocal:
                     cuerpo += mensaje.get("body", b"")
                     if not mensaje.get("more_body"):
                         break
-                receive = _reproducir(cuerpo)
-                formulario = await Request(scope, _reproducir(cuerpo)).form()
+                original = receive
+                receive = _reproducir(cuerpo, original)
+                formulario = await Request(scope, _reproducir(cuerpo, original)).form()
                 ficha = str(formulario.get("csrf", ""))
                 await formulario.close()
                 if not hmac.compare_digest(ficha, self.llave.ficha_csrf()):
@@ -99,13 +100,16 @@ class SeguridadLocal:
         await self.app(scope, receive, enviar)
 
 
-def _reproducir(cuerpo: bytes) -> Receive:
+def _reproducir(cuerpo: bytes, original: Receive) -> Receive:
+    """Entrega el cuerpo guardado; después delega en el canal real, que solo informa la
+    desconexión cuando el navegador de verdad se va (si no, una respuesta en curso se
+    cancelaría antes de tiempo)."""
     entregado = False
 
     async def recibir() -> Message:
         nonlocal entregado
         if entregado:
-            return {"type": "http.disconnect"}
+            return await original()
         entregado = True
         return {"type": "http.request", "body": cuerpo, "more_body": False}
 

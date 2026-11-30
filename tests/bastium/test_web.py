@@ -39,17 +39,28 @@ class ClienteASGI:
         enviados = [{"type": "http.request", "body": cuerpo, "more_body": False}]
         salida = {"estado": None, "cabeceras": {}, "cuerpo": b""}
 
-        async def recibir():
-            return enviados.pop(0) if enviados else {"type": "http.disconnect"}
+        async def ejecutar():
+            terminado = asyncio.Event()
 
-        async def enviar(mensaje):
-            if mensaje["type"] == "http.response.start":
-                salida["estado"] = mensaje["status"]
-                salida["cabeceras"] = {k.decode(): v.decode() for k, v in mensaje["headers"]}
-            elif mensaje["type"] == "http.response.body":
-                salida["cuerpo"] += mensaje.get("body", b"")
+            async def recibir():
+                if enviados:
+                    return enviados.pop(0)
+                await terminado.wait()  # como un navegador: no se va antes de la respuesta
+                return {"type": "http.disconnect"}
 
-        asyncio.run(self.app(alcance, recibir, enviar))
+            async def enviar(mensaje):
+                if mensaje["type"] == "http.response.start":
+                    salida["estado"] = mensaje["status"]
+                    salida["cabeceras"] = {k.decode(): v.decode()
+                                           for k, v in mensaje["headers"]}
+                elif mensaje["type"] == "http.response.body":
+                    salida["cuerpo"] += mensaje.get("body", b"")
+                    if not mensaje.get("more_body"):
+                        terminado.set()
+
+            await self.app(alcance, recibir, enviar)
+
+        asyncio.run(ejecutar())
         salida["texto"] = salida["cuerpo"].decode("utf-8", "replace")
         return salida
 
