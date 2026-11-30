@@ -3187,6 +3187,10 @@ los dos días se cuentan desde el siguiente hábil. Campos `fecha_envio` y `fech
 y se advierte: "Sin constancia de acuse o acceso: el término podría computarse desde una fecha posterior" /
 "notificación no acreditada (C-420/2020)".
 
+> **Aplicado** en el Sprint 131, bloque D, parte 4 (PR #96): `notificar_por_mensaje_de_datos(fecha_envio, fecha_acuse)`
+> calcula la fecha de notificación y el inicio del término con las dos alertas cuando no hay acuse. Falta usarla en
+> las pantallas.
+
 **P6 — La vacancia no aplica igual en todos los despachos.** Perfiles (`PerfilCalendario`):
 
 | Perfil | Qué excluye | Fuente |
