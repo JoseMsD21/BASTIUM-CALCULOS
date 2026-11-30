@@ -41,7 +41,7 @@ class UniversalLiquidationService:
         estrategia_imputacion: Callable[
             [Decimal, PendingDebt, date], tuple[PaymentAllocation, PendingDebt, Decimal]
         ] = AllocationEngine.allocate,
-        politica_causacion: PoliticaCausacion = PoliticaCausacion.LEGADA_DIARIA_REDONDEADA,
+        politica_causacion: PoliticaCausacion = PoliticaCausacion.EXACTA_POR_PERIODO,
         causacion_tramo_a_tramo: CausacionTramoATramo | None = None,
     ) -> LiquidationResult:
 
