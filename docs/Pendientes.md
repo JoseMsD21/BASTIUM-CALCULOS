@@ -9104,7 +9104,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | A | **Formato colombiano** (129) — ✅ Hecho (PR #90) | `$1.500.000,00`, `−$1.500.000,00`, `6,00 %` con espacio duro, en pantalla, PDF y Word (`app/core/formato.py`); tasas técnicas largas con 10 decimales solo en el anexo de parámetros | No (solo presentación) | — | #79 |
 | B | **Redondeo una vez por tramo** (118 P3) | `EXACTA_POR_PERIODO` pasa a ser el valor por defecto; `LEGADA_DIARIA_REDONDEADA` solo para reproducir documentos viejos, marcada en el dictamen | **Sí, todas** (centavos) | — | #9 |
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | Repregunta 131 P1 (valor por defecto de `costas_primero`) | #15 |
-| D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 y 2 hechas (PR #92 y #94) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P3 (Chiquinquirá; hoy se mantiene) | #8, #12 |
+| D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 a 4 hechas (PR #92, #94, #95 y #96) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P3 (Chiquinquirá; hoy se mantiene) | #8, #12 |
 | E | **Pagos anticipados** (118 P4) | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
 | F | **Laboral** (118, 119, 121, 122) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | Repregunta 131 P4 (solo el decreto citado como fuente) | #80 |
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
@@ -9183,9 +9183,25 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   en la revisión: el 05/04/2026 da `CPT_ANTERIOR` con la alerta; el 06/04/2026 da `NUEVO_CPT` sin alerta.
 - Pruebas: `tests/temporal/test_ley_aplicable.py` (4 nuevas); suite completa en verde (2134), CI en verde en 3.13,
   3.14 y 3.15 y `ruff` limpio.
+- Lo que faltaba de esta parte sigue en la parte 4 (abajo).
+
+**Bloque D, parte 4 — ✅ Hecho (2026-11-30, PR #96, tarjetas #8 y #12 siguen abiertas):**
+- Nuevo `app/engine/time/notificacion.py` con `notificar_por_mensaje_de_datos(fecha_envio, fecha_acuse, perfil)`:
+  fecha en que se entiende notificado un mensaje de datos y fecha en que empieza el término (art. 8 inc. 3 de la Ley
+  2213 de 2022; C-420 de 2020; respuesta del despacho del 27/11/2026, Sprint 118 P5). El día del envío no cuenta;
+  `notificada = envío + 2 días hábiles` (si el envío es inhábil, desde el siguiente hábil). Sin acuse,
+  `inicio_termino = notificada + 1 día hábil` con las alertas "Sin constancia de acuse o acceso…" y "Notificación no
+  acreditada (C-420/2020)"; con acuse, el primer hábil después de `max(notificada, fecha_acuse)`, sin alertas. Un
+  acuse anterior al envío se rechaza. Usa `CalendarUtils.sumar_dias_habiles`, así que respeta festivos, vacancia y el
+  perfil de calendario.
+- Ninguna cifra cambia: la función es nueva y todavía no la usan los cálculos ni las pantallas. Ejemplo reproducido
+  en la revisión: envío el 02/03/2026 sin acuse → notificada el 04/03 y el término empieza el 05/03, con las dos
+  alertas; con acuse el 09/03/2026 → el término empieza el 10/03, sin alertas.
+- Pruebas: `tests/temporal/test_notificacion_mensaje_datos.py` (7 nuevas); suite completa en verde (2141), CI en
+  verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
 - **Falta del bloque D:** perfil `PENAL` (elegido por despacho, sin cálculo automático); `modo_cierre_plazo`;
-  `borde_suspension` (va con el bloque G, #81); notificación Ley 2213 art. 8 con acuse (#12); usar
-  `calcular_vencimiento` y `ley_aplicable` en los cálculos y pantallas que hoy usan `sumar_dias_habiles` o
+  `borde_suspension` (va con el bloque G, #81); cablear la notificación por mensaje de datos a las pantallas (#12);
+  usar `calcular_vencimiento` y `ley_aplicable` en los cálculos y pantallas que hoy usan `sumar_dias_habiles` o
   `vencimiento_calendario`; y reemplazar la librería `holidays` (espera la repregunta 131 P3, Chiquinquirá; hoy se
   mantiene).
 

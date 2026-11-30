@@ -153,6 +153,11 @@ Civil/Familia (#60) y Suma Única con abonos tramo a tramo (#61). Suite: 2045 pr
 membrete en PDF/Word), guía de identidad, README reorganizado y revisión del parche de plataforma del 17-nov.
 
 ### Added
+- **Notificación por mensaje de datos con acuse** (Sprint 131, bloque D, parte 4; respuesta del despacho del
+  27/11/2026, Sprint 118 P5; PR #96): nuevo `notificar_por_mensaje_de_datos(fecha_envio, fecha_acuse)` en
+  `app/engine/time/notificacion.py`, que calcula cuándo se entiende notificado un mensaje de datos (envío + 2 días
+  hábiles, art. 8 inc. 3 Ley 2213 de 2022) y cuándo empieza el término; sin acuse advierte que la notificación no está
+  acreditada (C-420/2020). Código nuevo, aún sin uso en los cálculos: ninguna cifra cambia.
 - **Ley procesal aplicable según la fecha de inicio del término** (Sprint 131, bloque D, parte 3; respuesta del
   despacho del 27/11/2026, Sprint 79 P3; PR #95): nuevo `ley_aplicable(fecha_inicio_termino)` en
   `app/engine/time/ley_aplicable.py`, que devuelve el Código Procesal del Trabajo anterior o el nuevo (Ley 2452 de
