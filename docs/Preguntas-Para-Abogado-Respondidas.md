@@ -223,6 +223,8 @@ Actualizar el motor de calendario para excluya automáticamente:
 Fines de semana (Sábado y Domingo).
 Festivos oficiales (Ley 51 de 1883).
 Vacancia de Fin de Año: Excluir del 20 de diciembre al 11 de enero de cada año (inclusive). El 12 de enero es hábil (salvo que caiga fin de semana/festivo).
+> **Corregido el 27/11/2026** (Sprint 118 P1, más abajo): la vacancia termina el **10 de enero** (Ley 31/1971 art. 1
+> lit. b). Aplicado en el Sprint 131, bloque D (PR #92).
 Semana Santa: Excluir Lunes, Martes y Miércoles Santo (además del Jueves y Viernes Santo que ya son festivos).
 
 **Fecha:** 27/07/2026

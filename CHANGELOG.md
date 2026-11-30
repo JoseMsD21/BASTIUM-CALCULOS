@@ -520,6 +520,12 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- **Vacancia judicial hasta el 10 de enero y perfiles de calendario** (Sprint 131, bloque D, parte 1; respuesta del
+  despacho del 27/11/2026, Sprint 118 P1 y P6; PR #92): la vacancia de fin de año va del 20/12 al 10/01 inclusive
+  (Ley 31/1971 art. 1 lit. b); el 11 de enero es hábil salvo fin de semana o festivo. Nuevo `PerfilCalendario`
+  (`JUDICIAL_ORDINARIO` por defecto, `TUTELA`, `HABEAS_CORPUS`, `ADMINISTRATIVO`) en `es_dia_habil`,
+  `sumar_dias_habiles`, `dias_habiles_entre` y `vencimiento_calendario`. Cambia plazos (p. ej. 5 días hábiles desde
+  el 05/01/2028 vencen el 17/01/2028, antes el 18/01), ningún monto.
 - **Formato colombiano de cifras** (Sprint 131, bloque A; respuesta del despacho del 27/11/2026, PR #90): montos
   `$1.500.000,00` (punto de miles, coma decimal, siempre dos decimales), negativos `−$1.500.000,00` y porcentajes
   `6,00 %` con espacio duro, en pantalla, PDF, Word, memoriales, avisos y mensajes de error. Todo sale de
