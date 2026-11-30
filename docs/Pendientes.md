@@ -313,7 +313,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 128 — Mascota en los estados vacíos ✅ Hecho](#sprint-128--mascota-en-los-estados-vacíos--hecho)
 - [Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Hecho](#sprint-129--separador-de-miles-en-pantalla-con-el-mismo-formato-del-pdf--hecho)
 - [Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Hecho](#sprint-130--fase-1-del-parche-de-plataforma-motor-sin-base-de-datos--hecho)
-- [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 🔍 En revisión](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--en-revisión)
+- [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Listo](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--listo)
 
 ---
 
@@ -9089,7 +9089,7 @@ Pruebas: `tests/architecture/test_motor_sin_base_de_datos.py` (3, en proceso apa
 
 ---
 
-## Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 🔍 En revisión
+## Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 📋 Listo
 
 **Origen:** el 27/11/2026 el despacho respondió las preguntas abiertas de los Sprints 18, 79, 97/98, 118, 119, 120,
 121, 122, 123, 124 y 129 (texto completo en `Preguntas-Para-Abogado-Respondidas.md`). Cinco puntos se contradicen y se
@@ -9104,7 +9104,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | A | **Formato colombiano** (129) — ✅ Hecho (PR #90) | `$1.500.000,00`, `−$1.500.000,00`, `6,00 %` con espacio duro, en pantalla, PDF y Word (`app/core/formato.py`); tasas técnicas largas con 10 decimales solo en el anexo de parámetros | No (solo presentación) | — | #79 |
 | B | **Redondeo una vez por tramo** (118 P3) | `EXACTA_POR_PERIODO` pasa a ser el valor por defecto; `LEGADA_DIARIA_REDONDEADA` solo para reproducir documentos viejos, marcada en el dictamen | **Sí, todas** (centavos) | — | #9 |
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | Repregunta 131 P1 (valor por defecto de `costas_primero`) | #15 |
-| D | **Calendario y plazos** (79, 118, 123) — 🟡 parte 1 hecha (PR #92) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P3 (Chiquinquirá; hoy se mantiene) | #8, #12 |
+| D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 y 2 hechas (PR #92 y #94) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P3 (Chiquinquirá; hoy se mantiene) | #8, #12 |
 | E | **Pagos anticipados** (118 P4) | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
 | F | **Laboral** (118, 119, 121, 122) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | Repregunta 131 P4 (solo el decreto citado como fuente) | #80 |
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
@@ -9152,10 +9152,28 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   los años en que el 11 de enero cae entre semana y no es festivo.
 - Pruebas: `tests/temporal/test_calendar.py` ampliada (vacancia y perfiles); suite completa en verde (2124) y `ruff`
   limpio.
-- **Falta del bloque D:** perfiles `PENAL` (elegido por despacho, sin cálculo automático) y `MERCANTIL_CONVENCIONAL`;
-  plazos en días calendario que vencen en inhábil; notificación Ley 2213 art. 8 con acuse (#12); `ley_aplicable`;
-  `fecha_vigencia_cpt`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad; y
-  reemplazar la librería `holidays` (espera la repregunta 131 P3, Chiquinquirá; hoy se mantiene).
+- Lo que faltaba de esta parte se completó en la parte 2 (abajo).
+
+**Bloque D, parte 2 — ✅ Hecho (2026-11-30, PR #94, tarjeta #8 sigue abierta):**
+- Nuevo perfil `PerfilCalendario.MERCANTIL_CONVENCIONAL`: el término convencional cuenta todos los días (días comunes)
+  y, si el último cae en fin de semana o festivo, pasa al primer día hábil; no aplica vacancia judicial ni Semana
+  Santa. La regla vive como dato en `REGLAS_POR_PERFIL` (nuevo campo `cuenta_dias_comunes`). Fuente: Ley 4/1913
+  art. 62; C.Co. art. 829; respuesta del despacho del 27/11/2026, Sprint 79 P2 y P5.
+- Nuevo `CalendarUtils.calcular_vencimiento(inicio, cantidad, unidad, perfil)` con `UnidadPlazo` (`DIAS_HABILES`,
+  `DIAS_CALENDARIO`, `MESES`, `ANIOS`). Devuelve un `Vencimiento` con la fecha y la trazabilidad: cada día saltado
+  (`DiaSaltado`) con su motivo (fin de semana, festivo, vacancia judicial, Semana Santa). Días calendario, meses y
+  años se cuentan por calendario (tope de fin de mes) y, si el último día es inhábil, pasan al primer hábil del perfil.
+- Ninguna cifra cambia: la función es nueva y todavía no la usan los cálculos ni las pantallas. Ejemplos
+  reproducidos en la revisión: 5 días hábiles desde el 05/01/2028 vencen el 17/01/2028 (saltos: 06-07/01 vacancia,
+  08-09/01 fin de semana, 10/01 festivo, 15-16/01 fin de semana); 5 días convencionales mercantiles desde el
+  02/03/2026 vencen el 09/03/2026 (el 07/03 es sábado).
+- Pruebas: `tests/temporal/test_calendar.py` (6 nuevas: perfil mercantil, trazabilidad, meses en vacancia, años y
+  días calendario, cantidad no positiva); CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
+- **Falta del bloque D:** perfil `PENAL` (elegido por despacho, sin cálculo automático); `modo_cierre_plazo`;
+  `ley_aplicable`; `fecha_vigencia_cpt`; `borde_suspension` (va con el bloque G, #81); notificación Ley 2213 art. 8
+  con acuse (#12); usar `calcular_vencimiento` en los cálculos y pantallas que hoy usan `sumar_dias_habiles` o
+  `vencimiento_calendario`; y reemplazar la librería `holidays` (espera la repregunta 131 P3, Chiquinquirá; hoy se
+  mantiene).
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por

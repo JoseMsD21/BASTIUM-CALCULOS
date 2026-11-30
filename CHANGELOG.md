@@ -153,6 +153,12 @@ Civil/Familia (#60) y Suma Única con abonos tramo a tramo (#61). Suite: 2045 pr
 membrete en PDF/Word), guía de identidad, README reorganizado y revisión del parche de plataforma del 17-nov.
 
 ### Added
+- **Perfil mercantil convencional y cálculo de vencimiento con trazabilidad** (Sprint 131, bloque D, parte 2;
+  respuesta del despacho del 27/11/2026, Sprint 79 P2 y P5; PR #94): nuevo `PerfilCalendario.MERCANTIL_CONVENCIONAL`
+  (los días del término convencional son comunes y el cierre pasa al primer hábil; Ley 4/1913 art. 62, C.Co. art. 829)
+  y `CalendarUtils.calcular_vencimiento(inicio, cantidad, unidad, perfil)` con `UnidadPlazo` (días hábiles, días
+  calendario, meses, años), que devuelve la fecha y cada día saltado con su motivo. Código nuevo, aún sin uso en los
+  cálculos: ninguna cifra cambia.
 - Flujo *Sincronizar tablero* (2026-11-29): GitHub Actions mueve las tarjetas del tablero según issues y PR
   (asignar, PR abierto, bloqueos, integrar) y refleja la columna en etiquetas `estado:*`; reglas probadas en
   `tests/scripts/test_sincronizar_tablero.py`. Decisiones del responsable sobre un PR con etiquetas `aprobado` /
