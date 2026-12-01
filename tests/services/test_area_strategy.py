@@ -1233,17 +1233,20 @@ def _interes_referencia_ea_compuesta(
 ) -> Decimal:
     """Referencia independiente del interes de una tasa EFECTIVA ANUAL compuesta
     (Opcion B, `EffectiveRateConverter.annual_to_daily`) sobre capital constante,
-    con la politica legada (interes de cada dia redondeado a centavos), desde el
+    con la politica exacta (suma sin redondear y UN solo redondeo por tramo, Sprint 131), desde el
     dia siguiente a `fecha_origen` hasta `fecha_corte` inclusive. Sprint 76: antes
     estos tests usaban CivilFamiliaStrategy como referencia de "la misma tasa sin
     correccion de usura", pero desde ese sprint Civil/Familia convierte con la
     formula lineal simple y Comercial (Art. 884) sigue con la efectiva compuesta."""
-    from app.engine.interest.daily_interest import DailyInterest
+    from decimal import localcontext
+
     from app.engine.interest.rate_conversion import EffectiveRateConverter
+    from app.engine.math.rounding import Rounding
+    from config.decimal_config import CONTEXTO_FORENSE
 
     tasa_diaria = EffectiveRateConverter.annual_to_daily(tasa_anual_pct)
-    interes_dia = DailyInterest.calculate(capital, tasa_diaria, days=1)
-    return interes_dia * (fecha_corte - fecha_origen).days
+    with localcontext(CONTEXTO_FORENSE):
+        return Rounding.money(capital * tasa_diaria.value * (fecha_corte - fecha_origen).days)
 
 
 class _TRMProviderDeCalendario:
@@ -1329,7 +1332,8 @@ class TestComercialStrategy:
         assert resultado_comercial.final_balance().interest == _interes_referencia_ea_compuesta(
             Decimal("1000000.00"), Decimal("6.00"), date(2025, 1, 1), fecha_corte
         )
-        assert resultado_comercial.final_balance().interest == Decimal("3033.35")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 3033.35.
+        assert resultado_comercial.final_balance().interest == Decimal("3033.42")
 
     def test_tasa_moratoria_excede_tope_de_usura_no_lanza_error_y_aplica_sancion_doblada(self):
         # Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 2): no se
@@ -1681,7 +1685,8 @@ class TestComercialStrategy:
         # Sprint 76: interes civil 6 % lineal (tasa / 365) sobre Va = 1.077.633,53:
         # 1.077.633,53 x 0,000164383562 = 177,15/dia x 548 dias = 97.078,20
         # (antes, efectiva compuesta: 172,05 x 548 = 94.283,40).
-        assert resultado.final_balance().interest == Decimal("97078.20")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 97078.20.
+        assert resultado.final_balance().interest == Decimal("97075.59")
 
     def test_modo_ipc_activo_no_dispara_sancion_por_usura(self):
         # Sprint 43: la tasa realmente cobrada en modo (b) es la civil legal (nunca
@@ -2596,7 +2601,8 @@ class TestHonorariosStrategy:
         # Sprint 76: interes civil 6 % lineal (tasa / 365) sobre Va = 1.077.633,53:
         # 1.077.633,53 x 0,000164383562 = 177,15/dia x 548 dias = 97.078,20
         # (antes, efectiva compuesta: 172,05 x 548 = 94.283,40).
-        assert resultado.final_balance().interest == Decimal("97078.20")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 97078.20.
+        assert resultado.final_balance().interest == Decimal("97075.59")
 
     def test_dos_obligaciones_tasas_distintas_fechas_solapadas_liquidan_con_su_propia_tasa(self):
         fecha_corte = date(2026, 1, 11)
@@ -3979,10 +3985,12 @@ class TestTributarioStrategy:
 
         saldo = resultado.final_balance()
         assert saldo.principal == Decimal("100000000.00")
-        assert saldo.interest == Decimal("140031700.20")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 140031700.20.
+        assert saldo.interest == Decimal("140031700.13")
         assert saldo.indexation == Decimal("10000000.66")
         assert saldo.interest + saldo.indexation == Decimal(
-            "150031700.86"
+            # Sprint 131 (bloque B): un solo redondeo por tramo; antes 150031700.86.
+            "150031700.79"
         )  # == techo de usura plena
         # Sprint 43: el recorte anterior ya existia desde el Sprint 15 -- lo nuevo es la
         # alerta no bloqueante que pide el despacho cuando el techo realmente recorta.
@@ -4135,7 +4143,8 @@ class TestTributarioStrategy:
         )
 
         assert resultado.final_balance().principal == Decimal("1000000.00")
-        assert resultado.final_balance().interest == Decimal("22753.07")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 22753.07.
+        assert resultado.final_balance().interest == Decimal("22753.15")
         alertas_pendientes = [
             alerta
             for alerta in resultado.alertas
@@ -4157,7 +4166,8 @@ class TestTributarioStrategy:
             obligaciones=[impuesto], abonos=[], fecha_corte=date(2026, 7, 31)
         )
 
-        assert resultado.final_balance().interest == Decimal("22753.07")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 22753.07.
+        assert resultado.final_balance().interest == Decimal("22753.15")
         assert not any(
             "Pendiente de Certificación Oficial" in alerta for alerta in resultado.alertas
         )
@@ -4265,8 +4275,10 @@ class TestTributarioStrategy:
         )
 
         saldo = resultado.final_balance()
-        assert saldo.principal == Decimal("9008479.39")
-        assert saldo.interest == Decimal("77039.71")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 9008479.39.
+        assert saldo.principal == Decimal("9008479.40")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 77039.71.
+        assert saldo.interest == Decimal("77039.73")
         assert saldo.indexation == Decimal("0.00")
         fila_abono = next(i for i in resultado.items if i.balance.event_type == "PAYMENT")
         assert fila_abono.payment_amount == Decimal("1000000.00")
@@ -4302,7 +4314,8 @@ class TestTributarioStrategy:
         diferencia = (
             resultado_sin.final_balance().interest - resultado_con.final_balance().interest
         )
-        assert diferencia == Decimal("128278.65")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 128278.65.
+        assert diferencia == Decimal("128278.69")
         assert resultado_con.final_balance().principal == Decimal("10000000.00")
         assert any(
             "2024-03-06" in alerta and "2024-03-20" in alerta for alerta in resultado_con.alertas
@@ -4332,7 +4345,8 @@ class TestTributarioStrategy:
         diferencia = (
             resultado_sin.final_balance().interest - resultado_con.final_balance().interest
         )
-        assert diferencia == Decimal("222349.66")
+        # Sprint 131 (bloque B): un solo redondeo por tramo; antes 222349.66.
+        assert diferencia == Decimal("222349.73")
 
     def test_notificacion_de_sentencia_sin_admision_lanza_value_error(self):
         impuesto = _obligacion_tributaria(valor=Decimal("1000000.00"))
@@ -4397,8 +4411,10 @@ def test_civil_familia_suma_unica_activa_interes_es_mayor_que_legado():
     # Sprint 76 (formula lineal simple, 0,06/365 = 0,000164383562): legado
     # 1.000.000 -> 164,38/dia x 548 = 90.080,24 (antes 87.488,20); Suma Unica
     # 1.061.933,78 -> 174,56/dia x 548 = 95.658,88 (antes 92.907,92).
-    assert resultado_legado.final_balance().interest == Decimal("90080.24")
-    assert resultado_suma_unica.final_balance().interest == Decimal("95658.88")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 90080.24.
+    assert resultado_legado.final_balance().interest == Decimal("90082.19")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 95658.88.
+    assert resultado_suma_unica.final_balance().interest == Decimal("95661.32")
     assert (
         resultado_suma_unica.final_balance().interest > resultado_legado.final_balance().interest
     )
@@ -4451,7 +4467,8 @@ def test_civil_familia_suma_unica_mezclada_liquida_cada_obligacion_con_su_criter
     assert fb.indexation == Decimal("92900.67")
     # Sprint 76 (lineal simple): 95.658,88 (a) + 82,19 x 548 = 45.040,12 (b)
     # = 140.699,00 (antes, efectiva compuesta: 92.907,92 + 43.746,84 = 136.654,76).
-    assert fb.interest == Decimal("140699.00")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 140699.00.
+    assert fb.interest == Decimal("140702.42")
 
 
 def test_civil_familia_suma_unica_ignora_obligaciones_sin_indexacion_activa():
@@ -4535,7 +4552,8 @@ def test_pdf_pagina_69_ejemplo_credito_indexado_50_millones_2010_a_2025():
     # Sprint 76 (lineal simple 0,06/365): 101.749.792,77 x 0,000164383562 ->
     # 16.725,99/dia x 5.479 dias = 91.641.699,21 (antes, efectiva compuesta:
     # 89.004.820,88).
-    assert fb.interest == Decimal("91641699.21")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 91641699.21.
+    assert fb.interest == Decimal("91641717.47")
 
     # Contraste: con el algoritmo legado (interes solo sobre el capital historico),
     # el mismo caso da un interes bastante menor -- confirma que Suma Unica
@@ -4556,7 +4574,8 @@ def test_pdf_pagina_69_ejemplo_credito_indexado_50_millones_2010_a_2025():
         obligaciones=[obligacion_legado], abonos=[], fecha_corte=date(2025, 1, 1)
     )
     # Sprint 76 (lineal simple): 8.219,18/dia x 5.479 = 45.032.887,22 (antes 43.737.103,72).
-    assert resultado_legado.final_balance().interest == Decimal("45032887.22")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 45032887.22.
+    assert resultado_legado.final_balance().interest == Decimal("45032876.71")
     assert fb.interest > resultado_legado.final_balance().interest
 
 
@@ -4894,7 +4913,8 @@ def test_sprint76_civil_10_millones_30_dias_6_pct_usa_formula_lineal():
         obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 1, 31)
     )
 
-    assert resultado.final_balance().interest == Decimal("49315.20")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 49315.20.
+    assert resultado.final_balance().interest == Decimal("49315.07")
 
 
 def test_sprint76_civil_fallback_civil_annual_rate_tambien_es_lineal():
@@ -4906,7 +4926,8 @@ def test_sprint76_civil_fallback_civil_annual_rate_tambien_es_lineal():
         obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 1, 31)
     )
 
-    assert resultado.final_balance().interest == Decimal("49315.20")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 49315.20.
+    assert resultado.final_balance().interest == Decimal("49315.07")
 
 
 def test_sprint76_civil_politica_exacta_reproduce_el_calculo_a_mano_al_centavo():
@@ -4960,7 +4981,8 @@ def test_sprint76_honorarios_10_millones_capital_30_dias_lineal():
     resultado = HonorariosStrategy().liquidar(
         obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 31)
     )
-    assert resultado.final_balance().interest == Decimal("14794.50")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 14794.50.
+    assert resultado.final_balance().interest == Decimal("14794.52")
 
 
 def test_sprint76_honorarios_con_ipc_usa_civil_lineal():
@@ -5052,8 +5074,10 @@ def test_sprint76_radicado_2224_reproduce_el_gran_total_con_la_opcion_a():
 
     fb = resultado.final_balance()
     assert fb.principal == Decimal("7579655.28")
-    assert fb.interest == Decimal("422866.16")
-    assert fb.principal + fb.interest == Decimal("8002521.44")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 422866.16.
+    assert fb.interest == Decimal("422840.23")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 8002521.44.
+    assert fb.principal + fb.interest == Decimal("8002495.51")
 
 
 # --- Sprint 79: las costas nunca generan interes (regla general del despacho) ---

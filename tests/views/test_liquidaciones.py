@@ -667,15 +667,15 @@ def test_interruptor_sensibilidad_recalcula_sin_indexacion_y_vuelve_a_la_oficial
     view.mostrar(oficial, expediente_id, fecha_corte=fecha_corte)
 
     # 1.000.000 + interes Suma Unica 95.658,88 + indexacion 61.933,78.
-    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.157.592,66"
+    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.157.595,10"
     assert view.check_vista_sensibilidad.isEnabled()
 
     _elegir_sentido(view, False)
     with qtbot.waitSignal(view.vista_sensibilidad_actualizada, timeout=5000):
         view.check_vista_sensibilidad.setChecked(True)
 
-    # Sin indexacion: 1.000.000 + 164,38 x 548 dias = 1.090.080,24.
-    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.090.080,24"
+    # Sin indexacion: 1.000.000 + 164,38 x 548 dias = 1.090.082,19.
+    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.090.082,19"
     assert not view.etiqueta_vista_sensibilidad.isHidden()
     assert "SIN indexación" in view.etiqueta_vista_sensibilidad.text()
     assert not view.boton_exportar_pdf.isEnabled()
@@ -685,7 +685,7 @@ def test_interruptor_sensibilidad_recalcula_sin_indexacion_y_vuelve_a_la_oficial
 
     view.check_vista_sensibilidad.setChecked(False)
 
-    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.157.592,66"
+    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.157.595,10"
     assert view.etiqueta_vista_sensibilidad.isHidden()
     assert view.boton_exportar_pdf.isEnabled()
     assert view.boton_exportar_word.isEnabled()
@@ -706,7 +706,7 @@ def test_interruptor_sensibilidad_con_indexacion_sobre_obligacion_sin_indexar(
     view = ResultadoLiquidacionView()
     qtbot.addWidget(view)
     view.mostrar(oficial, expediente_id, fecha_corte=fecha_corte)
-    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.090.080,24"
+    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.090.082,19"
 
     _elegir_sentido(view, True)
     with qtbot.waitSignal(view.vista_sensibilidad_actualizada, timeout=5000):
@@ -714,7 +714,7 @@ def test_interruptor_sensibilidad_con_indexacion_sobre_obligacion_sin_indexar(
 
     # Con IPC y sin Suma Unica guardada: el interes civil queda sobre el capital
     # historico (90.080,24) y se suma la indexacion (61.933,78).
-    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.152.014,02"
+    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.152.015,97"
     assert "CON indexación" in view.etiqueta_vista_sensibilidad.text()
     assert _banderas_y_auditoria(expediente_id) == ((False, False), 0)
 
@@ -732,12 +732,12 @@ def test_cambiar_el_selector_con_la_vista_activa_recalcula(qtbot, monkeypatch):
     _elegir_sentido(view, False)
     with qtbot.waitSignal(view.vista_sensibilidad_actualizada, timeout=5000):
         view.check_vista_sensibilidad.setChecked(True)
-    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.090.080,24"
+    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.090.082,19"
 
     with qtbot.waitSignal(view.vista_sensibilidad_actualizada, timeout=5000):
         _elegir_sentido(view, True)
 
-    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.157.592,66"
+    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.157.595,10"
     assert not view.etiqueta_vista_sensibilidad.isHidden()
 
 
@@ -760,7 +760,7 @@ def test_mostrar_un_resultado_nuevo_apaga_la_vista_de_sensibilidad(qtbot, monkey
     assert not view.check_vista_sensibilidad.isChecked()
     assert view.etiqueta_vista_sensibilidad.isHidden()
     assert view.boton_exportar_pdf.isEnabled()
-    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.157.592,66"
+    assert view.etiqueta_saldo_final.text() == "Saldo final: $1.157.595,10"
 
 
 def test_error_en_la_vista_de_sensibilidad_avisa_y_vuelve_a_la_oficial(qtbot, monkeypatch):
