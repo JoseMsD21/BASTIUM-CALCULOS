@@ -33,7 +33,6 @@ from app.engine.interest.usury_validator import calcular_tope_usura
 from app.engine.labor.dismissal_indemnity import DismissalIndemnityCalculator
 from app.engine.labor.horas_extra import (
     liquidar_hora_extra_con_porcentaje_manual,
-    requiere_porcentaje_manual,
 )
 from app.engine.labor.incapacidad import IncapacidadCalculator
 from app.engine.labor.moratory_indemnity import MoratoryIndemnityCalculator
@@ -1908,10 +1907,8 @@ class LaboralStrategy(AreaStrategy):
         capital HORAS_EXTRA en su fecha de causacion con
         `horas x valor_hora x factor`, donde el factor lo resuelve
         `liquidar_hora_extra_con_porcentaje_manual` segun la fecha (HED 1,25;
-        HEN 1,75; HEFD/HEFN por tramo de la Ley 2466/2025). Para HEFD/HEFN
-        anteriores al 01/07/2025 (sin factor confirmado por el despacho) usa el
-        porcentaje digitado por el usuario, o lanza
-        `HoraExtraFestivaSinFactorConfirmadoError` si falta. Muta `eventos`.
+        HEN 1,75; HEFD/HEFN por recargo festivo vigente: 2,00/2,50 hasta el
+        30/06/2025 y los tramos de la Ley 2466/2025 despues). Muta `eventos`.
         """
         for hora_extra in sorted(
             obligacion.horas_extra_laborales, key=lambda h: h.fecha_causacion
@@ -1929,12 +1926,6 @@ class LaboralStrategy(AreaStrategy):
                 f"{formatear_moneda(hora_extra.valor_hora)} x "
                 f"factor {factor.normalize():f}"
             )
-            if requiere_porcentaje_manual(hora_extra.concepto, hora_extra.fecha_causacion):
-                etiqueta += (
-                    ", porcentaje digitado "
-                    f"{Decimal(hora_extra.porcentaje_manual).normalize():f} % -- sin factor "
-                    "confirmado antes del 01/07/2025"
-                )
             etiqueta += f", causadas el {hora_extra.fecha_causacion:%d/%m/%Y})"
             eventos.append(
                 Event(

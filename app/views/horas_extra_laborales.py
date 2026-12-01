@@ -12,13 +12,11 @@ from PySide6.QtWidgets import (
 
 import database.session as session_module
 from app.engine.labor.horas_extra import (
-    FECHA_INICIO_TRAMO_1_LEY_2466,
     ConceptoHoraExtra,
     factor_hora_extra,
-    requiere_porcentaje_manual,
 )
-from app.views.fecha_widgets import crear_campo_fecha, formatear_fecha
-from app.views.form_utils import FormDialogBase, hacer_redimensionable, set_row_visible
+from app.views.fecha_widgets import crear_campo_fecha
+from app.views.form_utils import FormDialogBase, hacer_redimensionable
 from app.views.icons import icon
 from database.models import HoraExtraLaboral
 
@@ -55,10 +53,9 @@ class HoraExtraLaboralFormDialog(FormDialogBase):
     salario mensual -> valor hora (depende de la jornada maxima vigente, que
     no esta parametrizada).
 
-    HEFD/HEFN causadas antes del 01/07/2025 no tienen factor confirmado por el
-    despacho: solo en ese caso aparece el campo "Porcentaje de la hora extra"
-    con la explicacion, y es obligatorio. En cualquier otro caso el campo se
-    oculta y el porcentaje no se guarda (manda el factor del motor).
+    El factor lo fija siempre el motor segun el concepto y la fecha (HEFD/HEFN
+    antes del 01/07/2025: 2,00 y 2,50, respuesta del despacho del 27/11/2026);
+    el usuario ya no digita ningun porcentaje.
     """
 
     def __init__(self, obligacion_id: int, parent=None):
@@ -85,18 +82,6 @@ class HoraExtraLaboralFormDialog(FormDialogBase):
         )
         self.etiqueta_factor = QLabel()
         self.etiqueta_factor.setWordWrap(True)
-        self.campo_porcentaje_manual = QLineEdit()
-        self.campo_porcentaje_manual.setToolTip(
-            "Porcentaje de la hora extra festiva (ej. 100 para pagar la hora x 2)."
-        )
-        self.etiqueta_explicacion_porcentaje = QLabel(
-            "El despacho solo confirmó el factor de las horas extra dominicales/festivas "
-            "(HEFD/HEFN) desde el "
-            f"{formatear_fecha(FECHA_INICIO_TRAMO_1_LEY_2466)} (Tramo 1 de la Ley 2466 de "
-            "2025). Para horas causadas antes de esa fecha, digite el porcentaje que "
-            "corresponde al caso."
-        )
-        self.etiqueta_explicacion_porcentaje.setWordWrap(True)
 
         self.boton_guardar = QPushButton("Guardar")
         self.boton_guardar.setIcon(icon("save"))
@@ -112,10 +97,6 @@ class HoraExtraLaboralFormDialog(FormDialogBase):
         self._layout_formulario.addRow("Cantidad de horas", self.campo_horas)
         self._layout_formulario.addRow("Valor hora ordinaria", self.campo_valor_hora)
         self._layout_formulario.addRow("Factor aplicado", self.etiqueta_factor)
-        self._layout_formulario.addRow(self.etiqueta_explicacion_porcentaje)
-        self._layout_formulario.addRow(
-            "Porcentaje de la hora extra (%)", self.campo_porcentaje_manual
-        )
         self._layout_formulario.addRow(self.boton_guardar)
         self.setLayout(self._layout_formulario)
 
@@ -127,36 +108,15 @@ class HoraExtraLaboralFormDialog(FormDialogBase):
         qdate = self.campo_fecha_causacion.date()
         return date(qdate.year(), qdate.month(), qdate.day())
 
-    def _requiere_porcentaje(self) -> bool:
-        return requiere_porcentaje_manual(
-            self.combo_concepto.currentData(), self._fecha_causacion()
-        )
-
     def _actualizar_factor(self) -> None:
-        requiere = self._requiere_porcentaje()
-        set_row_visible(self._layout_formulario, self.campo_porcentaje_manual, requiere)
-        set_row_visible(self._layout_formulario, self.etiqueta_explicacion_porcentaje, requiere)
-        if requiere:
-            self.etiqueta_factor.setText("1 + porcentaje digitado / 100")
-        else:
-            factor = factor_hora_extra(self.combo_concepto.currentData(), self._fecha_causacion())
-            self.etiqueta_factor.setText(
-                f"{_formatear_factor(factor)} (valor hora x {_formatear_factor(factor)})"
-            )
+        factor = factor_hora_extra(self.combo_concepto.currentData(), self._fecha_causacion())
+        self.etiqueta_factor.setText(
+            f"{_formatear_factor(factor)} (valor hora x {_formatear_factor(factor)})"
+        )
 
     def guardar(self) -> int:
         numero_horas = _decimal_positivo(self.campo_horas.text(), "La cantidad de horas")
         valor_hora = _decimal_positivo(self.campo_valor_hora.text(), "El valor de la hora")
-        porcentaje_manual = None
-        if self._requiere_porcentaje():
-            if not self.campo_porcentaje_manual.text().strip():
-                raise ValueError(
-                    "Falta el porcentaje de la hora extra festiva: "
-                    + self.etiqueta_explicacion_porcentaje.text()
-                )
-            porcentaje_manual = _decimal_positivo(
-                self.campo_porcentaje_manual.text(), "El porcentaje"
-            )
 
         session = session_module.get_session()
         try:
@@ -166,7 +126,6 @@ class HoraExtraLaboralFormDialog(FormDialogBase):
                 fecha_causacion=self._fecha_causacion(),
                 numero_horas=numero_horas,
                 valor_hora=valor_hora,
-                porcentaje_manual=porcentaje_manual,
             )
             session.add(hora_extra)
             session.commit()
