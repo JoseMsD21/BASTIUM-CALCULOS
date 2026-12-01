@@ -13,6 +13,7 @@ Flujo completo de un caso (lo que pidió el despacho):
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from dataclasses import asdict
 from datetime import date
@@ -107,6 +108,12 @@ class ServicioCasos:
                 "SELECT id, tipo, huella, creado_en FROM liquidaciones WHERE caso_id = ? "
                 "ORDER BY id DESC", (caso_id,))],
             "completitud": self.completitud(caso_id),
+            "anexos": [dict(a) for a in self._bd.execute(
+                "SELECT id, orden, fecha_documento, fecha_sugerida, categoria, titulo,"
+                " descripcion, nombre_original, ruta, huella, hecho_id FROM anexos"
+                " WHERE caso_id = ? ORDER BY orden, id", (caso_id,))],
+            "abonos": [dict(a) for a in self._bd.execute(
+                "SELECT * FROM abonos_caso WHERE caso_id = ? ORDER BY fecha, id", (caso_id,))],
         }
 
     def listar(self, texto: str = "", estado: str | None = "abierto") -> list[dict[str, Any]]:
@@ -254,6 +261,7 @@ class ServicioCasos:
                  genero, direccion, correo, telefono, fecha_nacimiento))
             self._conflicto_de_interes(caso_id)
             self.ctx.auditar("PARTE", "caso", caso_id, {"rol": rol})
+            self.ctx.publicar("caso.parte", {"caso_id": caso_id, "rol": rol})
         return int(cursor.lastrowid)
 
     def actualizar_parte(self, parte_id: int, **cambios: str | None) -> None:
@@ -274,6 +282,7 @@ class ServicioCasos:
             self._bd.execute(f"UPDATE partes SET {asignaciones} WHERE id = ?",
                              (*cambios.values(), parte_id))
             self.ctx.auditar("PARTE_EDITAR", "caso", fila["caso_id"], {"campos": sorted(cambios)})
+            self.ctx.publicar("caso.parte", {"caso_id": fila["caso_id"]})
 
     def agregar_hecho(self, caso_id: int, texto: str, fecha_hecho: date | None = None,
                       fuente: str = "relato", evidencia: str | None = None) -> int:
@@ -343,6 +352,69 @@ class ServicioCasos:
             self.ctx.auditar("RADICADO", "caso", caso_id, {"radicado": r.compacto})
         return r.formateado
 
+    def vincular_enlace(self, caso_id: int, enlace: str, despacho_judicial: str = "") -> None:
+        """Expediente sin radicado conocido (o con micrositio propio): vigila el enlace web.
+
+        Solo se aceptan enlaces https; el vigilante descarga con GET condicional y propone
+        actuaciones cuando la página o sus documentos cambian."""
+        enlace = enlace.strip()
+        if not re.fullmatch(r"https://[^\s<>\"']{8,2000}", enlace):
+            raise DatoInvalido("El enlace del expediente debe empezar por https:// y ser válido.")
+        self._fila_caso(caso_id)
+        with transaccion(self._bd):
+            self._bd.execute(
+                "UPDATE casos SET enlace_expediente = ?, despacho_judicial = COALESCE("
+                "NULLIF(?, ''), despacho_judicial), actualizado_en = ? WHERE id = ?",
+                (enlace, despacho_judicial, self.ctx.ahora_iso(), caso_id))
+            self._bd.execute(
+                "INSERT OR IGNORE INTO vigilancias (caso_id, fuente, parametro) VALUES (?,?,?)",
+                (caso_id, "enlace_web", enlace))
+            self.ctx.auditar("ENLACE", "caso", caso_id, {"enlace": enlace[:120]})
+
+    # ── Abonos (pagos del deudor) ────────────────────────────────────────────────────────
+    def registrar_abono(self, caso_id: int, fecha: str | date, monto: object,
+                        referencia: str = "Abono", anexo_id: int | None = None) -> int:
+        """Pago parcial del deudor. Entra a toda liquidación posterior del caso."""
+        self._fila_caso(caso_id)
+        dia = fecha if isinstance(fecha, date) else leer_fecha(fecha)
+        if dia > self.ctx.reloj.hoy():
+            raise DatoInvalido("Un abono no puede tener fecha futura.")
+        valor = a_decimal(monto)
+        if valor <= 0:
+            raise DatoInvalido("El abono debe ser mayor que cero.")
+        with transaccion(self._bd):
+            if anexo_id is not None:
+                anexo = self._bd.execute("SELECT caso_id FROM anexos WHERE id = ?",
+                                         (anexo_id,)).fetchone()
+                if anexo is None or anexo["caso_id"] != caso_id:
+                    raise DatoInvalido("El soporte no pertenece a este caso.")
+            cursor = self._bd.execute(
+                "INSERT INTO abonos_caso (caso_id, fecha, monto, referencia, anexo_id, creado_en)"
+                " VALUES (?,?,?,?,?,?)",
+                (caso_id, dia.isoformat(), format(valor, "f"),
+                 (referencia or "Abono").strip()[:120], anexo_id, self.ctx.ahora_iso()))
+            self.ctx.auditar("ABONO", "caso", caso_id, {"fecha": dia, "monto": format(valor, "f")})
+            self.ctx.publicar("caso.abono", {"caso_id": caso_id})
+        return int(cursor.lastrowid)
+
+    def eliminar_abono(self, abono_id: int) -> None:
+        fila = self._bd.execute("SELECT caso_id, fecha, monto FROM abonos_caso WHERE id = ?",
+                                (abono_id,)).fetchone()
+        if fila is None:
+            raise NoEncontrado("El abono no existe.")
+        self._fila_caso(fila["caso_id"])
+        with transaccion(self._bd):
+            self._bd.execute("DELETE FROM abonos_caso WHERE id = ?", (abono_id,))
+            self.ctx.auditar("ABONO_ELIMINAR", "caso", fila["caso_id"],
+                             {"fecha": fila["fecha"], "monto": fila["monto"]})
+            self.ctx.publicar("caso.abono", {"caso_id": fila["caso_id"]})
+
+    def abonos(self, caso_id: int) -> list[Abono]:
+        return [Abono(date.fromisoformat(f["fecha"]), a_decimal(f["monto"]), f["referencia"])
+                for f in self._bd.execute(
+                    "SELECT fecha, monto, referencia FROM abonos_caso WHERE caso_id = ?"
+                    " ORDER BY fecha, id", (caso_id,))]
+
     # ── Actuaciones y términos ───────────────────────────────────────────────────────────
     def registrar_actuacion(self, caso_id: int, fecha: date, tipo: str, descripcion: str,
                             anotacion: str = "", origen: str = "manual",
@@ -377,6 +449,31 @@ class ServicioCasos:
             self.ctx.publicar("actuacion.nueva", {"caso_id": caso_id,
                                                   "actuacion_id": actuacion_id})
         return actuacion_id, True
+
+    def etapa_sugerida(self, caso_id: int) -> str | None:
+        """Etapa a la que apuntan las actuaciones CONFIRMADAS (nunca cambia sola: sugiere).
+
+        Regla: se busca, de la más reciente a la más antigua, la primera actuación cuyo tipo
+        coincide con una etapa del proceso posterior a la actual."""
+        proceso = self.proceso_de(caso_id)
+        claves = [e.clave for e in proceso.etapas]
+        actual = self._fila_caso(caso_id)["etapa"]
+        posicion = claves.index(actual) if actual in claves else 0
+        equivalencias: dict[str, tuple[str, ...]] = {
+            "admision": ("radicada",), "inadmision": ("radicada",), "radicacion": ("radicada",),
+            "mandamiento_pago": ("mandamiento",), "notificacion": ("notificacion",),
+            "audiencia": ("audiencia",), "sentencia": ("sentencia", "fallo"),
+            "fallo": ("fallo", "sentencia"), "liquidacion_credito": ("liquidacion",),
+            "auto_liquidacion": ("liquidacion",), "archivo": ("terminado",),
+            "terminacion": ("terminado",)}
+        for fila in self._bd.execute(
+                "SELECT tipo FROM actuaciones WHERE caso_id = ? AND estado = 'confirmada'"
+                " ORDER BY fecha DESC, id DESC", (caso_id,)):
+            tipo = str(fila["tipo"]).lower()
+            for destino in equivalencias.get(tipo, (tipo,)):
+                if destino in claves and claves.index(destino) > posicion:
+                    return destino
+        return None
 
     def terminos_sugeridos(self, caso_id: int, tipo_actuacion: str, fecha_notificacion: date
                            ) -> list[tuple[str, int, str, str, Vencimiento]]:
@@ -511,7 +608,7 @@ class ServicioCasos:
         self.motor.exigir_modulo_disponible(proceso.modulo_calculo)
         estado = self.completitud(caso_id)
         datos = self.datos(caso_id)
-        abonos = abonos or []
+        abonos = self.abonos(caso_id) if abonos is None else abonos
         if proceso.modulo_calculo == "alimentos":
             requeridos = ("cuota_mensual", "fecha_titulo", "dia_pago", "cuotas_adeudadas_desde")
             if faltan := [c for c in requeridos if not datos.get(c)]:
@@ -532,17 +629,35 @@ class ServicioCasos:
         if not estado.completo:
             alertas.append("El caso aún tiene datos pendientes; revise antes de usar la cifra.")
         cuerpo = asdict(resultado) | {"alertas": [*resultado.alertas, *alertas]}
+        entrada = {"partidas": partidas, "abonos": abonos, "corte": fecha_corte}
         with transaccion(self._bd):
             cursor = self._bd.execute(
                 "INSERT INTO liquidaciones (caso_id, tipo, entrada_json, resultado_json, huella,"
-                " motor_version, creado_en) VALUES (?,?,?,?,?,?,?)",
-                (caso_id, proceso.modulo_calculo,
-                 json_canonico({"partidas": partidas, "abonos": abonos, "corte": fecha_corte}),
+                " motor_version, creado_en, huella_entrada) VALUES (?,?,?,?,?,?,?,?)",
+                (caso_id, proceso.modulo_calculo, json_canonico(entrada),
                  json_canonico(cuerpo), resultado.huella, resultado.version_motor,
-                 self.ctx.ahora_iso()))
+                 self.ctx.ahora_iso(), self.huella_entrada(caso_id, fecha_corte, abonos)))
             self.ctx.auditar("LIQUIDAR", "caso", caso_id,
                              {"huella": resultado.huella, "saldo": resultado.saldo_total})
         return int(cursor.lastrowid)
+
+    def huella_entrada(self, caso_id: int, fecha_corte: date,
+                       abonos: list[Abono] | None = None) -> str:
+        """Huella de todo lo que determina una liquidación (datos, abonos, corte, módulo).
+
+        Dos liquidaciones con la misma huella de entrada dan el mismo resultado: el cálculo
+        automático no repite trabajo ni llena la bitácora de duplicados."""
+        proceso = self.proceso_de(caso_id)
+        return huella_contenido({
+            "modulo": proceso.modulo_calculo, "datos": self.datos(caso_id),
+            "abonos": self.abonos(caso_id) if abonos is None else abonos,
+            "corte": fecha_corte})
+
+    def liquidacion_por_entrada(self, caso_id: int, huella_entrada: str) -> int | None:
+        fila = self._bd.execute(
+            "SELECT id FROM liquidaciones WHERE caso_id = ? AND huella_entrada = ?"
+            " ORDER BY id DESC LIMIT 1", (caso_id, huella_entrada)).fetchone()
+        return int(fila["id"]) if fila else None
 
     def liquidacion(self, liquidacion_id: int) -> dict[str, Any]:
         fila = self._bd.execute("SELECT * FROM liquidaciones WHERE id = ?",

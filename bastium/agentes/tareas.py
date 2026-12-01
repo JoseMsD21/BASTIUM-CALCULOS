@@ -93,5 +93,34 @@ VERIFICAR_ARGUMENTOS = Tarea(
     max_tokens=2000,
 )
 
+ORGANIZAR_Y_REDACTAR = Tarea(
+    "organizar_y_redactar", Nivel.ALTO,
+    REGLAS_COMUNES + " Tu tarea: con el expediente exacto de Bastium, las respuestas del gestor "
+    "de conocimiento y los fragmentos entregados, redactar SOLO las secciones de un escrito "
+    "que te indican (no el escrito completo: el formato del despacho pone encabezado, partes, "
+    "cifras y firma). Devuelve JSON: {\"secciones\": {\"<nombre>\": \"texto\"}, "
+    "\"pendientes\": [\"dato o fuente que falta\"]}. Cada afirmación jurídica termina con su "
+    "cita [F + número] tomada de los fragmentos entregados. No escribas cifras, fechas ni "
+    "números de documento que no aparezcan en el expediente. Párrafos de máximo seis líneas, "
+    "orden: hechos relevantes → norma → subsunción → conclusión.",
+    max_tokens=3500, temperatura=0.2,
+)
+
+ATAQUE_CONTRAPARTE = Tarea(
+    "ataque_contraparte", Nivel.ALTO,
+    REGLAS_COMUNES + " Tu tarea: eres el apoderado de la CONTRAPARTE y vas a atacar este "
+    "escrito con todo lo que el derecho colombiano permite: excepciones previas y de mérito, "
+    "nulidades, falta de requisitos formales, inadmisión, indebida representación, "
+    "prescripción o caducidad, falta de prueba, errores de datos y citas sin respaldo. Luego, "
+    "para cada ataque, indica cómo blindar el escrito. Devuelve JSON: {\"ataques\": "
+    "[{\"tipo\": \"procesal|merito|probatorio|dato|cita|forma\", \"gravedad\": "
+    "\"critica|alta|media|baja\", \"texto_documento\": \"frase literal atacada o vacío\", "
+    "\"ataque\": \"...\", \"norma\": \"norma o fragmento F# en que se apoya, o vacío\", "
+    "\"blindaje\": \"qué cambiar o qué aportar\"}]}. No inventes hechos: ataca lo que dice "
+    "el escrito frente al expediente. Si no hay ataques serios, devuelve una lista vacía.",
+    max_tokens=2500,
+)
+
 TAREAS = {t.nombre: t for t in (EXTRAER_DATOS, CLASIFICAR_ACTUACION, ANALIZAR_ACTUACION,
-                                RESPONDER_CONSULTA, REDACTAR_SECCION, VERIFICAR_ARGUMENTOS)}
+                                RESPONDER_CONSULTA, REDACTAR_SECCION, VERIFICAR_ARGUMENTOS,
+                                ORGANIZAR_Y_REDACTAR, ATAQUE_CONTRAPARTE)}

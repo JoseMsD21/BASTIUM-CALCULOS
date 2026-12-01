@@ -20,7 +20,7 @@ from typing import Any
 from bastium.agentes.enrutador import Enrutador, SinIA
 from bastium.agentes.tareas import EXTRAER_DATOS
 from bastium.casos.catalogo import Proceso
-from bastium.extraccion import pre_extractor
+from bastium.extraccion import heuristica, pre_extractor
 from bastium.nucleo.dinero import leer_monto
 from bastium.nucleo.errores import DatoInvalido
 from bastium.nucleo.texto import normalizar
@@ -89,19 +89,30 @@ class Extractor:
         propuesta = Propuesta()
         if radicados := [h for h in hallazgos if h.tipo == "radicado"]:
             propuesta.radicado = radicados[0].valor
-        if self.enrutador is None:
-            return propuesta
-        entrada = f"{_instrucciones(proceso, campos_comunes)}\n\nRELATO:\n{relato}"
-        try:
-            datos, respuesta = self.enrutador.ejecutar_json(
-                EXTRAER_DATOS, entrada, _validar_forma, caso_id=caso_id,
-                nombres=nombres_conocidos)
-        except SinIA as exc:
-            propuesta.descartados.append(str(exc))
-            return propuesta
-        propuesta.uso_ia = f"{respuesta.proveedor}:{respuesta.modelo}"
-        self._verificar(datos, relato, proceso, campos_comunes, hallazgos, propuesta)
+        if self.enrutador is not None:
+            entrada = f"{_instrucciones(proceso, campos_comunes)}\n\nRELATO:\n{relato}"
+            try:
+                datos, respuesta = self.enrutador.ejecutar_json(
+                    EXTRAER_DATOS, entrada, _validar_forma, caso_id=caso_id,
+                    nombres=nombres_conocidos)
+            except SinIA as exc:
+                propuesta.descartados.append(str(exc))
+            else:
+                propuesta.uso_ia = f"{respuesta.proveedor}:{respuesta.modelo}"
+                self._verificar(datos, relato, proceso, campos_comunes, hallazgos, propuesta)
+        self._completar_sin_ia(relato, proceso, propuesta)
         return propuesta
+
+    @staticmethod
+    def _completar_sin_ia(relato: str, proceso: Proceso, propuesta: Propuesta) -> None:
+        """Lo determinista llena lo que la IA no propuso (o todo, si no hay IA)."""
+        ya = {c.clave for c in propuesta.campos}
+        for campo in heuristica.campos(relato, proceso):
+            if campo.clave not in ya:
+                propuesta.campos.append(
+                    DatoPropuesto(campo.clave, campo.valor, campo.evidencia, "determinista"))
+        if not propuesta.hechos:
+            propuesta.hechos = heuristica.hechos(relato)
 
     def _verificar(self, datos: dict[str, Any], relato: str, proceso: Proceso,
                    campos_comunes: tuple[Any, ...], hallazgos: list[pre_extractor.Hallazgo],

@@ -26,7 +26,6 @@ from starlette.staticfiles import StaticFiles
 from bastium import __version__
 from bastium.casos.dominio import leer_fecha
 from bastium.conocimiento import cuadernos
-from bastium.documentos.plantillas_base import PLANTILLAS
 from bastium.extraccion.extractor import Extractor
 from bastium.motor import Abono, ParametrosEscritorio, ParametrosManuales
 from bastium.nucleo.dinero import formatear_moneda, leer_monto
@@ -199,7 +198,9 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
         sugeridos = sistema.documentos.sugeridos(caso_id) if sistema.documentos else []
         mensaje = sistema.clientes.mensaje_estado(caso_id) if sistema.modulo("clientes") else ""
         return pagina(request, "caso.html", c=caso, sugeridos=sugeridos,
-                      plantillas=PLANTILLAS, liquidacion=sistema.casos.ultima_liquidacion(caso_id),
+                      plantillas=(sistema.documentos.registro.listar()
+                                  if sistema.documentos else []),
+                      liquidacion=sistema.casos.ultima_liquidacion(caso_id),
                       mensaje_estado=mensaje, campos=(*sistema.catalogo.campos_comunes,
                                                       *caso["proceso"].campos))
 

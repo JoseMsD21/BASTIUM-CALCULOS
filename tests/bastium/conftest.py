@@ -13,11 +13,18 @@ from bastium.plataforma.config import cargar_config
 from bastium.plataforma.contexto import Contexto
 
 
+APODERADO = {"abogado": "Sebastián Prueba", "abogado_documento": "1.075.000.111",
+             "tarjeta_profesional": "123.456", "correo": "litigio@bastium.co",
+             "abogado_genero": "M"}
+
+
 @pytest.fixture
 def ctx(tmp_path):
     conexion = conectar(":memory:")
     migrar(conexion)
-    contexto = Contexto(conexion=conexion, config=cargar_config(tmp_path / "datos"),
+    config = cargar_config(tmp_path / "datos")
+    config.datos["despacho"].update(APODERADO)
+    contexto = Contexto(conexion=conexion, config=config,
                         reloj=RelojFijo(datetime(2026, 11, 30, 9, 0)))
     yield contexto
     conexion.close()

@@ -13,8 +13,8 @@ from bastium.plataforma.bitacora import verificar_cadena
 
 def test_migracion_idempotente_y_bitacora_inmodificable():
     c = conectar(":memory:")
-    assert migrar(c) == 1
-    assert migrar(c) == 1
+    assert migrar(c) == 2
+    assert migrar(c) == 2
     c.execute("INSERT INTO bitacora (fecha, accion, entidad, datos_json, huella_anterior, huella)"
               " VALUES ('x','a','b','{}','0','1')")
     with pytest.raises(Exception, match="inmodificable"):

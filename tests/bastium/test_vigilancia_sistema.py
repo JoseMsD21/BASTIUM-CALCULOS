@@ -5,6 +5,8 @@ from datetime import date, datetime
 
 import pytest
 
+from tests.bastium.conftest import APODERADO
+
 from bastium.nucleo.reloj import RelojFijo
 from bastium.plataforma import licencias
 from bastium.plataforma.respaldo import respaldar, verificar_respaldo
@@ -47,6 +49,7 @@ class PortalFalso:
 @pytest.fixture
 def sistema(tmp_path):
     s = crear_sistema(tmp_path / "datos", RelojFijo(datetime(2026, 11, 30, 9)), ":memory:")
+    s.config.datos["despacho"].update(APODERADO)
     yield s
     s.cerrar()
 
@@ -130,7 +133,12 @@ def test_tres_fallos_seguidos_avisan_degradacion(sistema, caso_vigilado):
     sistema.vigilancia.rama = ClienteRamaJudicial(caido, pausa=0, dormir=lambda s: None)
     for _ in range(3):
         sistema.vigilancia.revisar_todo()
-    assert any(n["titulo"] == "Vigilancia sin respuesta" for n in sistema.notificador.pendientes())
+    assert any(n["titulo"] == "Vigilancia en pausa" for n in sistema.notificador.pendientes())
+    # Cortacircuitos: la fuente caída queda en pausa y no se vuelve a golpear el portal.
+    assert sistema.vigilancia.revisar_todo()["en_pausa"] == 1
+    evento = sistema.ctx.conexion.execute(
+        "SELECT tipo FROM calidad_eventos WHERE modulo = 'vigilancia'").fetchone()
+    assert evento["tipo"] == "fuente_caida"
 
 
 def test_carpeta_del_expediente_copia_y_avisa(sistema, caso_vigilado, tmp_path):

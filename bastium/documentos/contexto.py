@@ -203,6 +203,9 @@ def construir_contexto(caso: dict[str, Any], catalogo: Catalogo, despacho: dict[
             "juzgado": caso["caso"].get("despacho_judicial") or datos.get("juzgado", ""),
             "ciudad_juzgado": datos.get("ciudad_juzgado") or despacho.get("ciudad", ""),
             "titulo": caso["caso"]["titulo"],
+            "radicado_formateado": _radicado_formateado(caso["caso"].get("radicado") or ""),
+            "etapa": _nombre_etapa(proceso, caso["caso"].get("etapa", "")),
+            "rol_cliente": caso["caso"].get("rol_cliente", "demandante"),
         },
         "proceso": {"nombre": proceso.nombre, "via": proceso.via,
                     "competencia": proceso.competencia, "area": proceso.area,
@@ -221,6 +224,50 @@ def construir_contexto(caso: dict[str, Any], catalogo: Catalogo, despacho: dict[
         "ciudad": despacho.get("ciudad", ""),
         "solicitud": "",
         "mensaje_estado": "",
+        "anexos": _anexos(caso.get("anexos", [])),
+        "abonos": [{"fecha": fecha_larga(date.fromisoformat(a["fecha"])),
+                    "monto": Monto(a_decimal(a["monto"])), "referencia": a["referencia"]}
+                   for a in caso.get("abonos", [])],
+        "total_abonos": Monto(sum((a_decimal(a["monto"]) for a in caso.get("abonos", [])),
+                                  Decimal("0"))),
+        "terminos": [{"descripcion": t["descripcion"], "norma": t["norma"],
+                      "vence": fecha_larga(date.fromisoformat(t["vencimiento"]))}
+                     for t in caso.get("terminos", []) if t.get("estado") == "abierto"],
+        "conocimiento": [],
+        "ia": Campos({}, {}),
+        "sello": {"huella_liquidacion": liquidacion["huella"] if liquidacion else "",
+                  "version_motor": liquidacion.get("motor_version", "") if liquidacion else ""},
     }
+    cliente_es_demandante = contexto["caso"]["rol_cliente"] == "demandante"
+    contexto["cliente"] = contexto["demandante" if cliente_es_demandante else "demandado"]
+    contexto["contraparte"] = contexto["demandado" if cliente_es_demandante else "demandante"]
     contexto.update(extras or {})
     return contexto
+
+
+def _radicado_formateado(radicado: str) -> str:
+    if len(radicado) != 23 or not radicado.isdigit():
+        return radicado
+    cortes = (5, 7, 9, 12, 16, 21)
+    partes, inicio = [], 0
+    for fin in (*cortes, 23):
+        partes.append(radicado[inicio:fin])
+        inicio = fin
+    return "-".join(partes)
+
+
+def _nombre_etapa(proceso: Proceso, clave: str) -> str:
+    return next((e.nombre for e in proceso.etapas if e.clave == clave), clave)
+
+
+def _anexos(anexos: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{"numero": a["orden"], "titulo": a["titulo"], "categoria": a["categoria"],
+             "fecha": fecha_larga(date.fromisoformat(a["fecha_documento"]))
+             if a.get("fecha_documento") else "sin fecha",
+             "descripcion": a.get("descripcion", "")}
+            for a in sorted(anexos, key=lambda x: x["orden"])]
+
+
+def secciones_ia(textos: dict[str, str]) -> Campos:
+    """Secciones redactadas por IA para `{{ ia.<nombre> }}` (falla si falta alguna)."""
+    return Campos(dict(textos), {k: f"sección «{k}» redactada por la IA" for k in textos})

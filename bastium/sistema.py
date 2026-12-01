@@ -12,6 +12,8 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from bastium.agentes.enrutador import Enrutador
+from bastium.casos.anexos import ServicioAnexos
+from bastium.casos.auto_calculo import CalculoAutomatico
 from bastium.casos.catalogo import Catalogo, cargar_catalogo
 from bastium.casos.servicio import ServicioCasos
 from bastium.clientes.servicio import ServicioClientes
@@ -19,6 +21,10 @@ from bastium.conocimiento.corpus import Corpus
 from bastium.conocimiento.servicio import ServicioConocimiento
 from bastium.documentos.plantillas_base import construir_plantillas
 from bastium.documentos.servicio import ServicioDocumentos
+from bastium.flujo.diagnostico import ServicioDiagnostico
+from bastium.flujo.envio import EnvioAbogado
+from bastium.flujo.orquestador import Orquestador
+from bastium.flujo.preguntas import ServicioPreguntas
 from bastium.motor import MotorCalculos
 from bastium.nucleo.calendario import CalendarioJudicial
 from bastium.nucleo.reloj import Reloj, RelojSistema
@@ -26,6 +32,7 @@ from bastium.plataforma import licencias
 from bastium.plataforma.bd import conectar, migrar
 from bastium.plataforma.config import Config, cargar_config
 from bastium.plataforma.contexto import Contexto
+from bastium.verificador.adversarial import ServicioAdversarial
 from bastium.vigilancia.notificador import Aviso, Notificador
 from bastium.vigilancia.servicio import ServicioVigilancia
 
@@ -37,6 +44,9 @@ class Sistema:
     calendario: CalendarioJudicial
     motor: MotorCalculos
     casos: ServicioCasos
+    anexos: ServicioAnexos
+    auto: CalculoAutomatico
+    diagnostico: ServicioDiagnostico
     clientes: ServicioClientes  # ficha básica siempre; seguimiento solo con licencia
     corpus: Corpus | None
     conocimiento: ServicioConocimiento | None
@@ -44,6 +54,10 @@ class Sistema:
     enrutador: Enrutador | None
     notificador: Notificador
     vigilancia: ServicioVigilancia | None
+    preguntas: ServicioPreguntas
+    adversarial: ServicioAdversarial
+    envio: EnvioAbogado
+    orquestador: Orquestador | None
     errores_licencia: list[str]
 
     @property
@@ -81,6 +95,8 @@ def crear_sistema(carpeta: Path | None = None, reloj: Reloj | None = None,
     calendario = CalendarioJudicial()
     motor = MotorCalculos()
     casos = ServicioCasos(ctx, catalogo, calendario, motor)
+    auto = CalculoAutomatico(casos)
+    auto.conectar()  # el motor se activa solo cuando el caso tiene los datos
     enrutador = Enrutador.desde_config(ctx) if "agentes" in habilitados else None
     corpus = Corpus(ctx) if "conocimiento" in habilitados else None
     conocimiento = ServicioConocimiento(corpus, enrutador) if corpus else None
@@ -95,11 +111,21 @@ def crear_sistema(carpeta: Path | None = None, reloj: Reloj | None = None,
     if "vigilancia" in habilitados:
         vigilancia = ServicioVigilancia(ctx, casos, notificador, conocimiento=conocimiento,
                                         documentos=documentos, enrutador=enrutador)
+    preguntas = ServicioPreguntas(ctx, casos, conocimiento)
+    adversarial = ServicioAdversarial(ctx, enrutador if "verificador" in habilitados else None)
+    envio = EnvioAbogado(ctx)
+    orquestador = None
+    if documentos is not None:
+        orquestador = Orquestador(casos, documentos, preguntas, adversarial, envio, auto,
+                                  enrutador, corpus)
     sistema = Sistema(
         ctx=ctx, catalogo=catalogo, calendario=calendario, motor=motor, casos=casos,
+        anexos=ServicioAnexos(ctx, casos), auto=auto,
+        diagnostico=ServicioDiagnostico(casos, documentos, auto),
         clientes=ServicioClientes(ctx, catalogo),
         corpus=corpus, conocimiento=conocimiento, documentos=documentos, enrutador=enrutador,
-        notificador=notificador, vigilancia=vigilancia,
+        notificador=notificador, vigilancia=vigilancia, preguntas=preguntas,
+        adversarial=adversarial, envio=envio, orquestador=orquestador,
         errores_licencia=licencias.validar(habilitados),
     )
     ctx.suscribir("alerta", lambda d: notificador.avisar(Aviso(

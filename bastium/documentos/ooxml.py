@@ -129,6 +129,22 @@ def tabla(encabezados: list[str], celdas: list[str], anchos: list[int], bucle: s
             + fila_control(bucle) + fila(celdas) + fila_control("endfor") + "</w:tbl>")
 
 
+def tabla_estatica(encabezados: list[str], filas: list[list[str]], anchos: list[int]) -> str:
+    """Tabla fija (sin repetición), con las mismas líneas finas de las tablas de Bastium."""
+    bordes = ('<w:tblBorders><w:top w:val="single" w:sz="8" w:color="18181B"/>'
+              '<w:bottom w:val="single" w:sz="8" w:color="18181B"/>'
+              '<w:insideH w:val="single" w:sz="2" w:color="E5E5E5"/></w:tblBorders>')
+    grid = "".join(f'<w:gridCol w:w="{a}"/>' for a in anchos)
+
+    def fila(textos: list[str], negrita: bool = False) -> str:
+        return "<w:tr>" + "".join(_celda(t, anchos[i], negrita=negrita)
+                                  for i, t in enumerate(textos)) + "</w:tr>"
+
+    return (f'<w:tbl><w:tblPr><w:tblW w:w="{sum(anchos)}" w:type="dxa"/>{bordes}</w:tblPr>'
+            f"<w:tblGrid>{grid}</w:tblGrid>" + fila(encabezados, True)
+            + "".join(fila(f) for f in filas) + "</w:tbl>")
+
+
 @dataclass
 class Documento:
     cuerpo: list[str] = field(default_factory=list)

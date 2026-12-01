@@ -128,7 +128,7 @@
   <form method="post" action="/casos/{{ c.caso.id }}/documento" class="acciones"><input type="hidden" name="csrf" value="{{ csrf }}">
     <label>Escrito<select name="plantilla">
       {% for s in sugeridos if s.disponible %}<option value="{{ s.clave }}">★ {{ s.titulo }} (etapa actual)</option>{% endfor %}
-      {% for k, v in plantillas.items() %}<option value="{{ k }}">{{ v.titulo }}</option>{% endfor %}
+      {% for x in plantillas %}<option value="{{ x.clave }}">{{ x.titulo }}{% if x.origen == "despacho" %} · formato del despacho{% endif %}</option>{% endfor %}
     </select></label>
     <label>Solicitud (para memoriales)<input name="solicitud"></label>
     <button data-trabajando="Redactando y verificando…">Generar y verificar</button></form>

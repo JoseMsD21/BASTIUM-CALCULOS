@@ -162,7 +162,11 @@ def test_extractor_descarta_datos_sin_respaldo_literal(ctx, catalogo):
     propuesta = Extractor(enrutador(ctx, [falso])).proponer(
         RELATO, proceso, catalogo.campos_comunes, nombres_conocidos=("María Fernanda Gómez Ruiz",))
     claves = {d.clave: d.valor for d in propuesta.campos}
-    assert claves == {"cuota_mensual": "300000", "fecha_titulo": "2024-05-10", "dia_pago": "5"}
+    # La fecha inventada por la IA se descarta y la determinista (con frase literal) la reemplaza.
+    assert claves == {"cuota_mensual": "300000", "fecha_titulo": "2024-05-10", "dia_pago": "5",
+                      "cuotas_adeudadas_desde": "2025-11-05"}
+    origen = {d.clave: d.origen for d in propuesta.campos}
+    assert origen["cuotas_adeudadas_desde"] == "determinista" and origen["dia_pago"] == "ia"
     assert any("sin respaldo" in d for d in propuesta.descartados)
     assert any("fecha no aparece" in d for d in propuesta.descartados)  # 2025-12-05 inventada
     assert [p.nombre for p in propuesta.partes] == ["Carlos Andrés Pérez"]
@@ -174,4 +178,21 @@ def test_extractor_descarta_datos_sin_respaldo_literal(ctx, catalogo):
 def test_extractor_sin_ia_devuelve_lo_determinista(catalogo):
     texto = RELATO + " Radicado 41001-31-10-002-2025-00123-00."
     p = Extractor(None).proponer(texto, catalogo.proceso("FAM_EJECUTIVO_ALIMENTOS"))
-    assert p.radicado == "41001311000220250012300" and not p.campos
+    assert p.radicado == "41001311000220250012300" and p.uso_ia is None
+    # Sin IA: cada dato con su frase literal y solo si la frase no es ambigua.
+    assert {d.clave: d.valor for d in p.campos} == {
+        "fecha_titulo": "2024-05-10", "cuota_mensual": "300000",
+        "cuotas_adeudadas_desde": "2025-11-05", "dia_pago": "5"}
+    assert all(d.origen == "determinista" and d.evidencia in texto for d in p.campos)
+    # Hechos en orden cronológico; la identificación y el celular no son hechos.
+    assert [h[1].isoformat() for h in p.hechos if h[1]] == ["2024-05-10", "2025-11-05"]
+    assert not any("celular" in h[0] or h[0].startswith("Soy") for h in p.hechos)
+
+
+def test_sugerir_proceso_y_frases_respetan_abreviaturas(catalogo):
+    from bastium.extraccion import heuristica
+    assert heuristica.sugerir_proceso(RELATO, catalogo)[0][0] == "FAM_EJECUTIVO_ALIMENTOS"
+    assert heuristica.sugerir_proceso("La EPS me negó la cirugía", catalogo)[0][0] == \
+        "CONST_TUTELA"
+    partes = [f for f, _ in heuristica.frases("Habló con el Dr. Ruiz. Firmó con C.C. 123. Fin.")]
+    assert partes == ["Habló con el Dr. Ruiz.", "Firmó con C.C. 123.", "Fin."]

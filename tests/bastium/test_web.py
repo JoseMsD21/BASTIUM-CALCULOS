@@ -11,6 +11,7 @@ pytest.importorskip("starlette")
 pytest.importorskip("multipart")
 
 from bastium.nucleo.reloj import RelojFijo  # noqa: E402
+from tests.bastium.conftest import APODERADO  # noqa: E402
 from bastium.sistema import crear_sistema  # noqa: E402
 from bastium.web.app import crear_app, leer_abonos  # noqa: E402
 from bastium.web.seguridad import COOKIE, Llave  # noqa: E402
@@ -68,6 +69,7 @@ class ClienteASGI:
 @pytest.fixture
 def web(tmp_path):
     sistema = crear_sistema(tmp_path / "datos", RelojFijo(datetime(2026, 11, 30, 9)), ":memory:")
+    sistema.config.datos["despacho"].update(APODERADO)
     llave = Llave("llave-de-prueba")
     yield ClienteASGI(crear_app(sistema, llave), llave), sistema
     sistema.cerrar()
@@ -116,6 +118,11 @@ def test_flujo_completo_desde_el_navegador(web):
     cliente.pedir("POST", f"/casos/{caso_id}/parte", {
         "rol": "demandado", "nombre": "Carlos Pérez", "documento": "1075222333", "genero": "M",
         "direccion": "Calle 5"})
+    cliente.pedir("POST", f"/casos/{caso_id}/hecho", {
+        "texto": "El demandado no paga la cuota desde junio de 2026."})
+    cliente.pedir("POST", f"/casos/{caso_id}/parte", {
+        "rol": "alimentario", "nombre": "Sofía Pérez", "genero": "F",
+        "fecha_nacimiento": "2015-03-12"})
     r = cliente.pedir("POST", f"/casos/{caso_id}/liquidar",
                       {"corte": "2026-11-30", "abonos": "20/07/2026; 100.000",
                        "fuente_parametros": "manual"})

@@ -41,6 +41,10 @@ class ActuacionPortal:
     actuacion: str
     anotacion: str
     con_documentos: bool
+    cons_actuacion: int = 0  # consecutivo del juzgado: ordena las del mismo día
+    fecha_inicial: date | None = None  # inicio del término que fija la actuación, si lo trae
+    fecha_final: date | None = None  # fin del término (dato del portal: se contrasta)
+    fecha_registro: date | None = None
 
 
 def _fecha(valor: Any) -> date | None:
@@ -76,6 +80,7 @@ def interpretar_actuaciones(datos: dict[str, Any]) -> list[ActuacionPortal]:
         fecha = _fecha(_campo(a, "fechaActuacion", "FechaActuacion"))
         if fecha is None:
             continue
+        consecutivo = _campo(a, "consActuacion", "ConsActuacion", defecto=0)
         salida.append(ActuacionPortal(
             id_externo=str(_campo(a, "idRegActuacion", "IdRegActuacion", "consActuacion",
                                   defecto="")),
@@ -83,8 +88,21 @@ def interpretar_actuaciones(datos: dict[str, Any]) -> list[ActuacionPortal]:
             actuacion=str(_campo(a, "actuacion", "Actuacion", defecto="")).strip(),
             anotacion=str(_campo(a, "anotacion", "Anotacion", defecto="")).strip(),
             con_documentos=bool(_campo(a, "conDocumentos", "ConDocumentos", defecto=False)),
+            cons_actuacion=int(consecutivo) if str(consecutivo).isdigit() else 0,
+            fecha_inicial=_fecha(_campo(a, "fechaInicial", "FechaInicial")),
+            fecha_final=_fecha(_campo(a, "fechaFinal", "FechaFinal")),
+            fecha_registro=_fecha(_campo(a, "fechaRegistro", "FechaRegistro")),
         ))
-    return salida
+    return sorted(salida, key=lambda x: (x.fecha, x.cons_actuacion))
+
+
+def proceso_vigente(procesos: list[ProcesoPortal], radicado: str) -> ProcesoPortal | None:
+    """Un radicado puede tener varias instancias (primera, segunda): se sigue la que tuvo la
+    actuación más reciente."""
+    propios = [p for p in procesos if p.radicado == radicado]
+    if not propios:
+        return None
+    return max(propios, key=lambda p: (p.fecha_ultima_actuacion or date.min, p.id_proceso))
 
 
 class ClienteRamaJudicial:

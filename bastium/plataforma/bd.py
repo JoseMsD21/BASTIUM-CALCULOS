@@ -326,6 +326,181 @@ MIGRACIONES: tuple[str, ...] = (
         SELECT RAISE(ABORT, 'La bitácora es inmodificable');
     END;
     """,
+    # 002 · formatos del despacho, anexos, abonos, blindaje, envíos, calidad y más fuentes de
+    # vigilancia. Las tablas con CHECK ampliado se reconstruyen (procedimiento oficial de
+    # SQLite: crear, copiar, borrar, renombrar) con las llaves foráneas en pausa.
+    """
+    CREATE TABLE plantillas_despacho (
+        id INTEGER PRIMARY KEY,
+        despacho_id INTEGER NOT NULL REFERENCES despachos(id),
+        clave TEXT NOT NULL,
+        titulo TEXT NOT NULL,
+        tipo TEXT NOT NULL DEFAULT 'escrito',
+        area TEXT NOT NULL DEFAULT '*',
+        procesos_json TEXT NOT NULL DEFAULT '["*"]',
+        etapas_json TEXT NOT NULL DEFAULT '["*"]',
+        ruta TEXT NOT NULL,
+        huella TEXT NOT NULL,
+        version INTEGER NOT NULL DEFAULT 1,
+        variables_json TEXT NOT NULL DEFAULT '[]',
+        desconocidas_json TEXT NOT NULL DEFAULT '[]',
+        secciones_ia_json TEXT NOT NULL DEFAULT '[]',
+        checklist_json TEXT NOT NULL DEFAULT '[]',
+        requiere_liquidacion INTEGER NOT NULL DEFAULT 0,
+        revisada INTEGER NOT NULL DEFAULT 0,
+        activa INTEGER NOT NULL DEFAULT 1,
+        creado_en TEXT NOT NULL,
+        actualizado_en TEXT NOT NULL,
+        UNIQUE (despacho_id, clave)
+    );
+
+    CREATE TABLE anexos (
+        id INTEGER PRIMARY KEY,
+        caso_id INTEGER NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+        orden INTEGER NOT NULL DEFAULT 0,
+        fecha_documento TEXT,
+        fecha_sugerida INTEGER NOT NULL DEFAULT 0,
+        categoria TEXT NOT NULL,
+        titulo TEXT NOT NULL,
+        descripcion TEXT NOT NULL DEFAULT '',
+        nombre_original TEXT NOT NULL,
+        ruta TEXT NOT NULL,
+        huella TEXT NOT NULL,
+        hecho_id INTEGER REFERENCES hechos(id) ON DELETE SET NULL,
+        texto TEXT NOT NULL DEFAULT '',
+        creado_en TEXT NOT NULL,
+        UNIQUE (caso_id, huella)
+    );
+    CREATE INDEX ix_anexos_caso ON anexos(caso_id, fecha_documento, id);
+
+    CREATE TABLE abonos_caso (
+        id INTEGER PRIMARY KEY,
+        caso_id INTEGER NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+        fecha TEXT NOT NULL,
+        monto TEXT NOT NULL,
+        referencia TEXT NOT NULL DEFAULT 'Abono',
+        anexo_id INTEGER REFERENCES anexos(id) ON DELETE SET NULL,
+        creado_en TEXT NOT NULL
+    );
+    CREATE INDEX ix_abonos_caso ON abonos_caso(caso_id, fecha);
+
+    CREATE TABLE preguntas_caso (
+        id INTEGER PRIMARY KEY,
+        caso_id INTEGER NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+        clave TEXT NOT NULL,
+        categoria TEXT NOT NULL,
+        pregunta TEXT NOT NULL,
+        respuesta TEXT NOT NULL DEFAULT '',
+        fuente TEXT NOT NULL DEFAULT '',
+        citas_json TEXT NOT NULL DEFAULT '[]',
+        estado TEXT NOT NULL DEFAULT 'abierta'
+            CHECK (estado IN ('abierta','respondida','verificada','descartada')),
+        actualizado_en TEXT NOT NULL,
+        UNIQUE (caso_id, clave)
+    );
+
+    CREATE TABLE revisiones_adversariales (
+        id INTEGER PRIMARY KEY,
+        documento_id INTEGER NOT NULL REFERENCES documentos(id) ON DELETE CASCADE,
+        caso_id INTEGER NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+        origen TEXT NOT NULL CHECK (origen IN ('determinista','ia')),
+        modelo TEXT,
+        riesgo TEXT NOT NULL CHECK (riesgo IN ('bajo','medio','alto','critico')),
+        ataques_json TEXT NOT NULL,
+        resumen TEXT NOT NULL,
+        creado_en TEXT NOT NULL
+    );
+
+    CREATE TABLE envios_abogado (
+        id INTEGER PRIMARY KEY,
+        caso_id INTEGER NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+        documento_id INTEGER REFERENCES documentos(id) ON DELETE SET NULL,
+        usuario_id INTEGER REFERENCES usuarios(id),
+        correo TEXT,
+        modo TEXT NOT NULL CHECK (modo IN ('bandeja_eml','enlace_local','adjunto_smtp')),
+        ruta_eml TEXT,
+        estado TEXT NOT NULL CHECK (estado IN ('enviado','preparado','error')),
+        detalle TEXT NOT NULL DEFAULT '',
+        creado_en TEXT NOT NULL
+    );
+
+    CREATE TABLE calidad_eventos (
+        id INTEGER PRIMARY KEY,
+        despacho_id INTEGER NOT NULL DEFAULT 1 REFERENCES despachos(id),
+        modulo TEXT NOT NULL,
+        tipo TEXT NOT NULL,
+        severidad TEXT NOT NULL DEFAULT 'media' CHECK (severidad IN ('baja','media','alta')),
+        caso_id INTEGER REFERENCES casos(id) ON DELETE SET NULL,
+        cliente_id INTEGER REFERENCES clientes(id) ON DELETE SET NULL,
+        documento_id INTEGER REFERENCES documentos(id) ON DELETE SET NULL,
+        descripcion TEXT NOT NULL,
+        causa_raiz TEXT NOT NULL DEFAULT '',
+        accion_mejora TEXT NOT NULL DEFAULT '',
+        estado TEXT NOT NULL DEFAULT 'abierto' CHECK (estado IN ('abierto','en_curso','cerrado')),
+        datos_json TEXT NOT NULL DEFAULT '{}',
+        creado_en TEXT NOT NULL,
+        cerrado_en TEXT
+    );
+    CREATE INDEX ix_calidad_tipo ON calidad_eventos(tipo, creado_en);
+
+    ALTER TABLE contactos ADD COLUMN calificacion INTEGER
+        CHECK (calificacion IS NULL OR calificacion BETWEEN 1 AND 5);
+    ALTER TABLE contactos ADD COLUMN horas_respuesta INTEGER;
+    ALTER TABLE contactos ADD COLUMN falla TEXT NOT NULL DEFAULT '';
+    ALTER TABLE documentos ADD COLUMN final_ruta TEXT;
+    ALTER TABLE documentos ADD COLUMN final_huella TEXT;
+    ALTER TABLE documentos ADD COLUMN cambios_json TEXT;
+    ALTER TABLE liquidaciones ADD COLUMN huella_entrada TEXT;
+    ALTER TABLE bandeja_salida ADD COLUMN tomado_en TEXT;
+
+    CREATE TABLE vigilancias_002 (
+        id INTEGER PRIMARY KEY,
+        caso_id INTEGER NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+        fuente TEXT NOT NULL CHECK (fuente IN
+            ('rama_judicial','carpeta','enlace_web','buzon_correo','importacion_manual')),
+        parametro TEXT NOT NULL,
+        id_externo TEXT,
+        ultima_consulta TEXT,
+        ultima_huella TEXT,
+        ultima_fecha_actuacion TEXT,
+        errores_consecutivos INTEGER NOT NULL DEFAULT 0,
+        activa INTEGER NOT NULL DEFAULT 1,
+        etag TEXT,
+        ultima_modificacion TEXT,
+        circuito_abierto_hasta TEXT,
+        UNIQUE (caso_id, fuente, parametro)
+    );
+    INSERT INTO vigilancias_002 (id, caso_id, fuente, parametro, id_externo, ultima_consulta,
+        ultima_huella, ultima_fecha_actuacion, errores_consecutivos, activa)
+        SELECT id, caso_id, fuente, parametro, id_externo, ultima_consulta, ultima_huella,
+        ultima_fecha_actuacion, errores_consecutivos, activa FROM vigilancias;
+    DROP TABLE vigilancias;
+    ALTER TABLE vigilancias_002 RENAME TO vigilancias;
+
+    CREATE TABLE actuaciones_002 (
+        id INTEGER PRIMARY KEY,
+        caso_id INTEGER NOT NULL REFERENCES casos(id) ON DELETE CASCADE,
+        fecha TEXT NOT NULL,
+        tipo TEXT NOT NULL,
+        descripcion TEXT NOT NULL,
+        anotacion TEXT NOT NULL DEFAULT '',
+        origen TEXT NOT NULL CHECK (origen IN ('manual','rama_judicial','carpeta','correo',
+            'enlace_web','importacion_manual')),
+        id_externo TEXT,
+        huella TEXT NOT NULL,
+        estado TEXT NOT NULL DEFAULT 'propuesta'
+            CHECK (estado IN ('propuesta','confirmada','descartada')),
+        fecha_notificacion TEXT,
+        clasificacion_json TEXT,
+        confirmada_por INTEGER REFERENCES usuarios(id),
+        creado_en TEXT NOT NULL,
+        UNIQUE (caso_id, huella)
+    );
+    INSERT INTO actuaciones_002 SELECT * FROM actuaciones;
+    DROP TABLE actuaciones;
+    ALTER TABLE actuaciones_002 RENAME TO actuaciones;
+    CREATE INDEX ix_actuaciones_caso ON actuaciones(caso_id, fecha);
+    """,
 )
 
 
@@ -346,15 +521,22 @@ def migrar(conexion: sqlite3.Connection) -> int:
     """Aplica las migraciones pendientes; devuelve la versión final."""
     version = conexion.execute("PRAGMA user_version").fetchone()[0]
     for numero, script in enumerate(MIGRACIONES[version:], start=version + 1):
+        # Llaves foráneas en pausa (solo se puede cambiar fuera de una transacción) para
+        # reconstruir tablas; antes del COMMIT se exige integridad referencial completa.
+        conexion.execute("PRAGMA foreign_keys = OFF")
         conexion.execute("BEGIN IMMEDIATE")
         try:
             for sentencia in _sentencias(script):
                 conexion.execute(sentencia)
+            if conexion.execute("PRAGMA foreign_key_check").fetchall():
+                raise sqlite3.IntegrityError(f"La migración {numero} rompe llaves foráneas.")
             conexion.execute(f"PRAGMA user_version = {numero}")
             conexion.execute("COMMIT")
         except Exception:
             conexion.execute("ROLLBACK")
             raise
+        finally:
+            conexion.execute("PRAGMA foreign_keys = ON")
     return conexion.execute("PRAGMA user_version").fetchone()[0]
 
 

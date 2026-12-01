@@ -13,6 +13,7 @@ import sqlite3
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import Any
 
 from bastium.nucleo.huella import json_canonico
@@ -48,17 +49,46 @@ class Contexto:
             (tipo, json_canonico(datos), self.ahora_iso()),
         )
 
+    def registrar_calidad(self, modulo: str, tipo: str, descripcion: str, *,
+                          severidad: str = "media", caso_id: int | None = None,
+                          cliente_id: int | None = None, documento_id: int | None = None,
+                          datos: dict[str, Any] | None = None) -> int:
+        """Evento para el control de calidad (bloqueos, descartes, demoras, reclamos…).
+
+        Cualquier módulo lo registra; el módulo `calidad` lo analiza. Nunca lleva el contenido
+        de un documento: solo qué pasó, dónde y con qué severidad."""
+        cursor = self.conexion.execute(
+            "INSERT INTO calidad_eventos (despacho_id, modulo, tipo, severidad, caso_id,"
+            " cliente_id, documento_id, descripcion, datos_json, creado_en)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (self.despacho_id, modulo, tipo, severidad, caso_id, cliente_id, documento_id,
+             descripcion[:500], json_canonico(datos or {}), self.ahora_iso()))
+        return int(cursor.lastrowid)
+
     def suscribir(self, tipo: str, manejador: Manejador) -> None:
         self._manejadores[tipo].append(manejador)
 
     def despachar(self, limite: int = 100) -> int:
-        """Entrega los eventos pendientes. Devuelve cuántos se procesaron con éxito."""
+        """Entrega los eventos pendientes. Devuelve cuántos se procesaron con éxito.
+
+        Varias conexiones pueden despachar a la vez (interfaz y vigilante): cada evento se
+        TOMA con un UPDATE atómico antes de procesarlo, así nadie lo entrega dos veces. Una
+        toma de más de 10 minutos sin cierre se considera abandonada y se reintenta."""
+        ahora = self.reloj.ahora()
+        vencida = (ahora - timedelta(minutes=10)).isoformat(timespec="seconds")
         filas = self.conexion.execute(
             "SELECT * FROM bandeja_salida WHERE procesado_en IS NULL AND intentos < ? "
-            "ORDER BY id LIMIT ?", (MAX_INTENTOS, limite),
+            "AND (tomado_en IS NULL OR tomado_en < ?) ORDER BY id LIMIT ?",
+            (MAX_INTENTOS, vencida, limite),
         ).fetchall()
         exitos = 0
         for fila in filas:
+            tomado = self.conexion.execute(
+                "UPDATE bandeja_salida SET tomado_en = ? WHERE id = ? AND procesado_en IS NULL"
+                " AND (tomado_en IS NULL OR tomado_en < ?)",
+                (ahora.isoformat(timespec="seconds"), fila["id"], vencida))
+            if tomado.rowcount != 1:
+                continue
             datos = json.loads(fila["datos_json"])
             try:
                 for manejador in self._manejadores.get(fila["tipo"], []):
@@ -66,8 +96,8 @@ class Contexto:
             except Exception as exc:  # un manejador roto no detiene a los demás eventos
                 registro.exception("Error al despachar %s", fila["tipo"])
                 self.conexion.execute(
-                    "UPDATE bandeja_salida SET intentos = intentos + 1, error = ? WHERE id = ?",
-                    (str(exc)[:500], fila["id"]),
+                    "UPDATE bandeja_salida SET intentos = intentos + 1, error = ?,"
+                    " tomado_en = NULL WHERE id = ?", (str(exc)[:500], fila["id"]),
                 )
                 continue
             self.conexion.execute(

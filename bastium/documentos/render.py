@@ -39,19 +39,57 @@ def _texto_de(xml: str) -> str:
 
 
 def _fusionar_runs(parrafo: str) -> str:
-    """Si el párrafo tiene etiquetas Jinja, une sus runs (Word suele partirlas)."""
-    texto = _texto_de(parrafo)
-    if "{{" not in texto and "{%" not in texto:
+    """Une SOLO los runs por los que pasa una etiqueta Jinja partida por Word.
+
+    Word parte el texto en runs según la ortografía, el historial de edición o el formato:
+    `{{ deman` en un run y `dante.nombre }}` en otro. Se unen únicamente los runs que cubre
+    cada etiqueta (con el formato del primero de ellos); el resto del párrafo conserva sus
+    negritas, cursivas y subrayados intactos.
+    """
+    runs = list(_RUN.finditer(parrafo))
+    if len(runs) < 2:
         return parrafo
-    runs = _RUN.findall(parrafo)
-    if not runs:
+    textos = ["".join(_TEXTO.findall(r.group(0))) for r in runs]
+    completo = "".join(textos)
+    if "{{" not in completo and "{%" not in completo:
         return parrafo
-    rpr = _RPR.search(runs[0])
-    nuevo = (f"<w:r>{rpr.group(0) if rpr else ''}<w:t xml:space=\"preserve\">{texto}</w:t>"
-             "</w:r>")
-    inicio = parrafo.index(runs[0])
-    fin = parrafo.rindex(runs[-1]) + len(runs[-1])
-    return parrafo[:inicio] + nuevo + parrafo[fin:]
+    limites, acumulado = [], 0
+    for texto in textos:
+        limites.append((acumulado, acumulado + len(texto)))
+        acumulado += len(texto)
+
+    def indice(posicion: int) -> int:
+        for n, (a, b) in enumerate(limites):
+            if a <= posicion < b:
+                return n
+        return len(limites) - 1
+
+    grupos: list[list[int]] = []
+    for m in _ETIQUETA.finditer(completo):
+        primero, ultimo = indice(m.start()), indice(m.end() - 1)
+        if primero == ultimo:
+            continue
+        if grupos and primero <= grupos[-1][1]:
+            grupos[-1][1] = max(grupos[-1][1], ultimo)
+        else:
+            grupos.append([primero, ultimo])
+    if not grupos:
+        return parrafo
+    reemplazos: dict[int, str] = {}
+    for primero, ultimo in grupos:
+        rpr = _RPR.search(runs[primero].group(0))
+        texto = "".join(textos[primero:ultimo + 1])
+        reemplazos[primero] = (f"<w:r>{rpr.group(0) if rpr else ''}"
+                               f'<w:t xml:space="preserve">{texto}</w:t></w:r>')
+        for n in range(primero + 1, ultimo + 1):
+            reemplazos[n] = ""
+    salida, cursor = [], 0
+    for n, run in enumerate(runs):
+        salida.append(parrafo[cursor:run.start()])
+        salida.append(reemplazos.get(n, run.group(0)))
+        cursor = run.end()
+    salida.append(parrafo[cursor:])
+    return "".join(salida)
 
 
 def _control(bloque: str, prefijo: str) -> str | None:
@@ -78,6 +116,14 @@ def _entorno() -> Environment:
     entorno = Environment(autoescape=True, undefined=StrictUndefined, keep_trailing_newline=True)
     entorno.filters["saltos"] = _saltos
     return entorno
+
+
+def restos_de_plantilla(texto: str) -> list[str]:
+    """Marcas que no deben quedar en un escrito ya renderizado."""
+    hallazgos = [m for m in ("{{", "}}", "{%", "%}") if m in texto]
+    if re.search(r"\bNone\b", texto):
+        hallazgos.append("None")
+    return hallazgos
 
 
 def renderizar(plantilla: Path, contexto: dict[str, Any], destino: Path) -> Path:
