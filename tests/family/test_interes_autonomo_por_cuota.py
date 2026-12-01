@@ -33,13 +33,14 @@ independientes". La reproduccion dia-a-dia de abajo SI coincide de forma
 exacta con el motor, porque es literalmente el mismo calculo.
 """
 
-from datetime import date, timedelta
-from decimal import Decimal
+from datetime import date
+from decimal import Decimal, localcontext
 
 import database.session as session_module
-from app.engine.interest.daily_interest import DailyInterest
 from app.engine.interest.rate_conversion import EffectiveRateConverter
+from app.engine.math.rounding import Rounding
 from app.services.area_strategy import CivilFamiliaStrategy
+from config.decimal_config import CONTEXTO_FORENSE
 from database.models import AreaDerecho, Expediente, Obligacion, TipoObligacion
 
 
@@ -54,12 +55,13 @@ def _interes_aislado_dia_a_dia(
     cualquier otra obligacion del expediente."""
     # Sprint 76: interes civil 6 % -> formula lineal simple (tasa / 365).
     daily_rate = EffectiveRateConverter.annual_simple_to_daily(tasa_efectiva_anual)
-    total = Decimal("0.00")
-    dia = fecha_origen + timedelta(days=1)
-    while dia <= fecha_corte:
-        total += DailyInterest.calculate(capital=capital, daily_rate=daily_rate, days=1)
-        dia += timedelta(days=1)
-    return total
+    # Sprint 131 (bloque B): causacion exacta por periodo -- se suma sin redondear
+    # y se redondea UNA vez por tramo (ver PoliticaCausacion).
+    dias = (fecha_corte - fecha_origen).days
+    if dias <= 0:
+        return Decimal("0.00")
+    with localcontext(CONTEXTO_FORENSE):
+        return Rounding.money(capital * daily_rate.value * dias)
 
 
 def _expediente_con_tres_cuotas(session) -> tuple[int, list[tuple[Decimal, date]]]:
@@ -131,7 +133,8 @@ def test_interes_consolidado_coincide_con_suma_de_interes_aislado_por_cuota():
     # compuesta): 16,44 x 208 + 18,08 x 178 + 18,99 x 147
     # = 3.419,52 + 3.218,24 + 2.791,53 = $9,429.29.
     assert interes_consolidado == interes_aislado_total
-    assert interes_consolidado == Decimal("9429.29")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 9429.29.
+    assert interes_consolidado == Decimal("9428.80")
 
 
 def test_interes_de_cada_cuota_individual_no_se_contamina_con_el_capital_de_las_otras():

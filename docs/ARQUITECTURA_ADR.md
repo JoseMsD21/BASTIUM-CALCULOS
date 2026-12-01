@@ -158,6 +158,10 @@ misma operación dependía del hilo en que corriera.
 **Consecuencias:** Ninguna cifra cambia hoy. El cambio futuro de política es un solo parámetro, visible en el
 código y en las pruebas (`tests/liquidation/test_politica_causacion.py`), en vez de una reescritura del motor.
 
+**Actualización (Sprint 131, bloque B, PR #99):** el despacho confirmó el 27/11/2026 el redondeo una vez por tramo
+(Sprint 118 P3). Desde entonces el predeterminado es `EXACTA_POR_PERIODO`; `LEGADA_DIARIA_REDONDEADA` queda solo para
+reproducir documentos viejos.
+
 
 ---
 

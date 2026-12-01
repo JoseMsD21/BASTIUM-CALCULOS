@@ -141,6 +141,10 @@ docs/           Documentación del proyecto (ver el mapa)
   el vencimiento de un término (días hábiles, días calendario, meses o años) y lista cada día que saltó y por qué.
   Todavía no se usa en las liquidaciones; ninguna cifra cambia.
 
+- **Redondeo del interés una vez por tramo (Sprint 131, bloque B):** el interés se calcula con la tasa completa y se
+  redondea a centavos una sola vez por tramo entre eventos, no cada día, así que la liquidación se reproduce a mano.
+  Cambia cifras: centavos (unos pesos en capitales grandes) frente a liquidaciones anteriores; el Radicado 2224 pasa
+  de $8.002.521,44 a $8.002.495,51.
 - **Respuestas del despacho del 27/11/2026:** respondió las preguntas de los Sprints 18, 79, 97/98 y 118-129. Plan de
   implementación por bloques en [Pendientes, Sprint 131](docs/Pendientes.md) (formato colombiano de cifras, redondeo
   una vez por tramo, imputación intereses → capital, vacancia hasta el 10 de enero, pagos anticipados, laboral,
