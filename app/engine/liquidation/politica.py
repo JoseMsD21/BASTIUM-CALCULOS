@@ -24,3 +24,21 @@ class PoliticaCausacion(Enum):
 
     LEGADA_DIARIA_REDONDEADA = "LEGADA_DIARIA_REDONDEADA"
     EXACTA_POR_PERIODO = "EXACTA_POR_PERIODO"
+
+
+class PagoAnticipadoModo(Enum):
+    """Que se hace con un abono que llega cuando no hay nada exigible que pagar
+    (Sprint 131, bloque E; respuesta del despacho del 27/11/2026, Sprint 118 P4;
+    Art. 1552 C.C.: lo pagado antes del plazo no esta sujeto a restitucion).
+
+    IMPUTAR (default): el abono se imputa a la(s) cuota(s) que vencen despues, por
+        orden de vencimiento, y reduce el capital futuro (y con el, sus intereses).
+    SALDO_A_FAVOR: se registra como saldo a favor del deudor y se aplica en la fecha
+        de vencimiento de la cuota. Es la alternativa visible del parametro.
+
+    Las dos dejan el mismo capital neto en cada vencimiento; cambia como se rotula en
+    la alerta y en el dictamen.
+    """
+
+    IMPUTAR = "IMPUTAR"
+    SALDO_A_FAVOR = "SALDO_A_FAVOR"

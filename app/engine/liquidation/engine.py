@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, timedelta
 from decimal import Decimal, localcontext
 from typing import TYPE_CHECKING
@@ -16,7 +17,7 @@ from app.engine.liquidation.models import (
     PendingDebt,
     RunningBalance,
 )
-from app.engine.liquidation.politica import PoliticaCausacion
+from app.engine.liquidation.politica import PagoAnticipadoModo, PoliticaCausacion
 from app.engine.liquidation.result import LiquidationResult
 from app.engine.math.rounding import Rounding
 from app.engine.temporal.schedulers.base import Event
@@ -56,8 +57,16 @@ class LiquidationCore:
         ] = AllocationEngine.allocate,
         politica_causacion: PoliticaCausacion = PoliticaCausacion.LEGADA_DIARIA_REDONDEADA,
         causacion_tramo_a_tramo: CausacionTramoATramo | None = None,
+        pago_anticipado_modo: PagoAnticipadoModo = PagoAnticipadoModo.IMPUTAR,
+        mutuo_con_intereses_pactados: bool = False,
     ):
-        """`causacion_tramo_a_tramo` (Sprint 104): si se pasa, el paso del tiempo
+        """`pago_anticipado_modo` (Sprint 131, bloque E): que hacer con un abono que
+        llega sin nada exigible (ver `PagoAnticipadoModo`); el remanente se aplica a
+        las cuotas que vencen despues. `mutuo_con_intereses_pactados` agrega la alerta
+        de posible perjuicio al acreedor (Arts. 1554 y 2229 C.C.) cuando hay un pago
+        anticipado; el usuario decide.
+
+        `causacion_tramo_a_tramo` (Sprint 104): si se pasa, el paso del tiempo
         entre eventos ya no causa interes diario con el `rate_provider`, sino que
         aplica el algoritmo tramo a tramo del despacho (Suma Unica con abonos):
         reindexa `principal + indexation` desde el evento anterior y causa interes
@@ -72,6 +81,11 @@ class LiquidationCore:
         self._usar_suma_unica = usar_suma_unica
         self._estrategia_imputacion = estrategia_imputacion
         self._last_event_date: date | None = None
+        self._pago_anticipado_modo = pago_anticipado_modo
+        self._mutuo_con_intereses_pactados = mutuo_con_intereses_pactados
+        # Abono anticipado aun sin aplicar (Sprint 131, bloque E).
+        self._anticipo_pendiente = Decimal("0.00")
+        self._hubo_pago_anticipado = False
 
         # Diccionario de rubros jurídicos reconocidos como Capital Base
         self._capital_concepts = {
@@ -176,7 +190,24 @@ class LiquidationCore:
             )
             self._history.append(closing_item)
 
-        return LiquidationResult(self._history)
+        return LiquidationResult(self._history, alertas=self._alertas_pago_anticipado())
+
+    def _alertas_pago_anticipado(self) -> list[str]:
+        if not self._hubo_pago_anticipado:
+            return []
+        if self._pago_anticipado_modo is PagoAnticipadoModo.IMPUTAR:
+            alertas = ["Pago anticipado imputado a la obligación más próxima"]
+        else:
+            alertas = [
+                "Pago anticipado registrado como saldo a favor; se aplica en la fecha de "
+                "vencimiento"
+            ]
+        if self._mutuo_con_intereses_pactados:
+            alertas.append(
+                "Pago anticipado en un mutuo con intereses remuneratorios pactados: "
+                "posible perjuicio al acreedor (Art. 1554/2229); el usuario decide"
+            )
+        return alertas
 
     def _capital_base_actual(self) -> Decimal:
         """Capital que efectivamente alimenta el interes diario en este instante --
@@ -270,6 +301,16 @@ class LiquidationCore:
         if event.event_type in self._capital_concepts:
             amount = Decimal(str(event.payload.get("amount", "0.00")))
             self._current_debt = BalanceEngine.add_principal(self._current_debt, amount)
+            # Sprint 131, bloque E: un abono anticipado pendiente se imputa a la cuota
+            # en su vencimiento, por orden (reduce el capital futuro).
+            aplicado = min(self._anticipo_pendiente, max(amount, Decimal("0.00")))
+            if aplicado > Decimal("0.00"):
+                self._anticipo_pendiente -= aplicado
+                self._current_debt = replace(
+                    self._current_debt, principal=self._current_debt.principal - aplicado
+                )
+                payment_amount = aplicado
+                saldo_a_favor = -aplicado
 
         elif event.event_type == "COSTAS_PROCESALES":
             # Sprint 79 -- respuesta del despacho (16/11/2026): "las costas procesales
@@ -297,6 +338,9 @@ class LiquidationCore:
             self._current_debt = new_debt
             payment_amount = allocation.total_payment
             saldo_a_favor = remainder
+            if remainder > Decimal("0.00"):
+                self._anticipo_pendiente += remainder
+                self._hubo_pago_anticipado = True
 
         elif event.event_type == "CAPITALIZACION_INTERESES_ANATOCISMO":
             self._current_debt = BalanceEngine.capitalize_interest(self._current_debt)
