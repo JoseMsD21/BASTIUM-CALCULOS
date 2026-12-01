@@ -542,6 +542,12 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- **Interés redondeado una vez por tramo** (Sprint 131, bloque B; respuesta del despacho del 27/11/2026, Sprint 118
+  P3; PR #99): `PoliticaCausacion.EXACTA_POR_PERIODO` es el valor por defecto en `LiquidationCore` y
+  `UniversalLiquidationService`; el interés de cada tramo se suma con la tasa completa y se redondea a centavos una
+  sola vez (`ROUND_HALF_UP`). `LEGADA_DIARIA_REDONDEADA` queda solo para reproducir documentos viejos. Cambia cifras
+  en centavos o pocos pesos: 10.000.000 al 6 % durante 366 días pasa de 601.645,44 a 601.643,84; Radicado 2224, Gran
+  Total de 8.002.521,44 a 8.002.495,51.
 - **Vacancia judicial hasta el 10 de enero y perfiles de calendario** (Sprint 131, bloque D, parte 1; respuesta del
   despacho del 27/11/2026, Sprint 118 P1 y P6; PR #92): la vacancia de fin de año va del 20/12 al 10/01 inclusive
   (Ley 31/1971 art. 1 lit. b); el 11 de enero es hábil salvo fin de semana o festivo. Nuevo `PerfilCalendario`
