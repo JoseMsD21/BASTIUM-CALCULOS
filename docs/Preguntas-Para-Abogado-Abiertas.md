@@ -90,6 +90,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 `Preguntas-Para-Abogado-Respondidas.md`). Casi todo quedó claro y pasa a programarse (`Pendientes.md`, Sprint 131).
 Estos cinco puntos **se contradicen dentro de la misma respuesta o con algo que el despacho ya confirmó antes**, y
 cada uno cambia cifras o plazos. Hasta que se aclaren, el software mantiene el comportamiento actual.
+La Pregunta 6 (agregada el 30/11/2026) no es una contradicción sino un parámetro que la respuesta dejó sin definir.
 
 **Pregunta 1 — Costas primero: ¿activo por defecto o solo si una providencia lo ordena?** *Por qué:* la tabla del Sprint
 79 dice "1° costas aprobadas → 2° intereses → 3° capital" para Civil, Comercial, Laboral, Pensional y Sancionatorio (y la
@@ -130,8 +131,8 @@ se ofrecen (por ejemplo, "medianoche" y "hora de cierre del despacho") y cuál e
 calendario?
 
 **Qué necesito exactamente:** (1) "por defecto" o "solo con providencia"; (2) sí/no, y a qué intereses aplica; (3)
-"mantener" o "esperar verificación"; (4) el decreto de 2025 y el de 2026; (5) "365" o "360"; (6) las opciones de cierre del plazo y la
-predeterminada.
+"mantener" o "esperar verificación"; (4) el decreto de 2025 y el de 2026; (5) "365" o "360"; (6) las opciones de
+cierre del plazo y la predeterminada.
 
 **Respuesta del despacho:**
 
