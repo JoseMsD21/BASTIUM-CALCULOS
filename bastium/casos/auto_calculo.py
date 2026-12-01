@@ -98,11 +98,11 @@ class CalculoAutomatico:
         except BastiumError as exc:
             resultado.aviso = exc.mensaje
             return resultado
-        except (ImportError, LookupError, ArithmeticError) as exc:
-            # Series oficiales ausentes en esta instalación: se informa, no se adivina.
-            resultado.aviso = ("No se pudo leer la serie oficial para el reajuste "
-                               f"({type(exc).__name__}). Liquide a mano con parámetros "
-                               "verificados.")
+        except (ImportError, LookupError, ArithmeticError, ValueError) as exc:
+            # Series oficiales ausentes o incompletas en esta instalación (el motor de
+            # escritorio informa con ValueError): se avisa, nunca se adivina el valor.
+            resultado.aviso = ("No se pudo leer la serie oficial para el reajuste: "
+                               f"{str(exc)[:160]} Liquide a mano con parámetros verificados.")
             return resultado
         liq = self.casos.liquidacion(resultado.liquidacion_id)
         self.ctx.publicar("caso.liquidado", {
