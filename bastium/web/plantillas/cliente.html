@@ -21,6 +21,14 @@
       <label>A cargo de<select name="compromiso_responsable"><option value="cliente">Cliente</option><option value="despacho">Despacho</option></select></label>
       <label>Para cuándo<input type="date" name="compromiso_vence"></label>
     </div>
+    <details><summary>Control de calidad de la atención</summary>
+    <div class="fila">
+      <label>Calificación del cliente<select name="calificacion"><option value="">Sin calificar</option>{% for n in [5, 4, 3, 2, 1] %}<option value="{{ n }}">{{ n }} / 5</option>{% endfor %}</select></label>
+      <label>Horas que tardamos en responder<input name="horas_respuesta" inputmode="numeric"></label>
+      <label>¿Algo salió mal?<input name="falla" placeholder="Se le informó una fecha equivocada…"></label>
+    </div>
+    <span class="ayuda">Una falla, una calificación de 2 o menos o una respuesta tardía abren un evento en Calidad para analizar la causa.</span>
+    </details>
     <button>Guardar contacto</button></form>
 </section>
 <section class="tarjeta">
@@ -35,10 +43,20 @@
 </section>
 </div>
 <section class="tarjeta separada">
+  <h2>Trazabilidad</h2>
+  <p class="ayuda">Contactos, compromisos, documentos, entregas al abogado, actuaciones y eventos de calidad de sus casos, del más reciente al más antiguo.</p>
+  {% if traza %}
+  <ol class="linea">{% for e in traza %}
+    <li class="evento-{{ e.tipo }}"><span class="num fecha">{{ e.fecha|string|truncate(16, True, "")|replace("T", " ") }}</span>
+    <span class="etiqueta">{{ e.tipo }}</span> {{ e.texto }}<br><small>{{ e.detalle }}{% if e.caso_id %} · <a href="/casos/{{ e.caso_id }}">caso</a>{% endif %}</small></li>
+  {% endfor %}</ol>
+  {% else %}{{ vacio("Aún no hay interacciones registradas.") }}{% endif %}
+</section>
+<section class="tarjeta separada">
   <h2>Historial de contactos</h2>
   {% for x in cl.contactos %}
-  <p><strong>{{ x.fecha_hora[:16].replace("T", " ") }}</strong> · {{ x.canal }} · {{ "nosotros" if x.sentido == "saliente" else "el cliente" }}<br>
-  {{ x.resumen }}{% if x.lo_informado %}<br><small>Se informó: {{ x.lo_informado }}</small>{% endif %}</p>
+  <p><strong>{{ x.fecha_hora[:16].replace("T", " ") }}</strong> · {{ x.canal }} · {{ "nosotros" if x.sentido == "saliente" else "el cliente" }}{% if x.calificacion %} · <span class="cifra">{{ x.calificacion }}/5</span>{% endif %}<br>
+  {{ x.resumen }}{% if x.lo_informado %}<br><small>Se informó: {{ x.lo_informado }}</small>{% endif %}{% if x.falla %}<br><small class="bloqueante">Falla: {{ x.falla }}</small>{% endif %}</p>
   {% else %}{{ vacio("Aún no hay contactos registrados.") }}{% endfor %}
 </section>
 {% endblock %}

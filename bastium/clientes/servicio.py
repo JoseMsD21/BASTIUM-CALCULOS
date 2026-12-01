@@ -131,6 +131,35 @@ class ServicioClientes:
                 (cliente_id,))],
         }
 
+    def trazabilidad(self, cliente_id: int) -> list[dict[str, Any]]:
+        """Todo lo que pasó con el cliente, en orden: contactos, compromisos, documentos
+        enviados al abogado, actuaciones y eventos de calidad de sus casos."""
+        self.obtener(cliente_id)
+        consultas = (
+            ("contacto", "SELECT fecha_hora AS fecha, canal || ' · ' || sentido AS detalle,"
+             " resumen AS texto, caso_id FROM contactos WHERE cliente_id = ?"),
+            ("compromiso", "SELECT COALESCE(cumplido_en, creado_en) AS fecha, responsable || "
+             "' · ' || estado AS detalle, descripcion AS texto, caso_id FROM compromisos"
+             " WHERE cliente_id = ?"),
+            ("documento", "SELECT d.creado_en AS fecha, 'v' || d.version || ' · ' || d.estado"
+             " AS detalle, d.titulo AS texto, d.caso_id FROM documentos d JOIN casos c ON"
+             " c.id = d.caso_id WHERE c.cliente_id = ?"),
+            ("envio", "SELECT e.creado_en AS fecha, e.modo || ' · ' || e.estado AS detalle,"
+             " 'Borrador entregado al abogado' AS texto, e.caso_id FROM envios_abogado e JOIN"
+             " casos c ON c.id = e.caso_id WHERE c.cliente_id = ?"),
+            ("actuacion", "SELECT a.fecha AS fecha, a.origen || ' · ' || a.estado AS detalle,"
+             " a.descripcion AS texto, a.caso_id FROM actuaciones a JOIN casos c ON c.id ="
+             " a.caso_id WHERE c.cliente_id = ? AND a.estado != 'descartada'"),
+            ("calidad", "SELECT creado_en AS fecha, severidad || ' · ' || estado AS detalle,"
+             " descripcion AS texto, caso_id FROM calidad_eventos WHERE cliente_id = ? OR"
+             " caso_id IN (SELECT id FROM casos WHERE cliente_id = ?)"),
+        )
+        eventos = []
+        for tipo, sql in consultas:
+            argumentos = (cliente_id,) * sql.count("?")
+            eventos += [dict(f) | {"tipo": tipo} for f in self._bd.execute(sql, argumentos)]
+        return sorted(eventos, key=lambda e: str(e["fecha"]), reverse=True)
+
     def listar(self, texto: str = "") -> list[dict[str, Any]]:
         sql = "SELECT * FROM clientes WHERE despacho_id = ?"
         args: list[Any] = [self.ctx.despacho_id]
@@ -142,9 +171,20 @@ class ServicioClientes:
     def registrar_contacto(self, cliente_id: int, canal: str, resumen: str, *,
                            sentido: str = "saliente", lo_informado: str = "",
                            caso_id: int | None = None, fecha_hora: datetime | None = None,
-                           compromisos: list[tuple[str, str, date | None]] | None = None) -> int:
+                           compromisos: list[tuple[str, str, date | None]] | None = None,
+                           calificacion: int | None = None, horas_respuesta: int | None = None,
+                           falla: str = "") -> int:
         """Registra qué se habló y qué se prometió. `compromisos`: (descripción,
-        responsable 'despacho'|'cliente', vence)."""
+        responsable 'despacho'|'cliente', vence).
+
+        Control de calidad: `calificacion` (1 a 5, la que dio el cliente), `horas_respuesta`
+        (cuánto tardó el despacho en responder una solicitud entrante) y `falla` (lo que salió
+        mal, en palabras del abogado). Una falla, una calificación de 2 o menos o una respuesta
+        tardía generan un evento de calidad para el análisis de causa raíz."""
+        if calificacion is not None and not 1 <= calificacion <= 5:
+            raise DatoInvalido("La calificación va de 1 a 5.")
+        if horas_respuesta is not None and horas_respuesta < 0:
+            raise DatoInvalido("Las horas de respuesta no pueden ser negativas.")
         if canal not in CANALES:
             raise DatoInvalido(f"Canal: {', '.join(CANALES)}.")
         if sentido not in ("entrante", "saliente"):
@@ -156,10 +196,26 @@ class ServicioClientes:
         with transaccion(self._bd):
             cursor = self._bd.execute(
                 "INSERT INTO contactos (cliente_id, caso_id, fecha_hora, canal, sentido, resumen,"
-                " lo_informado, usuario_id, creado_en) VALUES (?,?,?,?,?,?,?,?,?)",
+                " lo_informado, usuario_id, creado_en, calificacion, horas_respuesta, falla)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                 (cliente_id, caso_id, momento, canal, sentido, resumen.strip(),
-                 lo_informado.strip(), self.ctx.usuario_id, self.ctx.ahora_iso()))
+                 lo_informado.strip(), self.ctx.usuario_id, self.ctx.ahora_iso(), calificacion,
+                 horas_respuesta, falla.strip()[:500]))
             contacto_id = int(cursor.lastrowid)
+            limite = int(self.ctx.config.valor("calidad", "horas_respuesta_maximas", 48))
+            motivos = []
+            if falla.strip():
+                motivos.append(f"Falla reportada: {falla.strip()[:300]}")
+            if calificacion is not None and calificacion <= 2:
+                motivos.append(f"Calificación del cliente: {calificacion}/5")
+            if horas_respuesta is not None and horas_respuesta > limite:
+                motivos.append(f"Respuesta en {horas_respuesta} h (máximo {limite} h)")
+            if motivos:
+                self.ctx.registrar_calidad(
+                    "clientes", "atencion_cliente", " · ".join(motivos),
+                    severidad="alta" if calificacion == 1 or falla.strip() else "media",
+                    caso_id=caso_id, cliente_id=cliente_id,
+                    datos={"contacto": contacto_id, "canal": canal})
             for descripcion, responsable, vence in compromisos or []:
                 self.agregar_compromiso(cliente_id, descripcion, responsable, vence, caso_id,
                                         contacto_id)

@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import tempfile
 import urllib.parse
+from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -33,9 +35,11 @@ from bastium.nucleo.errores import BastiumError, DatoInvalido, NoEncontrado
 from bastium.nucleo.letras import fecha_larga, monto_en_letras
 from bastium.plataforma.licencias import MODULOS
 from bastium.sistema import Sistema
+from bastium.web.rutas_suite import CONTEXTO_CASO, rutas_suite
 from bastium.web.seguridad import Llave, SeguridadLocal
 
 CARPETA = Path(__file__).resolve().parent
+registro = logging.getLogger("bastium.web")
 
 
 def _entorno() -> Environment:
@@ -64,18 +68,36 @@ def leer_abonos(texto: str) -> list[Abono]:
 
 class UnaPeticionALaVez:
     """Serializa las peticiones: la interfaz comparte una conexión SQLite y es de un solo
-    usuario local; así ninguna transacción se mezcla con otra (ni con el trabajo en hilos)."""
+    usuario local; así ninguna transacción se mezcla con otra (ni con el trabajo en hilos).
 
-    def __init__(self, app: Any) -> None:
+    Después de cada POST entrega los eventos pendientes (`al_escribir`): el cálculo
+    automático y los avisos quedan listos antes de que el navegador pinte la siguiente
+    pantalla, sin esperar al vigilante en segundo plano."""
+
+    def __init__(self, app: Any, al_escribir: Callable[[], object] | None = None) -> None:
         self.app = app
         self.cerrojo = asyncio.Lock()
+        self.al_escribir = al_escribir
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] != "http" or scope["path"].startswith(("/estaticos/", "/salud")):
             await self.app(scope, receive, send)
             return
         async with self.cerrojo:
-            await self.app(scope, receive, send)
+            if scope.get("method") == "POST" and self.al_escribir is not None:
+                await self.app(scope, receive, self._tras_respuesta(send))
+            else:
+                await self.app(scope, receive, send)
+
+    def _tras_respuesta(self, send: Any) -> Any:
+        async def enviar(mensaje: Any) -> None:
+            if mensaje["type"] == "http.response.start" and self.al_escribir is not None:
+                try:
+                    await run_in_threadpool(self.al_escribir)
+                except Exception:  # un evento roto nunca impide responder
+                    registro.exception("Error al entregar eventos tras la escritura")
+            await send(mensaje)
+        return enviar
 
 
 def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
@@ -202,7 +224,12 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
                                   if sistema.documentos else []),
                       liquidacion=sistema.casos.ultima_liquidacion(caso_id),
                       mensaje_estado=mensaje, campos=(*sistema.catalogo.campos_comunes,
-                                                      *caso["proceso"].campos))
+                                                      *caso["proceso"].campos),
+                      diagnostico=sistema.diagnostico.diagnosticar(caso_id),
+                      preguntas=sistema.preguntas.listar(caso_id),
+                      usuarios=sistema.usuarios.listar(solo_activos=True),
+                      tipos_escrito=("demanda", "tutela", "peticion", "memorial",
+                                     "liquidacion"), **CONTEXTO_CASO)
 
     async def caso_accion(request: Request) -> RedirectResponse:
         caso_id = int(request.path_params["caso_id"])
@@ -214,8 +241,8 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
                 errores = sistema.casos.aplicar_datos(caso_id, f)
                 if errores:
                     return ir(destino, error="; ".join(f"{k}: {v}" for k, v in errores.items()))
-                sistema.casos.calcular_plazos_sustantivos(caso_id)
-                return ir(destino, ok="Datos guardados.")
+                return ir(destino, ok="Datos guardados. Plazos y liquidación se recalculan "
+                                      "solos con los datos completos.")
             if accion == "relato":
                 return await _extraer_y_proponer(caso_id, f.get("relato", ""))
             if accion == "parte":
@@ -317,11 +344,16 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
                     cliente_id, f.get("canal", "telefono"), f.get("resumen", ""),
                     sentido=f.get("sentido", "saliente"), lo_informado=f.get("lo_informado", ""),
                     caso_id=int(f["caso_id"]) if f.get("caso_id") else None,
-                    compromisos=compromisos)
-            except BastiumError as exc:
-                return ir(f"/clientes/{cliente_id}", error=exc.mensaje)
+                    compromisos=compromisos,
+                    calificacion=int(f["calificacion"]) if f.get("calificacion") else None,
+                    horas_respuesta=(int(f["horas_respuesta"]) if f.get("horas_respuesta")
+                                     else None),
+                    falla=f.get("falla", ""))
+            except (BastiumError, ValueError) as exc:
+                return ir(f"/clientes/{cliente_id}", error=getattr(exc, "mensaje", str(exc)))
             return ir(f"/clientes/{cliente_id}", ok="Contacto registrado.")
-        return pagina(request, "cliente.html", cl=sistema.clientes.obtener(cliente_id))
+        return pagina(request, "cliente.html", cl=sistema.clientes.obtener(cliente_id),
+                      traza=sistema.clientes.trazabilidad(cliente_id)[:60])
 
     async def compromiso_cumplido(request: Request) -> RedirectResponse:
         f = await formulario(request)
@@ -395,7 +427,10 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
                       todos_modulos=MODULOS, errores=sistema.errores_licencia,
                       proveedores=sorted(enrutador.proveedores) if enrutador else [],
                       consumo=enrutador.consumo_hoy() if enrutador else 0,
-                      presupuesto=enrutador.presupuesto_diario if enrutador else 0)
+                      presupuesto=enrutador.presupuesto_diario if enrutador else 0,
+                      usuarios=sistema.usuarios.listar(), roles=CONTEXTO_CASO["roles"],
+                      envio=sistema.config.valor("envio", "modo", "bandeja_eml"),
+                      buzon=bool(sistema.config.valor("buzon", "servidor")))
 
     async def letras_api(request: Request) -> JSONResponse:
         """Cifra en letras para el campo que se está digitando (sin red: es local)."""
@@ -426,10 +461,11 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
         Route("/avisos", avisos), Route("/avisos/leido", aviso_leido, methods=["POST"]),
         Route("/vigilar", vigilar_ahora, methods=["POST"]),
         Route("/ajustes", ajustes), Route("/api/letras", letras_api),
+        *rutas_suite(sistema, pagina, ir, formulario),
         Mount("/estaticos", StaticFiles(directory=CARPETA / "estaticos"), name="estaticos"),
     ]
     app = Starlette(routes=rutas, exception_handlers={BastiumError: error_dominio})
-    app.add_middleware(UnaPeticionALaVez)
+    app.add_middleware(UnaPeticionALaVez, al_escribir=sistema.ctx.despachar)
     app.add_middleware(SeguridadLocal, llave=llave)
     app.state.llave = llave
     return app

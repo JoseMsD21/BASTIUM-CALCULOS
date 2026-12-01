@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "macros.html" import vacio %}
+{% block titulo %}Calidad{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Control de calidad</h1>
+    <p class="tenue">{{ i.periodo.desde|fecha }} a {{ i.periodo.hasta|fecha }} · planear, hacer, verificar, actuar.</p>
+  </div>
+  <form method="get" class="acciones">
+    <label>Periodo<select name="dias">{% for n in [7, 30, 90, 365] %}<option value="{{ n }}" {% if n == dias %}selected{% endif %}>Últimos {{ n }} días</option>{% endfor %}</select></label>
+    <button class="secundario mini">Ver</button>
+    <a class="boton secundario mini" href="/calidad/informe.md">Informe .md</a>
+    <a class="boton secundario mini" href="/calidad/eventos.csv">Eventos .csv</a>
+  </form>
+</div>
+<div class="rejilla">
+<section class="tarjeta">
+  <h2>Documentos</h2>
+  <table><tbody>
+  <tr><td>Generados</td><td class="num">{{ i.documentos.generados }}</td></tr>
+  <tr><td>Verificados al primer intento</td><td class="num">{{ i.documentos.verificados_al_primer_intento }}</td></tr>
+  <tr><td>Bloqueados al primer intento</td><td class="num">{{ i.documentos.bloqueados_al_primer_intento }}</td></tr>
+  <tr><td>Con versión final</td><td class="num">{{ i.documentos.con_version_final }}</td></tr>
+  {% for k, v in i.documentos.correcciones_del_abogado.items() %}<tr><td>Correcciones de {{ k }}</td><td class="num">{{ v }}</td></tr>{% endfor %}
+  {% for k, v in i.documentos.riesgo_contraparte.items() %}<tr><td>Riesgo {{ k }} frente a la contraparte</td><td class="num">{{ v }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+<section class="tarjeta">
+  <h2>Procesal</h2>
+  <table><tbody>
+  <tr><td>Términos vencidos sin cumplir</td><td class="num {{ 'bloqueante' if i.procesal.terminos_vencidos_sin_cumplir else '' }}">{{ i.procesal.terminos_vencidos_sin_cumplir }}</td></tr>
+  <tr><td>Actuaciones sin confirmar (+2 días)</td><td class="num">{{ i.procesal.actuaciones_sin_confirmar_mas_de_2_dias }}</td></tr>
+  <tr><td>Fuentes de vigilancia en pausa</td><td class="num">{{ i.procesal.fuentes_de_vigilancia_en_pausa }}</td></tr>
+  <tr><td>Términos cumplidos</td><td class="num">{{ i.procesal.terminos_cumplidos }}</td></tr>
+  </tbody></table>
+</section>
+<section class="tarjeta">
+  <h2>Clientes</h2>
+  <table><tbody>
+  <tr><td>Contactos</td><td class="num">{{ i.clientes.contactos }}</td></tr>
+  <tr><td>Calificación promedio (1–5)</td><td class="num">{{ i.clientes.calificacion_promedio or "—" }}</td></tr>
+  <tr><td>Horas de respuesta promedio</td><td class="num">{{ i.clientes.horas_respuesta_promedio or "—" }}</td></tr>
+  <tr><td>Fallas reportadas</td><td class="num">{{ i.clientes.fallas_reportadas }}</td></tr>
+  <tr><td>Compromisos vencidos</td><td class="num">{{ i.clientes.compromisos_vencidos }}</td></tr>
+  </tbody></table>
+</section>
+</div>
+<section class="tarjeta separada">
+  <h2>Pareto de eventos</h2>
+  {% if i.eventos %}
+  <table><thead><tr><th>Módulo</th><th>Tipo</th><th class="num">Eventos</th><th class="num">Abiertos</th><th class="num">Severidad alta</th><th class="num">Acumulado</th></tr></thead><tbody>
+  {% for e in i.eventos %}<tr><td>{{ e.modulo }}</td><td>{{ e.tipo.replace("_", " ") }}</td><td class="num">{{ e.eventos }}</td><td class="num">{{ e.abiertos }}</td><td class="num">{{ e.altos }}</td><td class="num">{{ e.acumulado }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}{{ vacio("Sin eventos de calidad en el periodo.") }}{% endif %}
+</section>
+<section class="tarjeta separada">
+  <h2>Eventos abiertos</h2>
+  {% for e in eventos %}
+  <details><summary><span class="semaforo {{ 'bloqueante' if e.severidad == 'alta' else 'advertencia' }}">{{ e.severidad }}</span> {{ e.modulo }} · {{ e.tipo.replace("_", " ") }} · {{ e.descripcion[:140] }} <small>({{ e.creado_en[:10] }}{% if e.caso_id %} · <a href="/casos/{{ e.caso_id }}">caso</a>{% endif %})</small></summary>
+  <form method="post" action="/calidad/gestionar" class="bloque"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="evento_id" value="{{ e.id }}">
+    <div class="fila"><label>Causa raíz<textarea name="causa_raiz" required>{{ e.causa_raiz }}</textarea></label>
+    <label>Acción de mejora<textarea name="accion_mejora" required>{{ e.accion_mejora }}</textarea></label></div>
+    <div class="acciones"><label class="en-linea"><select name="cerrar"><option value="si">Cerrar el evento</option><option value="no">Dejar en curso</option></select></label><button class="mini">Guardar</button></div>
+  </form></details>
+  {% else %}<p class="verificado">No hay eventos abiertos.</p>{% endfor %}
+</section>
+{% endblock %}

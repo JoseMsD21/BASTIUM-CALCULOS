@@ -36,7 +36,11 @@ MODULOS: dict[str, Modulo] = {
         Modulo("verificador", "Verificador",
                "Cotejo de datos, cifras, fechas, concordancia y citas.", ("documentos",)),
         Modulo("vigilancia", "Vigilancia judicial",
-               "Rama Judicial y carpeta del expediente; alertas al responsable.", ("casos",)),
+               "Rama Judicial, enlace web, buzón judicial, carpeta e importación manual.",
+               ("casos",)),
+        Modulo("calidad", "Control de calidad",
+               "Indicadores, Pareto de fallas, causa raíz y trazabilidad por cliente.",
+               ("casos",)),
         Modulo("agentes", "Orquestador de IA",
                "Gemini, Claude, Qwen u Ollama según la complejidad, con presupuesto."),
     )

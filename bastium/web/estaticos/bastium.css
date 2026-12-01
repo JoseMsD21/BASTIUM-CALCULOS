@@ -124,3 +124,33 @@ details summary { cursor: pointer; color: var(--tinta-suave); margin: .4rem 0; }
 }
 @media print { .lateral, form, button { display: none !important; } main.trabajo { padding: 0; } }
 .separada { margin-top: 1.4rem; }
+
+/* Diagnóstico del caso: etapas como trazo continuo, el siguiente paso subrayado a mano */
+.diagnostico { border-left: 3px solid var(--tinta); }
+ol.etapas { list-style: none; display: flex; flex-wrap: wrap; gap: 0; padding: 0; margin: 0 0 1rem; }
+ol.etapas li { font-size: .8rem; padding: .3rem .9rem .3rem 0; color: var(--tinta-suave);
+  position: relative; }
+ol.etapas li + li::before { content: "—"; margin-right: .6rem; color: var(--linea); }
+ol.etapas li.hecha { color: var(--tinta-suave); text-decoration: line-through;
+  text-decoration-color: var(--linea); }
+ol.etapas li.actual { color: var(--tinta); font-weight: 600; }
+.siguiente { font-family: var(--serif); font-size: 1.15rem; margin: .2rem 0 1rem; }
+.trazo-flecha { width: 40px; height: 16px; vertical-align: middle; margin-right: .3rem; }
+.destacado { border: 1px solid var(--tinta); border-radius: var(--radio); padding: 1rem 1.1rem;
+  background: var(--hueso); margin-bottom: 1rem; }
+
+/* Riesgo frente a la contraparte */
+.riesgo-critico, .riesgo-critica, .riesgo-alto, .riesgo-alta { color: var(--borgona); }
+.riesgo-medio, .riesgo-media { color: var(--ambar); }
+.riesgo-bajo, .riesgo-baja { color: var(--verde); }
+
+/* Línea de tiempo: hilo fino a la izquierda, fechas en columna */
+ol.linea { list-style: none; padding: 0 0 0 1.4rem; margin: 1rem 0; border-left: 1px solid var(--tinta); }
+ol.linea li { position: relative; padding: .45rem 0 .7rem .4rem; }
+ol.linea li::before { content: ""; position: absolute; left: -1.72rem; top: .85rem; width: .55rem;
+  height: .55rem; border-radius: 50%; background: var(--hueso); border: 1px solid var(--tinta); }
+ol.linea li.evento-vencimiento::before, ol.linea li.evento-calidad::before {
+  background: var(--ladrillo); border-color: var(--ladrillo); }
+ol.linea .fecha { display: inline-block; min-width: 11.5rem; color: var(--tinta-suave); }
+ul.lista-variables { list-style: none; padding: 0; columns: 2; font-size: .85rem; }
+ul.lista-variables li { padding: .15rem 0; break-inside: avoid; }

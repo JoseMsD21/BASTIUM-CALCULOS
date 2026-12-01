@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import vacio %}
+{% block titulo %}Línea de tiempo · {{ c.caso.codigo }}{% endblock %}
+{% block contenido %}
+<p class="tenue"><a href="/casos/{{ c.caso.id }}">← {{ c.caso.codigo }}</a></p>
+<h1>Línea de tiempo</h1>
+<p class="tenue">{{ c.caso.titulo }} · hechos, anexos, abonos, actuaciones, vencimientos y liquidaciones en orden de fecha.</p>
+{% if eventos %}
+<ol class="linea">
+{% for e in eventos %}
+  <li class="evento-{{ e.tipo }}"><span class="num fecha">{{ e.fecha|fecha if e.fecha else "Sin fecha" }}</span>
+  <span class="etiqueta">{{ e.tipo }}</span> {{ e.texto }}<br><small>{{ e.detalle }}</small></li>
+{% endfor %}
+</ol>
+{% else %}{{ vacio("Aún no hay nada que ordenar en el tiempo.") }}{% endif %}
+{% endblock %}

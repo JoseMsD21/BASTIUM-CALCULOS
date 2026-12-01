@@ -36,7 +36,7 @@ puerto = 8765
 [modulos]
 # Módulos habilitados por la licencia. Cada uno funciona solo o junto a los demás.
 habilitados = ["calculos", "casos", "clientes", "conocimiento", "documentos",
-               "verificador", "vigilancia", "agentes"]
+               "verificador", "vigilancia", "agentes", "calidad"]
 
 [clientes]
 dias_maximos_sin_contacto = 7
@@ -70,6 +70,24 @@ telegram_chat_id = ""   # el token va en la variable TELEGRAM_BOT_TOKEN
 [vigilancia]
 intervalo_horas = 6
 pausa_entre_consultas_segundos = 3
+
+[buzon]
+# Buzón judicial del despacho (IMAP sobre TLS, solo lectura). Vacío = desactivado.
+# La contraseña va en la variable de entorno BASTIUM_BUZON_CLAVE.
+servidor = ""           # p. ej. outlook.office365.com o imap.gmail.com
+usuario = ""
+puerto = 993
+carpeta = "INBOX"
+
+[envio]
+# Cómo llega el borrador verificado al abogado responsable:
+#   bandeja_eml  = correo .eml listo para abrir y enviar (nada sale del equipo)
+#   enlace_local = correo sin adjuntos con la ruta del documento
+#   adjunto_smtp = envía el .docx por el SMTP del despacho (solo servidor propio)
+modo = "bandeja_eml"
+
+[calidad]
+horas_respuesta_maximas = 48    # una respuesta al cliente más lenta genera un evento
 """
 
 ENV_LLAVES = {

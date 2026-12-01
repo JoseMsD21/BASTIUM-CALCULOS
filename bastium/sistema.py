@@ -16,6 +16,7 @@ from bastium.casos.anexos import ServicioAnexos
 from bastium.casos.auto_calculo import CalculoAutomatico
 from bastium.casos.catalogo import Catalogo, cargar_catalogo
 from bastium.casos.servicio import ServicioCasos
+from bastium.calidad.servicio import ServicioCalidad
 from bastium.clientes.servicio import ServicioClientes
 from bastium.conocimiento.corpus import Corpus
 from bastium.conocimiento.servicio import ServicioConocimiento
@@ -32,6 +33,7 @@ from bastium.plataforma import licencias
 from bastium.plataforma.bd import conectar, migrar
 from bastium.plataforma.config import Config, cargar_config
 from bastium.plataforma.contexto import Contexto
+from bastium.plataforma.usuarios import ServicioUsuarios
 from bastium.verificador.adversarial import ServicioAdversarial
 from bastium.vigilancia.notificador import Aviso, Notificador
 from bastium.vigilancia.servicio import ServicioVigilancia
@@ -58,6 +60,8 @@ class Sistema:
     adversarial: ServicioAdversarial
     envio: EnvioAbogado
     orquestador: Orquestador | None
+    usuarios: ServicioUsuarios
+    calidad: ServicioCalidad | None
     errores_licencia: list[str]
 
     @property
@@ -126,6 +130,8 @@ def crear_sistema(carpeta: Path | None = None, reloj: Reloj | None = None,
         corpus=corpus, conocimiento=conocimiento, documentos=documentos, enrutador=enrutador,
         notificador=notificador, vigilancia=vigilancia, preguntas=preguntas,
         adversarial=adversarial, envio=envio, orquestador=orquestador,
+        usuarios=ServicioUsuarios(ctx),
+        calidad=ServicioCalidad(ctx) if "calidad" in habilitados else None,
         errores_licencia=licencias.validar(habilitados),
     )
     ctx.suscribir("alerta", lambda d: notificador.avisar(Aviso(
