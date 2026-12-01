@@ -2,7 +2,7 @@
 name: Solicitud de funcionalidad
 about: Propón una funcionalidad nueva o una mejora
 title: "[FEATURE] "
-labels: enhancement
+labels: mejora
 ---
 
 ## Problema que resuelve
