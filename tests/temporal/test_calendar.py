@@ -29,10 +29,11 @@ def test_es_dia_habil_ley_emiliani():
 
 def test_es_dia_habil_vacancia_judicial_fin_de_anio():
     # Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 6): vacancia
-    # judicial del 20 de diciembre al 11 de enero, inclusive.
+    # judicial del 20 de diciembre al 10 de enero, inclusive (corregido el 27/11/2026).
     assert CalendarUtils.es_dia_habil(date(2025, 12, 19)) is True  # víspera, aún hábil
     assert CalendarUtils.es_dia_habil(date(2025, 12, 20)) is False  # primer día de vacancia
-    assert CalendarUtils.es_dia_habil(date(2026, 1, 11)) is False  # último día de vacancia
+    assert CalendarUtils.es_dia_habil(date(2024, 1, 10)) is False  # último día de vacancia
+    assert CalendarUtils.es_dia_habil(date(2026, 1, 11)) is False  # domingo, no hábil
     assert (
         CalendarUtils.es_dia_habil(date(2026, 1, 13)) is True
     )  # ya fuera de vacancia y sin festivo
@@ -110,7 +111,7 @@ def test_dias_habiles_entre_rechaza_fin_anterior_a_inicio():
 
 def test_notificacion_surtida_el_cruza_festivo():
     # Verificado independientemente: envío el miércoles 2025-12-24, dentro de la
-    # vacancia judicial de fin de año (20 dic - 11 ene, Sprint 6). Todo lo que
+    # vacancia judicial de fin de año (20 dic - 10 ene). Todo lo que
     # sigue hasta 2026-01-11 queda inhábil, y 2026-01-12 también (Reyes Magos
     # observado, Ley Emiliani) -- el primer día hábil real es 2026-01-13, el
     # segundo 2026-01-14.
@@ -190,3 +191,170 @@ def test_dias_comerciales_360_rechaza_fin_anterior_a_inicio():
 
     with pytest.raises(ValueError):
         CalendarUtils.dias_comerciales_360(date(2025, 1, 2), date(2025, 1, 1))
+
+
+# --- Sprint 131, bloque D (parte 1): vacancia hasta el 10 de enero y perfiles ---
+# Respuesta del despacho del 27/11/2026, Sprint 118 P1 y P6
+# (docs/Preguntas-Para-Abogado-Respondidas.md): Ley 31 de 1971 art. 1 lit. b.
+
+
+def test_vacancia_termina_el_10_de_enero_y_el_11_es_habil():
+    # 2024-01-10 es miércoles (vacancia); 2024-01-11 es jueves, sin festivo: hábil.
+    assert CalendarUtils.es_dia_habil(date(2024, 1, 10)) is False
+    assert CalendarUtils.es_dia_habil(date(2024, 1, 11)) is True
+
+
+def test_cinco_dias_habiles_desde_5_enero_2028_vencen_17_enero():
+    # Ejemplo del despacho: Reyes Magos 2028 se traslada al lunes 10/01.
+    assert CalendarUtils.sumar_dias_habiles(date(2028, 1, 5), 5) == date(2028, 1, 17)
+
+
+def test_plazo_que_vence_en_vacancia_pasa_al_11_de_enero():
+    # Un mes desde el 10/12/2027 -> 10/01/2028 (vacancia y festivo trasladado):
+    # el primer hábil es el martes 11/01/2028.
+    assert CalendarUtils.vencimiento_calendario(date(2027, 12, 10), 1) == date(2028, 1, 11)
+    # Un mes desde el 03/12/2027 -> 03/01/2028 (en vacancia): también pasa al 11/01.
+    assert CalendarUtils.vencimiento_calendario(date(2027, 12, 3), 1) == date(2028, 1, 11)
+
+
+def test_perfil_por_defecto_es_judicial_ordinario():
+    from app.engine.time.calendar import PerfilCalendario
+
+    f = date(2024, 1, 3)  # miércoles dentro de la vacancia
+    assert CalendarUtils.es_dia_habil(f) is False
+    assert CalendarUtils.es_dia_habil(f, PerfilCalendario.JUDICIAL_ORDINARIO) is False
+
+
+def test_perfil_administrativo_sin_vacancia_ni_semana_santa_pero_con_festivos():
+    from app.engine.time.calendar import PerfilCalendario
+
+    adm = PerfilCalendario.ADMINISTRATIVO
+    assert CalendarUtils.es_dia_habil(date(2024, 1, 3), adm) is True  # vacancia no aplica
+    assert CalendarUtils.es_dia_habil(date(2026, 3, 30), adm) is True  # Lunes Santo
+    assert CalendarUtils.es_dia_habil(date(2026, 4, 2), adm) is False  # Jueves Santo festivo
+    assert CalendarUtils.es_dia_habil(date(2026, 1, 3), adm) is False  # sábado
+    assert CalendarUtils.es_dia_habil(date(2024, 1, 1), adm) is False  # Año Nuevo
+
+
+def test_perfiles_tutela_y_habeas_corpus_todos_los_dias_son_habiles():
+    from app.engine.time.calendar import PerfilCalendario
+
+    for perfil in (PerfilCalendario.TUTELA, PerfilCalendario.HABEAS_CORPUS):
+        assert CalendarUtils.es_dia_habil(date(2026, 1, 3), perfil) is True  # sábado
+        assert CalendarUtils.es_dia_habil(date(2026, 1, 1), perfil) is True  # festivo
+        assert CalendarUtils.es_dia_habil(date(2024, 1, 3), perfil) is True  # vacancia
+        assert CalendarUtils.sumar_dias_habiles(date(2026, 1, 1), 3, perfil) == date(2026, 1, 4)
+
+
+def test_sumar_y_contar_dias_habiles_respetan_el_perfil():
+    from app.engine.time.calendar import PerfilCalendario
+
+    adm = PerfilCalendario.ADMINISTRATIVO
+    # Sin vacancia: 5 hábiles desde el 28/12/2027 (martes) -> 29, 30, 31, 3/1, 4/1.
+    assert CalendarUtils.sumar_dias_habiles(date(2027, 12, 28), 5, adm) == date(2028, 1, 4)
+    assert CalendarUtils.dias_habiles_entre(date(2027, 12, 28), date(2028, 1, 4), adm) == 5
+    assert CalendarUtils.vencimiento_calendario(date(2027, 12, 3), 1, adm) == date(2028, 1, 3)
+
+
+# --- Bloque D, parte 2: perfil MERCANTIL_CONVENCIONAL y calcular_vencimiento -------------
+
+
+def test_mercantil_convencional_cuenta_dias_comunes_pero_cierra_en_habil():
+    from app.engine.time.calendar import PerfilCalendario as P
+    from app.engine.time.calendar import UnidadPlazo
+
+    # Plazo convencional de 5 días: cuenta todos los días (sáb. y dom. incluidos).
+    # Desde lun 02/03/2026 el día 5 es sáb 07/03; el cierre pasa al lunes hábil 09/03.
+    r = CalendarUtils.calcular_vencimiento(
+        date(2026, 3, 2), 5, UnidadPlazo.DIAS_CALENDARIO, P.MERCANTIL_CONVENCIONAL
+    )
+    assert r.fecha == date(2026, 3, 9)
+    assert [s.fecha for s in r.saltos] == [date(2026, 3, 7), date(2026, 3, 8)]
+    assert all("fin de semana" in s.motivo for s in r.saltos)
+
+
+def test_mercantil_convencional_no_aplica_vacancia_judicial():
+    from app.engine.time.calendar import PerfilCalendario as P
+
+    assert CalendarUtils.es_dia_habil(date(2027, 12, 28), P.MERCANTIL_CONVENCIONAL) is True
+    assert CalendarUtils.es_dia_habil(date(2027, 12, 28)) is False
+
+
+def test_calcular_vencimiento_dias_habiles_registra_dias_saltados_con_motivo():
+    from app.engine.time.calendar import UnidadPlazo
+
+    # 5 días hábiles desde 05/01/2028 (oro del despacho): vence 17/01/2028.
+    r = CalendarUtils.calcular_vencimiento(date(2028, 1, 5), 5, UnidadPlazo.DIAS_HABILES)
+    assert r.fecha == date(2028, 1, 17)
+    motivos = {s.fecha: s.motivo for s in r.saltos}
+    assert "fin de semana" in motivos[date(2028, 1, 8)]
+    assert "festivo" in motivos[date(2028, 1, 10)]  # Reyes Magos trasladado
+
+
+def test_calcular_vencimiento_meses_en_vacancia_pasa_al_primer_habil():
+    from app.engine.time.calendar import UnidadPlazo
+
+    r = CalendarUtils.calcular_vencimiento(date(2027, 12, 3), 1, UnidadPlazo.MESES)
+    assert r.fecha == date(2028, 1, 11)
+    assert any("vacancia judicial" in s.motivo for s in r.saltos)
+    assert r.saltos[0].fecha == date(2028, 1, 3)
+
+
+def test_calcular_vencimiento_anios_y_dias_calendario_en_dia_inhabil():
+    from app.engine.time.calendar import UnidadPlazo
+
+    # 1 año desde 15/03/2025 cae en domingo 15/03/2026: pasa al lunes hábil 16/03.
+    r = CalendarUtils.calcular_vencimiento(date(2025, 3, 15), 1, UnidadPlazo.ANIOS)
+    assert r.fecha == date(2026, 3, 16)
+    # 10 días calendario desde 01/03/2026 vencen el miércoles 11/03: hábil, sin saltos.
+    r2 = CalendarUtils.calcular_vencimiento(date(2026, 3, 1), 10, UnidadPlazo.DIAS_CALENDARIO)
+    assert r2.fecha == date(2026, 3, 11)
+    assert r2.saltos == ()
+
+
+def test_calcular_vencimiento_rechaza_cantidad_no_positiva():
+    import pytest
+
+    from app.engine.time.calendar import UnidadPlazo
+
+    with pytest.raises(ValueError):
+        CalendarUtils.calcular_vencimiento(date(2026, 3, 2), 0, UnidadPlazo.DIAS_HABILES)
+
+
+def test_perfil_penal_no_se_calcula_automaticamente():
+    import pytest
+
+    from app.engine.time.calendar import PerfilCalendario, PerfilPorDespachoError, UnidadPlazo
+
+    perfil = PerfilCalendario.PENAL
+    with pytest.raises(PerfilPorDespachoError, match="por despacho"):
+        CalendarUtils.es_dia_habil(date(2026, 3, 2), perfil)
+    with pytest.raises(PerfilPorDespachoError):
+        CalendarUtils.sumar_dias_habiles(date(2026, 3, 2), 5, perfil)
+    with pytest.raises(PerfilPorDespachoError):
+        CalendarUtils.dias_habiles_entre(date(2026, 3, 2), date(2026, 3, 9), perfil)
+    with pytest.raises(PerfilPorDespachoError):
+        CalendarUtils.vencimiento_calendario(date(2026, 3, 2), 1, perfil)
+    with pytest.raises(PerfilPorDespachoError):
+        CalendarUtils.calcular_vencimiento(date(2026, 3, 2), 5, UnidadPlazo.DIAS_HABILES, perfil)
+
+
+def test_perfil_penal_es_error_de_valor_y_cita_la_norma():
+    from app.engine.time.calendar import (
+        REGLAS_POR_PERFIL,
+        PerfilCalendario,
+        PerfilPorDespachoError,
+    )
+
+    assert issubclass(PerfilPorDespachoError, ValueError)
+    assert REGLAS_POR_PERFIL[PerfilCalendario.PENAL].requiere_perfil_por_despacho
+    assert "Ley 31/1971" in REGLAS_POR_PERFIL[PerfilCalendario.PENAL].norma
+
+
+def test_los_demas_perfiles_siguen_calculando():
+    from app.engine.time.calendar import REGLAS_POR_PERFIL, PerfilCalendario
+
+    for perfil, reglas in REGLAS_POR_PERFIL.items():
+        if perfil is not PerfilCalendario.PENAL:
+            assert not reglas.requiere_perfil_por_despacho
+            CalendarUtils.es_dia_habil(date(2026, 3, 2), perfil)

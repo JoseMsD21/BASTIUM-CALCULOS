@@ -158,6 +158,28 @@ Civil/Familia (#60) y Suma Única con abonos tramo a tramo (#61). Suite: 2045 pr
 membrete en PDF/Word), guía de identidad, README reorganizado y revisión del parche de plataforma del 17-nov.
 
 ### Added
+- **Perfil de calendario PENAL que exige elegir el perfil por despacho** (Sprint 131, bloque D, parte 5; respuesta del
+  despacho del 27/11/2026, Sprint 118 P5/P6; PR #97): nuevo `PerfilCalendario.PENAL`. Como algunos despachos penales y
+  de menores están exceptuados de la vacancia (Ley 31/1971 art. 1; Ley 270/1996), los cálculos de plazos con ese perfil
+  no dan una fecha automática: lanzan `PerfilPorDespachoError` pidiendo elegir el perfil del despacho. Código nuevo,
+  aún sin uso en los cálculos: ninguna cifra cambia.
+- **Notificación por mensaje de datos con acuse** (Sprint 131, bloque D, parte 4; respuesta del despacho del
+  27/11/2026, Sprint 118 P5; PR #96): nuevo `notificar_por_mensaje_de_datos(fecha_envio, fecha_acuse)` en
+  `app/engine/time/notificacion.py`, que calcula cuándo se entiende notificado un mensaje de datos (envío + 2 días
+  hábiles, art. 8 inc. 3 Ley 2213 de 2022) y cuándo empieza el término; sin acuse advierte que la notificación no está
+  acreditada (C-420/2020). Código nuevo, aún sin uso en los cálculos: ninguna cifra cambia.
+- **Ley procesal aplicable según la fecha de inicio del término** (Sprint 131, bloque D, parte 3; respuesta del
+  despacho del 27/11/2026, Sprint 79 P3; PR #95): nuevo `ley_aplicable(fecha_inicio_termino)` en
+  `app/engine/time/ley_aplicable.py`, que devuelve el Código Procesal del Trabajo anterior o el nuevo (Ley 2452 de
+  2025) según la fecha en que empezó a correr el término (art. 624 CGP; art. 330 Ley 2452), con el parámetro
+  `fecha_vigencia_cpt = 06/04/2026` y una alerta cuando el término empezó antes. Código nuevo, aún sin uso en los
+  cálculos: ninguna cifra cambia.
+- **Perfil mercantil convencional y cálculo de vencimiento con trazabilidad** (Sprint 131, bloque D, parte 2;
+  respuesta del despacho del 27/11/2026, Sprint 79 P2 y P5; PR #94): nuevo `PerfilCalendario.MERCANTIL_CONVENCIONAL`
+  (los días del término convencional son comunes y el cierre pasa al primer hábil; Ley 4/1913 art. 62, C.Co. art. 829)
+  y `CalendarUtils.calcular_vencimiento(inicio, cantidad, unidad, perfil)` con `UnidadPlazo` (días hábiles, días
+  calendario, meses, años), que devuelve la fecha y cada día saltado con su motivo. Código nuevo, aún sin uso en los
+  cálculos: ninguna cifra cambia.
 - Flujo *Sincronizar tablero* (2026-11-29): GitHub Actions mueve las tarjetas del tablero según issues y PR
   (asignar, PR abierto, bloqueos, integrar) y refleja la columna en etiquetas `estado:*`; reglas probadas en
   `tests/scripts/test_sincronizar_tablero.py`. Decisiones del responsable sobre un PR con etiquetas `aprobado` /
@@ -525,6 +547,12 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- **Vacancia judicial hasta el 10 de enero y perfiles de calendario** (Sprint 131, bloque D, parte 1; respuesta del
+  despacho del 27/11/2026, Sprint 118 P1 y P6; PR #92): la vacancia de fin de año va del 20/12 al 10/01 inclusive
+  (Ley 31/1971 art. 1 lit. b); el 11 de enero es hábil salvo fin de semana o festivo. Nuevo `PerfilCalendario`
+  (`JUDICIAL_ORDINARIO` por defecto, `TUTELA`, `HABEAS_CORPUS`, `ADMINISTRATIVO`) en `es_dia_habil`,
+  `sumar_dias_habiles`, `dias_habiles_entre` y `vencimiento_calendario`. Cambia plazos (p. ej. 5 días hábiles desde
+  el 05/01/2028 vencen el 17/01/2028, antes el 18/01), ningún monto.
 - **Formato colombiano de cifras** (Sprint 131, bloque A; respuesta del despacho del 27/11/2026, PR #90): montos
   `$1.500.000,00` (punto de miles, coma decimal, siempre dos decimales), negativos `−$1.500.000,00` y porcentajes
   `6,00 %` con espacio duro, en pantalla, PDF, Word, memoriales, avisos y mensajes de error. Todo sale de

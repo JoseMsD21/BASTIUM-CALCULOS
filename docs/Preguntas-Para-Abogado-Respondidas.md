@@ -223,6 +223,8 @@ Actualizar el motor de calendario para excluya automáticamente:
 Fines de semana (Sábado y Domingo).
 Festivos oficiales (Ley 51 de 1883).
 Vacancia de Fin de Año: Excluir del 20 de diciembre al 11 de enero de cada año (inclusive). El 12 de enero es hábil (salvo que caiga fin de semana/festivo).
+> **Corregido el 27/11/2026** (Sprint 118 P1, más abajo): la vacancia termina el **10 de enero** (Ley 31/1971 art. 1
+> lit. b). Aplicado en el Sprint 131, bloque D (PR #92).
 Semana Santa: Excluir Lunes, Martes y Miércoles Santo (además del Jueves y Viernes Santo que ya son festivos).
 
 **Fecha:** 27/07/2026
@@ -2990,6 +2992,9 @@ parámetro, no norma). Regla: `calcular_vencimiento(inicio, cantidad, unidad, pe
 trazabilidad (días saltados con su motivo). Se aplica el art. 867-1 E.T.: suspensión de la indexación por falta de
 tasa de usura certificada.
 
+> **Aplicado** en el Sprint 131, bloque D, parte 2 (PR #94): `calcular_vencimiento` con trazabilidad y el perfil
+> `MERCANTIL_CONVENCIONAL`. Quedan pendientes `modo_cierre_plazo` y la notificación entre particulares.
+
 **Ley procesal en el tiempo (P3):** el art. 624 CGP (que reformó el art. 40 de la Ley 153 de 1887): las leyes de
 ritualidad rigen desde su vigencia, pero los términos que empezaron a correr, las notificaciones en curso y las
 diligencias iniciadas siguen la ley vigente al comenzar. El motor fija la ley aplicable al término en la **fecha de
@@ -2999,6 +3004,9 @@ lo aplicó según la fecha de presentación de la demanda. La Rama Judicial anun
 (otras fuentes, 2 de abril) → parámetro `fecha_vigencia_cpt = 06/04/2026` con alerta de cotejo con el Diario Oficial:
 "Término iniciado antes de la vigencia del nuevo Código Procesal del Trabajo: se aplica la ley vigente al iniciar el
 término".
+
+> **Aplicado** en el Sprint 131, bloque D, parte 3 (PR #95): `ley_aplicable(fecha_inicio_termino)` con el parámetro
+> `fecha_vigencia_cpt = 06/04/2026` y la alerta. Falta usarla en los cálculos y pantallas.
 
 **Bordes de suspensión (P4):** parámetro `borde_suspension`: `INCLUSIVO_INICIO_Y_FIN` (por defecto; el día de inicio y
 el de reanudación cuentan como suspendidos y el término sigue al día siguiente) o `EXCLUSIVO_FIN` (el día de
@@ -3179,6 +3187,10 @@ los dos días se cuentan desde el siguiente hábil. Campos `fecha_envio` y `fech
 y se advierte: "Sin constancia de acuse o acceso: el término podría computarse desde una fecha posterior" /
 "notificación no acreditada (C-420/2020)".
 
+> **Aplicado** en el Sprint 131, bloque D, parte 4 (PR #96): `notificar_por_mensaje_de_datos(fecha_envio, fecha_acuse)`
+> calcula la fecha de notificación y el inicio del término con las dos alertas cuando no hay acuse. Falta usarla en
+> las pantallas.
+
 **P6 — La vacancia no aplica igual en todos los despachos.** Perfiles (`PerfilCalendario`):
 
 | Perfil | Qué excluye | Fuente |
@@ -3192,6 +3204,9 @@ Regla: `perfil_calendario` obligatorio por actuación, no global; si no se elige
 proceso es tutela, penal o administrativo. El bufete llevará todo tipo de casos (familia, penal, civil, laboral,
 tributario, administrativo, tutelas y sancionatorios), así que debe considerarse que los despachos penales y de menores
 están excluidos de la vacancia.
+
+> **Aplicado** en el Sprint 131, bloque D, parte 5 (PR #97): perfil `PENAL` en la lista cerrada; cualquier cálculo con
+> él lanza `PerfilPorDespachoError`, que pide elegir el perfil del despacho en lugar de dar una fecha automática.
 
 **Datos laborales base (muy importantes).** Tablas `smmlv_historico` y `auxilio_historico` (cada fila: `vigente_desde`,
 `vigente_hasta`, valor, norma). 2026: SMMLV $1.750.905; auxilio de transporte $249.095 (Decreto 1470 de 2025, expedido

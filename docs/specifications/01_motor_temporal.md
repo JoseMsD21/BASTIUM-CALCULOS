@@ -22,8 +22,19 @@ prescripcion/caducidad.
   colombianos (`es_dia_habil`, `sumar_dias_habiles`, `dias_habiles_entre`, `notificacion_surtida_el`,
   `vencimiento_calendario`), ademas de `safe_create_date` para desbordes de mes. Un dia es habil si no es
   fin de semana, no es festivo (libreria `holidays`), no cae en la vacancia judicial de fin de ano
-  (20 de diciembre a 11 de enero, inclusive) y no es Lunes/Martes/Miercoles Santo (corregido Sprint 6,
-  2026-08-01, tras confirmacion del despacho -- Jueves y Viernes Santo ya eran festivos).
+  (20 de diciembre a 10 de enero, inclusive; Ley 31/1971 art. 1 lit. b, corregido en el Sprint 131 por la
+  respuesta del despacho del 27/11/2026 -- antes llegaba al 11) y no es Lunes/Martes/Miercoles Santo (corregido
+  Sprint 6, 2026-08-01, tras confirmacion del despacho -- Jueves y Viernes Santo ya eran festivos).
+  `PerfilCalendario` (Sprint 131, bloque D) cambia esas exclusiones por actuacion: `JUDICIAL_ORDINARIO` (por
+  defecto, todas), `TUTELA` y `HABEAS_CORPUS` (todos los dias son habiles, Decreto 2591/1991 art. 1) y
+  `ADMINISTRATIVO` (sin vacancia judicial ni Semana Santa) y `MERCANTIL_CONVENCIONAL` (Ley 4/1913 art. 62;
+  C.Co. art. 829: los dias del termino convencional son comunes y el cierre pasa al primer habil; sin vacancia
+  judicial ni Semana Santa); las reglas viven en `REGLAS_POR_PERFIL` (campo `cuenta_dias_comunes`).
+  `calcular_vencimiento(inicio, cantidad, unidad, perfil)` (Sprint 131, bloque D, parte 2; respuesta del despacho
+  del 27/11/2026, Sprint 79 P2) devuelve un `Vencimiento` con la fecha y los `DiaSaltado` (fecha y motivo: fin de
+  semana, festivo, vacancia judicial, Semana Santa). `UnidadPlazo.DIAS_HABILES` cuenta solo dias habiles del perfil
+  (salvo perfiles de dias comunes); `DIAS_CALENDARIO`, `MESES` y `ANIOS` cuentan por calendario (tope de fin de mes
+  con `safe_create_date`) y, si el ultimo dia es inhabil, pasan al primer habil. Aun no lo usan los calculos.
 - `app/engine/temporal/terminos.py`: `EstadoTermino` (inmutable) y las funciones puras
   `iniciar_termino`/`dias_restantes`/`esta_vencido`/`interrumpir`/`suspender`/`reanudar`, para el manejo de
   terminos procesales con interrupcion y suspension.

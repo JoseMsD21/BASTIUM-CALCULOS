@@ -1,8 +1,109 @@
 import calendar
+from dataclasses import dataclass
 from datetime import date, timedelta
+from enum import StrEnum
 from functools import cache
 
 import holidays
+
+
+class PerfilCalendario(StrEnum):
+    """Perfil de calendario de una actuación (respuesta del despacho del 27/11/2026,
+    Sprint 118 P6, docs/Preguntas-Para-Abogado-Respondidas.md). PENAL existe en la lista,
+    pero no calcula: el despacho pide elegir el perfil por despacho, sin cálculo automático."""
+
+    JUDICIAL_ORDINARIO = "JUDICIAL_ORDINARIO"
+    TUTELA = "TUTELA"
+    HABEAS_CORPUS = "HABEAS_CORPUS"
+    ADMINISTRATIVO = "ADMINISTRATIVO"
+    MERCANTIL_CONVENCIONAL = "MERCANTIL_CONVENCIONAL"
+    PENAL = "PENAL"
+
+
+class PerfilPorDespachoError(ValueError):
+    """El perfil no se calcula solo: hay que elegir el perfil real del despacho."""
+
+
+@dataclass(frozen=True)
+class ReglasPerfil:
+    """Qué días excluye un perfil: cada perfil es una fila de datos, no código."""
+
+    excluye_fines_de_semana: bool
+    excluye_festivos: bool
+    aplica_vacancia_fin_de_anio: bool
+    aplica_semana_santa: bool
+    norma: str
+    # Plazos convencionales: los días del término se cuentan todos (días comunes); las
+    # exclusiones de arriba solo deciden si el día de cierre es hábil.
+    cuenta_dias_comunes: bool = False
+    # Algunos despachos están exceptuados de la vacancia: no se calcula sin elegir el perfil.
+    requiere_perfil_por_despacho: bool = False
+
+
+REGLAS_POR_PERFIL: dict[PerfilCalendario, ReglasPerfil] = {
+    PerfilCalendario.JUDICIAL_ORDINARIO: ReglasPerfil(
+        True, True, True, True, "Ley 31/1971 art. 1 lit. a y b; Decreto 1660/1978 arts. 107-108"
+    ),
+    PerfilCalendario.TUTELA: ReglasPerfil(
+        False, False, False, False, "Decreto 2591/1991 art. 1: todos los días y horas son hábiles"
+    ),
+    PerfilCalendario.HABEAS_CORPUS: ReglasPerfil(
+        False, False, False, False, "Decreto 2591/1991 art. 1: todos los días y horas son hábiles"
+    ),
+    PerfilCalendario.ADMINISTRATIVO: ReglasPerfil(
+        True, True, False, False, "La vacancia judicial es régimen de la Rama Judicial"
+    ),
+    PerfilCalendario.MERCANTIL_CONVENCIONAL: ReglasPerfil(
+        True,
+        True,
+        False,
+        False,
+        "Ley 4/1913 art. 62; C.Co. art. 829: plazo convencional en días comunes, cierre en hábil",
+        cuenta_dias_comunes=True,
+    ),
+    PerfilCalendario.PENAL: ReglasPerfil(
+        True,
+        True,
+        True,
+        True,
+        "Ley 31/1971 art. 1; Ley 270/1996: algunos despachos penales y de menores están "
+        "exceptuados de la vacancia",
+        requiere_perfil_por_despacho=True,
+    ),
+}
+
+
+def _reglas_de(perfil: PerfilCalendario) -> ReglasPerfil:
+    reglas = REGLAS_POR_PERFIL[perfil]
+    if reglas.requiere_perfil_por_despacho:
+        raise PerfilPorDespachoError(
+            f"El perfil {perfil.value} no se calcula automáticamente: elija el perfil por "
+            "despacho "
+            "(algunos despachos penales y de menores están exceptuados de la vacancia; "
+            "Ley 31/1971 art. 1)."
+        )
+    return reglas
+
+
+class UnidadPlazo(StrEnum):
+    DIAS_HABILES = "DIAS_HABILES"
+    DIAS_CALENDARIO = "DIAS_CALENDARIO"
+    MESES = "MESES"
+    ANIOS = "ANIOS"
+
+
+@dataclass(frozen=True)
+class DiaSaltado:
+    fecha: date
+    motivo: str
+
+
+@dataclass(frozen=True)
+class Vencimiento:
+    """Fecha de vencimiento y trazabilidad: cada día inhábil que se saltó, con su motivo."""
+
+    fecha: date
+    saltos: tuple[DiaSaltado, ...]
 
 
 class CalendarUtils:
@@ -52,25 +153,88 @@ class CalendarUtils:
 
     @staticmethod
     def _en_vacancia_judicial_fin_de_anio(fecha: date) -> bool:
-        # Respuesta del despacho, docs/Preguntas-Para-Abogado-Respondidas.md Sprint 6: 20 de
-        # diciembre a 11 de enero de cada año, inclusive. El 12 de enero es
-        # habil salvo que caiga en fin de semana/festivo -- no requiere caso
-        # especial, ya que simplemente queda fuera de este rango y se evalua
-        # por las reglas normales.
-        return (fecha.month == 12 and fecha.day >= 20) or (fecha.month == 1 and fecha.day <= 11)
+        # Ley 31 de 1971, art. 1 lit. b: del 20 de diciembre al 10 de enero de cada año,
+        # inclusive. Respuesta del despacho del 27/11/2026 (Sprint 118 P1), que corrige la del
+        # Sprint 6 ("11 de enero"). El 11 de enero es hábil salvo fin de semana/festivo.
+        return (fecha.month == 12 and fecha.day >= 20) or (fecha.month == 1 and fecha.day <= 10)
 
     @staticmethod
-    def es_dia_habil(fecha: date) -> bool:
-        if fecha.weekday() >= 5:  # 5=sábado, 6=domingo
+    def es_dia_habil(
+        fecha: date, perfil: PerfilCalendario = PerfilCalendario.JUDICIAL_ORDINARIO
+    ) -> bool:
+        reglas = _reglas_de(perfil)
+        if reglas.excluye_fines_de_semana and fecha.weekday() >= 5:  # 5=sábado, 6=domingo
             return False
-        if fecha in CalendarUtils._festivos_colombia(fecha.year):
+        if reglas.excluye_festivos and fecha in CalendarUtils._festivos_colombia(fecha.year):
             return False
-        if CalendarUtils._en_vacancia_judicial_fin_de_anio(fecha):
+        if reglas.aplica_vacancia_fin_de_anio and CalendarUtils._en_vacancia_judicial_fin_de_anio(
+            fecha
+        ):
             return False
-        return fecha not in CalendarUtils._vacancia_semana_santa(fecha.year)
+        return not (
+            reglas.aplica_semana_santa
+            and fecha in CalendarUtils._vacancia_semana_santa(fecha.year)
+        )
 
     @staticmethod
-    def sumar_dias_habiles(fecha_inicio: date, n: int) -> date:
+    def _motivo_inhabil(fecha: date, perfil: PerfilCalendario) -> str:
+        reglas = _reglas_de(perfil)
+        if reglas.excluye_fines_de_semana and fecha.weekday() >= 5:
+            return "fin de semana"
+        if reglas.excluye_festivos and fecha in CalendarUtils._festivos_colombia(fecha.year):
+            return "festivo"
+        if reglas.aplica_vacancia_fin_de_anio and CalendarUtils._en_vacancia_judicial_fin_de_anio(
+            fecha
+        ):
+            return "vacancia judicial (20/12 a 10/01)"
+        return "vacancia de Semana Santa"
+
+    @staticmethod
+    def calcular_vencimiento(
+        fecha_inicio: date,
+        cantidad: int,
+        unidad: UnidadPlazo,
+        perfil: PerfilCalendario = PerfilCalendario.JUDICIAL_ORDINARIO,
+    ) -> Vencimiento:
+        """Vencimiento de un término con la lista de días saltados y su motivo (respuesta del
+        despacho del 27/11/2026, Sprint 79 P2). Días hábiles: solo cuentan los hábiles del
+        perfil (salvo perfiles de días comunes). Días calendario, meses y años se cuentan por
+        calendario y, si el último día es inhábil, pasan al primer hábil."""
+        if cantidad < 1:
+            raise ValueError("cantidad debe ser al menos 1")
+        reglas = _reglas_de(perfil)
+        saltos: list[DiaSaltado] = []
+
+        if unidad is UnidadPlazo.DIAS_HABILES and not reglas.cuenta_dias_comunes:
+            fecha = fecha_inicio
+            contados = 0
+            while contados < cantidad:
+                fecha += timedelta(days=1)
+                if CalendarUtils.es_dia_habil(fecha, perfil):
+                    contados += 1
+                else:
+                    saltos.append(DiaSaltado(fecha, CalendarUtils._motivo_inhabil(fecha, perfil)))
+            return Vencimiento(fecha, tuple(saltos))
+
+        if unidad in (UnidadPlazo.DIAS_HABILES, UnidadPlazo.DIAS_CALENDARIO):
+            fecha = fecha_inicio + timedelta(days=cantidad)
+        else:
+            meses = cantidad * (12 if unidad is UnidadPlazo.ANIOS else 1)
+            total = fecha_inicio.month - 1 + meses
+            fecha = CalendarUtils.safe_create_date(
+                fecha_inicio.year + total // 12, total % 12 + 1, fecha_inicio.day
+            )
+        while not CalendarUtils.es_dia_habil(fecha, perfil):
+            saltos.append(DiaSaltado(fecha, CalendarUtils._motivo_inhabil(fecha, perfil)))
+            fecha += timedelta(days=1)
+        return Vencimiento(fecha, tuple(saltos))
+
+    @staticmethod
+    def sumar_dias_habiles(
+        fecha_inicio: date,
+        n: int,
+        perfil: PerfilCalendario = PerfilCalendario.JUDICIAL_ORDINARIO,
+    ) -> date:
         if n < 0:
             raise ValueError("sumar_dias_habiles no admite n negativo")
 
@@ -78,12 +242,16 @@ class CalendarUtils:
         dias_contados = 0
         while dias_contados < n:
             fecha += timedelta(days=1)
-            if CalendarUtils.es_dia_habil(fecha):
+            if CalendarUtils.es_dia_habil(fecha, perfil):
                 dias_contados += 1
         return fecha
 
     @staticmethod
-    def dias_habiles_entre(fecha_inicio: date, fecha_fin: date) -> int:
+    def dias_habiles_entre(
+        fecha_inicio: date,
+        fecha_fin: date,
+        perfil: PerfilCalendario = PerfilCalendario.JUDICIAL_ORDINARIO,
+    ) -> int:
         if fecha_fin < fecha_inicio:
             raise ValueError("fecha_fin no puede ser anterior a fecha_inicio")
 
@@ -91,7 +259,7 @@ class CalendarUtils:
         dias = 0
         while fecha < fecha_fin:
             fecha += timedelta(days=1)
-            if CalendarUtils.es_dia_habil(fecha):
+            if CalendarUtils.es_dia_habil(fecha, perfil):
                 dias += 1
         return dias
 
@@ -102,7 +270,11 @@ class CalendarUtils:
         return CalendarUtils.sumar_dias_habiles(fecha_envio, 2)
 
     @staticmethod
-    def vencimiento_calendario(fecha_inicio: date, meses: int) -> date:
+    def vencimiento_calendario(
+        fecha_inicio: date,
+        meses: int,
+        perfil: PerfilCalendario = PerfilCalendario.JUDICIAL_ORDINARIO,
+    ) -> date:
         if meses < 1:
             raise ValueError("meses debe ser al menos 1")
 
@@ -114,7 +286,7 @@ class CalendarUtils:
             anio_destino, mes_destino, fecha_inicio.day
         )
 
-        while not CalendarUtils.es_dia_habil(fecha_objetivo):
+        while not CalendarUtils.es_dia_habil(fecha_objetivo, perfil):
             fecha_objetivo += timedelta(days=1)
 
         return fecha_objetivo

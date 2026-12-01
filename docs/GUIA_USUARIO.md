@@ -1589,7 +1589,13 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
   vencimiento_calendario` en `app/engine/time/calendar.py`, y el modelador de términos con
   interrupción/suspensión/reanudación en `app/engine/temporal/terminos.py`), pero todavía no está
   conectado a ninguna pantalla — hoy sirve como base interna para el motor de prescripción y caducidad
-  del Sprint 7 (`Pendientes.md`, Sprint 6).
+  del Sprint 7 (`Pendientes.md`, Sprint 6). La vacancia judicial de fin de año va del 20 de diciembre al
+  **10 de enero** inclusive (desde el Sprint 131; antes llegaba al 11), así que un término que corre en
+  enero puede vencer un día antes que con versiones anteriores. El motor ya distingue perfiles de
+  calendario: judicial ordinario (por defecto), tutela y hábeas corpus (todos los días hábiles) y
+  administrativo (sin vacancia judicial), además del mercantil convencional (los días del plazo pactado se
+  cuentan todos y, si el último es inhábil, pasa al siguiente hábil). Desde el Sprint 131 también calcula el
+  vencimiento de un término con la lista de días saltados y su motivo; aún no aparece en pantalla.
 - ✅ **Derecho Tributario** ya está conectado como sexta área operable: impuesto a cargo, las tres
   sanciones (extemporaneidad, inexactitud, error aritmético, con piso legal de 10 UVT), interés moratorio
   automático del E.T. art. 635 sobre el impuesto, actualización IPC adicional para mora superior a 3 años
