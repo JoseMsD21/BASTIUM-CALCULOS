@@ -167,7 +167,8 @@ class ServicioCasos:
                  cliente["direccion"], cliente["correo"], cliente["telefono"]),
             )
             self._conflicto_de_interes(caso_id)
-            self.ctx.auditar("CREAR", "caso", caso_id, {"tipo": tipo_proceso})
+            self.ctx.auditar("CREAR", "caso", caso_id, {"tipo": tipo_proceso,
+                                                        "etapa": proceso.etapa_inicial})
             self.ctx.publicar("caso.abierto", {"caso_id": caso_id})
         return caso_id
 

@@ -10,9 +10,9 @@ import pytest
 pytest.importorskip("starlette")
 pytest.importorskip("multipart")
 
-from tests.bastium.test_web import ClienteASGI, web  # noqa: E402,F401
 from bastium.documentos.ooxml import Documento, parrafo  # noqa: E402
 from bastium.web.seguridad import COOKIE  # noqa: E402
+from tests.bastium.test_web import ClienteASGI, web  # noqa: E402,F401
 
 
 def multipart(cliente: ClienteASGI, ruta: str, campos: dict[str, str],
@@ -171,3 +171,26 @@ def test_preguntas_importar_actuaciones_usuarios_y_calidad(web):  # noqa: F811
                   {"evento_id": str(evento["id"]), "causa_raiz": "Sin turno de devolución",
                    "accion_mejora": "Turno diario de llamadas", "cerrar": "si"})
     assert sistema.calidad.eventos(estado="cerrado")[0]["id"] == evento["id"]
+
+
+def test_aplicativo_solo_y_fuentes_locales(tmp_path):
+    from datetime import datetime
+
+    from bastium.nucleo.reloj import RelojFijo
+    from bastium.sistema import crear_sistema
+    from bastium.web.app import crear_app
+    from bastium.web.seguridad import Llave
+
+    sistema = crear_sistema(tmp_path / "d", RelojFijo(datetime(2026, 11, 30, 9)), ":memory:",
+                            solo="conocimiento")
+    try:
+        assert sistema.documentos is None and sistema.vigilancia is None
+        assert sistema.corpus is not None
+        llave = Llave("x")
+        cliente = ClienteASGI(crear_app(sistema, llave), llave)
+        texto = cliente.pedir("GET", "/conocimiento")["texto"]
+        assert 'href="/casos/nuevo"' not in texto and 'href="/conocimiento"' in texto
+        fuente = cliente.pedir("GET", "/estaticos/fuentes/AncizarSans-Regular.ttf")
+        assert fuente["estado"] == 200
+    finally:
+        sistema.cerrar()

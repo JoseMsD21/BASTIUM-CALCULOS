@@ -22,8 +22,8 @@ from bastium.casos.servicio import ServicioCasos
 from bastium.conocimiento import citas
 from bastium.conocimiento.corpus import Corpus
 from bastium.documentos import checklists, paquete
-from bastium.documentos.contexto import construir_contexto, secciones_ia
 from bastium.documentos.checklists import Requisito
+from bastium.documentos.contexto import construir_contexto, secciones_ia
 from bastium.documentos.registro import Plantilla, RegistroPlantillas
 from bastium.documentos.render import renderizar, restos_de_plantilla, texto_docx
 from bastium.nucleo.errores import DatoInvalido, NoEncontrado, ReglaIncumplida

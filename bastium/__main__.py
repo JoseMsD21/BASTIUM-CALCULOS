@@ -3,10 +3,13 @@
 Órdenes:
   (ninguna) | iniciar           abre Bastium en el navegador y vigila en segundo plano
   demo                          igual, con una copia de demostración y datos ficticios
+  app <aplicativo>              abre solo un aplicativo con lo mínimo que necesita:
+                                casos | clientes | documentos | verificador | vigilancia |
+                                conocimiento | calidad | calculos
   vigilar                       revisa todos los expedientes una vez (tareas programadas)
   respaldar [destino]           copia de seguridad con manifiesto de huellas
   plantillas                    reconstruye las plantillas base que falten
-  formatos [carpeta]            registra los formatos .docx del despacho (por defecto
+  formatos [archivo|carpeta]    registra formatos .docx del despacho (por defecto los de
                                 <datos>/plantillas/despacho) e informa sus variables
   guia-formatos [archivo.docx]  escribe la guía de variables para quien diseña formatos
   diagnostico <caso>            etapa, faltantes, documentos y siguiente paso del caso
@@ -40,12 +43,13 @@ registro = logging.getLogger("bastium")
 PUERTO_POR_DEFECTO = 8765
 
 
-def _vigilancia_periodica(carpeta: Path | None, detener: threading.Event) -> None:
+def _vigilancia_periodica(carpeta: Path | None, detener: threading.Event,
+                          solo: str | None = None) -> None:
     """Revisa al abrir y luego cada `intervalo_horas`; entrega eventos cada minuto.
 
     Usa su PROPIA conexión a la base (SQLite en modo WAL admite un escritor y lectores
     simultáneos): nunca comparte transacciones con la interfaz."""
-    sistema = crear_sistema(carpeta)
+    sistema = crear_sistema(carpeta, solo=solo)
     horas = int(sistema.config.valor("vigilancia", "intervalo_horas", 6))
     proxima = 0.0
     while not detener.is_set():
@@ -60,17 +64,19 @@ def _vigilancia_periodica(carpeta: Path | None, detener: threading.Event) -> Non
     sistema.cerrar()
 
 
-def iniciar(carpeta: Path | None, puerto: int, abrir_navegador: bool = True) -> None:
+def iniciar(carpeta: Path | None, puerto: int, abrir_navegador: bool = True,
+            solo: str | None = None) -> None:
     import uvicorn
 
     from bastium.web.app import crear_app
     from bastium.web.seguridad import Llave
 
-    sistema = crear_sistema(carpeta)
+    sistema = crear_sistema(carpeta, solo=solo)
     llave = Llave()
     app = crear_app(sistema, llave)
     detener = threading.Event()
-    hilo = threading.Thread(target=_vigilancia_periodica, args=(carpeta, detener), daemon=True)
+    hilo = threading.Thread(target=_vigilancia_periodica, args=(carpeta, detener, solo),
+                            daemon=True)
     hilo.start()
     url = f"http://127.0.0.1:{puerto}/?llave={llave.valor}"
     (sistema.config.carpeta / "ultima_sesion.url").write_text(url, encoding="utf-8")
@@ -148,7 +154,8 @@ def orden_formatos(sistema: Sistema, argumentos: list[str]) -> int:
     if argumentos:
         origen = Path(argumentos[0])
         registro_.carpeta.mkdir(parents=True, exist_ok=True)
-        for archivo in sorted(origen.glob("*.docx")):
+        archivos = [origen] if origen.suffix.lower() == ".docx" else sorted(origen.glob("*.docx"))
+        for archivo in archivos:
             destino = registro_.carpeta / archivo.name
             if archivo.resolve() != destino.resolve():
                 shutil.copyfile(archivo, destino)
@@ -228,7 +235,8 @@ def orden_calidad(sistema: Sistema, argumentos: list[str]) -> int:
     if sistema.calidad is None:
         print("El control de calidad no está en esta licencia.")
         return 1
-    dias = int(argumentos[0]) if argumentos else 30
+    numeros = [a for a in argumentos if a.isdigit()]  # admite «calidad informe 90»
+    dias = int(numeros[0]) if numeros else 30
     print(sistema.calidad.informe_markdown(sistema.calidad.periodo(dias)))
     return 0
 
@@ -241,7 +249,7 @@ ORDENES_SUITE = {"formatos": orden_formatos, "guia-formatos": orden_guia,
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bastium", description="Bastium · gestión jurídica")
     parser.add_argument("orden", nargs="?", default="iniciar",
-                        choices=["iniciar", "demo", "vigilar", "respaldar", "plantillas",
+                        choices=["iniciar", "app", "demo", "vigilar", "respaldar", "plantillas",
                                  "formatos", "guia-formatos", "diagnostico", "borrador",
                                  "importar-actuaciones", "calidad", "estado"])
     parser.add_argument("argumentos", nargs="*")
@@ -256,6 +264,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.orden == "iniciar":
         iniciar(carpeta, args.puerto, not args.sin_navegador)
+        return 0
+    if args.orden == "app":
+        if not args.argumentos:
+            print("Uso: python -m bastium app <casos|clientes|documentos|verificador|"
+                  "vigilancia|conocimiento|calidad|calculos>")
+            return 1
+        try:
+            iniciar(carpeta, args.puerto, not args.sin_navegador, solo=args.argumentos[0])
+        except BastiumError as exc:
+            print(f"Error: {exc.mensaje}")
+            return 1
         return 0
     sistema = crear_sistema(carpeta)
     try:

@@ -120,6 +120,7 @@ class ServicioCalidad:
                     (self.ctx.ahora_iso(),)),
             },
             "clientes": {
+                "al_dia_en_contacto": self._clientes_al_dia(),
                 "contactos": int(contactos["n"] or 0),
                 "calificacion_promedio": _promedio(contactos["cal"], contactos["ncal"], "0.1"),
                 "horas_respuesta_promedio": _promedio(contactos["horas"], contactos["nhoras"],
@@ -131,8 +132,75 @@ class ServicioCalidad:
             },
             "ia": {"llamadas": int(ia["llamadas"] or 0), "desde_cache": int(ia["cache"] or 0),
                    "tokens": int(ia["tokens"] or 0)},
+            "extraccion": self._extraccion(desde, hasta),
+            "etapas": self.dias_por_etapa(),
+            "errores_por_formato": self._errores_por_formato(desde, hasta),
             "eventos": self.pareto(p),
         }
+
+    def _extraccion(self, desde: str, hasta: str) -> dict[str, Any]:
+        """Datos que la extracción propuso con respaldo literal frente a los descartados."""
+        propuestos = descartados = relatos = 0
+        for f in self._bd.execute(
+                "SELECT extraccion_json FROM relatos WHERE extraccion_json IS NOT NULL AND"
+                " creado_en >= ? AND creado_en < ?", (desde, hasta)):
+            datos = json.loads(f["extraccion_json"])
+            relatos += 1
+            propuestos += len(datos.get("campos", [])) + len(datos.get("partes", []))
+            descartados += len(datos.get("descartados", []))
+        return {"relatos": relatos, "datos_propuestos": propuestos,
+                "datos_descartados": descartados,
+                "descartados_sobre_total": _porcentaje(descartados, propuestos + descartados)}
+
+    def _errores_por_formato(self, desde: str, hasta: str) -> list[dict[str, Any]]:
+        """Formatos con más bloqueos del verificador: dónde corregir primero."""
+        return [dict(f) for f in self._bd.execute(
+            "SELECT d.plantilla, COUNT(*) AS bloqueos FROM calidad_eventos e JOIN documentos d"
+            " ON d.id = e.documento_id WHERE e.tipo = 'bloqueo_verificador' AND e.creado_en >= ?"
+            " AND e.creado_en < ? GROUP BY d.plantilla ORDER BY bloqueos DESC LIMIT 10",
+            (desde, hasta))]
+
+    def dias_por_etapa(self) -> list[dict[str, Any]]:
+        """Días promedio que los casos pasan en cada etapa, por tipo de proceso.
+
+        Se reconstruye de la bitácora inmodificable (cada cambio de etapa queda allí con su
+        fecha): la apertura del caso inicia la primera etapa."""
+        hoy = self.ctx.reloj.hoy()
+        tramos: dict[tuple[str, str], list[int]] = {}
+        for caso in self._bd.execute("SELECT id, tipo_proceso, etapa, creado_en FROM casos"):
+            eventos = self._bd.execute(
+                "SELECT accion, fecha, datos_json FROM bitacora WHERE accion IN ('CREAR',"
+                " 'ETAPA') AND entidad = 'caso' AND entidad_id = ? ORDER BY id",
+                (str(caso["id"]),)).fetchall()
+            inicio = date.fromisoformat(caso["creado_en"][:10])
+            etapa_actual = None
+            for evento in eventos:
+                nueva = json.loads(evento["datos_json"]).get("etapa")
+                if evento["accion"] == "CREAR":
+                    etapa_actual = nueva
+                    continue
+                fecha = date.fromisoformat(evento["fecha"][:10])
+                tramos.setdefault((caso["tipo_proceso"], etapa_actual or "sin registro"),
+                                  []).append((fecha - inicio).days)
+                inicio, etapa_actual = fecha, nueva
+            tramos.setdefault((caso["tipo_proceso"], etapa_actual or caso["etapa"]), []).append(
+                (hoy - inicio).days)
+        salida = []
+        for (proceso, etapa), dias in sorted(tramos.items()):
+            salida.append({"proceso": proceso, "etapa": etapa, "casos": len(dias),
+                           "dias_promedio": _promedio(sum(dias), len(dias), "1")})
+        return salida
+
+    def _clientes_al_dia(self) -> str:
+        """Clientes con caso abierto que supieron de su caso dentro de su frecuencia."""
+        hoy = self.ctx.reloj.hoy()
+        filas = self._bd.execute(
+            "SELECT cl.frecuencia_contacto_dias AS frecuencia, (SELECT MAX(fecha_hora) FROM"
+            " contactos WHERE cliente_id = cl.id) AS ultimo FROM clientes cl WHERE EXISTS ("
+            "SELECT 1 FROM casos WHERE cliente_id = cl.id AND estado = 'abierto')").fetchall()
+        al_dia = sum(1 for f in filas if f["ultimo"] and (
+            hoy - date.fromisoformat(f["ultimo"][:10])).days <= f["frecuencia"])
+        return _porcentaje(al_dia, len(filas))
 
     def pareto(self, periodo: Periodo | None = None) -> list[dict[str, Any]]:
         """Tipos de evento ordenados por frecuencia (el 20 % que causa el 80 %)."""
@@ -207,6 +275,15 @@ class ServicioCalidad:
             f"{cl['horas_respuesta_promedio'] or '—'} h",
             f"- Fallas reportadas: {cl['fallas_reportadas']} · compromisos vencidos: "
             f"{cl['compromisos_vencidos']}",
+            f"- Clientes al día en su contacto: {cl['al_dia_en_contacto']}",
+            "", "## Extracción", f"- Relatos: {i['extraccion']['relatos']} · datos propuestos: "
+            f"{i['extraccion']['datos_propuestos']} · descartados por falta de respaldo: "
+            f"{i['extraccion']['datos_descartados']} "
+            f"({i['extraccion']['descartados_sobre_total']})",
+            "", "## Días promedio por etapa", "",
+            "| Proceso | Etapa | Casos | Días promedio |", "|---|---|---|---|",
+            *[f"| {e['proceso']} | {e['etapa']} | {e['casos']} | {e['dias_promedio']} |"
+              for e in i["etapas"]],
             "", "## Inteligencia artificial",
             f"- Llamadas: {ia['llamadas']} (desde caché: {ia['desde_cache']}) · tokens: "
             f"{ia['tokens']}",

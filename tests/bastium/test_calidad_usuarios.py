@@ -48,3 +48,16 @@ def test_usuarios_y_responsable(ctx, casos, caso_alimentos):
         usuarios.asignar_responsable(caso_alimentos, lector)
     usuarios.asignar_responsable(caso_alimentos, laura)
     assert casos.obtener(caso_alimentos)["caso"]["responsable_id"] == laura
+
+
+def test_dias_por_etapa_y_salud_de_extraccion(ctx, casos, caso_alimentos):
+    casos.registrar_relato(caso_alimentos, "Relato", {"campos": [{"clave": "x"}],
+                                                      "partes": [], "descartados": ["a", "b"]})
+    casos.cambiar_etapa(caso_alimentos, "radicada")
+    i = ServicioCalidad(ctx).indicadores()
+    assert i["extraccion"] == {"relatos": 1, "datos_propuestos": 1, "datos_descartados": 2,
+                               "descartados_sobre_total": "67 %"}
+    etapas = {(e["proceso"], e["etapa"]) for e in i["etapas"]}
+    assert ("FAM_EJECUTIVO_ALIMENTOS", "preparacion") in etapas
+    assert ("FAM_EJECUTIVO_ALIMENTOS", "radicada") in etapas
+    assert i["clientes"]["al_dia_en_contacto"] == "0 %"

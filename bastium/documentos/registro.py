@@ -153,10 +153,13 @@ def inspeccionar(ruta: Path, catalogo: Catalogo) -> InformeVariables:
             texto = re.sub(r"<[^>]+>", "", fuente.splitlines()[exc.lineno - 1]
                            if exc.lineno and exc.lineno <= len(fuente.splitlines()) else "")
             informe.errores.append(f"{nombre}: {exc.message} cerca de «{texto.strip()[:80]}»")
-            # Aun con un error de sintaxis, se revisan las variables simples una por una.
+            # Aun con un error de sintaxis, se revisan las variables simples una por una
+            # (sin contar como desconocidas las variables de los ciclos `for`).
+            de_ciclo = set(re.findall(r"\{%-?\s*(?:p|tr|tc|r)?\s*for\s+(\w+)", fuente))
+            de_ciclo |= {"loop"}
             for expresion in re.findall(r"\{\{.*?\}\}", fuente, re.DOTALL):
                 try:
-                    _recorrer(entorno.parse(expresion), set(), rutas)
+                    _recorrer(entorno.parse(expresion), de_ciclo, rutas)
                 except TemplateSyntaxError:
                     informe.errores.append(f"{nombre}: expresión inválida {expresion[:60]}")
             continue

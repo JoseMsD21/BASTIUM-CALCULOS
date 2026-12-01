@@ -315,6 +315,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Hecho](#sprint-130--fase-1-del-parche-de-plataforma-motor-sin-base-de-datos--hecho)
 - [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 🔍 En revisión](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--en-revisión)
 - [Sprint 132 — Suite de gestión `bastium/`: casos, clientes, conocimiento, documentos, verificador, vigilancia e IA 🔍 En revisión](#sprint-132--suite-de-gestión-bastium-casos-clientes-conocimiento-documentos-verificador-vigilancia-e-ia--en-revisión)
+- [Sprint 133 — Suite conectada: formatos del despacho, gestor reactivo, vigilancia de cinco fuentes, borrador blindado y calidad 🔍 En revisión](#sprint-133--suite-conectada-formatos-del-despacho-gestor-reactivo-vigilancia-de-cinco-fuentes-borrador-blindado-y-calidad--en-revisión)
 
 ---
 
@@ -9262,6 +9263,37 @@ del Sprint 131 (fases 2 y 3 del Sprint 123) sin tocar `app/engine`.
 **Pendiente** (tabla §8 de la arquitectura): contrato real del portal (D1-2), revisión de plantillas y
 catálogo por el despacho, regímenes de usura/laboral/pensional en el gestor (D2-1, D2-2), roles (D1-7),
 cifrado (D1-5), prueba en Windows real (D1-3), verificación de la Ley 2578 de 2026.
+
+---
+
+## Sprint 133 — Suite conectada: formatos del despacho, gestor reactivo, vigilancia de cinco fuentes, borrador blindado y calidad 🔍 En revisión
+
+**Origen:** pedido del despacho (30/11/2026): dejar listos y conectados los aplicativos distintos del
+motor — automatizador listo para subir los formatos de Bastium, buscador de actualizaciones procesales
+(Rama Judicial y enlace directo del expediente), gestor de casos que organiza el relato, calcula solo y
+sabe la etapa, conocimiento → redacción → verificación → contraparte → correo al abogado, trazabilidad
+de clientes y control de calidad; revisión crítica de «Indicaciones para Bastium». Sin tocar el motor.
+
+**Hecho** (rama `feat/plataforma-suite-gestor`; detalle en
+[ARQUITECTURA_SUITE.md](plataforma/ARQUITECTURA_SUITE.md), decisiones en
+[ESPECIFICACION_SUITE_CONECTADA.md](plataforma/ESPECIFICACION_SUITE_CONECTADA.md), formatos en
+[GUIA_FORMATOS.md](plataforma/GUIA_FORMATOS.md)):
+- Migración 002 (plantillas del despacho, anexos, abonos, preguntas, revisiones adversariales, envíos,
+  calidad, vigilancia ampliada, toma atómica de eventos).
+- Documentos: registro e inspección de formatos, diccionario y guía de variables, requisitos legales,
+  paquete de evidencia, versión final con medición de correcciones.
+- Casos: anexos cronológicos, abonos, cálculo automático idempotente, diagnóstico, enlace sin radicado,
+  extracción sin IA (proceso probable, campos con frase, hechos cronológicos).
+- Vigilancia: instancia vigente y consecutivo del portal, enlace web condicional, importador, buzón IMAP
+  de solo lectura, cortacircuitos.
+- Flujo: preguntas jurídicas (corpus/NotebookLM), redacción de secciones con citas comprobadas,
+  contraparte (reglas + IA de otro proveedor), envío al responsable (.eml/SMTP).
+- Clientes y calidad: calificación, tiempos y fallas por contacto; trazabilidad; indicadores, días por
+  etapa, Pareto, causa raíz; usuarios y responsables; `app <aplicativo>` y órdenes de terminal.
+- 152 pruebas en `tests/bastium/`; `ruff check .` limpio.
+
+**Pendiente:** subir y aprobar los formatos oficiales (abogado), probar buzón y micrositios reales de
+Neiva (D1-2), prueba en Windows real (D1-3), inicio de sesión por usuario en equipos compartidos (D1-7).
 
 ---
 

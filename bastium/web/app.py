@@ -39,6 +39,9 @@ from bastium.web.rutas_suite import CONTEXTO_CASO, rutas_suite
 from bastium.web.seguridad import Llave, SeguridadLocal
 
 CARPETA = Path(__file__).resolve().parent
+# Ancizar Sans (Universidad Nacional de Colombia) ya viaja con el motor de escritorio: se sirve
+# desde aquí, sin CDN ni descargas.
+FUENTES = CARPETA.parents[1] / "app" / "assets" / "fonts"
 registro = logging.getLogger("bastium.web")
 
 
@@ -462,6 +465,8 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
         Route("/vigilar", vigilar_ahora, methods=["POST"]),
         Route("/ajustes", ajustes), Route("/api/letras", letras_api),
         *rutas_suite(sistema, pagina, ir, formulario),
+        *([Mount("/estaticos/fuentes", StaticFiles(directory=FUENTES), name="fuentes")]
+          if FUENTES.is_dir() else []),
         Mount("/estaticos", StaticFiles(directory=CARPETA / "estaticos"), name="estaticos"),
     ]
     app = Starlette(routes=rutas, exception_handlers={BastiumError: error_dominio})

@@ -38,6 +38,7 @@
 <section class="tarjeta">
   <h2>Clientes</h2>
   <table><tbody>
+  <tr><td>Clientes al día en su contacto</td><td class="num">{{ i.clientes.al_dia_en_contacto }}</td></tr>
   <tr><td>Contactos</td><td class="num">{{ i.clientes.contactos }}</td></tr>
   <tr><td>Calificación promedio (1–5)</td><td class="num">{{ i.clientes.calificacion_promedio or "—" }}</td></tr>
   <tr><td>Horas de respuesta promedio</td><td class="num">{{ i.clientes.horas_respuesta_promedio or "—" }}</td></tr>
@@ -46,6 +47,25 @@
   </tbody></table>
 </section>
 </div>
+<div class="rejilla separada">
+<section class="tarjeta">
+  <h2>Extracción del relato</h2>
+  <table><tbody>
+  <tr><td>Relatos leídos</td><td class="num">{{ i.extraccion.relatos }}</td></tr>
+  <tr><td>Datos propuestos con respaldo literal</td><td class="num">{{ i.extraccion.datos_propuestos }}</td></tr>
+  <tr><td>Descartados por falta de respaldo</td><td class="num">{{ i.extraccion.datos_descartados }} ({{ i.extraccion.descartados_sobre_total }})</td></tr>
+  </tbody></table>
+  <h3>Formatos con más bloqueos</h3>
+  {% for f in i.errores_por_formato %}<p><span class="radicado">{{ f.plantilla }}</span> · <span class="cifra">{{ f.bloqueos }}</span></p>{% else %}<p class="tenue">Ninguno en el periodo.</p>{% endfor %}
+</section>
+<section class="tarjeta">
+  <h2>Días promedio por etapa</h2>
+  {% if i.etapas %}<table><thead><tr><th>Proceso</th><th>Etapa</th><th class="num">Casos</th><th class="num">Días</th></tr></thead><tbody>
+  {% for e in i.etapas %}<tr><td><small>{{ e.proceso }}</small></td><td>{{ e.etapa }}</td><td class="num">{{ e.casos }}</td><td class="num">{{ e.dias_promedio }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="tenue">Sin casos.</p>{% endif %}
+</section>
+</div>
+
 <section class="tarjeta separada">
   <h2>Pareto de eventos</h2>
   {% if i.eventos %}

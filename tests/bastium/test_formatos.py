@@ -47,7 +47,8 @@ def test_fusion_de_runs_conserva_negrita_y_subrayado():
 
 
 def test_inspector_clasifica_variables_y_errores(tmp_path, catalogo):
-    ok = formato(tmp_path / "ok.docx", parrafo("{{ demandante.nombre }} {{ m.cuota_mensual.legal }}"),
+    ok = formato(tmp_path / "ok.docx",
+                 parrafo("{{ demandante.nombre }} {{ m.cuota_mensual.legal }}"),
                  control("for h in hechos"), parrafo("{{ loop.index }}. {{ h }}"),
                  control("endfor"), parrafo("{{ ia.fundamentos }} {{ caso.juzgado|upper }}"))
     informe = inspeccionar(ok, catalogo)

@@ -5,8 +5,6 @@ from datetime import date, datetime
 
 import pytest
 
-from tests.bastium.conftest import APODERADO
-
 from bastium.nucleo.reloj import RelojFijo
 from bastium.plataforma import licencias
 from bastium.plataforma.respaldo import respaldar, verificar_respaldo
@@ -17,6 +15,7 @@ from bastium.vigilancia.rama_judicial import (
     interpretar_actuaciones,
     interpretar_procesos,
 )
+from tests.bastium.conftest import APODERADO
 
 RADICADO = "41001311000220250012300"
 

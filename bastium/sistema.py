@@ -12,11 +12,11 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from bastium.agentes.enrutador import Enrutador
+from bastium.calidad.servicio import ServicioCalidad
 from bastium.casos.anexos import ServicioAnexos
 from bastium.casos.auto_calculo import CalculoAutomatico
 from bastium.casos.catalogo import Catalogo, cargar_catalogo
 from bastium.casos.servicio import ServicioCasos
-from bastium.calidad.servicio import ServicioCalidad
 from bastium.clientes.servicio import ServicioClientes
 from bastium.conocimiento.corpus import Corpus
 from bastium.conocimiento.servicio import ServicioConocimiento
@@ -88,8 +88,12 @@ def configurar_registros(carpeta: Path) -> None:
 
 
 def crear_sistema(carpeta: Path | None = None, reloj: Reloj | None = None,
-                  bd: str | None = None) -> Sistema:
+                  bd: str | None = None, solo: str | None = None) -> Sistema:
+    """`solo`: abre un único aplicativo (con sus dependencias) en vez de la suite."""
     config = cargar_config(carpeta)
+    if solo:
+        reducidos = licencias.con_dependencias(solo, config.modulos)
+        config.datos.setdefault("modulos", {})["habilitados"] = sorted(reducidos)
     configurar_registros(config.carpeta_registros)
     conexion = conectar(bd or config.ruta_bd)
     migrar(conexion)

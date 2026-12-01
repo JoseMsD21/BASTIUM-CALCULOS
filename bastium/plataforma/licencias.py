@@ -57,6 +57,25 @@ def validar(habilitados: frozenset[str]) -> list[str]:
     return errores
 
 
+def con_dependencias(clave: str, habilitados: frozenset[str]) -> frozenset[str]:
+    """Un aplicativo solo, con lo mínimo que necesita (y la IA si está licenciada).
+
+    Exige que el aplicativo y sus dependencias estén en la licencia."""
+    if clave not in MODULOS:
+        raise ModuloNoLicenciado(f"Aplicativo desconocido: {clave}. Use: {', '.join(MODULOS)}.")
+    pendientes, salida = [clave], set()
+    while pendientes:
+        actual = pendientes.pop()
+        if actual in salida:
+            continue
+        exigir(habilitados, actual)
+        salida.add(actual)
+        pendientes.extend(MODULOS[actual].requiere)
+    if "agentes" in habilitados:
+        salida.add("agentes")
+    return frozenset(salida)
+
+
 def exigir(habilitados: frozenset[str], clave: str) -> None:
     if clave not in habilitados:
         nombre = MODULOS[clave].nombre if clave in MODULOS else clave

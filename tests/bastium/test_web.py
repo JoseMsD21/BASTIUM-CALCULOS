@@ -11,10 +11,10 @@ pytest.importorskip("starlette")
 pytest.importorskip("multipart")
 
 from bastium.nucleo.reloj import RelojFijo  # noqa: E402
-from tests.bastium.conftest import APODERADO  # noqa: E402
 from bastium.sistema import crear_sistema  # noqa: E402
 from bastium.web.app import crear_app, leer_abonos  # noqa: E402
 from bastium.web.seguridad import COOKIE, Llave  # noqa: E402
+from tests.bastium.conftest import APODERADO  # noqa: E402
 
 
 class ClienteASGI:

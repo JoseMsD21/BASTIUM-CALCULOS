@@ -8,9 +8,6 @@ from datetime import date
 
 import pytest
 
-from tests.bastium.test_agentes_extraccion import enrutador
-from tests.bastium.test_documentos_conocimiento import CODIGO_CIVIL
-
 from bastium.casos.auto_calculo import CalculoAutomatico
 from bastium.conocimiento.corpus import Corpus
 from bastium.conocimiento.servicio import ServicioConocimiento
@@ -22,6 +19,8 @@ from bastium.flujo.preguntas import ServicioPreguntas
 from bastium.motor import ParametrosManuales
 from bastium.nucleo.errores import DatoInvalido
 from bastium.verificador.adversarial import ServicioAdversarial, revisar_determinista
+from tests.bastium.test_agentes_extraccion import enrutador
+from tests.bastium.test_documentos_conocimiento import CODIGO_CIVIL
 
 
 class ProveedorPorTarea:

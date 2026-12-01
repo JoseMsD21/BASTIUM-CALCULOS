@@ -1,5 +1,11 @@
 /* Bastium · lujo silencioso. Hueso, tinta carbón, líneas finas y cifras en columna.
-   Sin fuentes ni recursos externos (funciona sin internet). */
+   Sin recursos externos (funciona sin internet): Ancizar Sans se sirve desde el equipo. */
+@font-face { font-family: "Ancizar Sans"; font-weight: 400; font-display: swap;
+  src: url("/estaticos/fuentes/AncizarSans-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Ancizar Sans"; font-weight: 500 600; font-display: swap;
+  src: url("/estaticos/fuentes/AncizarSans-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Ancizar Sans"; font-weight: 700 900; font-display: swap;
+  src: url("/estaticos/fuentes/AncizarSans-ExtraBold.ttf") format("truetype"); }
 :root {
   --hueso: #FAF9F6;
   --papel: #FFFFFF;
@@ -12,7 +18,7 @@
   --ambar: #8A5A00;
   --azul: #2563EB;
   --serif: "EB Garamond", Garamond, "Garamond Premier Pro", "Times New Roman", serif;
-  --sans: Inter, Geist, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --sans: "Ancizar Sans", Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   --radio: 6px;
 }
 * { box-sizing: border-box; }

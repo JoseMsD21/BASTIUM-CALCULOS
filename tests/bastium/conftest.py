@@ -12,7 +12,6 @@ from bastium.plataforma.bd import conectar, migrar
 from bastium.plataforma.config import cargar_config
 from bastium.plataforma.contexto import Contexto
 
-
 APODERADO = {"abogado": "Sebastián Prueba", "abogado_documento": "1.075.000.111",
              "tarjeta_profesional": "123.456", "correo": "litigio@bastium.co",
              "abogado_genero": "M"}

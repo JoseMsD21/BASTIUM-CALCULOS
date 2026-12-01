@@ -37,7 +37,6 @@ from bastium.vigilancia import carpeta as carpeta_vigilada
 from bastium.vigilancia import importador
 from bastium.vigilancia.buzon import Buzon, cargar_estado, desde_por_defecto, guardar_estado
 from bastium.vigilancia.clasificador import Clasificacion, clasificar
-from bastium.vigilancia.notificador import Aviso, Notificador
 from bastium.vigilancia.enlace_web import (
     ClienteWeb,
     InstantaneaWeb,
@@ -45,6 +44,7 @@ from bastium.vigilancia.enlace_web import (
     analizar_pagina,
     menciona_radicado,
 )
+from bastium.vigilancia.notificador import Aviso, Notificador
 from bastium.vigilancia.rama_judicial import ClienteRamaJudicial, proceso_vigente
 
 registro = logging.getLogger("bastium.vigilancia")

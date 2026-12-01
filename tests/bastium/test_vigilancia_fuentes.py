@@ -6,8 +6,6 @@ from email.message import EmailMessage
 
 import pytest
 
-from tests.bastium.conftest import APODERADO
-
 from bastium.nucleo.errores import DatoInvalido
 from bastium.nucleo.reloj import RelojFijo
 from bastium.sistema import crear_sistema
@@ -25,6 +23,7 @@ from bastium.vigilancia.rama_judicial import (
     interpretar_actuaciones,
     proceso_vigente,
 )
+from tests.bastium.conftest import APODERADO
 
 RADICADO = "41001311000220250012300"
 
