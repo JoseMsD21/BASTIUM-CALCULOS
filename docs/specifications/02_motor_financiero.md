@@ -23,8 +23,9 @@ tiempo.
     solo en el modo (b) de la regla XOR (IPC + interes civil puro). Respuesta del despacho del 16/11/2026:
     "Obligacion Civil de Credito Ordinario (Simple): Debe usarse la Opcion A (Formula Lineal Simple:
     0.06 / 365)". Ejemplo: $10.000.000 x 6 % x 30/365 = $49.315,07 con
-    `PoliticaCausacion.EXACTA_POR_PERIODO`; con la politica legada (predeterminada, redondeo diario y tasa
-    cuantizada a 12 decimales) el motor da $49.315,20 (1.643,84/dia x 30).
+    `PoliticaCausacion.EXACTA_POR_PERIODO` (predeterminada desde el Sprint 131, bloque B); con la politica legada
+    (redondeo diario y tasa cuantizada a 12 decimales, solo para reproducir documentos viejos) el motor da
+    $49.315,20 (1.643,84/dia x 30).
   - La tasa pura actuarial mensual (0,0048676): conectada desde el Sprint 104 a la liquidacion tramo a
     tramo de Suma Unica con abonos en Civil/Familia (`TASA_INTERES_MENSUAL_PURA`,
     `app/engine/indexation/suma_unica_con_abonos.py`; interes compuesto `C x ((1+i)^meses - 1)` en meses

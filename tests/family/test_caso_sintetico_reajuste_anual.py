@@ -21,14 +21,15 @@ general (indexacion -> intereses -> capital) -- ver el comentario junto al
 abono mas abajo.
 """
 
-from datetime import date, datetime, timedelta
-from decimal import Decimal
+from datetime import date, datetime
+from decimal import Decimal, localcontext
 
 import database.session as session_module
-from app.engine.interest.daily_interest import DailyInterest
 from app.engine.interest.rate_conversion import EffectiveRateConverter
+from app.engine.math.rounding import Rounding
 from app.services.area_strategy import CivilFamiliaStrategy
 from app.services.reajuste_anual import generar_cuotas_mensuales
+from config.decimal_config import CONTEXTO_FORENSE
 from database.models import (
     Abono,
     AreaDerecho,
@@ -49,12 +50,13 @@ def _interes_aislado_dia_a_dia(capital: Decimal, fecha_origen: date, fecha_fin: 
     fecha_origen hasta fecha_fin inclusive."""
     # Sprint 76: interes civil 6 % -> formula lineal simple (tasa / 365).
     daily_rate = EffectiveRateConverter.annual_simple_to_daily(_TASA_EFECTIVA_ANUAL)
-    total = Decimal("0.00")
-    dia = fecha_origen + timedelta(days=1)
-    while dia <= fecha_fin:
-        total += DailyInterest.calculate(capital=capital, daily_rate=daily_rate, days=1)
-        dia += timedelta(days=1)
-    return total
+    # Sprint 131 (bloque B): causacion exacta por periodo -- se suma sin redondear
+    # y se redondea UNA vez por tramo (ver PoliticaCausacion).
+    dias = (fecha_fin - fecha_origen).days
+    if dias <= 0:
+        return Decimal("0.00")
+    with localcontext(CONTEXTO_FORENSE):
+        return Rounding.money(capital * daily_rate.value * dias)
 
 
 def _sembrar_smlmv_sintetico(session) -> None:
@@ -231,4 +233,5 @@ def test_caso_sintetico_capital_correcto_por_anio_y_mora_independiente_con_abono
     # Sprint 76 (formula lineal simple 0,06/365 = 0,000164383562; antes 14.999,13
     # con la efectiva compuesta): nov 82,19 x 71 + 81,37 x 21 = 7.544,26;
     # dic 82,19 x 62 = 5.095,78; ene 90,41 x 31 = 2.802,71; feb 0 -> 15.442,75.
-    assert resultado.final_balance().interest == Decimal("15442.75")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 15442.75.
+    assert resultado.final_balance().interest == Decimal("15443.02")
