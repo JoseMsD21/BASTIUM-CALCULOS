@@ -1319,14 +1319,20 @@ Lo que sigue documenta además dónde vive cada valor por dentro, para quien pro
   Usar una fórmula compuesta en deuda civil pura violaría la prohibición de anatocismo. Código:
   `app/engine/interest/rate_conversion.py`, `EffectiveRateConverter.annual_simple_to_daily`.
 - **Ejemplo numérico completo**: con el 6% anual, `i_diario = 0,06 ÷ 365 ≈ 0,000164384` (0,0164% diario).
-  Sobre **$10.000.000** durante **30 días**: `10.000.000 × 0,06 × 30 ÷ 365 = $49.315,07`. El programa muestra
-  **$49.315,20**, porque redondea el interés de cada día a centavos antes de sumarlo (1.643,84 × 30); la forma de
-  redondear está en consulta con el despacho (`Preguntas-Para-Abogado-Abiertas.md`, Sprint 118, pregunta 3).
+  Sobre **$10.000.000** durante **30 días**: `10.000.000 × 0,06 × 30 ÷ 365 = $49.315,07`, y eso es lo que muestra el
+  programa.
+- **Cómo se redondea el interés (desde el Sprint 131, bloque B):** el interés de cada tramo entre dos eventos (abono,
+  cuota, cambio de tasa) se calcula con la tasa completa y se redondea **una sola vez por tramo**, a centavos
+  (ROUND_HALF_UP), así que la liquidación se puede reproducir a mano o en una hoja de cálculo. Antes se redondeaba el
+  interés de cada día (en el ejemplo anterior daba $49.315,20); por eso una liquidación hecha antes puede diferir en
+  centavos, o en unos pesos si el capital es grande. Respuesta del despacho del 27/11/2026 (Sprint 118, pregunta 3).
 - **Qué sigue con fórmula efectiva compuesta** (`(1 + i_anual)^(1/365) - 1`): las tasas comerciales pactadas
   del Art. 884 C.Co., la tasa de usura/IBC, la mora laboral, la DTF y Sancionatorio. Las tasas pactadas en
   Comercial están en confirmación con el despacho (Sprint 119, pregunta 5).
-- **Validación con un caso real:** con la fórmula lineal, el caso de prueba Radicado 2224 da un Gran Total de
-  **$8.002.521,44**, el valor esperado según el Excel del despacho (antes daba $7.990.356,08).
+- **Validación con un caso real:** con la fórmula lineal y el redondeo una vez por tramo, el caso de prueba Radicado
+  2224 da un Gran Total de **$8.002.495,51**; el Excel del despacho da **$7.999.230,14** (0,04 % de diferencia, porque
+  el Excel aproxima el interés mes a mes con un 0,50 % fijo y redondea el reajuste del SMMLV). Antes de la fórmula
+  lineal el programa daba $7.990.356,08, y con el redondeo diario anterior, $8.002.521,44.
 
 ### 7.1.1. Tope de usura comercial (1.5x IBC, Ley 45/1990 art. 72)
 

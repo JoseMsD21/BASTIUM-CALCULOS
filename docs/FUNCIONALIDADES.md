@@ -29,6 +29,8 @@
 - **Motores nuevos (aún sin pantalla):** cálculo actuarial (Decreto 1296/2022), retroactivo pensional, contrato
   realidad y fruto civil.
 - **Precisión:** redondeo `ROUND_HALF_UP` garantizado en todos los hilos y `Decimal` en vez de `float` en PDF.
+- **Interés redondeado una vez por tramo** (Sprint 131, bloque B): reproducible a mano; puede variar centavos frente
+  a liquidaciones anteriores (respuesta del despacho del 27/11/2026).
 - **Instalación:** `Iniciar BASTIUM.bat` crea el entorno e instala las dependencias solo.
 - **Equipo:** tablero [Kanban](https://github.com/users/JoseMsD21/projects/1) y
   [plan de integración](PLAN_INTEGRACION_NOVIEMBRE.md). Preguntas pendientes al despacho en

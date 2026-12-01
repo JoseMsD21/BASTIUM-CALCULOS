@@ -125,7 +125,8 @@ def test_sin_indexacion_quita_la_indexacion_y_no_toca_la_base_de_datos():
     # A mano: 6% anual lineal simple sobre el capital historico, 1.000.000 x 0,06 /
     # 365 = 164,3835... -> 164,38 diarios (politica LEGADA_DIARIA_REDONDEADA) x 548
     # dias (2024-07-01 -> 2025-12-31: 365 + 183) = 90.080,24.
-    assert resultado.final_balance().interest == Decimal("90080.24")
+    # Sprint 131 (bloque B): un solo redondeo por tramo; antes 90080.24.
+    assert resultado.final_balance().interest == Decimal("90082.19")
     assert _banderas_guardadas(expediente_id) == (True, True)
     assert _cantidad_audit_logs() == 0
 

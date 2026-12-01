@@ -6029,7 +6029,7 @@ sin que ninguna revisión previa corriera `ruff check .` sobre el repo completo)
 
 ## Sprint 76 — Hallazgos de una prueba práctica en Civil/Familia (reporte, reajuste anual, tasa diaria) ✅ Hecho
 
-**Actualización 2026-11-19 (Sprint 119):** Interés civil del 6 % (Art. 1617/2232 C.C.) y tasas pactadas sin capitalización en Civil/Familia, Honorarios y Comercial modo IPC + civil pasan a fórmula lineal `tasa_anual / 365` (PR #46). El caso Radicado 2224 reproduce el Gran Total esperado al centavo ($8.002.521,44). Siguen en efectiva compuesta: tasas comerciales pactadas del Art. 884, usura/IBC, mora laboral, DTF, Sancionatorio y E.T. 635. La tasa 0,0048676 de perjuicios queda para los Sprints 97/104.
+**Actualización 2026-11-19 (Sprint 119):** Interés civil del 6 % (Art. 1617/2232 C.C.) y tasas pactadas sin capitalización en Civil/Familia, Honorarios y Comercial modo IPC + civil pasan a fórmula lineal `tasa_anual / 365` (PR #46). El caso Radicado 2224 daba entonces un Gran Total de $8.002.521,44 (el Excel del despacho da $7.999.230,14); desde el redondeo una vez por tramo (Sprint 131, bloque B, PR #99) el software da $8.002.495,51. Siguen en efectiva compuesta: tasas comerciales pactadas del Art. 884, usura/IBC, mora laboral, DTF, Sancionatorio y E.T. 635. La tasa 0,0048676 de perjuicios queda para los Sprints 97/104.
 
 **Contexto:** el usuario probó el flujo completo de Civil/Familia con un caso real (Radicado 2224),
 comparando los resultados de BASTIUM contra un Excel real del despacho para el mismo caso. La prueba
@@ -8758,7 +8758,8 @@ Los fallos 2 y 3 son de la capa API, que no se integra en este sprint.
 - `app/engine/temporal/timeline.py`: redondeo `ROUND_HALF_UP` explícito y ledger en `Decimal` (antes `float`).
 - `app/engine/liquidation/politica.py` + `engine.py` + `app/services/motor_universal.py`: parámetro
   `politica_causacion`. Predeterminado `LEGADA_DIARIA_REDONDEADA` (comportamiento actual, bit a bit);
-  `EXACTA_POR_PERIODO` queda disponible pero **no se usa** en ninguna pantalla.
+  `EXACTA_POR_PERIODO` queda disponible pero **no se usa** en ninguna pantalla. *(Desde el Sprint 131, bloque B,
+  PR #99, el predeterminado es `EXACTA_POR_PERIODO`.)*
 - `tests/conftest.py`: PySide6/SQLAlchemy opcionales para probar el motor sin UI.
 - Pruebas nuevas: política de causación, contexto decimal por hilo, prohibición de `float` en `app/engine`
   (AST), y guardia de migraciones registradas al arrancar (lección del Sprint 117).
@@ -8766,8 +8767,9 @@ Los fallos 2 y 3 son de la capa API, que no se integra en este sprint.
 **No integrado — cambia resultados (va a preguntas del despacho, Sprint 118 en Preguntas Abiertas):**
 - Calendario procesal propio (`calendario_procesal.py`): vacancia del 20-dic al **10**-ene, contra la respuesta
   escrita del despacho (Sprint 6: hasta el **11**-ene); además le falta el festivo de Chiquinquirá (ver fase 0).
-- Causación exacta como política predeterminada (diferencia medida: $0,17 en el ejemplo del paquete; $1,60 en
-  10.000.000 a 366 días).
+- ~~Causación exacta como política predeterminada (diferencia medida: $0,17 en el ejemplo del paquete; $1,60 en
+  10.000.000 a 366 días).~~ **Integrada** en el Sprint 131, bloque B (PR #99), tras la respuesta del despacho del
+  27/11/2026 (P3).
 - `FamilyLawCalculator` con tasa lineal 6 %/365 y `ROUND_HALF_UP` (depende del Sprint 76; código sin consumidores).
 - Pagos anticipados y notificación por mensaje de datos (reglas que el paquete asume sin confirmar).
 
@@ -8813,7 +8815,7 @@ lo que genera duda se repregunta explicando el porqué; y se implementa en autom
 | 96 | #43 | Auxilio de transporte en trabajo doméstico por días, en la base de cesantías y prima; parámetro AUXILIO_TRANSPORTE | 20 |
 | 79 | #44 | Costas como componente aparte: nunca generan interés y se pagan primero | 21 |
 | 110 | #45 | Interés moratorio solo hasta el último día de usura certificada + alerta "Pendiente de Certificación Oficial" | 8 |
-| 76 | #46 | Interés civil 6 % y tasas pactadas simples con fórmula lineal (6 %/365); Radicado 2224 = $8.002.521,44 al centavo | 15 |
+| 76 | #46 | Interés civil 6 % y tasas pactadas simples con fórmula lineal (6 %/365); Radicado 2224 = $8.002.521,44 (Excel del despacho: $7.999.230,14; desde el Sprint 131, bloque B: $8.002.495,51) | 15 |
 
 Suite completa tras integrar los 6: **1776 pruebas en verde** (antes 1656), `ruff check .` limpio.
 
@@ -9102,7 +9104,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | # | Bloque | Qué cambia | ¿Mueve cifras? | Depende de | Tarjeta |
 |---|---|---|---|---|---|
 | A | **Formato colombiano** (129) — ✅ Hecho (PR #90) | `$1.500.000,00`, `−$1.500.000,00`, `6,00 %` con espacio duro, en pantalla, PDF y Word (`app/core/formato.py`); tasas técnicas largas con 10 decimales solo en el anexo de parámetros | No (solo presentación) | — | #79 |
-| B | **Redondeo una vez por tramo** (118 P3) | `EXACTA_POR_PERIODO` pasa a ser el valor por defecto; `LEGADA_DIARIA_REDONDEADA` solo para reproducir documentos viejos, marcada en el dictamen | **Sí, todas** (centavos) | — | #9 |
+| B | **Redondeo una vez por tramo** (118 P3) — ✅ Hecho (PR #99) | `EXACTA_POR_PERIODO` pasa a ser el valor por defecto; `LEGADA_DIARIA_REDONDEADA` solo para reproducir documentos viejos, marcada en el dictamen | **Sí, todas** (centavos) | — | #9 |
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | Repregunta 131 P1 (valor por defecto de `costas_primero`) | #15 |
 | D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 a 5 hechas (PR #92, #94, #95, #96 y #97); lo que falta, 🔵 bloqueado a la espera del despacho (repreguntas 131 P3 y P6, PR #98) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P3 (Chiquinquirá; hoy se mantiene) | #8, #12 |
 | E | **Pagos anticipados** (118 P4) | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
@@ -9137,6 +9139,39 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   tres textos aún con el formato anterior: la fuente de tasa del ajuste de usura (`area_strategy.py`, "Tope de usura
   vigente: …%", hoy no se muestra en pantalla ni en los documentos), la etiqueta de las gráficas (`charts.py`,
   `(40%)` sin espacio duro) y el signo del recálculo histórico (`recalculo_historico.py`, guion `-` en vez de `−`).
+
+**Bloque B — ✅ Hecho (2026-11-30, PR #99, tarjeta #9):**
+- `PoliticaCausacion.EXACTA_POR_PERIODO` pasa a ser el valor por defecto en `LiquidationCore`
+  (`app/engine/liquidation/engine.py`) y en `UniversalLiquidationService` (`app/services/motor_universal.py`): el
+  interés de cada tramo entre eventos suma `capital × tasa diaria` con la tasa completa (sin cuantizar a 12 decimales)
+  y se redondea **una sola vez por tramo**, a centavos con `ROUND_HALF_UP`. `LEGADA_DIARIA_REDONDEADA` (redondeo de
+  cada día) queda solo para reproducir documentos viejos y no se ofrece en ninguna pantalla. Fuente: respuesta del
+  despacho del 27/11/2026, Sprint 118 P3 ("no existe norma que ordene redondear por día").
+- Cifras (`cambia-cifras`): todas las liquidaciones con interés pueden variar centavos (hasta unos pesos en capitales
+  grandes). Valores de referencia, cada uno fijado por su prueba:
+
+  | Caso | Prueba | Antes | Después |
+  |---|---|---|---|
+  | 10.000.000 al 6 % durante 366 días | `tests/liquidation/test_politica_causacion.py` (cálculo manual) | 601.645,44 | 601.643,84 |
+  | Civil 1.000.000, 6 % lineal, 548 días (interés) | `test_civil_familia_suma_unica_activa_interes_es_mayor_que_legado` | 90.080,24 | 90.082,19 |
+  | Civil, mismo caso con indexación (saldo final) | `tests/views/test_liquidaciones.py` | 1.157.592,66 | 1.157.595,10 |
+  | Comercial 1.000.000, 6 % EA, 19 días (interés) | `test_sin_mora_usa_solo_tasa_remuneratoria` | 3.033,35 | 3.033,42 |
+  | Crédito indexado 50 millones 2010–2025 (interés, opción A) | `test_pdf_pagina_69_ejemplo_credito_indexado_50_millones_2010_a_2025` | 91.641.699,21 | 91.641.717,47 |
+  | Mismo caso, vista legada (interés) | ídem | 45.032.887,22 | 45.032.876,71 |
+  | Tope de usura plena 100 millones (interés) | `test_impuesto_con_mora_mayor_a_3_anios_indexa_y_topa_al_interes_de_usura_plena` | 140.031.700,20 | 140.031.700,13 |
+  | Dos obligaciones de daño emergente (interés) | `test_civil_familia_suma_unica_mezclada_liquida_cada_obligacion_con_su_criterio` | 140.699,00 | 140.702,42 |
+  | **Radicado 2224** — intereses | `test_sprint76_radicado_2224_reproduce_el_gran_total_con_la_opcion_a` | 422.866,16 | 422.840,23 |
+  | **Radicado 2224** — Gran Total | ídem | 8.002.521,44 | 8.002.495,51 (−25,93) |
+
+  El Excel del despacho para el Radicado 2224 da $7.999.230,14; la diferencia restante viene de que el Excel aproxima
+  el interés mes a mes con un 0,50 % fijo y redondea el reajuste del SMMLV (ver Sprint 76).
+- Pruebas: `tests/liquidation/test_politica_causacion.py` (el valor por defecto es la política exacta en el núcleo y
+  en el motor universal) y valores de oro actualizados en `tests/services`, `tests/family` y `tests/views`, cada uno
+  con el valor anterior en comentario; suite completa en verde (2145), CI en verde en 3.13, 3.14 y 3.15 y `ruff`
+  limpio. Reproducido en la revisión: 10.000.000 al 6 % durante 366 días con el motor por defecto da 601.643,84
+  (`10.000.000 × 0,06 × 366 / 365`).
+- **Queda pendiente (menor):** la marca en el dictamen cuando se use la política legada, que pidió el despacho; hoy la
+  política legada no está disponible en ninguna pantalla, así que ningún documento la usa.
 
 **Bloque D, parte 1 — ✅ Hecho (2026-11-30, PR #92, tarjeta #8 sigue abierta):**
 - Vacancia judicial de fin de año: del 20 de diciembre al **10 de enero** inclusive (antes hasta el 11). El 11 de
