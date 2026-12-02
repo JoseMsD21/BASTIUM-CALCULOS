@@ -272,7 +272,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 85 — Retroactivo y reliquidación pensional: mesada por mesada, incrementos e intereses de mora (Art. 141 Ley 100) ✅ Hecho (lo que falta sigue en #19)](#sprint-85--retroactivo-y-reliquidación-pensional-mesada-por-mesada-incrementos-e-intereses-de-mora-art-141-ley-100--hecho-lo-que-falta-sigue-en-19) — reclasificado 2026-08-25: no tenía código implementado pese a estar marcado Parcial
 - [Sprint 86 — Bono pensional Tipo A (modalidades 1 y 2) con intereses DTF pensional ✅ Hecho (lo que falta sigue en #20)](#sprint-86--bono-pensional-tipo-a-modalidades-1-y-2-con-intereses-dtf-pensional--hecho-lo-que-falta-sigue-en-20) — respuesta parcial del despacho (2026-08-22); falta la tabla actuarial completa, la serie DTF Pensional y resolver una ambigüedad que el propio despacho señaló en FAC3
 - [Sprint 87 — Cálculo actuarial de cotizaciones omisas, intereses de mora en cotizaciones y salario básico deflactado (Decreto 1225/2024) ✅ Hecho (lo que falta sigue en #21)](#sprint-87--cálculo-actuarial-de-cotizaciones-omisas-intereses-de-mora-en-cotizaciones-y-salario-básico-deflactado-decreto-12252024--hecho-lo-que-falta-sigue-en-21) — misma respuesta parcial del Sprint 86, mismos datos faltantes
-- [Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — decisión del despacho](#sprint-88--indemnización-sustitutiva-de-pensión--bloqueado--decisión-del-despacho)
+- [Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — falta un dato externo (tabla oficial de cotización)](#sprint-88--indemnización-sustitutiva-de-pensión--bloqueado--falta-un-dato-externo-tabla-oficial-de-cotización)
 - [Sprint 89 — Monto mensual de pensión en Régimen de Ahorro Individual (RAIS) 📥 Backlog](#sprint-89--monto-mensual-de-pensión-en-régimen-de-ahorro-individual-rais--backlog)
 - [Sprint 90 — IBL del régimen ISS anterior a la Ley 100: últimas 100 y 150 semanas ✅ Hecho](#sprint-90--ibl-del-régimen-iss-anterior-a-la-ley-100-últimas-100-y-150-semanas--hecho)
 - [Sprint 91 — Tasa de reemplazo: extender a pensión de invalidez (grados 1 y 2), régimen 1993-2003 y régimen de transición ✅ Hecho (lo que falta sigue en #24)](#sprint-91--tasa-de-reemplazo-extender-a-pensión-de-invalidez-grados-1-y-2-régimen-1993-2003-y-régimen-de-transición--hecho-lo-que-falta-sigue-en-24) — invalidez grado 2 y régimen 1994-2003 implementados; grado 1 bloqueado por discrepancia de tope (60% vs. 75%)
@@ -283,7 +283,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 96 — Laboral: liquidación de prestaciones para trabajo doméstico por días/jornada parcial ✅ Hecho](#sprint-96--laboral-liquidación-de-prestaciones-para-trabajo-doméstico-por-díasjornada-parcial--hecho)
 - [Sprint 97 — Nuevo dominio: Responsabilidad Civil Extracontractual / Indemnización de Perjuicios (decisión de alcance y arquitectura) 📥 Backlog](#sprint-97--nuevo-dominio-responsabilidad-civil-extracontractual--indemnización-de-perjuicios-decisión-de-alcance-y-arquitectura--backlog)
 - [Sprint 98 — Motor actuarial de lucro cesante (fórmula Baremo judicial + tablas de mortalidad Resolución 1555/2010) 🔵 Bloqueado — faltan datos](#sprint-98--motor-actuarial-de-lucro-cesante-fórmula-baremo-judicial--tablas-de-mortalidad-resolución-15552010--bloqueado--faltan-datos)
-- [Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 🔵 Bloqueado — decisión del despacho](#sprint-99--daño-emergente-consolidado-ledger-mensual-de-gastos-indexados-por-concepto--bloqueado--decisión-del-despacho)
+- [Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 📥 Backlog](#sprint-99--daño-emergente-consolidado-ledger-mensual-de-gastos-indexados-por-concepto--backlog)
 - [Sprint 100 — Beneficio dejado de percibir como fruto civil ✅ Hecho](#sprint-100--beneficio-dejado-de-percibir-como-fruto-civil--hecho)
 - [Sprint 101 — Desindexación / deflactación de cantidad única (IPC inverso) ✅ Hecho (calculadora aislada; caso de uso real e integración condicionados a confirmación del despacho)](#sprint-101--desindexación--deflactación-de-cantidad-única-ipc-inverso--hecho-calculadora-aislada-caso-de-uso-real-e-integración-condicionados-a-confirmación-del-despacho)
 - [Sprint 102 — Verificación: indexación de cantidad única con abonos secuenciales (Suma Única + abonos) ✅ Hecho (bug de dominio confirmado, corrección diferida al Sprint 104)](#sprint-102--verificación-indexación-de-cantidad-única-con-abonos-secuenciales-suma-única--abonos--hecho-bug-de-dominio-confirmado-corrección-diferida-al-sprint-104)
@@ -6633,7 +6633,10 @@ ambigüedad de FAC3 sigue sin resolver. Ver el detalle completo en el Sprint 86.
 
 ---
 
-## Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — decisión del despacho
+## Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — falta un dato externo (tabla oficial de cotización)
+
+**Actualización 2026-12-01:** no espera respuesta del despacho: falta comparar la tabla de % de cotización
+1966-2024 con la fuente oficial (etiqueta `dato-externo`, tarjeta #22).
 
 **Prioridad sugerida:** Media — feature nueva, autocontenida, y con la fórmula y todos los datos necesarios ya disponibles en la plantilla (no requiere
 factores actuariales indeterminados como Sprint 86/87).
@@ -7477,7 +7480,10 @@ completa). Suite completa en verde (sin tocar código de producción).
 
 ---
 
-## Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 🔵 Bloqueado — decisión del despacho
+## Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 📥 Backlog
+
+**Actualización 2026-12-01:** no espera respuesta del despacho: la pantalla de ledger ya la decidió el
+responsable (2026-08-25); solo depende de la arquitectura del Sprint 98 (#29). Vuelve a Backlog (tarjeta #30).
 
 **Prioridad sugerida:** Media — más simple que Sprint 98 (no usa fórmula de anualidad ni mortalidad), pero depende de la misma decisión de arquitectura.
 

@@ -542,6 +542,13 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- **Etiquetas del repositorio definidas y en español** (PR #101): nueva guía [`docs/ETIQUETAS.md`](docs/ETIQUETAS.md)
+  con qué significa cada etiqueta, cuándo se pone, quién la pone y la quita y qué mueve sola en el tablero. Quedan 23
+  etiquetas agrupadas por color y con descripción: `enhancement` → `mejora`, `documentation` → `documentacion`,
+  `question` → `pregunta`, `duplicate` → `duplicado`, `wontfix` → `no-se-hara`, `good first issue` → `para-empezar`;
+  se eliminan `sprint-118`, `invalid` y `help wanted`. La plantilla de solicitud de funcionalidad usa `mejora`. Los
+  Sprints 88 (espera la tabla oficial de % de cotización, `dato-externo`) y 99 (vuelve a Backlog) ya no esperan al
+  despacho.
 - **Horas extra festivas antes del 01/07/2025 por recargo** (Sprint 131, bloque F, parte 1; respuesta del despacho
   del 27/11/2026, Sprint 119 P1; PR #102): el factor de HEFD/HEFN sale siempre del recargo festivo vigente en la fecha
   (`HEFD = 1 + recargo + 0,25`; `HEFN = 1 + recargo + 0,75`). Antes del 01/07/2025 (recargo 75 %) da 2,00 y 2,50; los

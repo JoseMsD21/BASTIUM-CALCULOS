@@ -33,20 +33,19 @@ cualquier punto y vuelve a **Listo** cuando se resuelve lo que faltaba.
 
 ## Etiquetas
 
-Describen el **tipo** de tarea o el **motivo** de un bloqueo, nunca el momento (para eso están los estados):
+Describen el **tipo** de tarea, su **impacto** o el **motivo** de un bloqueo, nunca el momento (para eso están los
+estados). La guía completa (qué significa cada una, cuándo se pone, quién la pone y quién la quita) está en
+[ETIQUETAS.md](ETIQUETAS.md). En resumen:
 
-| Etiqueta | Uso |
+| Grupo | Etiquetas |
 |---|---|
-| `bug` | Comportamiento incorrecto confirmado; va a Listo con prioridad |
-| `reabierto` | Algo que estaba Hecho y volvió a abrirse |
-| `cambia-cifras` | La tarea cambia resultados de liquidaciones: exige tabla antes/después y respaldo del despacho |
-| `cambios-solicitados` | La revisión de su PR pidió cambios |
-| `bloqueado-abogado` | Bloqueado: espera respuesta del despacho |
-| `decision-jose` | Bloqueado: espera una decisión del responsable del proyecto |
-| `decision-equipo` | Bloqueado: espera una decisión del equipo |
-| `dato-externo` | Bloqueado: espera un dato o documento externo (p. ej. una tabla oficial por transcribir) |
-| `aprobado` / `rechazado` | Decisión del responsable sobre un PR que le fue consultado |
-| `estado:backlog`, `estado:listo`, `estado:en-progreso`, `estado:en-revision`, `estado:bloqueado` | Reflejan la columna del tablero en el propio issue. **Se ponen solas** (ver Sincronización); también puedes poner una a mano para mover la tarjeta |
+| Tipo (toda tarea lleva una) | `bug`, `mejora`, `documentacion`, `identidad`, `pregunta` |
+| Impacto | `cambia-cifras`: cambia resultados; exige tabla antes/después y respaldo del despacho |
+| Bloqueo (con comentario de qué falta) | `bloqueado-abogado`, `decision-jose`, `decision-equipo`, `dato-externo` |
+| Revisión de PR | `cambios-solicitados`, `aprobado` / `rechazado` (solo el responsable) |
+| Estado (se ponen solas) | `estado:backlog`, `estado:listo`, `estado:en-progreso`, `estado:en-revision`, `estado:bloqueado` |
+| Origen | `zip-noviembre` |
+| Cierre y comunidad | `reabierto`, `duplicado`, `no-se-hara`, `para-empezar` |
 
 ## Asignación: quién trabaja en qué
 
