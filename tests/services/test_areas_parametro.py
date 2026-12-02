@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from database.models import AreaDerecho
@@ -115,3 +117,42 @@ def test_cada_opcion_trae_una_etiqueta_legible_no_vacia():
 
     for _valor, etiqueta in opciones_tipo_accion_proceso_por_area(AreaDerecho.COMERCIAL):
         assert etiqueta.strip() != ""
+
+
+# Hallazgo del despacho (01/12/2026): el abogado elige el proceso y el sistema deduce
+# el término. Sin base de datos se usa el plazo del catálogo y se omite la fecha.
+def test_descripcion_termino_por_defecto_es_prescripcion_ejecutiva(monkeypatch):
+    from app.services import areas_parametro, parametro_service
+
+    def _sin_base(*_args, **_kwargs):
+        raise RuntimeError("sin base")
+
+    monkeypatch.setattr(parametro_service, "get_parametro", _sin_base)
+
+    texto = areas_parametro.descripcion_termino(None, date(2024, 1, 1))
+    assert texto == "Prescripción de 5 años (Código Civil, art. 2536)."
+
+
+def test_descripcion_termino_de_titulo_valor_y_cheque(monkeypatch):
+    from app.services import areas_parametro, parametro_service
+
+    def _sin_base(*_args, **_kwargs):
+        raise RuntimeError("sin base")
+
+    monkeypatch.setattr(parametro_service, "get_parametro", _sin_base)
+
+    assert areas_parametro.descripcion_termino("cambiaria_directa", date(2024, 1, 1)) == (
+        "Prescripción de 3 años (Código de Comercio, art. 789)."
+    )
+    assert areas_parametro.descripcion_termino("CHEQUES", date(2024, 1, 1)) == (
+        "Caducidad de 6 meses (Código de Comercio, art. 730)."
+    )
+
+
+def test_ninguna_etiqueta_le_pregunta_al_abogado_por_la_prescripcion():
+    from app.services.areas_parametro import opciones_tipo_accion_proceso_por_area
+
+    for area in AreaDerecho:
+        for _valor, etiqueta in opciones_tipo_accion_proceso_por_area(area):
+            assert "prescripci" not in etiqueta.lower()
+            assert "caducidad" not in etiqueta.lower()

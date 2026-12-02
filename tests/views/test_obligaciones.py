@@ -3701,3 +3701,25 @@ def test_editar_fruto_civil_precarga_sus_campos(qtbot, monkeypatch):
     assert dialog.campo_fecha_referencia_canon.date().toPython() == date(2019, 1, 31)
     assert Decimal(dialog.campo_gasto_conservacion.text()) == Decimal("100000.00")
     assert dialog.campo_fecha_referencia_canon.isVisible() is True
+
+
+def test_formulario_muestra_el_termino_que_aplica_el_sistema(qtbot, monkeypatch):
+    """Hallazgo del despacho (01/12/2026): el abogado solo elige el proceso; el
+    formulario muestra el término deducido, y cambia al cambiar el proceso."""
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.COMERCIAL)
+
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="COMERCIAL")
+    qtbot.addWidget(dialog)
+    dialog.campo_fecha_origen.setDate(date(2024, 1, 1))
+
+    assert dialog.etiqueta_termino_aplicable.text().startswith(
+        "Prescripción de 5 años (Código Civil, art. 2536)."
+    )
+    assert dialog.combo_tipo_accion_proceso.findData("ejecutiva") == -1
+
+    dialog.combo_tipo_accion_proceso.setCurrentIndex(
+        dialog.combo_tipo_accion_proceso.findData("cambiaria_directa")
+    )
+    assert dialog.etiqueta_termino_aplicable.text().startswith(
+        "Prescripción de 3 años (Código de Comercio, art. 789)."
+    )
