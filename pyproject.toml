@@ -6,4 +6,4 @@ target-version = "py315"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "config", "database"]
+known-first-party = ["app", "bastium", "config", "database"]

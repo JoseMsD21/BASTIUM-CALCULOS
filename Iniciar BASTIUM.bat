@@ -3,6 +3,13 @@ chcp 65001 >nul
 title BASTIUM
 cd /d "%~dp0"
 
+rem --- 0. Arranque amable (Sprint 132): ventana de carga sin consola si hay pyw ---
+where pyw >nul 2>nul
+if not errorlevel 1 (
+    start "" pyw -3 "scripts\arranque_bastium.py" --app escritorio
+    exit /b 0
+)
+
 rem --- 1. Entorno virtual: se crea solo si no existe ---
 if not exist ".venv\Scripts\python.exe" (
     echo Primera ejecucion: creando entorno virtual...

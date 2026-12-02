@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import vacio %}
+{% block titulo %}Avisos{% endblock %}
+{% block contenido %}
+<h1>Avisos</h1>
+{% for a in avisos %}
+<section class="tarjeta separada">
+  <p><span class="semaforo {{ a.nivel }}">{{ a.nivel|capitalize }}</span> · <small>{{ a.creado_en[:16].replace("T", " ") }}</small></p>
+  <h3>{{ a.titulo }}</h3>
+  <pre class="mensaje">{{ a.cuerpo }}</pre>
+  <div class="acciones">
+    {% if a.enlace %}<a class="boton" href="{{ a.enlace }}">Abrir el caso</a>{% endif %}
+    <form method="post" action="/avisos/leido" class="en-linea"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="aviso_id" value="{{ a.id }}"><button class="secundario">Marcar como leído</button></form>
+  </div>
+</section>
+{% else %}{{ vacio("Sin avisos pendientes. Bastium avisará aquí, y por correo o Telegram si los configura, apenas el juzgado actúe.") }}{% endfor %}
+{% endblock %}

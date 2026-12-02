@@ -208,3 +208,47 @@ respete la independencia de terceros.
 **Consecuencias:** la integración sigue por fases (Sprint 123 / 131, bloque P), sin aplicar el parche tal cual
 (R13). El gestor exige desde el diseño: cifrado en reposo, roles (administrador, abogado responsable, auxiliar,
 consulta), bitácora inmodificable, respaldos diarios cifrados con prueba de restauración trimestral y Ley 1581 de 2012.
+
+---
+
+### ADR-010: Suite de gestión `bastium/` con módulos licenciables y cálculo solo por `motor.py`
+
+**Contexto:** ADR-009 adoptó el gestor dentro del repositorio. El despacho pidió además clientes con
+contacto semanal, conocimiento con NotebookLM, documentos por área y proceso, verificador, vigilancia
+con aviso inmediato e IA intercambiable, vendibles por separado o en conjunto. Se recibió una propuesta de
+ocho repositorios con microservicios (gRPC, NATS, CRDT, LanceDB, LLMLingua, Playwright con OCR de CAPTCHA).
+
+**Decisión** (Sprint 132): un paquete `bastium/` con ocho módulos (`calculos`, `casos`, `clientes`,
+`conocimiento`, `documentos`, `verificador`, `vigilancia`, `agentes`) activados por licencia
+(`plataforma/licencias.py`). Capas verificadas por prueba (`tests/bastium/test_arquitectura.py`): el
+núcleo no depende de nada; el cálculo entra solo por `bastium/motor.py`, que usa `LiquidationCore` con
+`EXACTA_POR_PERIODO` e imputación costas → intereses → capital; cero float. SQLite estándar con FTS5;
+interfaz Starlette local; dependencias: cinco paquetes.
+
+**Alternativas consideradas:** la propuesta de ocho repositorios — descartada por costo de operación,
+dependencias nativas y fallos concretos en su código (ver `docs/plataforma/ARQUITECTURA_SUITE.md` §6).
+
+**Consecuencias:** cada módulo se prueba y se licencia solo; pasar a servidor (PostgreSQL, varios
+usuarios) solo cambia `plataforma/` y los repositorios SQL.
+
+---
+
+### ADR-011: IA multi-proveedor por niveles, con seudonimización y verificador cruzado
+
+**Decisión:** `bastium/agentes` habla con Gemini, Claude y cualquier API compatible con OpenAI (Qwen,
+OpenAI, DeepSeek, Ollama local) con la biblioteca estándar, sin SDKs. Cada tarea declara su nivel
+mínimo (bajo, medio, alto); el enrutador usa caché por huella, presupuesto diario (agotado: solo
+modelos locales), seudonimización antes de la nube y, para revisar un escrito, un proveedor distinto del
+que redactó. Lo determinista (faltantes, plazos, cifras, letras, concordancia, mensajes al cliente) nunca
+llama a un modelo. Todo dato extraído por IA debe traer evidencia literal del relato o se descarta.
+
+---
+
+### ADR-012: Vigilancia sin extracción masiva: consulta pública con pausa y carpeta sincronizada
+
+**Decisión:** la vigilancia usa la consulta pública de la Rama Judicial una vez por radicado, primero solo
+la fecha de la última actuación (cero tokens si no cambió), sin credenciales ni resolución de CAPTCHA, y la
+carpeta local sincronizada del expediente virtual (OneDrive/SharePoint) para copiar documentos con su
+huella. Toda actuación detectada entra como propuesta; el término definitivo nace solo cuando el abogado
+confirma la fecha de notificación (puerta G3). Se calcula un término provisional (notificación por estado
+al día hábil siguiente, CGP art. 295) para avisar con la fecha más temprana.

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}{{ p.titulo }}{% endblock %}
+{% block contenido %}
+<p class="tenue"><a href="/plantillas">← Formatos</a></p>
+<div class="encabezado">
+  <div>
+    <h1>{{ p.titulo }}</h1>
+    <p class="tenue"><span class="radicado">{{ p.clave }}</span> · {{ p.tipo }} · v{{ p.version }} · {{ "formato del despacho" if p.origen == "despacho" else "plantilla base" }}</p>
+  </div>
+  {% if p.origen == "despacho" and not p.revisada and informe.valida %}
+  <form method="post" action="/plantillas/accion/aprobar"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="clave" value="{{ p.clave }}"><button>Aprobar para casos reales</button></form>
+  {% elif p.revisada %}<span class="semaforo verificado">Aprobado por el despacho</span>{% endif %}
+</div>
+<div class="rejilla">
+<section class="tarjeta">
+  <h2>Variables del formato</h2>
+  {% for e in informe.errores %}<p class="bloqueante">{{ e }}</p>{% endfor %}
+  {% for v in informe.desconocidas %}<p><span class="semaforo bloqueado">desconocida</span> <span class="radicado">{{ v }}</span></p>{% endfor %}
+  <ul class="lista-variables">{% for v in informe.variables if v not in informe.desconocidas %}<li><span class="semaforo verificado"></span><span class="radicado">{{ v }}</span></li>{% endfor %}</ul>
+  {% if informe.desconocidas %}<p class="ayuda">Corrija las variables desconocidas en Word (vea la guía de variables) y vuelva a subir el formato con la misma clave.</p>{% endif %}
+</section>
+<section class="tarjeta">
+  <h2>Comportamiento</h2>
+  <p>Secciones redactadas con IA: {% for s in informe.secciones_ia %}<span class="etiqueta">ia.{{ s }}</span> {% else %}<span class="tenue">ninguna (todo sale del caso)</span>{% endfor %}</p>
+  <p>Incluye liquidación: {{ "sí" if p.requiere_liquidacion else "no" }}</p>
+  <p>Requisitos legales previos: {% for r in p.checklist %}<span class="etiqueta">{{ r.replace("_", " ") }}</span> {% else %}<span class="tenue">ninguno</span>{% endfor %}</p>
+  <p>Sirve para: {{ p.area if p.area != "*" else "todas las áreas" }} · {{ p.procesos|join(", ") if "*" not in p.procesos else "todos los procesos" }} · {{ p.etapas|join(", ") if "*" not in p.etapas else "todas las etapas" }}</p>
+  <p class="ayuda">Huella SHA-256: <span class="radicado">{{ p.huella }}</span></p>
+</section>
+</div>
+{% endblock %}

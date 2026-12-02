@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros.html" import vacio %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Buen día{% if despacho.abogado %}, {{ despacho.abogado.split()[0] }}{% endif %}</h1>
+  <p class="tenue">{{ hoy|fecha }}</p></div>
+  <div class="acciones">
+    <a class="boton" href="/casos/nuevo">Nuevo caso</a>
+    {% if "vigilancia" in modulos %}
+    <form method="post" action="/vigilar" class="en-linea"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="secundario" data-trabajando="Revisando expedientes…">Revisar expedientes ahora</button></form>
+    {% endif %}
+  </div>
+</div>
+<div class="rejilla">
+  <section class="tarjeta">
+    <h2>Términos</h2>
+    {% if terminos %}
+    <table><thead><tr><th>Vence</th><th>Caso</th><th>Qué hacer</th><th>Estado</th></tr></thead><tbody>
+    {% for t in terminos %}
+      <tr><td class="num">{{ t.vencimiento|fecha }}</td>
+      <td><a href="/casos/{{ t.caso_id }}">{{ t.codigo }}</a></td>
+      <td>{{ t.descripcion }}<br><small>{{ t.norma }}</small></td>
+      <td><span class="semaforo {{ t.semaforo }}">{{ {"rojo": "Crítico", "amarillo": "Pronto", "verde": "A tiempo", "vencido": "Vencido"}.get(t.semaforo, t.semaforo) }}</span>
+      {% if t.dias_habiles_restantes >= 0 %}<br><small>{{ t.dias_habiles_restantes }} días hábiles</small>{% endif %}</td></tr>
+    {% endfor %}</tbody></table>
+    {% else %}{{ vacio("No hay términos abiertos. Cuando el juzgado actúe, aparecerán aquí con su semáforo.") }}{% endif %}
+  </section>
+  <section class="tarjeta">
+    <h2>Avisos</h2>
+    {% if avisos %}
+      {% for a in avisos %}
+      <p><span class="semaforo {{ a.nivel }}">{{ a.nivel|capitalize }}</span><br>
+      <a href="/avisos">{{ a.titulo }}</a><br><small>{{ a.creado_en[:16].replace("T", " ") }}</small></p>
+      {% endfor %}
+    {% else %}{{ vacio("Sin avisos pendientes.") }}{% endif %}
+    {% if "clientes" in modulos %}
+    <h2>Clientes que esperan noticias</h2>
+    {% if seguimiento %}
+      <table><tbody>{% for s in seguimiento %}
+      <tr><td><a href="/clientes/{{ s.cliente_id }}">{{ s.nombre }}</a></td>
+      <td><span class="semaforo {{ s.nivel }}">{% if s.dias_sin_contacto is none %}Nunca contactado{% else %}{{ s.dias_sin_contacto }} días{% endif %}</span></td></tr>
+      {% endfor %}</tbody></table>
+    {% else %}<p class="tenue">Todos los clientes recibieron noticias esta semana.</p>{% endif %}
+    {% endif %}
+  </section>
+</div>
+<section class="tarjeta separada">
+  <h2>Casos recientes</h2>
+  {% if casos %}
+  <table><thead><tr><th>Código</th><th>Caso</th><th>Cliente</th><th>Etapa</th></tr></thead><tbody>
+  {% for c in casos %}<tr><td><a href="/casos/{{ c.id }}">{{ c.codigo }}</a></td><td>{{ c.titulo }}</td>
+  <td>{{ c.cliente_nombre }}</td><td>{{ c.etapa }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}{{ vacio("Todavía no hay casos. Cree el primero desde el relato del cliente.") }}{% endif %}
+</section>
+{% endblock %}

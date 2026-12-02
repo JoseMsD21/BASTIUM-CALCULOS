@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "macros.html" import vacio %}
+{% block titulo %}{{ cl.nombre }}{% endblock %}
+{% block contenido %}
+<h1>{{ cl.nombre }}</h1>
+<p class="tenue">{{ cl.documento_tipo }} {{ cl.documento_numero or "" }} · {{ cl.telefono or "sin teléfono" }} · {{ cl.correo or "sin correo" }} · prefiere {{ cl.canal_preferido }}
+{% if not cl.autorizacion_datos_fecha %}<br><span class="advertencia">Falta la autorización de tratamiento de datos (Ley 1581 de 2012).</span>{% endif %}</p>
+<div class="rejilla">
+<section class="tarjeta">
+  <h2>Registrar contacto</h2>
+  <form method="post" class="bloque"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="fila">
+      <label>Canal<select name="canal">{% for x in ["telefono","whatsapp","correo","presencial","videollamada","mensaje"] %}<option value="{{ x }}" {% if x == cl.canal_preferido %}selected{% endif %}>{{ x|capitalize }}</option>{% endfor %}</select></label>
+      <label>Quién inició<select name="sentido"><option value="saliente">Nosotros</option><option value="entrante">El cliente</option></select></label>
+      <label>Caso<select name="caso_id"><option value="">—</option>{% for k in cl.casos %}<option value="{{ k.id }}">{{ k.codigo }} · {{ k.titulo }}</option>{% endfor %}</select></label>
+    </div>
+    <label>De qué se habló<textarea name="resumen" required></textarea></label>
+    <label>Qué se le informó del caso<textarea name="lo_informado"></textarea></label>
+    <div class="fila">
+      <label>Compromiso (opcional)<input name="compromiso" placeholder="Enviar registro civil"></label>
+      <label>A cargo de<select name="compromiso_responsable"><option value="cliente">Cliente</option><option value="despacho">Despacho</option></select></label>
+      <label>Para cuándo<input type="date" name="compromiso_vence"></label>
+    </div>
+    <details><summary>Control de calidad de la atención</summary>
+    <div class="fila">
+      <label>Calificación del cliente<select name="calificacion"><option value="">Sin calificar</option>{% for n in [5, 4, 3, 2, 1] %}<option value="{{ n }}">{{ n }} / 5</option>{% endfor %}</select></label>
+      <label>Horas que tardamos en responder<input name="horas_respuesta" inputmode="numeric"></label>
+      <label>¿Algo salió mal?<input name="falla" placeholder="Se le informó una fecha equivocada…"></label>
+    </div>
+    <span class="ayuda">Una falla, una calificación de 2 o menos o una respuesta tardía abren un evento en Calidad para analizar la causa.</span>
+    </details>
+    <button>Guardar contacto</button></form>
+</section>
+<section class="tarjeta">
+  <h2>Compromisos</h2>
+  {% for k in cl.compromisos %}
+  <p><span class="{{ 'tenue' if k.estado != 'pendiente' else ('advertencia' if k.vence and k.vence < hoy.isoformat() else '') }}">{{ k.descripcion }}</span><br>
+  <small>{{ k.responsable|capitalize }}{% if k.vence %} · {{ k.vence|fecha }}{% endif %} · {{ k.estado }}</small>
+  {% if k.estado == "pendiente" %}<form method="post" action="/compromisos/cumplido" class="en-linea"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="compromiso_id" value="{{ k.id }}"><input type="hidden" name="cliente_id" value="{{ cl.id }}"><button class="secundario mini">Cumplido</button></form>{% endif %}</p>
+  {% else %}<p class="tenue">Sin compromisos.</p>{% endfor %}
+  <h2>Casos</h2>
+  {% for k in cl.casos %}<p><a href="/casos/{{ k.id }}">{{ k.codigo }} · {{ k.titulo }}</a> <small>({{ k.etapa }}, {{ k.estado }})</small></p>{% endfor %}
+</section>
+</div>
+<section class="tarjeta separada">
+  <h2>Trazabilidad</h2>
+  <p class="ayuda">Contactos, compromisos, documentos, entregas al abogado, actuaciones y eventos de calidad de sus casos, del más reciente al más antiguo.</p>
+  {% if traza %}
+  <ol class="linea">{% for e in traza %}
+    <li class="evento-{{ e.tipo }}"><span class="num fecha">{{ e.fecha|string|truncate(16, True, "")|replace("T", " ") }}</span>
+    <span class="etiqueta">{{ e.tipo }}</span> {{ e.texto }}<br><small>{{ e.detalle }}{% if e.caso_id %} · <a href="/casos/{{ e.caso_id }}">caso</a>{% endif %}</small></li>
+  {% endfor %}</ol>
+  {% else %}{{ vacio("Aún no hay interacciones registradas.") }}{% endif %}
+</section>
+<section class="tarjeta separada">
+  <h2>Historial de contactos</h2>
+  {% for x in cl.contactos %}
+  <p><strong>{{ x.fecha_hora[:16].replace("T", " ") }}</strong> · {{ x.canal }} · {{ "nosotros" if x.sentido == "saliente" else "el cliente" }}{% if x.calificacion %} · <span class="cifra">{{ x.calificacion }}/5</span>{% endif %}<br>
+  {{ x.resumen }}{% if x.lo_informado %}<br><small>Se informó: {{ x.lo_informado }}</small>{% endif %}{% if x.falla %}<br><small class="bloqueante">Falla: {{ x.falla }}</small>{% endif %}</p>
+  {% else %}{{ vacio("Aún no hay contactos registrados.") }}{% endfor %}
+</section>
+{% endblock %}

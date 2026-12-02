@@ -7,6 +7,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+Sprint 133: suite conectada. Automatizador listo para los formatos .docx del despacho (inspector de
+variables, versiones, aprobación, requisitos legales previos, paquete de evidencia y aprendizaje desde la
+versión final); gestor de casos reactivo (anexos por fecha, abonos, cálculo automático idempotente,
+diagnóstico con siguiente paso, extracción útil sin IA); buscador de actualizaciones con cinco fuentes
+(Rama Judicial, enlace web condicional, buzón IMAP de solo lectura, carpeta, importación manual) y
+cortacircuitos; flujo de borrador blindado (preguntas jurídicas con corpus o NotebookLM, redacción de
+secciones con citas comprobadas, ataque de la contraparte con blindaje, entrega al abogado responsable);
+usuarios responsables, trazabilidad por cliente y control de calidad. Motor de cálculo sin cambios.
+
+Sprint 132: suite de gestión `bastium/` (gestor de casos, clientes con contacto semanal, conocimiento con
+puente a NotebookLM, automatizador de documentos .docx, verificador, vigilancia de la Rama Judicial y del
+expediente virtual, orquestador de IA multi-proveedor), interfaz web local, ventana de carga sin consola y
+cifras con puntos de miles y letras al digitar. Ninguna cifra del motor de escritorio cambia.
+
 Sprints 31-37: primer sistema de diseño visual de la GUI y mejoras de UX construidas sobre él
 (navegación, pantalla de inicio, formularios, listados, feedback no bloqueante, jerarquía de botones,
 persistencia de ventana y accesibilidad de teclado). Sprints 39-40: dos bugs reales corregidos (etiquetas

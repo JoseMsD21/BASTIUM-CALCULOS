@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import vacio %}
+{% block titulo %}Clientes{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Clientes</h1><a class="boton" href="/casos/nuevo">Nuevo cliente con caso</a></div>
+<form method="get" class="acciones"><input name="q" placeholder="Buscar por nombre o documento" aria-label="Buscar"><button class="secundario">Buscar</button></form>
+{% if clientes %}
+<table><thead><tr><th>Cliente</th><th>Documento</th><th>Contacto</th><th>Seguimiento semanal</th></tr></thead><tbody>
+{% for cl in clientes %}{% set s = seguimiento.get(cl.id) %}
+<tr><td><a href="/clientes/{{ cl.id }}">{{ cl.nombre }}</a>{% if cl.condicion_especial %}<br><small>{{ cl.condicion_especial }}</small>{% endif %}</td>
+<td class="num">{{ cl.documento_tipo }} {{ cl.documento_numero or "" }}</td>
+<td>{{ cl.telefono or "" }}<br><small>{{ cl.correo or "" }}</small></td>
+<td>{% if s %}<span class="semaforo {{ s.nivel }}">{% if s.dias_sin_contacto is none %}Nunca contactado{% else %}hace {{ s.dias_sin_contacto }} días{% endif %}</span>{% if s.compromisos_vencidos %}<br><small class="advertencia">{{ s.compromisos_vencidos }} compromiso(s) vencido(s)</small>{% endif %}{% else %}<span class="tenue">Sin casos abiertos</span>{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+{% else %}{{ vacio("Sin clientes todavía.") }}{% endif %}
+{% endblock %}

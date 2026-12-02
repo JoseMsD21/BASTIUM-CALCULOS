@@ -76,6 +76,15 @@ versión nueva, descarga la nueva versión (o `git pull`) y vuelve a abrir con e
 paso y tiene una sección de problemas frecuentes (por ejemplo, qué hacer si `PySide6` no termina de
 instalarse).
 
+## Suite de gestión (casos, clientes, documentos, vigilancia, conocimiento, calidad)
+
+Doble clic en `Bastium.bat` (o `./bastium.sh`): ventana de carga y Bastium abre en el navegador, con los
+datos en este equipo. `Bastium.bat demo` abre datos ficticios; `python -m bastium app <aplicativo>` abre
+uno solo. Guía: [docs/plataforma/GUIA_RAPIDA.md](docs/plataforma/GUIA_RAPIDA.md) · formatos del
+despacho: [docs/plataforma/GUIA_FORMATOS.md](docs/plataforma/GUIA_FORMATOS.md) · arquitectura:
+[docs/plataforma/ARQUITECTURA_SUITE.md](docs/plataforma/ARQUITECTURA_SUITE.md) · decisiones:
+[docs/plataforma/ESPECIFICACION_SUITE_CONECTADA.md](docs/plataforma/ESPECIFICACION_SUITE_CONECTADA.md).
+
 ## Para el equipo de desarrollo
 
 ```bash
