@@ -18,7 +18,6 @@ from decimal import Decimal
 
 import pytest
 
-from app.engine.labor.horas_extra import HoraExtraFestivaSinFactorConfirmadoError
 from app.services.area_strategy import LaboralStrategy
 from database.models import (
     HoraExtraLaboral,
@@ -127,26 +126,17 @@ def test_hefd_y_hefn_usan_el_tramo_de_la_ley_2466_segun_la_fecha_de_causacion():
     assert "2.65" in conceptos[1]
 
 
-def test_hora_extra_festiva_antes_del_tramo_1_sin_porcentaje_lanza_error_explicativo():
+def test_hora_extra_festiva_antes_del_tramo_1_usa_el_factor_2_00():
     obligacion = _obligacion()
     obligacion.horas_extra_laborales = [_hora_extra("HEFD", date(2020, 5, 1), "2", "10000")]
-
-    with pytest.raises(HoraExtraFestivaSinFactorConfirmadoError, match="porcentaje"):
-        _liquidar(obligacion)
-
-
-def test_hora_extra_festiva_antes_del_tramo_1_usa_el_porcentaje_digitado():
-    obligacion = _obligacion()
-    obligacion.horas_extra_laborales = [
-        _hora_extra("HEFD", date(2020, 5, 1), "2", "10000", porcentaje_manual="100")
-    ]
 
     resultado = _liquidar(obligacion)
 
     items = _items_horas_extra(resultado)
     assert len(items) == 1
+    # 2 h x 10.000 x 2,00 = 40.000,00 (respuesta del 27/11/2026, Sprint 119 P1).
     assert resultado.final_balance().principal == Decimal("7860000.00") + Decimal("40000.00")
-    assert "digitado" in items[0].concept.lower()
+    assert "factor 2" in items[0].concept
 
 
 def test_hora_extra_fuera_del_rango_del_contrato_lanza_error():
@@ -191,7 +181,7 @@ def test_horas_extra_no_cambian_la_indemnizacion_moratoria_ni_las_prestaciones()
     assert con.final_balance().principal == Decimal("10860000.00") + Decimal("125000.00")
 
 
-def test_etiqueta_del_rubro_muestra_horas_valor_factor_y_porcentaje_digitado():
+def test_etiqueta_del_rubro_muestra_horas_valor_y_factor_ignorando_porcentaje_guardado():
     obligacion = _obligacion()
     obligacion.horas_extra_laborales = [
         _hora_extra("HEFD", date(2020, 5, 1), "2", "10000", porcentaje_manual="100.00")
@@ -200,8 +190,7 @@ def test_etiqueta_del_rubro_muestra_horas_valor_factor_y_porcentaje_digitado():
     concepto = _items_horas_extra(_liquidar(obligacion))[0].concept
 
     assert concepto == (
-        "Horas extra HEFD (2 h x valor hora $10.000,00 x factor 2, porcentaje digitado "
-        "100 % -- sin factor confirmado antes del 01/07/2025, causadas el 01/05/2020)"
+        "Horas extra HEFD (2 h x valor hora $10.000,00 x factor 2, causadas el 01/05/2020)"
     )
 
 

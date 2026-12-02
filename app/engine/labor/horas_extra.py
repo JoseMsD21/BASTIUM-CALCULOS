@@ -41,20 +41,10 @@ _FACTORES_HORA_EXTRA_ORDINARIA = {
     ConceptoHoraExtra.HEN: Decimal("1.75"),
 }
 
-# HEFD/HEFN incorporan la tabla progresiva del recargo dominical/festivo:
-# (fecha de inicio del tramo, factor HEFD, factor HEFN), en orden ascendente.
-_TRAMOS_FACTOR_HORA_EXTRA_FESTIVA = (
-    (FECHA_INICIO_TRAMO_1_LEY_2466, Decimal("2.05"), Decimal("2.55")),  # festivo 80%
-    (FECHA_INICIO_TRAMO_2_LEY_2466, Decimal("2.15"), Decimal("2.65")),  # festivo 90%
-    (FECHA_INICIO_TRAMO_3_LEY_2466, Decimal("2.25"), Decimal("2.75")),  # festivo 100%
-)
-
-
-class HoraExtraFestivaSinFactorConfirmadoError(ValueError):
-    """HEFD/HEFN causadas antes del 01/07/2025: la respuesta del despacho
-    (Sprint 95, seguimiento) solo fija sus factores desde el Tramo 1 de la Ley
-    2466/2025. Para esas horas se conserva el comportamiento previo: el
-    llamador debe pasar el porcentaje explicitamente a `calcular_hora_extra`."""
+# HEFD/HEFN se calculan por recargo (respuesta del despacho del 27/11/2026,
+# Sprint 119 P1): HEFD = 1 + recargo festivo + 0,25; HEFN = 1 + recargo festivo + 0,75.
+_RECARGO_HORA_EXTRA_DIURNA = Decimal("0.25")
+_RECARGO_HORA_EXTRA_NOCTURNA = Decimal("0.75")
 
 
 class LimiteHorasExtraLey2466Error(ValueError):
@@ -124,9 +114,8 @@ def calcular_hora_extra(numero_horas, valor_hora_ordinaria, porcentaje) -> Decim
 
     Recibe el porcentaje explicito. Para resolver el factor legal vigente
     segun la fecha de causacion (HED/HEN y HEFD/HEFN por tramo de la Ley
-    2466/2025) usar `liquidar_hora_extra` / `factor_hora_extra`. Esta funcion
-    sigue siendo la via para HEFD/HEFN causadas antes del 01/07/2025, cuyo
-    factor no fijo el despacho.
+    2466/2025 y el 75% anterior) usar `liquidar_hora_extra` /
+    `factor_hora_extra`.
     """
     numero_horas = Decimal(str(numero_horas))
     valor_hora_ordinaria = Decimal(str(valor_hora_ordinaria))
@@ -167,15 +156,14 @@ def factor_hora_extra(concepto, fecha_causacion: date) -> Decimal:
     del recargo dominical/festivo de la Ley 2466/2025.
 
     - HED: 1.25 (25%) y HEN: 1.75 (75%), en cualquier fecha.
-    - HEFD / HEFN:
-      Tramo 1 (01/07/2025 - 30/06/2026, festivo 80%): 2.05 / 2.55.
-      Tramo 2 (01/07/2026 - 30/06/2027, festivo 90%): 2.15 / 2.65.
-      Tramo 3 (desde 01/07/2027, festivo 100%): 2.25 / 2.75.
+    - HEFD / HEFN: `1 + recargo festivo + 0.25` y `1 + recargo festivo + 0.75`,
+      con el recargo festivo vigente en la fecha
+      (`porcentaje_recargo_dominical_festivo`):
+      hasta 30/06/2025 (75%): 2.00 / 2.50; Tramo 1 (80%): 2.05 / 2.55;
+      Tramo 2 (90%): 2.15 / 2.65; Tramo 3 (100%): 2.25 / 2.75.
 
-    HEFD/HEFN causadas antes del 01/07/2025 lanzan
-    `HoraExtraFestivaSinFactorConfirmadoError` (la respuesta no fija ese
-    tramo; ver docstring de la excepcion). Acepta el concepto como
-    `ConceptoHoraExtra` o como su codigo en texto ("HEFD").
+    Acepta el concepto como `ConceptoHoraExtra` o como su codigo en texto
+    ("HEFD").
     """
     try:
         concepto = ConceptoHoraExtra(concepto)
@@ -185,18 +173,10 @@ def factor_hora_extra(concepto, fecha_causacion: date) -> Decimal:
     if concepto in _FACTORES_HORA_EXTRA_ORDINARIA:
         return _FACTORES_HORA_EXTRA_ORDINARIA[concepto]
 
-    factor = None
-    for fecha_inicio, factor_hefd, factor_hefn in _TRAMOS_FACTOR_HORA_EXTRA_FESTIVA:
-        if fecha_causacion >= fecha_inicio:
-            factor = factor_hefd if concepto is ConceptoHoraExtra.HEFD else factor_hefn
-    if factor is None:
-        raise HoraExtraFestivaSinFactorConfirmadoError(
-            f"No hay factor confirmado para {concepto.value} causada el "
-            f"{fecha_causacion:%d/%m/%Y} (antes del "
-            f"{FECHA_INICIO_TRAMO_1_LEY_2466:%d/%m/%Y}). Indique el porcentaje "
-            "explicitamente con calcular_hora_extra."
-        )
-    return factor
+    recargo_festivo = porcentaje_recargo_dominical_festivo(fecha_causacion) / Decimal("100")
+    if concepto is ConceptoHoraExtra.HEFD:
+        return Decimal("1") + recargo_festivo + _RECARGO_HORA_EXTRA_DIURNA
+    return Decimal("1") + recargo_festivo + _RECARGO_HORA_EXTRA_NOCTURNA
 
 
 def liquidar_hora_extra(
@@ -214,19 +194,6 @@ def liquidar_hora_extra(
     return Rounding.money(numero_horas * valor_hora_ordinaria * factor)
 
 
-def requiere_porcentaje_manual(concepto, fecha_causacion: date) -> bool:
-    """True si el motor no tiene factor confirmado por el despacho para
-    `concepto` en `fecha_causacion` (hoy: HEFD/HEFN causadas antes del
-    01/07/2025) y por tanto el usuario debe digitar el porcentaje. La UI
-    (`app/views/horas_extra_laborales.py`) lo usa para pedir ese dato solo
-    cuando hace falta."""
-    try:
-        factor_hora_extra(concepto, fecha_causacion)
-    except HoraExtraFestivaSinFactorConfirmadoError:
-        return True
-    return False
-
-
 def liquidar_hora_extra_con_porcentaje_manual(
     concepto,
     numero_horas,
@@ -235,27 +202,13 @@ def liquidar_hora_extra_con_porcentaje_manual(
     porcentaje_manual=None,
 ) -> tuple[Decimal, Decimal]:
     """Liquida una fila de horas extra registrada en una liquidacion Laboral
-    (Sprint 95, conexion a la UI) y retorna `(monto, factor_aplicado)`.
+    y retorna `(monto, factor_aplicado)`.
 
-    - Si el motor tiene factor confirmado para la fecha, se usa ese
-      (`liquidar_hora_extra`) y `porcentaje_manual` se ignora: el factor legal
-      lo fijo el despacho, no el usuario.
-    - Si no (HEFD/HEFN antes del 01/07/2025), se usa el porcentaje digitado
-      con `calcular_hora_extra` (factor = 1 + porcentaje/100). Sin porcentaje
-      digitado lanza `HoraExtraFestivaSinFactorConfirmadoError`.
+    Desde el 27/11/2026 el factor siempre lo resuelve el motor segun el
+    concepto y la fecha (`factor_hora_extra`), tambien antes del 01/07/2025.
+    `porcentaje_manual` se conserva solo por compatibilidad con filas guardadas
+    antes de ese cambio y se ignora.
     """
-    if not requiere_porcentaje_manual(concepto, fecha_causacion):
-        factor = factor_hora_extra(concepto, fecha_causacion)
-        monto = liquidar_hora_extra(concepto, numero_horas, valor_hora_ordinaria, fecha_causacion)
-        return monto, factor
-
-    if porcentaje_manual is None:
-        raise HoraExtraFestivaSinFactorConfirmadoError(
-            f"No hay factor confirmado por el despacho para {ConceptoHoraExtra(concepto).value} "
-            f"causada el {fecha_causacion:%d/%m/%Y} (antes del "
-            f"{FECHA_INICIO_TRAMO_1_LEY_2466:%d/%m/%Y}, inicio del Tramo 1 de la Ley 2466 "
-            "de 2025). Digite el porcentaje de la hora extra festiva."
-        )
-    porcentaje = Decimal(str(porcentaje_manual))
-    monto = calcular_hora_extra(numero_horas, valor_hora_ordinaria, porcentaje)
-    return monto, Decimal("1") + porcentaje / Decimal("100")
+    factor = factor_hora_extra(concepto, fecha_causacion)
+    monto = liquidar_hora_extra(concepto, numero_horas, valor_hora_ordinaria, fecha_causacion)
+    return monto, factor

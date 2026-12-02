@@ -279,7 +279,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 92 — Laboral: indemnización por despido injustificado (Art. 64 CST) ✅ Hecho](#sprint-92--laboral-indemnización-por-despido-injustificado-art-64-cst--hecho)
 - [Sprint 93 — Laboral: salarios y prestaciones dejadas de percibir con reajuste anual (IPC o SMMLV) — reabre la exclusión del Sprint 75 ✅ Hecho](#sprint-93--laboral-salarios-y-prestaciones-dejadas-de-percibir-con-reajuste-anual-ipc-o-smmlv--reabre-la-exclusión-del-sprint-75--hecho)
 - [Sprint 94 — Laboral: contrato realidad (privado y sector público) ✅ Hecho (lo que falta sigue en #25)](#sprint-94--laboral-contrato-realidad-privado-y-sector-público--hecho-lo-que-falta-sigue-en-25)
-- [Sprint 95 — Laboral: horas extra diurnas/nocturnas y recargos dominicales/festivos ✅ Hecho (falta 1 confirmación)](#sprint-95--laboral-horas-extra-diurnasnocturnas-y-recargos-dominicalesfestivos--hecho-falta-1-confirmación)
+- [Sprint 95 — Laboral: horas extra diurnas/nocturnas y recargos dominicales/festivos ✅ Hecho](#sprint-95--laboral-horas-extra-diurnasnocturnas-y-recargos-dominicalesfestivos--hecho)
 - [Sprint 96 — Laboral: liquidación de prestaciones para trabajo doméstico por días/jornada parcial ✅ Hecho](#sprint-96--laboral-liquidación-de-prestaciones-para-trabajo-doméstico-por-díasjornada-parcial--hecho)
 - [Sprint 97 — Nuevo dominio: Responsabilidad Civil Extracontractual / Indemnización de Perjuicios (decisión de alcance y arquitectura) 📥 Backlog](#sprint-97--nuevo-dominio-responsabilidad-civil-extracontractual--indemnización-de-perjuicios-decisión-de-alcance-y-arquitectura--backlog)
 - [Sprint 98 — Motor actuarial de lucro cesante (fórmula Baremo judicial + tablas de mortalidad Resolución 1555/2010) 🔵 Bloqueado — faltan datos](#sprint-98--motor-actuarial-de-lucro-cesante-fórmula-baremo-judicial--tablas-de-mortalidad-resolución-15552010--bloqueado--faltan-datos)
@@ -7172,7 +7172,9 @@ sin esa respuesta.
 
 ---
 
-## Sprint 95 — Laboral: horas extra diurnas/nocturnas y recargos dominicales/festivos ✅ Hecho (falta 1 confirmación)
+## Sprint 95 — Laboral: horas extra diurnas/nocturnas y recargos dominicales/festivos ✅ Hecho
+
+**Actualización 2026-12-02 (Sprint 131, bloque F, parte 1, PR #102):** el despacho confirmó el 27/11/2026 (Sprint 119 P1) HEFD/HEFN 2,00/2,50 antes del 1-jul-2025; el factor sale del recargo festivo vigente y se quitó el porcentaje digitado. Ya no falta ninguna confirmación de factores.
 
 **Actualización 2026-11-22 (Sprint 121):** Conectado a la UI (PR #59): grupo "Horas extra" en el Detalle de un expediente Laboral (tabla `horas_extra_laborales`), evento `HORAS_EXTRA` en `LaboralStrategy` y rubro propio en resultados y PDF/Word. Festivas antes del 1-jul-2025: porcentaje digitado hasta que el despacho confirme el factor.
 
@@ -9108,7 +9110,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | Repregunta 131 P1 (valor por defecto de `costas_primero`) | #15 |
 | D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 a 5 hechas (PR #92, #94, #95, #96 y #97); lo que falta, 🔵 bloqueado a la espera del despacho (repreguntas 131 P3 y P6, PR #98) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P3 (Chiquinquirá; hoy se mantiene) | #8, #12 |
 | E | **Pagos anticipados** (118 P4) | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
-| F | **Laboral** (118, 119, 121, 122) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | Repregunta 131 P4 (solo el decreto citado como fuente) | #80 |
+| F | **Laboral** (118, 119, 121, 122) — 🟡 parte 1 hecha (PR #102) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | Repregunta 131 P4 (solo el decreto citado como fuente) | #80 |
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
 | H | **Retroactivo pensional** (118, 120 P2) | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
 | I | **Agencias en derecho** (18) | Override manual con alerta no bloqueante; rango [mín, máx] (nunca un punto) sin porcentaje del juez; numeral 11 del PCSJA25-12355 con tope de 6 SMMLV; ejecutivos según sentido de la sentencia; disparadores por oposición; transcribir el art. 5 del PSAA16-10554 a `tarifas.csv` con prueba por fila (hasta entonces esas filas bloquean); `fecha_corte_tarifa` | **Sí** (sugerencias de agencias) | Transcripción por una persona | #49 |
@@ -9261,6 +9263,25 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   ni el valor por defecto (repregunta 131 P6); (2) reemplazar `holidays` espera la repregunta 131 P3; (3) cablear
   `calcular_vencimiento` en prescripción y notificaciones cambia plazos ya mostrados y depende de (1);
   (4) `borde_suspension` va con #81. Rama de partida: `main` (sin código a medias).
+
+**Bloque F, parte 1 — ✅ Hecho (2026-12-02, PR #102, tarjeta #80 sigue abierta):**
+- Horas extra festivas por recargo: `factor_hora_extra` calcula `HEFD = 1 + recargo festivo + 0,25` y
+  `HEFN = 1 + recargo festivo + 0,75` con `porcentaje_recargo_dominical_festivo(fecha)`. Antes del 01/07/2025
+  (recargo 75 %) da 2,00 y 2,50; los tramos de la Ley 2466 (2,05/2,55; 2,15/2,65; 2,25/2,75) no cambian. Fuente:
+  respuesta del despacho del 27/11/2026, Sprint 119 P1, que además pidió eliminar la entrada manual.
+- Se quitaron el campo "Porcentaje de la hora extra" del diálogo de horas extra, `requiere_porcentaje_manual` y
+  `HoraExtraFestivaSinFactorConfirmadoError`. La columna `porcentaje_manual` de `horas_extra_laborales` queda sin uso
+  (sin migración); las filas guardadas con porcentaje se liquidan con el factor del motor.
+- Cifras (`cambia-cifras`), solo horas extra festivas anteriores al 01/07/2025: HEFD, 1 h × $6.250 el 01/01/2025 pasa
+  de error a $12.500,00; HEFN, 2 h × $10.000 el 30/06/2025 = $50.000,00 sin porcentaje digitado. Ningún valor de
+  referencia existente cambió. Reproducido en la revisión: los dos valores, y una fila vieja con porcentaje 999 se
+  liquida con 2,50.
+- Pruebas: `tests/engine/labor/test_horas_extra.py`, `tests/services/test_laboral_horas_extra.py` y
+  `tests/views/test_horas_extra_laborales.py` ajustadas; suite completa en verde (2135), CI en verde en 3.13, 3.14 y
+  3.15 y `ruff` limpio.
+- **Falta del bloque F:** horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones); auxilio
+  doméstico (`tope_auxilio_base`, salario mensual, fuera de vacaciones); horas mensuales de la Ley 2101; jornada
+  nocturna desde las 7 p. m. (25/12/2025); aportes pensión/salud por período; prescripción laboral de la Ley 2452.
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
