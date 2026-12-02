@@ -1,7 +1,7 @@
-"""Sprint 84 (seguimiento): tope suspensivo del interes moratorio tributario
-por demanda ante lo contencioso administrativo. Respuesta del despacho
-(16/11/2026): fecha_tope_24m = admision + 24 meses; fecha_reanudacion_interes =
-notificacion de la sentencia + 11 dias."""
+"""Sprint 131, bloque G: suspension de intereses tributarios (art. 634 par. 2 E.T.).
+Respuesta del despacho (27/11/2026, Sprint 120 P1 y 121 P4): intereses hasta el mes
+24 inclusive; suspendidos desde el dia siguiente hasta la ejecutoria inclusive; se
+reanudan el dia siguiente a la ejecutoria. No hay "11 dias"."""
 
 from datetime import date
 from decimal import Decimal
@@ -12,9 +12,11 @@ from app.engine.financial.rate import Rate
 from app.engine.interest.provider import MemoryRateProvider
 from app.engine.tax.tope_suspensivo import (
     FUENTE_TOPE_SUSPENSIVO,
+    BordeSuspension,
     RateProviderConTopeSuspensivo,
     calcular_fecha_reanudacion_interes,
     calcular_fecha_tope_24m,
+    estimar_fecha_ejecutoria,
 )
 
 
@@ -27,10 +29,23 @@ def test_fecha_tope_24m_29_de_febrero_se_topa_al_ultimo_dia_del_mes():
     assert calcular_fecha_tope_24m(date(2020, 2, 29)) == date(2022, 2, 28)
 
 
-def test_fecha_reanudacion_suma_11_dias_calendario():
-    assert calcular_fecha_reanudacion_interes(date(2024, 3, 10)) == date(2024, 3, 21)
-    # Cruza de mes: 2024-02-25 + 11 dias = 2024-03-07 (2024 bisiesto, feb 29 dias).
-    assert calcular_fecha_reanudacion_interes(date(2024, 2, 25)) == date(2024, 3, 7)
+def test_ejemplo_del_despacho_admision_10_03_2024():
+    # Respuesta del despacho: admision 10/03/2024 -> mes 24 vence el 10/03/2026;
+    # ejecutoria 05/08/2026 -> suspendidos del 11/03 al 05/08; vuelven a correr el 06/08.
+    assert calcular_fecha_tope_24m(date(2024, 3, 10)) == date(2026, 3, 10)
+    assert calcular_fecha_reanudacion_interes(date(2026, 8, 5)) == date(2026, 8, 6)
+
+
+def test_reanudacion_con_borde_exclusivo_es_la_propia_ejecutoria():
+    assert calcular_fecha_reanudacion_interes(
+        date(2026, 8, 5), BordeSuspension.EXCLUSIVO_FIN
+    ) == date(2026, 8, 5)
+
+
+def test_ejecutoria_estimada_es_10_dias_habiles_mas_un_dia_habil():
+    # Notificacion lunes 2026-08-03; festivos 7 y 17 de agosto. Habiles: 4, 5, 6, 10, 11,
+    # 12, 13, 14, 18, 19 (el 10.o es el 19); +1 habil -> 20.
+    assert estimar_fecha_ejecutoria(date(2026, 8, 3)) == date(2026, 8, 20)
 
 
 def _provider_plano() -> MemoryRateProvider:
@@ -46,7 +61,7 @@ def _provider_plano() -> MemoryRateProvider:
 
 def test_suspende_estrictamente_entre_el_tope_y_la_reanudacion():
     # tope 2024-03-05, reanudacion 2024-03-21: el 5 y el 21 causan interes, del 6
-    # al 20 (15 dias) no.
+    # al 20 (15 dias) no (ejecutoria 2024-03-20 inclusive).
     provider = RateProviderConTopeSuspensivo(
         _provider_plano(),
         fecha_tope_24m=date(2024, 3, 5),
