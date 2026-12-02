@@ -314,6 +314,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 129 — Separador de miles en pantalla con el mismo formato del PDF ✅ Hecho](#sprint-129--separador-de-miles-en-pantalla-con-el-mismo-formato-del-pdf--hecho)
 - [Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Hecho](#sprint-130--fase-1-del-parche-de-plataforma-motor-sin-base-de-datos--hecho)
 - [Sprint 131 — Respuestas del despacho del 27/11/2026: plan de implementación 🔍 En revisión](#sprint-131--respuestas-del-despacho-del-27112026-plan-de-implementación--en-revisión)
+- [Sprint 134 — Pedido del despacho del 01/12/2026: documento explicado, tipo de proceso e instalador 🔍 En revisión](#sprint-134--pedido-del-despacho-del-01122026-documento-explicado-tipo-de-proceso-e-instalador--en-revisión)
 
 ---
 
@@ -9320,6 +9321,41 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
 decreto).
+
+---
+
+## Sprint 134 — Pedido del despacho del 01/12/2026: documento explicado, tipo de proceso e instalador 🔍 En revisión
+
+**Origen:** mensaje del despacho del 01/12/2026: "el motor genera el documento PDF pero sin absolutamente nada, ni
+gráficas, ni explicaciones de los cálculos, ni convenciones ni tablas"; "en el tipo de acción/proceso da opciones
+del tipo de prescripción: el abogado aporta solo el tipo de proceso y el sistema sabe el término"; "un instalador que
+pida autorización para descargar e instalar lo necesario, así el archivo descargado es ligero y trabaja en local".
+Los números 132 y 133 quedan reservados para la suite de gestión que envió el despacho en un zip el mismo día.
+
+**Diagnóstico:** las cifras del motor estaban bien (verificado a mano: $10.000.000 al 6 % con dos abonos y costas,
+coincide al centavo). Faltaba la explicación: el documento solo traía resumen y cronología, y la tasa diaria se
+imprimía con dos decimales ("0,02 %" para un 6 % anual). `app/reports/charts.py` existía pero ningún reporte lo usaba.
+
+**Hecho** (PR #107):
+- **Documento explicado (PDF y Word):** datos de la liquidación, resumen con total en letras, gráfica de puente
+  "Cómo se llega al total adeudado", composición del saldo final, cronología con tasa de seis decimales, detalle del
+  interés por tramo, "Cómo se hizo el cálculo", fuentes de las tasas y convenciones. Todo sale de
+  `LiquidationResult` (`app/reports/explicacion.py`, `app/reports/graficas_liquidacion.py`); `monto_en_letras` en
+  `app/core/letras.py`. Ninguna cifra cambia.
+- **Tipo de proceso:** el campo de la obligación se llama "Tipo de proceso"; sus opciones nombran procesos y
+  títulos, y "Término que aplica el sistema" muestra la prescripción o caducidad, su norma y la fecha de vencimiento
+  (`descripcion_termino` en `app/services/areas_parametro.py`). Sin elección se asume proceso ejecutivo, como antes.
+- **Instalador:** `Instalar BASTIUM.bat` → `instalador/instalar-bastium.ps1` (pide autorización; Python 3.13 con
+  winget, sin administrador; `requirements-app.txt`; accesos directos a `BASTIUM.pyw`, que abre sin consola y
+  guarda los errores en `%LOCALAPPDATA%\BASTIUM\bastium.log`).
+
+Pruebas: `tests/core/test_letras.py`, `tests/reports/test_explicacion.py`, `tests/test_instalador.py` y casos nuevos
+en `tests/services/test_areas_parametro.py` y `tests/views/test_obligaciones.py`. Suite completa en verde.
+
+**Pendiente:**
+- Que el despacho confirme las normas que muestra el término: arts. 2536 y 2542 C.C.; arts. 730, 789, 790, 791, 882,
+  993, 1081 y 191 C.Co. La impugnación por ineficacia societaria muestra "plazo del catálogo del despacho".
+- Probar el instalador en un equipo sin Python.
 
 ---
 

@@ -43,6 +43,15 @@ def formatear_porcentaje(valor) -> str:
     return f"{MENOS}{texto}{ESPACIO_DURO}%" if numero < 0 else f"{texto}{ESPACIO_DURO}%"
 
 
+def formatear_tasa_periodo(valor) -> str:
+    """Tasa diaria o mensual con seis decimales: `0,016438 %` (detalle por tramo)."""
+    numero = (valor if isinstance(valor, Decimal) else Decimal(str(valor))).quantize(
+        Decimal("0.000001"), rounding=ROUND_HALF_UP
+    )
+    texto = _a_colombiano(f"{abs(numero):,.6f}")
+    return f"{MENOS}{texto}{ESPACIO_DURO}%" if numero < 0 else f"{texto}{ESPACIO_DURO}%"
+
+
 def formatear_tasa_tecnica(valor) -> str:
     """Tasa técnica larga (anexo de parámetros): diez decimales, `0,4867550565\u00a0%`."""
     numero = (valor if isinstance(valor, Decimal) else Decimal(str(valor))).quantize(

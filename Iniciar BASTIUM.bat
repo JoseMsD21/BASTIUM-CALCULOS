@@ -17,9 +17,9 @@ if not exist ".venv\Scripts\python.exe" (
     if not exist ".venv\Scripts\python.exe" (
         echo.
         echo ============================================================
-        echo   No se pudo crear el entorno virtual.
-        echo   Verifica que Python 3 este instalado y en el PATH
-        echo   ^(https://www.python.org/downloads/^).
+        echo   Este equipo todavia no tiene lo necesario para BASTIUM.
+        echo   Abra el archivo "Instalar BASTIUM": pide autorizacion,
+        echo   descarga e instala todo, y crea el icono en el Escritorio.
         echo ============================================================
         echo.
         pause
@@ -32,7 +32,7 @@ rem --- 2. Dependencias: se instalan si falta alguna de las criticas ---
 if errorlevel 1 (
     echo Instalando dependencias ^(puede tardar unos minutos^)...
     ".venv\Scripts\python.exe" -m pip install --upgrade pip
-    ".venv\Scripts\python.exe" -m pip install --prefer-binary -r requirements.txt
+    ".venv\Scripts\python.exe" -m pip install --prefer-binary -r requirements-app.txt
     if errorlevel 1 (
         echo.
         echo ============================================================

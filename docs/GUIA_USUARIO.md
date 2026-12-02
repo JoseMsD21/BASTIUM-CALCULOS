@@ -5,7 +5,10 @@
 > [9. Preguntas frecuentes y solución de problemas](#9-preguntas-frecuentes-y-solución-de-problemas)
 > antes que nada.
 >
-> **Última actualización:** 2026-08-23 — sección 5.4.2: para un beneficiario Cónyuge/Padres/Otro (o Niño con
+> **Última actualización:** 2026-12-02 — pedido del despacho del 01/12/2026: el PDF y el Word explican el
+> cálculo (sección 5.8); el campo de la obligación se llama "Tipo de proceso" y el programa muestra solo el
+> término de prescripción o caducidad (sección 8); instalador `Instalar BASTIUM.bat`
+> (sección 2). Antes, 2026-08-23 — sección 5.4.2: para un beneficiario Cónyuge/Padres/Otro (o Niño con
 > discapacidad no permanente) en una obligación Recurrente, la fecha de corte/exoneración ahora es
 > **obligatoria** — el despacho confirmó que esa fecha la fija la autoridad, no el programa (Sprint 74).
 > Antes, 2026-08-20 — nueva sección 5.4.2: en Civil/Familia, un recuadro opcional
@@ -80,6 +83,13 @@ injustificado) — más detalle en la
 ---
 
 ## 2. Instalación paso a paso
+
+> **Forma fácil (recomendada):** haz doble clic en **`Instalar BASTIUM.bat`**, en la carpeta del programa.
+> Te muestra qué va a descargar y te pide autorización. Si la das, instala Python 3.13 si falta, descarga
+> los componentes y crea el ícono **BASTIUM** en el Escritorio y en el menú Inicio. No necesitas permisos
+> de administrador y tus datos no salen del equipo. El registro de la instalación queda en
+> `%LOCALAPPDATA%\BASTIUM\instalacion.log`. Si usas el instalador, puedes saltarte el resto de esta
+> sección: es la instalación manual, para quien prefiera hacerla a mano.
 
 ### 2.1. Qué necesitas tener instalado antes de empezar
 
@@ -657,11 +667,27 @@ botones: **"Exportar a PDF"** y **"Exportar a Word"**.
 1. Haz clic en el botón del formato que necesites.
 2. Se abre un diálogo de "Guardar como" con un nombre sugerido (ej. `Liquidacion_2026-030.pdf`) — puedes
    cambiar el nombre y la carpeta antes de guardar.
-3. El documento generado incluye: el radicado del expediente, las partes (demandante vs. demandado) y el
-   juzgado (si se registró), la tabla resumen (total de abonos aplicados, intereses generados, saldo
-   final desglosado en capital e intereses, y el gran total adeudado) y la tabla cronológica completa con
-   la misma información que ves en pantalla, más el desglose del saldo en capital, interés y total (fecha,
-   concepto, capital base, tasa, interés, pago, saldo de capital, saldo de interés y saldo total).
+3. El documento generado incluye, en este orden (desde el 02/12/2026, pedido del despacho):
+   - el radicado, las partes y el juzgado (si se registraron);
+   - **Datos de la liquidación:** fecha de corte, fecha de elaboración, movimientos liquidados, abonos
+     aplicados y versión de BASTIUM;
+   - **Resumen de la liquidación:** abonos aplicados, intereses generados, saldo final por rubro (capital,
+     intereses, indexación, costas) y gran total adeudado, seguido del **total en letras** ("Ocho millones
+     doscientos dieciocho mil seiscientos veintiséis pesos con 28/100 M/CTE ($8.218.626,28)");
+   - **Gráfica "Cómo se llega al total adeudado":** capital + intereses + costas − abonos = total, cada
+     barra con su valor;
+   - **Gráfica "Composición del saldo final":** cuánto del total es capital, intereses y costas, con su
+     porcentaje;
+   - **Cronología** de cada movimiento: fecha, concepto, capital base, tasa, interés, indexación, pago y
+     saldos después del movimiento. La tasa se imprime con seis decimales porque es **diaria**: un 6 %
+     anual simple aparece como 0,016438 %;
+   - **Detalle del cálculo de intereses por tramo:** desde, hasta, días, capital base, tasa e interés de
+     cada período sin movimientos, con el total. Con tasa fija cada fila se comprueba a mano con capital
+     × tasa diaria × días;
+   - **Cómo se hizo el cálculo:** tramos, conversión de la tasa anual a diaria, redondeo, orden de
+     imputación de los abonos, costas y prescripción;
+   - **Fuentes de las tasas** (cuando la tasa viene de una certificación o un decreto) y la tabla de
+     **Convenciones**, que explica cada columna.
 4. Si el archivo no se pudo guardar (ej. ya está abierto en otro programa, o no tienes permiso de
    escritura en esa carpeta), el programa muestra el mensaje "No se pudo exportar" con el motivo, en vez
    de fallar sin explicación.
@@ -1596,11 +1622,14 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
   ([sección 4](#4-tour-de-la-aplicación)) usa el mismo motor para avisar con anticipación, antes de que la
   obligación llegue a vencer (`Pendientes.md`, Sprint 7 y Sprint 42). **Desde el Sprint 61**, la alerta del
   Dashboard ya no se limita a la prescripción ejecutiva: en el formulario de "Agregar/Editar obligación"
-  (cualquier área) hay un campo nuevo, opcional, **"Tipo de acción/proceso"** — al elegir uno (ej.
-  "Prescripción ordinaria", "Prescripción cambiaria directa", "Caducidad: cheques"), la tabla de alertas
-  del Dashboard también avisa con anticipación sobre esa obligación específica, con el plazo legal
-  correspondiente cargado en Parámetros. Si se deja en "(Ninguno)" (el valor por defecto), la obligación
-  simplemente no se alerta — mismo comportamiento que antes del Sprint 61.
+  (cualquier área) hay un campo **"Tipo de proceso"** (antes "Tipo de acción/proceso"). Desde el
+  02/12/2026, por pedido del despacho, **no se pregunta el término**: se elige el proceso o el título con
+  el que se cobra (ej. "Proceso declarativo (ordinario)", "Título valor: cobro al deudor principal o su
+  avalista", "Cheque", "Contrato de seguro (acción ordinaria)"), y debajo el programa muestra **"Término
+  que aplica el sistema"**: la prescripción o caducidad, su norma y la fecha de vencimiento (ej.
+  "Prescripción de 3 años (Código de Comercio, art. 789). Vence el 05/01/2027."). Ese término alimenta la
+  tabla de alertas del Dashboard, con el plazo legal cargado en Parámetros. Si no se elige nada, el
+  programa asume **proceso ejecutivo** (5 años, art. 2536 C.C.), igual que antes.
 - 🚧 **Calendario de días hábiles y términos procesales** — el motor ya existe y está probado
   (`CalendarUtils.es_dia_habil/sumar_dias_habiles/dias_habiles_entre/notificacion_surtida_el/
   vencimiento_calendario` en `app/engine/time/calendar.py`, y el modelador de términos con

@@ -7,6 +7,22 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Cambios pedidos por el despacho el 01/12/2026
+
+- **Documento explicado (PDF y Word):** además del resumen y la cronología, trae los datos de la
+  liquidación, el total adeudado en letras, dos gráficas ("Cómo se llega al total adeudado": capital +
+  intereses + costas − abonos = total; y composición del saldo final), el detalle del cálculo de
+  intereses por tramo (desde, hasta, días, capital, tasa e interés), una sección "Cómo se hizo el
+  cálculo" y la tabla de convenciones. La tasa se imprime con seis decimales
+  (antes un 6 % anual se veía "0,02 %" diario). Ninguna cifra cambia.
+- **Tipo de proceso en vez de tipo de prescripción:** el formulario de la obligación pregunta el proceso
+  o el título (proceso ejecutivo, título valor, cheque, contrato de seguro…) y muestra debajo el término
+  que aplica el sistema, con su norma y la fecha de vencimiento.
+- **Instalador para Windows:** `Instalar BASTIUM.bat` pide autorización, instala Python 3.13 si falta,
+  descarga solo los componentes de la aplicación (`requirements-app.txt`) y crea el ícono que abre
+  BASTIUM sin consola (`BASTIUM.pyw`, con registro de errores en `%LOCALAPPDATA%\BASTIUM`).
+- Nueva función `monto_en_letras` (`app/core/letras.py`).
+
 ## [0.2.0] - 2026-12-02
 
 **Resumen:** reúne todo lo construido desde la 0.1.0 (Sprints 29 a 131, este último en curso). Lo principal:
