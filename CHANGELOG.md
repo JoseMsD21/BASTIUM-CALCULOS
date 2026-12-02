@@ -10,8 +10,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 ### Cambios pedidos por el despacho el 01/12/2026
 
 - **Documento explicado (PDF y Word):** además del resumen y la cronología, trae los datos de la
-  liquidación, el total adeudado en letras, dos gráficas (evolución del saldo y composición del saldo
-  final), el detalle del cálculo de intereses por tramo (desde, hasta, días, capital, tasa e interés), una
+  liquidación, el total adeudado en letras, dos gráficas ("Cómo se llega al total adeudado": capital +
+  intereses + costas − abonos = total; y composición del saldo final), el detalle del cálculo de intereses por tramo (desde, hasta, días, capital, tasa e interés), una
   sección "Cómo se hizo el cálculo" y la tabla de convenciones. La tasa se imprime con seis decimales
   (antes un 6 % anual se veía "0,02 %" diario). Ninguna cifra cambia.
 - **Tipo de proceso en vez de tipo de prescripción:** el formulario de la obligación pregunta el proceso
