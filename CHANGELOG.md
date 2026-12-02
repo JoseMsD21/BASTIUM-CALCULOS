@@ -13,7 +13,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 - **Cifras y cálculo:** formato colombiano en pantalla, PDF y Word (`$1.500.000,00`, `6,00 %`); intereses con un
   solo redondeo por tramo (causación exacta por período, por defecto); interés civil lineal 6 %/365; Suma Única con
-  abonos tramo a tramo.
+  abonos tramo a tramo; abonos anticipados imputados a las cuotas por vencer.
 - **Calendario y plazos:** vacancia judicial hasta el 10 de enero; perfiles de calendario (judicial ordinario, tutela,
   hábeas corpus, administrativo, penal, mercantil convencional); vencimientos con trazabilidad; ley aplicable según
   la fecha de inicio del término; notificación por mensaje de datos con acuse.
