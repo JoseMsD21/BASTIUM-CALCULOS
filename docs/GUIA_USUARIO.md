@@ -532,6 +532,15 @@ fecha de corte se desmarca sola — no debe seguir aplicando en silencio a un ti
 
 Si el monto es cero o negativo, el programa avisa "Datos inválidos".
 
+**Abono anticipado (desde el Sprint 131, bloque E):** si registras un abono con una fecha en la que todavía
+no se debe nada (por ejemplo, antes del vencimiento de la primera cuota), el programa no lo deja como saldo a
+favor sin usar: lo aplica a la cuota que vence después y, si sobra, a la siguiente, por orden de vencimiento
+(Art. 1552 C.C.). Esa cuota aparece con menos capital y causa menos intereses, y el resultado muestra la alerta
+"Pago anticipado imputado a la obligación más próxima". Ejemplo: abono de $300 el 10 de enero y cuotas de $1.000
+el 1° de marzo y el 1° de abril → la cuota de marzo queda en $700. Si no hay ninguna cuota posterior, el abono
+queda como saldo a favor del deudor. En cambio, si el abono llega cuando ya había deuda vencida y la cubre de
+más, el excedente sigue quedando como **saldo a favor** y no rebaja las cuotas futuras (igual que antes).
+
 #### 5.5.1. Pagar varias cuotas de una vez (selección por rango)
 
 **Desde el Sprint 75**, si un expediente de Civil/Familia o Comercial tiene una obligación Recurrente con

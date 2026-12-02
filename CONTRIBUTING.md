@@ -211,6 +211,31 @@ gh api repos/JoseMsD21/BASTIUM-CALCULOS/collaborators --jq '.[] | {login, role_n
 gh api repos/JoseMsD21/BASTIUM-CALCULOS/rulesets/27289585 --jq '.rules'
 ```
 
+## Versiones
+
+BASTIUM usa [Versionado Semántico](https://semver.org/lang/es/) en su forma previa a 1.0: `0.MENOR.PARCHE`. El número
+vive en `app/_version.py` (única fuente) y se sube **a mano, en un PR propio**, cuando se cierra un hito.
+
+**Cuándo se sube:**
+
+| Versión | Cuándo | Qué la marca |
+|---|---|---|
+| 0.2.0 | 2026-12-02 | Todo lo construido desde la 0.1.0 (Sprints 29 a 131 en curso) |
+| 0.3.0 | Al cerrar el Sprint 131 | Todos sus bloques integrados o descartados (respuestas del despacho del 27 y el 29/11/2026) |
+| 0.4.0 | Al terminar lo que pidió el despacho para después del 131 | Pantalla de carga sin consola, separadores de miles al escribir, cifra en letras e identidad en documentos |
+| 0.5.0 y siguientes | Una por cada fase de la plataforma (Sprint 123) | Cada fase integrada con sus pruebas |
+| 1.0.0 | Cuando el despacho valide la aplicación con casos reales | Primera versión estable para uso en procesos |
+| 0.x.**y** (parche) | Cuando haga falta | Solo correcciones urgentes sobre la versión publicada, sin funciones nuevas |
+
+**Cómo se publica una versión:**
+
+1. Rama `release/vX.Y.Z`: subir `__version__` en `app/_version.py` y en `tests/test_version.py`, la insignia de versión
+   del `README.md`, y en `CHANGELOG.md` convertir `[Unreleased]` en `## [X.Y.Z] - AAAA-MM-DD` con un resumen al
+   inicio (y los enlaces de comparación al final).
+2. PR normal; al integrarlo, etiquetar el commit de integración: `git tag -a vX.Y.Z -m "BASTIUM vX.Y.Z"` y
+   `git push origin vX.Y.Z`.
+3. Crear el lanzamiento en GitHub desde esa etiqueta, con el resumen del CHANGELOG como notas.
+
 ## Convención de commits
 
 Los commits siguen un prefijo según el tipo de cambio, seguido de un resumen corto en español que

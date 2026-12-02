@@ -8,4 +8,4 @@ def test_version_sigue_el_formato_semver():
 
 
 def test_version_actual_es_0_1_0():
-    assert __version__ == "0.1.0"
+    assert __version__ == "0.2.0"

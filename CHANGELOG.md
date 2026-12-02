@@ -11,8 +11,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 - **Documento explicado (PDF y Word):** además del resumen y la cronología, trae los datos de la
   liquidación, el total adeudado en letras, dos gráficas ("Cómo se llega al total adeudado": capital +
-  intereses + costas − abonos = total; y composición del saldo final), el detalle del cálculo de intereses por tramo (desde, hasta, días, capital, tasa e interés), una
-  sección "Cómo se hizo el cálculo" y la tabla de convenciones. La tasa se imprime con seis decimales
+  intereses + costas − abonos = total; y composición del saldo final), el detalle del cálculo de
+  intereses por tramo (desde, hasta, días, capital, tasa e interés), una sección "Cómo se hizo el
+  cálculo" y la tabla de convenciones. La tasa se imprime con seis decimales
   (antes un 6 % anual se veía "0,02 %" diario). Ninguna cifra cambia.
 - **Tipo de proceso en vez de tipo de prescripción:** el formulario de la obligación pregunta el proceso
   o el título (proceso ejecutivo, título valor, cheque, contrato de seguro…) y muestra debajo el término
@@ -21,6 +22,26 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
   descarga solo los componentes de la aplicación (`requirements-app.txt`) y crea el ícono que abre
   BASTIUM sin consola (`BASTIUM.pyw`, con registro de errores en `%LOCALAPPDATA%\BASTIUM`).
 - Nueva función `monto_en_letras` (`app/core/letras.py`).
+
+## [0.2.0] - 2026-12-02
+
+**Resumen:** reúne todo lo construido desde la 0.1.0 (Sprints 29 a 131, este último en curso). Lo principal:
+
+- **Cifras y cálculo:** formato colombiano en pantalla, PDF y Word (`$1.500.000,00`, `6,00 %`); intereses con un
+  solo redondeo por tramo (causación exacta por período, por defecto); interés civil lineal 6 %/365; Suma Única con
+  abonos tramo a tramo; abonos anticipados imputados a las cuotas por vencer.
+- **Calendario y plazos:** vacancia judicial hasta el 10 de enero; perfiles de calendario (judicial ordinario, tutela,
+  hábeas corpus, administrativo, penal, mercantil convencional); vencimientos con trazabilidad; ley aplicable según
+  la fecha de inicio del término; notificación por mensaje de datos con acuse.
+- **Áreas nuevas o ampliadas:** cuotas alimentarias con reajuste anual, horas extra (incluidas las festivas antes del
+  01/07/2025 por recargo), fruto civil, contrato realidad, motores pensionales y actuariales (retroactivo, bono
+  pensional, cotizaciones omisas, tasa de reemplazo), prescripción y caducidad en el flujo de liquidación.
+- **Aplicación:** sistema de diseño, modo claro/oscuro, barra lateral de navegación, Dashboard, migración automática
+  de la base al arrancar, identidad visual oficial (logos y membrete en PDF/Word), licencia Apache 2.0.
+- **Equipo:** flujo de trabajo de 6 estados con tablero Kanban sincronizado, guía de etiquetas y preguntas al despacho
+  con su registro de respuestas.
+
+El detalle sprint por sprint sigue a continuación.
 
 Sprints 31-37: primer sistema de diseño visual de la GUI y mejoras de UX construidas sobre él
 (navegación, pantalla de inicio, formularios, listados, feedback no bloqueante, jerarquía de botones,
@@ -564,6 +585,21 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   se eliminan `sprint-118`, `invalid` y `help wanted`. La plantilla de solicitud de funcionalidad usa `mejora`. Los
   Sprints 88 (espera la tabla oficial de % de cotización, `dato-externo`) y 99 (vuelve a Backlog) ya no esperan al
   despacho.
+- **Respuestas del despacho del 29/11/2026 incorporadas** (repreguntas 1 a 5 del Sprint 131; PR #104): costas
+  primero por defecto (costas aprobadas → intereses → capital); indexación e intereses moratorios no se suman en
+  laboral, pensional y comercial, pero el 6 % civil sí, sobre el capital indexado; el festivo de Chiquinquirá se
+  mantiene (Ley 2578 de 2026, art. 6); auxilio de transporte con el Decreto 1573 de 2024 (2025) y el Decreto 1470 de
+  2025 (2026); tasas efectivas anuales con días reales sobre 365. Solo queda abierta la repregunta 6
+  (`modo_cierre_plazo`). Sin cambios de cifras todavía: cada bloque se programa con su tabla de antes y después.
+- **Pagos anticipados imputados a las cuotas por vencer** (Sprint 131, bloque E; respuesta del despacho del
+  27/11/2026, Sprint 118 P4; PR #100): un abono que llega cuando todavía no hay nada exigible ya no queda como saldo a
+  favor sin usar: se imputa a la(s) cuota(s) siguientes por orden de vencimiento y reduce su capital (y sus intereses).
+  Nuevo parámetro `pago_anticipado_modo` (`IMPUTAR` por defecto; `SALDO_A_FAVOR` se registra como saldo a favor y se
+  aplica en la fecha de vencimiento) con la alerta "Pago anticipado imputado a la obligación más próxima", y
+  `mutuo_con_intereses_pactados`, que agrega la alerta de posible perjuicio al acreedor (Art. 1554/2229). El sobrepago
+  a mitad del proceso (cuando ya había deuda exigible) sigue como saldo a favor del deudor (Sprints 23/46). Cambia
+  cifras solo en casos con abono anticipado: abono de 300 el 10/01/2026 y cuotas de 1.000 el 01/03 y el 01/04 → capital
+  de la primera cuota 700,00 (antes 1.000,00) y capital al corte 1.700,00 (antes 2.000,00).
 - **Horas extra festivas antes del 01/07/2025 por recargo** (Sprint 131, bloque F, parte 1; respuesta del despacho
   del 27/11/2026, Sprint 119 P1; PR #102): el factor de HEFD/HEFN sale siempre del recargo festivo vigente en la fecha
   (`HEFD = 1 + recargo + 0,25`; `HEFN = 1 + recargo + 0,75`). Antes del 01/07/2025 (recargo 75 %) da 2,00 y 2,50; los
@@ -674,4 +710,6 @@ a su publicación pública en GitHub.
   (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`).
 - Badges de CI, versión y licencia, y aviso legal corto, en `README.md`.
 
+[Unreleased]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.2.0
 [0.1.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.1.0
