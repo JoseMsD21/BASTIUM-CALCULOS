@@ -3860,7 +3860,8 @@ respuesta citaba decretos distintos para el mismo año.
 **P1 — Costas primero, por defecto.** `costas_primero = VERDADERO` en Civil, Comercial, Laboral, Pensional y
 Sancionatorio. Orden de imputación: 1° costas aprobadas, 2° intereses, 3° capital. Una providencia puede ordenar otro
 orden: en ese caso el abogado cambia el parámetro y el documento imprime la providencia que lo ordena. Se elimina la
-frase "el indicador se activa únicamente si una providencia lo ordena".
+frase "el indicador se activa únicamente si una providencia lo ordena"; "puede revisarse la mejor opción para tener
+todas las opciones contempladas a la vista".
 
 Regla del motor: solo entran al saldo las costas aprobadas con el auto de liquidación; las no aprobadas no se imputan y
 generan alerta. Los abonos siguen el orden de imputación vigente en su fecha.
@@ -3901,7 +3902,7 @@ transitorio del salario mínimo, no el del auxilio).
 
 **P5 — Tasa efectiva anual: días reales sobre 365.** Para `EFECTIVA_ANUAL`, en un período de d días reales:
 `i_período = (1 + ea)^(d / 365) − 1`, con un solo redondeo al final del tramo (`ROUND_HALF_UP`). Es lo que el software
-ya hace (Sprints 1 y 76). 30/360 solo se usa en el mes comercial del tramo a tramo (Sprint 121 P4) cuando el contrato o
+ya se supone que hace (confirmado en los Sprints 1 y 76). 30/360 solo se usa en el mes comercial del tramo a tramo (Sprint 121 P4) cuando el contrato o
 la providencia lo pacte, y en `SIMPLE_MENSUAL` (tasa mensual que no se capitaliza). Se descarta la versión anterior
 (`(1 + ea)^(días/360)` con base 30E/360 para todas las tasas efectivas), porque subiría el interés de todas las
 liquidaciones comerciales con tasa pactada.
@@ -3918,12 +3919,12 @@ interés $60.000,00 exactos.
 | Sprint 119, P5 | `(1 + ea)^(días/360) − 1` | `(1 + ea)^(d/365) − 1` |
 | Sprint 120, P8 | Indexación e intereses incompatibles en todas las áreas | Incompatibles en laboral, pensional y comercial; compatibles con el 6 % civil |
 | Sprint 79, P1 | Frase sobre activación solo por providencia | Eliminada; vale la P1 de esta sección |
-| Sprint 118, P2 | Festivo no cargado hasta verificación | Festivo cargado (Ley 2578 de 2026, art. 6) |
+| Sprint 118, P2 | Festivo no cargado hasta verificación | Festivo cargado con regla de fecha más temprana hasta verificación |
 | Sprint 121, P4 | Mes comercial 30E/360 como regla general | Solo cuando el contrato o la providencia lo pacte |
 
 **Trabajo que sigue (pedido del despacho, para después de cerrar el Sprint 131):**
 
-- **Pantalla de carga:** ventana con el logo actualizado, el nombre de la aplicación y un texto breve en español (por
+- **Pantalla de carga:** ventana con el logo actualizado del oso, el nombre de la aplicación y un texto breve en español (por
   ejemplo "Preparando su cuaderno de cálculo"), sin consola. `QSplashScreen` en PySide6; ejecutable empaquetado sin
   consola (PyInstaller `--noconsole`); los registros técnicos van a un archivo de log, nunca a la pantalla.
 - **Separadores de miles al escribir:** todo campo monetario se formatea `1.500.000,00` al escribir o al salir del
@@ -3932,9 +3933,10 @@ interés $60.000,00 exactos.
 - **Cifra en letras:** función determinista `monto_en_letras(Decimal)`, por ejemplo "Un millón quinientos mil pesos con
   00/100 M/CTE ($1.500.000,00)". Aparece en la pantalla de confirmación y en el documento. Se prueba con una tabla fija
   de casos, incluidos los ceros intermedios y los centavos.
-- **Plataforma por fases:** gestor de conocimiento, gestor de clientes, buscador de actualizaciones jurídicas (Rama
-  Judicial y enlaces de procesos), automatizador de documentos y verificador conectado con el expediente del gestor de
-  casos. Son sistemas grandes: se entregan por fases, cada una con su propio conjunto de pruebas, después de definir la
+- **Plataforma por fases:** con la estructura compartida la semana anterior, avanzar en el gestor de conocimiento, el
+  gestor de clientes, el buscador de actualizaciones jurídicas (plataformas de la Rama Judicial y enlaces de procesos),
+  el automatizador de documentos y el verificador de información, conectado con los datos del expediente del gestor de
+  casos y con los análisis y respuestas del gestor de conocimiento. Son sistemas grandes: se entregan por fases, cada una con su propio conjunto de pruebas, después de definir la
   estructura de carpetas del repositorio.
 
 **Fecha:** 29/11/2026
