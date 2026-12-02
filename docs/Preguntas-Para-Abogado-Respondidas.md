@@ -63,6 +63,7 @@ la corrección ya quedó programada, busca ese mismo número de sprint allá.
 - [Sprint 123 — Gestor de casos propuesto: ocho decisiones (solo si el equipo lo adopta)](#sprint-123--gestor-de-casos-propuesto-ocho-decisiones-solo-si-el-equipo-lo-adopta)
 - [Sprint 124 — Cuatro decisiones de identidad, plataforma y publicación](#sprint-124--cuatro-decisiones-de-identidad-plataforma-y-publicación)
 - [Sprint 129 — Formato de las cifras: ¿estilo colombiano?](#sprint-129--formato-de-las-cifras-estilo-colombiano)
+- [Sprint 131 — Repreguntas de las respuestas del 27/11/2026: cinco puntos que se contradecían](#sprint-131--repreguntas-de-las-respuestas-del-27112026-cinco-puntos-que-se-contradecían)
 
 ---
 
@@ -2909,6 +2910,8 @@ registrado."
 
 ## Sprint 79 (repregunta) — Prelación de pagos: ¿intereses antes que indexación? Contradice la regla general vigente
 
+**Corrección del despacho (29/11/2026):** parte de esta respuesta se corrigió; ver [Sprint 131](#sprint-131--repreguntas-de-las-respuestas-del-27112026-cinco-puntos-que-se-contradecían).
+
 **Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
 
 **Contexto:** el 16/11/2026 el despacho respondió el Sprint 79 (ver `Preguntas-Para-Abogado-Respondidas.md`):
@@ -3083,6 +3086,8 @@ difieren); la fórmula del decreto en un módulo aparte con docstring que cite a
 ---
 
 ## Sprint 118 — Paquete de noviembre: seis reglas que cambiarían resultados (vacancia, festivo nuevo, redondeo, pagos anticipados, notificación y vacancia por despacho)
+
+**Corrección del despacho (29/11/2026):** parte de esta respuesta se corrigió; ver [Sprint 131](#sprint-131--repreguntas-de-las-respuestas-del-27112026-cinco-puntos-que-se-contradecían).
 
 **Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
 
@@ -3270,6 +3275,8 @@ cálculo guarda los decimales hasta el final del tramo.
 
 ## Sprint 119 — Cinco dudas que surgieron al aplicar las respuestas del 16/11/2026
 
+**Corrección del despacho (29/11/2026):** parte de esta respuesta se corrigió; ver [Sprint 131](#sprint-131--repreguntas-de-las-respuestas-del-27112026-cinco-puntos-que-se-contradecían).
+
 **Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
 
 **Contexto:** con las respuestas del 16/11/2026 se implementaron los Sprints 70/91, 76, 79, 95, 96 y 110 (ver
@@ -3379,6 +3386,8 @@ del Sprint 131.)*
 ---
 
 ## Sprint 120 — Dudas surgidas al implementar los Sprints 84, 85, 86/87, 94, 100, 105, 106 y 107
+
+**Corrección del despacho (29/11/2026):** parte de esta respuesta se corrigió; ver [Sprint 131](#sprint-131--repreguntas-de-las-respuestas-del-27112026-cinco-puntos-que-se-contradecían).
 
 **Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
 
@@ -3519,6 +3528,8 @@ sentencias que sostienen la incompatibilidad. *(Ver la repregunta del Sprint 131
 ---
 
 ## Sprint 121 — Horas extra, fruto civil y Suma Única con abonos: cuatro confirmaciones
+
+**Corrección del despacho (29/11/2026):** parte de esta respuesta se corrigió; ver [Sprint 131](#sprint-131--repreguntas-de-las-respuestas-del-27112026-cinco-puntos-que-se-contradecían).
 
 **Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
 
@@ -3813,5 +3824,116 @@ moneda. Negativos con signo menos: `−$1.500.000,00`.
 largas (como `0,4867550565 %`) se muestran con diez decimales solo en el anexo de parámetros.
 
 **Fecha:** 27/11/2026
+
+---
+
+## Sprint 131 — Repreguntas de las respuestas del 27/11/2026: cinco puntos que se contradecían
+
+**Movida a Respondidas (2026-12-02):** el despacho respondió las Preguntas 1 a 5 el 29/11/2026. La Pregunta 6
+(cierre del plazo, `modo_cierre_plazo`) sigue en `Preguntas-Para-Abogado-Abiertas.md`. El plan de implementación está
+en `Pendientes.md`, Sprint 131.
+
+**Contexto:** el 27/11/2026 el despacho respondió los Sprints 18, 79, 97/98, 118 a 124 y 129. Cinco puntos se
+contradecían dentro de la misma respuesta o con algo que el despacho ya había confirmado, y cada uno cambia cifras o
+plazos; se repreguntaron (tarjeta #87).
+
+**Pregunta 1 — Costas primero: ¿activo por defecto o solo si una providencia lo ordena?** La tabla del Sprint 79 decía
+"1° costas aprobadas → 2° intereses → 3° capital", pero el mismo texto decía que `costas_primero` "se activa únicamente
+si una providencia lo ordena".
+
+**Pregunta 2 — ¿La regla "indexación e intereses no se suman" aplica al interés civil del 6 %?** Los Sprints 79 y 120
+(P8) decían que no se acumulan; el despacho había confirmado antes que el 6 % civil sí es compatible con la indexación
+(Suma Única, Sprint 104).
+
+**Pregunta 3 — Festivo de Chiquinquirá: ¿se aplica ya o esperamos la verificación en el Diario Oficial?**
+
+**Pregunta 4 — Decretos del auxilio de transporte 2025 y 2026.** Los valores coinciden con el software, pero la
+respuesta citaba decretos distintos para el mismo año.
+
+**Pregunta 5 — Tasas efectivas anuales pactadas: ¿días reales sobre 365 o 30E/360?**
+
+**Respuesta del despacho (29/11/2026):**
+
+**P1 — Costas primero, por defecto.** `costas_primero = VERDADERO` en Civil, Comercial, Laboral, Pensional y
+Sancionatorio. Orden de imputación: 1° costas aprobadas, 2° intereses, 3° capital. Una providencia puede ordenar otro
+orden: en ese caso el abogado cambia el parámetro y el documento imprime la providencia que lo ordena. Se elimina la
+frase "el indicador se activa únicamente si una providencia lo ordena".
+
+Regla del motor: solo entran al saldo las costas aprobadas con el auto de liquidación; las no aprobadas no se imputan y
+generan alerta. Los abonos siguen el orden de imputación vigente en su fecha.
+
+Ejemplo: capital $1.000.000; intereses $200.000; costas aprobadas $100.000; abono de $150.000 en la fecha de la
+liquidación. Con costas primero: $100.000 a costas y $50.000 a intereses; quedan intereses por $150.000 y capital por
+$1.000.000. Saldo: $1.150.000.
+
+Alerta visible: "Imputación: costas aprobadas, intereses, capital (criterio del despacho). Otra providencia puede
+ordenar un orden distinto".
+
+**P2 — Dos reglas distintas, que se programan por separado.**
+
+- **A. Intereses moratorios laborales, pensionales y comerciales:** incompatibles con la indexación sobre el mismo
+  capital (art. 65 CST, art. 141 de la Ley 100 de 1993 y art. 884 C.Co.). `permitir_suma_indexacion_intereses = FALSO`:
+  se muestran como vistas separadas, sin suma. Alerta en documentos laborales o pensionales: "Indexación e intereses
+  moratorios no se suman sobre el mismo capital".
+- **B. Interés civil legal del 6 %:** compatible con la indexación; se calcula sobre el capital ya indexado, igual que
+  en Suma Única (Sprint 104). `permitir_suma_indexacion_intereses = VERDADERO` para el módulo civil del 6 %.
+
+Corrección: el Sprint 120 decía que indexación e intereses eran incompatibles en todas las áreas; queda corregido (art. 1
+de la Ley 45 de 1923 y art. 1617 C.C.; verificar el texto vigente antes de imprimir la fuente). Jurisprudencia reciente
+de la Sala de Casación Civil de la Corte Suprema señala que cobrar el 6 % civil junto con la indexación es compatible y
+no constituye doble reparación; el parámetro del módulo civil no se cambia a FALSO.
+
+**P3 — Festivo de Chiquinquirá: se mantiene en el motor.** El art. 6 de la Ley 2578 del 1 de junio de 2026 confirma que
+el 9 de julio de cada año es festivo con descanso remunerado.
+
+**P4 — Auxilio de transporte: una sola fuente por año, impresa en los documentos.**
+
+| Año | Valor mensual | Decreto fuente |
+|---|---|---|
+| 2025 | $200.000 | Decreto 1573 de 2024 |
+| 2026 | $249.095 | Decreto 1470 de 2025 |
+
+Se descartan: "Decreto 1470 de 2024" (no es fuente del auxilio de ningún año) y "Decreto 0159 de 2026" (es el decreto
+transitorio del salario mínimo, no el del auxilio).
+
+**P5 — Tasa efectiva anual: días reales sobre 365.** Para `EFECTIVA_ANUAL`, en un período de d días reales:
+`i_período = (1 + ea)^(d / 365) − 1`, con un solo redondeo al final del tramo (`ROUND_HALF_UP`). Es lo que el software
+ya hace (Sprints 1 y 76). 30/360 solo se usa en el mes comercial del tramo a tramo (Sprint 121 P4) cuando el contrato o
+la providencia lo pacte, y en `SIMPLE_MENSUAL` (tasa mensual que no se capitaliza). Se descarta la versión anterior
+(`(1 + ea)^(días/360)` con base 30E/360 para todas las tasas efectivas), porque subiría el interés de todas las
+liquidaciones comerciales con tasa pactada.
+
+Regla del motor: `base_dias_ea = REALES_365` por defecto; solo el contrato o la providencia puede cambiarlo, y el
+documento imprime la base usada. Ejemplo de control: capital $1.000.000 al 6 % efectivo anual durante 365 días reales:
+interés $60.000,00 exactos.
+
+**Correcciones a respuestas anteriores (las indica el despacho):**
+
+| Lugar | Antes | Ahora |
+|---|---|---|
+| Transversal T3 | Convención 30E/360 para la tasa mensual | Días reales sobre 365 para tasas efectivas anuales; 30E/360 solo en mes comercial pactado |
+| Sprint 119, P5 | `(1 + ea)^(días/360) − 1` | `(1 + ea)^(d/365) − 1` |
+| Sprint 120, P8 | Indexación e intereses incompatibles en todas las áreas | Incompatibles en laboral, pensional y comercial; compatibles con el 6 % civil |
+| Sprint 79, P1 | Frase sobre activación solo por providencia | Eliminada; vale la P1 de esta sección |
+| Sprint 118, P2 | Festivo no cargado hasta verificación | Festivo cargado (Ley 2578 de 2026, art. 6) |
+| Sprint 121, P4 | Mes comercial 30E/360 como regla general | Solo cuando el contrato o la providencia lo pacte |
+
+**Trabajo que sigue (pedido del despacho, para después de cerrar el Sprint 131):**
+
+- **Pantalla de carga:** ventana con el logo actualizado, el nombre de la aplicación y un texto breve en español (por
+  ejemplo "Preparando su cuaderno de cálculo"), sin consola. `QSplashScreen` en PySide6; ejecutable empaquetado sin
+  consola (PyInstaller `--noconsole`); los registros técnicos van a un archivo de log, nunca a la pantalla.
+- **Separadores de miles al escribir:** todo campo monetario se formatea `1.500.000,00` al escribir o al salir del
+  campo; internamente guarda un `Decimal`. Un texto pegado se normaliza igual. Regla de ambigüedad: un punto seguido de
+  exactamente tres dígitos se interpreta como miles.
+- **Cifra en letras:** función determinista `monto_en_letras(Decimal)`, por ejemplo "Un millón quinientos mil pesos con
+  00/100 M/CTE ($1.500.000,00)". Aparece en la pantalla de confirmación y en el documento. Se prueba con una tabla fija
+  de casos, incluidos los ceros intermedios y los centavos.
+- **Plataforma por fases:** gestor de conocimiento, gestor de clientes, buscador de actualizaciones jurídicas (Rama
+  Judicial y enlaces de procesos), automatizador de documentos y verificador conectado con el expediente del gestor de
+  casos. Son sistemas grandes: se entregan por fases, cada una con su propio conjunto de pruebas, después de definir la
+  estructura de carpetas del repositorio.
+
+**Fecha:** 29/11/2026
 
 ---
