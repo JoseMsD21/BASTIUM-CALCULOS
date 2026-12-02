@@ -62,6 +62,49 @@ def tramos_de_calculo(resultado: LiquidationResult) -> list[TramoDeCalculo]:
     return tramos
 
 
+@dataclass(frozen=True)
+class PuntoDeSaldo:
+    fecha: date
+    capital: Decimal
+    intereses: Decimal
+    indexacion: Decimal
+    costas: Decimal
+
+
+def puntos_de_saldo(resultado: LiquidationResult) -> list[PuntoDeSaldo]:
+    """Saldo por rubro a lo largo del tiempo, para la gráfica de evolución.
+
+    El motor anota el interés de un tramo en el movimiento que lo cierra. Para que la
+    gráfica muestre cómo crece la deuda, cada movimiento aporta dos puntos: el saldo
+    JUSTO ANTES (saldo anterior más el interés causado en el tramo) y el saldo
+    después del movimiento. Entre un movimiento y el siguiente el interés crece de
+    forma lineal (exacto con tasa fija; aproximado si la tasa cambia en el tramo)."""
+    puntos: list[PuntoDeSaldo] = []
+    anterior = None
+    for item in resultado.items:
+        deuda = item.balance.debt
+        if anterior is not None and (item.interest_amount > _CERO) and item.date > anterior.fecha:
+            puntos.append(
+                PuntoDeSaldo(
+                    fecha=item.date,
+                    capital=anterior.capital,
+                    intereses=anterior.intereses + item.interest_amount,
+                    indexacion=anterior.indexacion,
+                    costas=anterior.costas,
+                )
+            )
+        actual = PuntoDeSaldo(
+            fecha=item.date,
+            capital=deuda.principal,
+            intereses=deuda.interest,
+            indexacion=deuda.indexation,
+            costas=deuda.costas,
+        )
+        puntos.append(actual)
+        anterior = actual
+    return puntos
+
+
 def composicion_saldo_final(resultado: LiquidationResult) -> list[tuple[str, Decimal]]:
     """Rubros del saldo final con valor mayor que cero, en el orden en que se cobran."""
     if resultado.is_empty():

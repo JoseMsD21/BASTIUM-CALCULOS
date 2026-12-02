@@ -149,6 +149,14 @@ class JudicialPDFGenerator:
             )
         )
         self.styles.add(
+            ParagraphStyle(
+                name="BastiumSeccionCentro", parent=self.styles["BastiumSeccion"], alignment=1
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(name="LetrasCentro", parent=self.styles["Normal"], alignment=1)
+        )
+        self.styles.add(
             ParagraphStyle(name="Explicacion", fontSize=9, leading=12, spaceAfter=6)
         )
 
@@ -183,9 +191,12 @@ class JudicialPDFGenerator:
             ["Abonos aplicados", str(abonos)],
             ["Versión de BASTIUM", __version__],
         ]
-        tabla = Table(filas, colWidths=[180, 160], hAlign="LEFT")
+        # Mismo ancho y alineación que la tabla de resumen que va debajo.
+        tabla = Table(filas, colWidths=[250, 150])
         tabla.setStyle(self._estilo_tabla_simple())
-        elementos = [Paragraph("<b>Datos de la liquidación</b>", self.styles["BastiumSeccion"])]
+        elementos = [
+            Paragraph("<b>Datos de la liquidación</b>", self.styles["BastiumSeccionCentro"])
+        ]
         if resultado.is_empty():
             elementos.append(
                 Paragraph(
@@ -483,6 +494,10 @@ class JudicialPDFGenerator:
         datos_resumen.extend(list(fila) for fila in filas_resumen)
 
         tabla_resumen = Table(datos_resumen, colWidths=[250, 150])
+        if resultado is not None:
+            elementos.append(
+                Paragraph("<b>Resumen de la liquidación</b>", self.styles["BastiumSeccionCentro"])
+            )
         tabla_resumen.setStyle(
             TableStyle(
                 [
@@ -506,7 +521,7 @@ class JudicialPDFGenerator:
                 Paragraph(
                     "<b>Total adeudado en letras:</b> "
                     f"{monto_en_letras(max(resultado.final_balance().total(), Decimal('0')))}",
-                    self.styles["Normal"],
+                    self.styles["LetrasCentro"],
                 )
             )
             elementos.extend(self._graficas(resultado, ancho_disponible))
