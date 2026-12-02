@@ -115,3 +115,16 @@ def test_sin_pago_anticipado_no_hay_alertas():
         [_cuota(date(2026, 3, 1), "1000.00"), _abono(date(2026, 3, 15), "100.00")], CORTE
     )
     assert resultado.alertas == []
+
+
+def test_sobrepago_a_mitad_del_proceso_queda_como_saldo_a_favor_y_no_reduce_cuotas_futuras():
+    eventos = [
+        _cuota(date(2026, 3, 1), "1000.00"),
+        _abono(date(2026, 3, 15), "1500.00"),
+        _cuota(date(2026, 4, 1), "1000.00"),
+    ]
+    resultado = LiquidationCore(rate_provider=_proveedor()).process(eventos, CORTE)
+    abono = resultado.items[1]
+    assert abono.saldo_a_favor > D("0.00")
+    assert resultado.items[2].balance.debt.principal == D("1000.00")
+    assert resultado.alertas == []

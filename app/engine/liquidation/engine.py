@@ -332,13 +332,17 @@ class LiquidationCore:
 
         elif event.event_type == "PAYMENT":
             amount = Decimal(str(event.payload.get("amount", "0.00")))
+            # Solo es abono anticipado el que llega sin deuda exigible (respuesta del
+            # despacho, Sprint 118 P4); el sobrepago a mitad del proceso sigue como saldo
+            # a favor (Sprints 23/46).
+            habia_deuda_exigible = self._current_debt.total() > Decimal("0.00")
             allocation, new_debt, remainder = self._estrategia_imputacion(
                 amount, self._current_debt, event.date
             )
             self._current_debt = new_debt
             payment_amount = allocation.total_payment
             saldo_a_favor = remainder
-            if remainder > Decimal("0.00"):
+            if remainder > Decimal("0.00") and not habia_deuda_exigible:
                 self._anticipo_pendiente += remainder
                 self._hubo_pago_anticipado = True
 
