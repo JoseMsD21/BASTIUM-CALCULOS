@@ -15,7 +15,7 @@ from app.engine.temporal.schedulers.base import Event
 from app.reports.explicacion import (
     composicion_saldo_final,
     fecha_de_corte,
-    puntos_de_saldo,
+    pasos_hacia_el_total,
     tramos_de_calculo,
 )
 from app.reports.graficas_liquidacion import (
@@ -132,18 +132,13 @@ def test_tabla_trae_tasa_con_seis_decimales():
     assert tabla[0]["tasa_periodo"] == "0,016438 %"
 
 
-def test_puntos_de_saldo_muestran_el_interes_que_crece_y_el_abono_que_lo_paga():
-    puntos = puntos_de_saldo(_liquidacion_con_un_abono())
+def test_pasos_hacia_el_total_cierran_exacto():
+    pasos = pasos_hacia_el_total(_liquidacion_con_un_abono())
 
-    fechas_y_intereses = [(p.fecha, p.intereses) for p in puntos]
-    assert fechas_y_intereses == [
-        (date(2025, 1, 1), Decimal("0.00")),
-        # Justo antes del abono: el interés causado en el tramo.
-        (date(2025, 9, 15), Decimal("422465.75")),
-        # Después del abono: el interés quedó pagado.
-        (date(2025, 9, 15), Decimal("0.00")),
-        (date(2026, 11, 30), Decimal("610571.08")),
-        (date(2026, 11, 30), Decimal("610571.08")),
+    assert pasos == [
+        ("Capital", Decimal("10000000.00")),
+        ("Intereses", Decimal("1033036.83")),
+        ("Abonos", Decimal("-2000000.00")),
+        ("Total adeudado", Decimal("9033036.83")),
     ]
-    assert puntos[1].capital == Decimal("10000000.00")
-    assert puntos[2].capital == Decimal("8422465.75")
+    assert sum(valor for _nombre, valor in pasos[:-1]) == pasos[-1][1]

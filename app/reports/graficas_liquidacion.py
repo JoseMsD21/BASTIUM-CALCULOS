@@ -3,7 +3,7 @@
 Hallazgo del despacho (01/12/2026): el documento no traía gráficas. Dos gráficas,
 derivadas solo de `LiquidationResult`:
 
-- Evolución de la deuda: capital, intereses, indexación y costas en el tiempo.
+- Cómo se llega al total: capital + intereses + costas − abonos = total adeudado.
 - Composición del saldo final: cuánto es capital, intereses, indexación y costas.
 
 Devuelven la imagen PNG en bytes (nada se escribe en disco). Las cifras se convierten a
@@ -11,28 +11,30 @@ float solo para dibujar; los valores impresos en las etiquetas salen del Decimal
 original con el formato colombiano.
 """
 
+from decimal import Decimal
 from io import BytesIO
 
 import matplotlib
 
 matplotlib.use("Agg")  # Sin GUI: solo se guardan imágenes.
 import matplotlib.pyplot as plt
-from matplotlib.dates import DateFormatter
 from matplotlib.ticker import FuncFormatter
 
 from app.core.formato import formatear_moneda, formatear_porcentaje
 from app.engine.liquidation.result import LiquidationResult
-from app.reports.explicacion import composicion_saldo_final, puntos_de_saldo
+from app.reports.explicacion import composicion_saldo_final, pasos_hacia_el_total
 
 BORGONA = "#ae1c21"
 NEGRO = "#000000"
 GRIS = "#8a8580"
 CREMA = "#f5f1e9"
 DORADO = "#c9a96e"
+VERDE = "#4f7a5a"  # lo que resta: abonos
+ROJO_CLARO = "#d9646a"  # intereses; el borgoña queda para el total
 # Mismo color por rubro en las dos gráficas.
 COLOR_RUBRO = {
     "Capital": NEGRO,
-    "Intereses": BORGONA,
+    "Intereses": ROJO_CLARO,
     "Indexación / sanciones": GRIS,
     "Costas": DORADO,
 }
@@ -55,57 +57,51 @@ def _a_png(figura) -> bytes:
 
 
 def grafica_evolucion_saldo(resultado: LiquidationResult) -> bytes | None:
-    """Áreas apiladas: de qué está hecha la deuda en cada momento. El interés sube
-    entre movimientos y baja cuando un abono lo paga (ver `puntos_de_saldo`)."""
-    puntos = puntos_de_saldo(resultado)
-    if len(puntos) < 2:
+    """Gráfica de puente "Cómo se llega al total": cada barra suma o resta desde la
+    anterior (capital + intereses + costas − abonos = total), con su valor encima.
+    Se conserva el nombre de la función por compatibilidad con los llamadores."""
+    pasos = pasos_hacia_el_total(resultado)
+    if len(pasos) < 2:
         return None
-    fechas = [punto.fecha for punto in puntos]
-    capas = [
-        ("Capital", [punto.capital for punto in puntos], NEGRO),
-        ("Intereses", [punto.intereses for punto in puntos], BORGONA),
-        ("Indexación / sanciones", [punto.indexacion for punto in puntos], GRIS),
-        ("Costas", [punto.costas for punto in puntos], DORADO),
-    ]
-    capas = [capa for capa in capas if any(valor > 0 for valor in capa[1])]
 
-    figura, eje = plt.subplots(figsize=(9, 3.4))
+    figura, eje = plt.subplots(figsize=(9, 3.6))
     figura.patch.set_facecolor(CREMA)
     eje.set_facecolor(CREMA)
-    eje.stackplot(
-        fechas,
-        *[[float(valor) for valor in valores] for _nombre, valores, _color in capas],
-        labels=[nombre for nombre, _valores, _color in capas],
-        colors=[color for _nombre, _valores, color in capas],
-        alpha=0.9,
-        linewidth=0,
-    )
-    total_final = puntos[-1].capital + puntos[-1].intereses + puntos[-1].indexacion
-    total_final += puntos[-1].costas
-    eje.annotate(
-        f"Total al corte: {formatear_moneda(total_final)}",
-        xy=(fechas[-1], float(total_final)),
-        xytext=(-8, 8),
-        textcoords="offset points",
-        ha="right",
-        fontsize=8,
-        color=NEGRO,
-    )
-    eje.set_ylim(0, float(max(
-        punto.capital + punto.intereses + punto.indexacion + punto.costas for punto in puntos
-    )) * 1.15)
+    acumulado = Decimal("0")
+    maximo = Decimal("0")
+    for indice, (nombre, valor) in enumerate(pasos):
+        es_total = indice == len(pasos) - 1
+        if es_total:
+            base, alto, color = Decimal("0"), valor, BORGONA
+            texto = formatear_moneda(valor)
+        else:
+            base = acumulado if valor >= 0 else acumulado + valor
+            alto = abs(valor)
+            color = VERDE if valor < 0 else COLOR_RUBRO.get(nombre, GRIS)
+            signo = "" if indice == 0 else ("+ " if valor >= 0 else "− ")
+            texto = f"{signo}{formatear_moneda(abs(valor))}"
+            acumulado += valor
+        maximo = max(maximo, base + alto)
+        eje.bar(indice, float(alto), bottom=float(base), color=color, width=0.6)
+        eje.text(
+            indice, float(base + alto), texto, ha="center", va="bottom", fontsize=8.5,
+            fontweight="bold" if es_total else "normal", color=NEGRO,
+        )
+        if not es_total:
+            # Línea punteada que une el nivel alcanzado con la barra siguiente.
+            eje.plot(
+                [indice + 0.3, indice + 0.7], [float(acumulado)] * 2,
+                color=GRIS, linewidth=0.8, linestyle=":",
+            )
+    eje.set_xticks(range(len(pasos)))
+    eje.set_xticklabels([nombre for nombre, _valor in pasos], fontsize=9)
+    eje.set_ylim(0, float(maximo) * 1.15)
     eje.yaxis.set_major_formatter(FuncFormatter(_pesos_cortos))
-    eje.xaxis.set_major_formatter(DateFormatter("%m/%Y"))
-    eje.set_title("Evolución de la deuda", color=NEGRO, fontsize=11, loc="left")
+    eje.set_title("Cómo se llega al total adeudado", color=NEGRO, fontsize=11, loc="left")
     for lado in ("top", "right"):
         eje.spines[lado].set_visible(False)
     eje.grid(axis="y", color="#d9d3c7", linewidth=0.6)
     eje.set_axisbelow(True)
-    eje.legend(
-        frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2),
-        ncol=len(capas),
-    )
-    figura.autofmt_xdate()
     return _a_png(figura)
 
 

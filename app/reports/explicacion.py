@@ -62,47 +62,39 @@ def tramos_de_calculo(resultado: LiquidationResult) -> list[TramoDeCalculo]:
     return tramos
 
 
-@dataclass(frozen=True)
-class PuntoDeSaldo:
-    fecha: date
-    capital: Decimal
-    intereses: Decimal
-    indexacion: Decimal
-    costas: Decimal
+def pasos_hacia_el_total(resultado: LiquidationResult) -> list[tuple[str, Decimal]]:
+    """Cómo se llega al total adeudado, para la gráfica de puente:
+    capital + intereses + indexación + costas − abonos = total.
 
-
-def puntos_de_saldo(resultado: LiquidationResult) -> list[PuntoDeSaldo]:
-    """Saldo por rubro a lo largo del tiempo, para la gráfica de evolución.
-
-    El motor anota el interés de un tramo en el movimiento que lo cierra. Para que la
-    gráfica muestre cómo crece la deuda, cada movimiento aporta dos puntos: el saldo
-    JUSTO ANTES (saldo anterior más el interés causado en el tramo) y el saldo
-    después del movimiento. Entre un movimiento y el siguiente el interés crece de
-    forma lineal (exacto con tasa fija; aproximado si la tasa cambia en el tramo)."""
-    puntos: list[PuntoDeSaldo] = []
-    anterior = None
+    Intereses, indexación y abonos son los totales del motor; las costas son lo que
+    se sumó por costas en cada movimiento. El capital se obtiene por diferencia
+    para que la suma cierre siempre exacta con el total (también cuando hay
+    capitalización de intereses o fruto civil). Solo aparecen los pasos distintos
+    de cero; el último es el total."""
+    if resultado.is_empty():
+        return []
+    intereses = resultado.total_interest_accrued()
+    indexacion = sum((item.indexation_amount for item in resultado.items), _CERO)
+    abonos = resultado.total_payments_applied()
+    costas = _CERO
+    costas_anteriores = _CERO
     for item in resultado.items:
-        deuda = item.balance.debt
-        if anterior is not None and (item.interest_amount > _CERO) and item.date > anterior.fecha:
-            puntos.append(
-                PuntoDeSaldo(
-                    fecha=item.date,
-                    capital=anterior.capital,
-                    intereses=anterior.intereses + item.interest_amount,
-                    indexacion=anterior.indexacion,
-                    costas=anterior.costas,
-                )
-            )
-        actual = PuntoDeSaldo(
-            fecha=item.date,
-            capital=deuda.principal,
-            intereses=deuda.interest,
-            indexacion=deuda.indexation,
-            costas=deuda.costas,
-        )
-        puntos.append(actual)
-        anterior = actual
-    return puntos
+        aumento = item.balance.debt.costas - costas_anteriores
+        if aumento > _CERO and item.payment_amount == _CERO:
+            costas += aumento
+        costas_anteriores = item.balance.debt.costas
+    total = resultado.final_balance().total()
+    capital = total - intereses - indexacion - costas + abonos
+    pasos = [
+        ("Capital", capital),
+        ("Intereses", intereses),
+        ("Indexación / sanciones", indexacion),
+        ("Costas", costas),
+        ("Abonos", -abonos),
+    ]
+    return [(nombre, valor) for nombre, valor in pasos if valor != _CERO] + [
+        ("Total adeudado", total)
+    ]
 
 
 def composicion_saldo_final(resultado: LiquidationResult) -> list[tuple[str, Decimal]]:
