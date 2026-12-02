@@ -81,6 +81,13 @@ injustificado) — más detalle en la
 
 ## 2. Instalación paso a paso
 
+> **Forma fácil (recomendada):** haz doble clic en **`Instalar BASTIUM.bat`**, en la carpeta del programa.
+> Te muestra qué va a descargar y te pide autorización. Si la das, instala Python 3.13 si falta, descarga
+> los componentes y crea el ícono **BASTIUM** en el Escritorio y en el menú Inicio. No necesitas permisos
+> de administrador y tus datos no salen del equipo. El registro de la instalación queda en
+> `%LOCALAPPDATA%\BASTIUM\instalacion.log`. Si usas el instalador, puedes saltarte el resto de esta
+> sección: es la instalación manual, para quien prefiera hacerla a mano.
+
 ### 2.1. Qué necesitas tener instalado antes de empezar
 
 - **Windows** (el programa se desarrolló y probó en Windows).
