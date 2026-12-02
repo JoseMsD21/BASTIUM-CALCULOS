@@ -9115,7 +9115,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | B | **Redondeo una vez por tramo** (118 P3) — ✅ Hecho (PR #99) | `EXACTA_POR_PERIODO` pasa a ser el valor por defecto; `LEGADA_DIARIA_REDONDEADA` solo para reproducir documentos viejos, marcada en el dictamen | **Sí, todas** (centavos) | — | #9 |
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | Repregunta 131 P1 (valor por defecto de `costas_primero`) | #15 |
 | D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 a 5 hechas (PR #92, #94, #95, #96 y #97); lo que falta, 🔵 bloqueado a la espera del despacho (repreguntas 131 P3 y P6, PR #98) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P3 (Chiquinquirá; hoy se mantiene) | #8, #12 |
-| E | **Pagos anticipados** (118 P4) | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
+| E | **Pagos anticipados** (118 P4) — 🟡 motor hecho (PR #100); falta la captura en pantalla | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
 | F | **Laboral** (118, 119, 121, 122) — 🟡 parte 1 hecha (PR #102) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | Repregunta 131 P4 (solo el decreto citado como fuente) | #80 |
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
 | H | **Retroactivo pensional** (118, 120 P2) | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
@@ -9288,6 +9288,27 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - **Falta del bloque F:** horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones); auxilio
   doméstico (`tope_auxilio_base`, salario mensual, fuera de vacaciones); horas mensuales de la Ley 2101; jornada
   nocturna desde las 7 p. m. (25/12/2025); aportes pensión/salud por período; prescripción laboral de la Ley 2452.
+
+**Bloque E, parte del motor — ✅ Hecho (2026-12-02, PR #100, tarjeta #11 sigue abierta):**
+- Un abono que llega cuando no hay nada exigible queda pendiente y se imputa a la(s) cuota(s) siguientes por orden de
+  vencimiento, reduciendo su capital y sus intereses (`LiquidationCore`, `UniversalLiquidationService`). Si nunca hay
+  una cuota posterior, sigue como saldo a favor del deudor. Fuente: respuesta del despacho del 27/11/2026, Sprint 118
+  P4 (Art. 1552 C.C.).
+- Parámetro `pago_anticipado_modo` (`PagoAnticipadoModo.IMPUTAR` por defecto; `SALDO_A_FAVOR` se registra como saldo a
+  favor y se aplica en la fecha de vencimiento: mismo capital neto, distinta alerta). Alerta "Pago anticipado imputado
+  a la obligación más próxima". Con `mutuo_con_intereses_pactados=True` se agrega la alerta de posible perjuicio al
+  acreedor (Art. 1554/2229) y el usuario decide.
+- El sobrepago a mitad del proceso (abono que cubre de más una deuda ya exigible) **no cambia**: el excedente sigue
+  como saldo a favor del deudor y no reduce cuotas futuras (Sprints 23/46). Se aclaró en la revisión del PR.
+- Cifras (`cambia-cifras`), solo casos con abono anticipado: abono de 300 el 10/01/2026 y cuotas de 1.000 el 01/03 y
+  el 01/04 → capital de la primera cuota 1.000,00 → 700,00 y capital al corte 2.000,00 → 1.700,00 (saldo a favor
+  300,00 → 0,00). Reproducido en la revisión contra `main`. Ningún valor de referencia existente cambió (Radicado 2224
+  incluido).
+- Pruebas: `tests/liquidation/test_pago_anticipado.py` (11 pruebas, incluida la del sobrepago a mitad del proceso);
+  suite completa en verde (2146), CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
+- **Falta del bloque E:** exponer `pago_anticipado_modo` y la casilla "mutuo con intereses pactados" en las pantallas
+  de captura del expediente (hoy se usa el valor por defecto `IMPUTAR` y la alerta de mutuo no se activa desde la
+  interfaz).
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por

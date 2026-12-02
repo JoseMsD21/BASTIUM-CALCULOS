@@ -3176,6 +3176,9 @@ orden de vencimiento, reduciendo el capital futuro y sus intereses. Si el crédi
 pactados → alerta "posible perjuicio al acreedor (Art. 1554/2229)" y el usuario decide. Parámetro
 `pago_anticipado_modo = IMPUTAR | SALDO_A_FAVOR` (por defecto IMPUTAR; con SALDO_A_FAVOR se registra como saldo a favor
 y se aplica en la fecha de vencimiento). Alerta: "Pago anticipado imputado a la obligación más próxima".
+> **Aplicada el 02/12/2026** (Sprint 131, bloque E, PR #100) en el motor de liquidación, con `IMPUTAR` por defecto.
+> Solo se imputa el abono que llega sin deuda exigible; el sobrepago a mitad del proceso sigue como saldo a favor del
+> deudor (Sprints 23/46). Falta exponer el parámetro y la casilla de mutuo en las pantallas de captura.
 
 **P5 — Notificación por mensaje de datos.** Art. 8 inc. 3 de la Ley 2213 de 2022: la notificación personal se entiende
 realizada pasados dos días hábiles siguientes al envío; los términos corren desde el día siguiente. La C-420/2020 la
