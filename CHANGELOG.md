@@ -549,6 +549,12 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   se eliminan `sprint-118`, `invalid` y `help wanted`. La plantilla de solicitud de funcionalidad usa `mejora`. Los
   Sprints 88 (espera la tabla oficial de % de cotización, `dato-externo`) y 99 (vuelve a Backlog) ya no esperan al
   despacho.
+- **Respuestas del despacho del 29/11/2026 incorporadas** (repreguntas 1 a 5 del Sprint 131; PR #104): costas
+  primero por defecto (costas aprobadas → intereses → capital); indexación e intereses moratorios no se suman en
+  laboral, pensional y comercial, pero el 6 % civil sí, sobre el capital indexado; el festivo de Chiquinquirá se
+  mantiene (Ley 2578 de 2026, art. 6); auxilio de transporte con el Decreto 1573 de 2024 (2025) y el Decreto 1470 de
+  2025 (2026); tasas efectivas anuales con días reales sobre 365. Solo queda abierta la repregunta 6
+  (`modo_cierre_plazo`). Sin cambios de cifras todavía: cada bloque se programa con su tabla de antes y después.
 - **Pagos anticipados imputados a las cuotas por vencer** (Sprint 131, bloque E; respuesta del despacho del
   27/11/2026, Sprint 118 P4; PR #100): un abono que llega cuando todavía no hay nada exigible ya no queda como saldo a
   favor sin usar: se imputa a la(s) cuota(s) siguientes por orden de vencimiento y reduce su capital (y sus intereses).
