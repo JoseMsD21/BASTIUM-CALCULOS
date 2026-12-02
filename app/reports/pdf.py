@@ -129,9 +129,18 @@ class JudicialPDFGenerator:
                 spaceAfter=4,
             )
         )
+        # Titulo que nunca queda solo al final de una pagina: viaja con su tabla.
+        self.styles.add(
+            ParagraphStyle(
+                name="BastiumTitleConTabla",
+                parent=self.styles["BastiumTitle"],
+                keepWithNext=1,
+            )
+        )
         self.styles.add(
             ParagraphStyle(
                 name="BastiumSeccion",
+                keepWithNext=1,
                 fontSize=12,
                 leading=15,
                 textColor=self.c_burgundy,
@@ -506,7 +515,8 @@ class JudicialPDFGenerator:
         # Tabla de cronología detallada
         elementos.append(
             Paragraph(
-                "<b>Cronología Detallada de Imputaciones y Saldos</b>", self.styles["BastiumTitle"]
+                "<b>Cronología Detallada de Imputaciones y Saldos</b>",
+                self.styles["BastiumTitleConTabla"],
             )
         )
 
