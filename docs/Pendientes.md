@@ -272,7 +272,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 85 — Retroactivo y reliquidación pensional: mesada por mesada, incrementos e intereses de mora (Art. 141 Ley 100) ✅ Hecho (lo que falta sigue en #19)](#sprint-85--retroactivo-y-reliquidación-pensional-mesada-por-mesada-incrementos-e-intereses-de-mora-art-141-ley-100--hecho-lo-que-falta-sigue-en-19) — reclasificado 2026-08-25: no tenía código implementado pese a estar marcado Parcial
 - [Sprint 86 — Bono pensional Tipo A (modalidades 1 y 2) con intereses DTF pensional ✅ Hecho (lo que falta sigue en #20)](#sprint-86--bono-pensional-tipo-a-modalidades-1-y-2-con-intereses-dtf-pensional--hecho-lo-que-falta-sigue-en-20) — respuesta parcial del despacho (2026-08-22); falta la tabla actuarial completa, la serie DTF Pensional y resolver una ambigüedad que el propio despacho señaló en FAC3
 - [Sprint 87 — Cálculo actuarial de cotizaciones omisas, intereses de mora en cotizaciones y salario básico deflactado (Decreto 1225/2024) ✅ Hecho (lo que falta sigue en #21)](#sprint-87--cálculo-actuarial-de-cotizaciones-omisas-intereses-de-mora-en-cotizaciones-y-salario-básico-deflactado-decreto-12252024--hecho-lo-que-falta-sigue-en-21) — misma respuesta parcial del Sprint 86, mismos datos faltantes
-- [Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — decisión del despacho](#sprint-88--indemnización-sustitutiva-de-pensión--bloqueado--decisión-del-despacho)
+- [Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — falta un dato externo (tabla oficial de cotización)](#sprint-88--indemnización-sustitutiva-de-pensión--bloqueado--falta-un-dato-externo-tabla-oficial-de-cotización)
 - [Sprint 89 — Monto mensual de pensión en Régimen de Ahorro Individual (RAIS) 📥 Backlog](#sprint-89--monto-mensual-de-pensión-en-régimen-de-ahorro-individual-rais--backlog)
 - [Sprint 90 — IBL del régimen ISS anterior a la Ley 100: últimas 100 y 150 semanas ✅ Hecho](#sprint-90--ibl-del-régimen-iss-anterior-a-la-ley-100-últimas-100-y-150-semanas--hecho)
 - [Sprint 91 — Tasa de reemplazo: extender a pensión de invalidez (grados 1 y 2), régimen 1993-2003 y régimen de transición ✅ Hecho (lo que falta sigue en #24)](#sprint-91--tasa-de-reemplazo-extender-a-pensión-de-invalidez-grados-1-y-2-régimen-1993-2003-y-régimen-de-transición--hecho-lo-que-falta-sigue-en-24) — invalidez grado 2 y régimen 1994-2003 implementados; grado 1 bloqueado por discrepancia de tope (60% vs. 75%)
@@ -283,7 +283,7 @@ plantillas resultó ser el mismo "Radicado 2224" ya usado en el Sprint 76, no un
 - [Sprint 96 — Laboral: liquidación de prestaciones para trabajo doméstico por días/jornada parcial ✅ Hecho](#sprint-96--laboral-liquidación-de-prestaciones-para-trabajo-doméstico-por-díasjornada-parcial--hecho)
 - [Sprint 97 — Nuevo dominio: Responsabilidad Civil Extracontractual / Indemnización de Perjuicios (decisión de alcance y arquitectura) 📥 Backlog](#sprint-97--nuevo-dominio-responsabilidad-civil-extracontractual--indemnización-de-perjuicios-decisión-de-alcance-y-arquitectura--backlog)
 - [Sprint 98 — Motor actuarial de lucro cesante (fórmula Baremo judicial + tablas de mortalidad Resolución 1555/2010) 🔵 Bloqueado — faltan datos](#sprint-98--motor-actuarial-de-lucro-cesante-fórmula-baremo-judicial--tablas-de-mortalidad-resolución-15552010--bloqueado--faltan-datos)
-- [Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 🔵 Bloqueado — decisión del despacho](#sprint-99--daño-emergente-consolidado-ledger-mensual-de-gastos-indexados-por-concepto--bloqueado--decisión-del-despacho)
+- [Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 📥 Backlog](#sprint-99--daño-emergente-consolidado-ledger-mensual-de-gastos-indexados-por-concepto--backlog)
 - [Sprint 100 — Beneficio dejado de percibir como fruto civil ✅ Hecho](#sprint-100--beneficio-dejado-de-percibir-como-fruto-civil--hecho)
 - [Sprint 101 — Desindexación / deflactación de cantidad única (IPC inverso) ✅ Hecho (calculadora aislada; caso de uso real e integración condicionados a confirmación del despacho)](#sprint-101--desindexación--deflactación-de-cantidad-única-ipc-inverso--hecho-calculadora-aislada-caso-de-uso-real-e-integración-condicionados-a-confirmación-del-despacho)
 - [Sprint 102 — Verificación: indexación de cantidad única con abonos secuenciales (Suma Única + abonos) ✅ Hecho (bug de dominio confirmado, corrección diferida al Sprint 104)](#sprint-102--verificación-indexación-de-cantidad-única-con-abonos-secuenciales-suma-única--abonos--hecho-bug-de-dominio-confirmado-corrección-diferida-al-sprint-104)
@@ -6633,7 +6633,10 @@ ambigüedad de FAC3 sigue sin resolver. Ver el detalle completo en el Sprint 86.
 
 ---
 
-## Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — decisión del despacho
+## Sprint 88 — Indemnización sustitutiva de pensión 🔵 Bloqueado — falta un dato externo (tabla oficial de cotización)
+
+**Actualización 2026-12-01:** no espera respuesta del despacho: falta comparar la tabla de % de cotización
+1966-2024 con la fuente oficial (etiqueta `dato-externo`, tarjeta #22).
 
 **Prioridad sugerida:** Media — feature nueva, autocontenida, y con la fórmula y todos los datos necesarios ya disponibles en la plantilla (no requiere
 factores actuariales indeterminados como Sprint 86/87).
@@ -7477,7 +7480,10 @@ completa). Suite completa en verde (sin tocar código de producción).
 
 ---
 
-## Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 🔵 Bloqueado — decisión del despacho
+## Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 📥 Backlog
+
+**Actualización 2026-12-01:** no espera respuesta del despacho: la pantalla de ledger ya la decidió el
+responsable (2026-08-25); solo depende de la arquitectura del Sprint 98 (#29). Vuelve a Backlog (tarjeta #30).
 
 **Prioridad sugerida:** Media — más simple que Sprint 98 (no usa fórmula de anualidad ni mortalidad), pero depende de la misma decisión de arquitectura.
 
@@ -9115,8 +9121,8 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | A | **Formato colombiano** (129) — ✅ Hecho (PR #90) | `$1.500.000,00`, `−$1.500.000,00`, `6,00 %` con espacio duro, en pantalla, PDF y Word (`app/core/formato.py`); tasas técnicas largas con 10 decimales solo en el anexo de parámetros | No (solo presentación) | — | #79 |
 | B | **Redondeo una vez por tramo** (118 P3) — ✅ Hecho (PR #99) | `EXACTA_POR_PERIODO` pasa a ser el valor por defecto; `LEGADA_DIARIA_REDONDEADA` solo para reproducir documentos viejos, marcada en el dictamen | **Sí, todas** (centavos) | — | #9 |
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | — (respondida el 29/11/2026: costas primero **por defecto**) | #15 |
-| D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 a 5 hechas (PR #92, #94, #95, #96 y #97); lo que falta, 🔵 bloqueado a la espera del despacho (repreguntas 131 P3 y P6, PR #98) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P6 (`modo_cierre_plazo`); la P3 se respondió el 29/11/2026: Chiquinquirá se mantiene | #8, #12 |
-| E | **Pagos anticipados** (118 P4) | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
+| D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 a 5 hechas (PR #92, #94, #95, #96 y #97); lo que falta, 🔵 bloqueado a la espera del despacho (repregunta 131 P6, PR #98) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P6 (`modo_cierre_plazo`); la P3 se respondió el 29/11/2026: Chiquinquirá se mantiene | #8, #12 |
+| E | **Pagos anticipados** (118 P4) — 🟡 motor hecho (PR #100); falta la captura en pantalla | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
 | F | **Laboral** (118, 119, 121, 122) — 🟡 parte 1 hecha (PR #102) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | — (respondida el 29/11/2026: Decreto 1573 de 2024 para 2025 y Decreto 1470 de 2025 para 2026) | #80 |
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
 | H | **Retroactivo pensional** (118, 120 P2) | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
@@ -9289,6 +9295,27 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - **Falta del bloque F:** horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones); auxilio
   doméstico (`tope_auxilio_base`, salario mensual, fuera de vacaciones); horas mensuales de la Ley 2101; jornada
   nocturna desde las 7 p. m. (25/12/2025); aportes pensión/salud por período; prescripción laboral de la Ley 2452.
+
+**Bloque E, parte del motor — ✅ Hecho (2026-12-02, PR #100, tarjeta #11 sigue abierta):**
+- Un abono que llega cuando no hay nada exigible queda pendiente y se imputa a la(s) cuota(s) siguientes por orden de
+  vencimiento, reduciendo su capital y sus intereses (`LiquidationCore`, `UniversalLiquidationService`). Si nunca hay
+  una cuota posterior, sigue como saldo a favor del deudor. Fuente: respuesta del despacho del 27/11/2026, Sprint 118
+  P4 (Art. 1552 C.C.).
+- Parámetro `pago_anticipado_modo` (`PagoAnticipadoModo.IMPUTAR` por defecto; `SALDO_A_FAVOR` se registra como saldo a
+  favor y se aplica en la fecha de vencimiento: mismo capital neto, distinta alerta). Alerta "Pago anticipado imputado
+  a la obligación más próxima". Con `mutuo_con_intereses_pactados=True` se agrega la alerta de posible perjuicio al
+  acreedor (Art. 1554/2229) y el usuario decide.
+- El sobrepago a mitad del proceso (abono que cubre de más una deuda ya exigible) **no cambia**: el excedente sigue
+  como saldo a favor del deudor y no reduce cuotas futuras (Sprints 23/46). Se aclaró en la revisión del PR.
+- Cifras (`cambia-cifras`), solo casos con abono anticipado: abono de 300 el 10/01/2026 y cuotas de 1.000 el 01/03 y
+  el 01/04 → capital de la primera cuota 1.000,00 → 700,00 y capital al corte 2.000,00 → 1.700,00 (saldo a favor
+  300,00 → 0,00). Reproducido en la revisión contra `main`. Ningún valor de referencia existente cambió (Radicado 2224
+  incluido).
+- Pruebas: `tests/liquidation/test_pago_anticipado.py` (11 pruebas, incluida la del sobrepago a mitad del proceso);
+  suite completa en verde (2146), CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
+- **Falta del bloque E:** exponer `pago_anticipado_modo` y la casilla "mutuo con intereses pactados" en las pantallas
+  de captura del expediente (hoy se usa el valor por defecto `IMPUTAR` y la alerta de mutuo no se activa desde la
+  interfaz).
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por

@@ -542,6 +542,22 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- **Etiquetas del repositorio definidas y en español** (PR #101): nueva guía [`docs/ETIQUETAS.md`](docs/ETIQUETAS.md)
+  con qué significa cada etiqueta, cuándo se pone, quién la pone y la quita y qué mueve sola en el tablero. Quedan 23
+  etiquetas agrupadas por color y con descripción: `enhancement` → `mejora`, `documentation` → `documentacion`,
+  `question` → `pregunta`, `duplicate` → `duplicado`, `wontfix` → `no-se-hara`, `good first issue` → `para-empezar`;
+  se eliminan `sprint-118`, `invalid` y `help wanted`. La plantilla de solicitud de funcionalidad usa `mejora`. Los
+  Sprints 88 (espera la tabla oficial de % de cotización, `dato-externo`) y 99 (vuelve a Backlog) ya no esperan al
+  despacho.
+- **Pagos anticipados imputados a las cuotas por vencer** (Sprint 131, bloque E; respuesta del despacho del
+  27/11/2026, Sprint 118 P4; PR #100): un abono que llega cuando todavía no hay nada exigible ya no queda como saldo a
+  favor sin usar: se imputa a la(s) cuota(s) siguientes por orden de vencimiento y reduce su capital (y sus intereses).
+  Nuevo parámetro `pago_anticipado_modo` (`IMPUTAR` por defecto; `SALDO_A_FAVOR` se registra como saldo a favor y se
+  aplica en la fecha de vencimiento) con la alerta "Pago anticipado imputado a la obligación más próxima", y
+  `mutuo_con_intereses_pactados`, que agrega la alerta de posible perjuicio al acreedor (Art. 1554/2229). El sobrepago
+  a mitad del proceso (cuando ya había deuda exigible) sigue como saldo a favor del deudor (Sprints 23/46). Cambia
+  cifras solo en casos con abono anticipado: abono de 300 el 10/01/2026 y cuotas de 1.000 el 01/03 y el 01/04 → capital
+  de la primera cuota 700,00 (antes 1.000,00) y capital al corte 1.700,00 (antes 2.000,00).
 - **Horas extra festivas antes del 01/07/2025 por recargo** (Sprint 131, bloque F, parte 1; respuesta del despacho
   del 27/11/2026, Sprint 119 P1; PR #102): el factor de HEFD/HEFN sale siempre del recargo festivo vigente en la fecha
   (`HEFD = 1 + recargo + 0,25`; `HEFN = 1 + recargo + 0,75`). Antes del 01/07/2025 (recargo 75 %) da 2,00 y 2,50; los
