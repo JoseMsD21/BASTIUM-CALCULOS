@@ -1,5 +1,7 @@
 import os
+from datetime import date
 from decimal import Decimal
+from io import BytesIO
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import landscape, letter
@@ -7,10 +9,32 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import (
+    Image,
+    KeepTogether,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
+from app._version import __version__
 from app.assets.logos import LOGO_HORIZONTAL
-from app.core.formato import formatear_moneda
+from app.core.formato import formatear_moneda, formatear_tasa_periodo
+from app.core.letras import monto_en_letras
+from app.engine.liquidation.result import LiquidationResult
+from app.reports.explicacion import (
+    CONVENCIONES,
+    METODO,
+    fecha_de_corte,
+    fuentes_de_tasa,
+    tramos_de_calculo,
+)
+from app.reports.graficas_liquidacion import (
+    grafica_composicion_saldo,
+    grafica_evolucion_saldo,
+)
 
 # Sprint 108: encabezados de columna en extrabold color crema sobre fondo negro
 # (pedido del despacho, 2026-08-22) -- la fuente ya existia en
@@ -58,9 +82,9 @@ def dibujar_membrete(canvas, doc) -> None:
 # -- ver docs/Pendientes.md, hallazgo de la prueba practica Civil/Familia).
 _PESO_COLUMNA_CRONOLOGIA = {
     "Fecha": 0.7,
-    "Concepto": 2.0,
+    "Concepto": 1.7,
     "Base Capital": 0.95,
-    "Tasa": 0.55,
+    "Tasa": 0.85,
     "Interés": 0.85,
     "Indexación/Sanciones": 1.05,
     "Pago": 0.85,
@@ -105,6 +129,151 @@ class JudicialPDFGenerator:
                 spaceAfter=4,
             )
         )
+        self.styles.add(
+            ParagraphStyle(
+                name="BastiumSeccion",
+                fontSize=12,
+                leading=15,
+                textColor=self.c_burgundy,
+                spaceBefore=6,
+                spaceAfter=8,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(name="Explicacion", fontSize=9, leading=12, spaceAfter=6)
+        )
+
+    def _estilo_tabla_simple(self, alinear_derecha_desde: int | None = 1) -> TableStyle:
+        estilo = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), self.c_black),
+                ("TEXTCOLOR", (0, 0), (-1, 0), self.c_cream),
+                ("FONTNAME", (0, 0), (-1, 0), FONT_HEADER),
+                ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BACKGROUND", (0, 1), (-1, -1), self.c_cream),
+                ("TEXTCOLOR", (0, 1), (-1, -1), self.c_black),
+                ("GRID", (0, 0), (-1, -1), 0.5, self.c_black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+        if alinear_derecha_desde is not None:
+            estilo.add("ALIGN", (alinear_derecha_desde, 1), (-1, -1), "RIGHT")
+        return estilo
+
+    def _datos_de_la_liquidacion(self, resultado: LiquidationResult) -> list:
+        corte = fecha_de_corte(resultado)
+        abonos = sum(1 for item in resultado.items if item.payment_amount > 0)
+        filas = [
+            ["Dato", "Valor"],
+            ["Fecha de corte", corte.strftime("%d/%m/%Y") if corte else "—"],
+            ["Fecha de elaboración", date.today().strftime("%d/%m/%Y")],
+            ["Movimientos liquidados", str(len(resultado.items))],
+            ["Abonos aplicados", str(abonos)],
+            ["Versión de BASTIUM", __version__],
+        ]
+        tabla = Table(filas, colWidths=[180, 160], hAlign="LEFT")
+        tabla.setStyle(self._estilo_tabla_simple())
+        elementos = [Paragraph("<b>Datos de la liquidación</b>", self.styles["BastiumSeccion"])]
+        if resultado.is_empty():
+            elementos.append(
+                Paragraph(
+                    "⚠ La liquidación no tiene movimientos: revise que el expediente tenga "
+                    "obligaciones con fecha y valor, y que la fecha de corte sea posterior "
+                    "a ellas.",
+                    self.styles["Advertencia"],
+                )
+            )
+        elementos += [tabla, Spacer(1, 12)]
+        return elementos
+
+    def _graficas(self, resultado: LiquidationResult, ancho_disponible: float) -> list:
+        elementos = []
+        for png in (grafica_evolucion_saldo(resultado), grafica_composicion_saldo(resultado)):
+            if png is None:
+                continue
+            ancho_px, alto_px = ImageReader(BytesIO(png)).getSize()
+            ancho = min(ancho_disponible, 620)
+            elementos.append(Spacer(1, 10))
+            elementos.append(Image(BytesIO(png), width=ancho, height=ancho * alto_px / ancho_px))
+        return elementos
+
+    def _detalle_por_tramo(self, resultado: LiquidationResult, ancho_disponible: float) -> list:
+        tramos = tramos_de_calculo(resultado)
+        if not tramos:
+            return []
+        filas = [["Desde", "Hasta", "Días", "Capital base", "Tasa del período", "Interés"]]
+        for tramo in tramos:
+            filas.append(
+                [
+                    tramo.desde.strftime("%d/%m/%Y"),
+                    tramo.hasta.strftime("%d/%m/%Y"),
+                    str(tramo.dias),
+                    formatear_moneda(tramo.capital_base),
+                    formatear_tasa_periodo(tramo.tasa),
+                    formatear_moneda(tramo.interes),
+                ]
+            )
+        total = sum((tramo.interes for tramo in tramos), Decimal("0.00"))
+        filas.append(["", "", "", "", "Total intereses", formatear_moneda(total)])
+        tabla = Table(filas, colWidths=[ancho_disponible / 6] * 6, repeatRows=1)
+        estilo = self._estilo_tabla_simple(alinear_derecha_desde=2)
+        estilo.add("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold")
+        estilo.add("TEXTCOLOR", (0, -1), (-1, -1), self.c_burgundy)
+        tabla.setStyle(estilo)
+        return [
+            Spacer(1, 24),
+            Paragraph(
+                "<b>Detalle del cálculo de intereses por tramo</b>", self.styles["BastiumSeccion"]
+            ),
+            Paragraph(
+                "Cada fila es un período sin movimientos. El interés del tramo es la suma, "
+                "día por día, del capital base por la tasa diaria vigente, redondeada una "
+                "sola vez al centavo. Con tasa fija coincide con capital base × tasa × días.",
+                self.styles["Explicacion"],
+            ),
+            tabla,
+        ]
+
+    def _metodo_y_convenciones(
+        self, resultado: LiquidationResult, ancho_disponible: float
+    ) -> list:
+        elementos = [
+            Spacer(1, 24),
+            Paragraph("<b>Cómo se hizo el cálculo</b>", self.styles["BastiumSeccion"]),
+        ]
+        for titulo, texto in METODO:
+            elementos.append(Paragraph(f"<b>{titulo}.</b> {texto}", self.styles["Explicacion"]))
+
+        fuentes = fuentes_de_tasa(resultado)
+        if fuentes:
+            elementos.append(
+                Paragraph("<b>Fuentes de las tasas usadas</b>", self.styles["BastiumSeccion"])
+            )
+            for fuente in fuentes:
+                elementos.append(Paragraph(f"• {fuente}", self.styles["Explicacion"]))
+
+        filas = [["Término", "Qué significa"]]
+        for termino, definicion in CONVENCIONES:
+            filas.append(
+                [
+                    Paragraph(f"<b>{termino}</b>", self.styles["CeldaConcepto"]),
+                    Paragraph(definicion, self.styles["CeldaConcepto"]),
+                ]
+            )
+        tabla = Table(filas, colWidths=[ancho_disponible * 0.25, ancho_disponible * 0.75])
+        tabla.setStyle(self._estilo_tabla_simple(alinear_derecha_desde=None))
+        elementos.append(
+            KeepTogether(
+                [
+                    Paragraph("<b>Convenciones</b>", self.styles["BastiumSeccion"]),
+                    tabla,
+                ]
+            )
+        )
+        return elementos
 
     def _anchos_columnas_cronologia(
         self, encabezados: list[str], ancho_disponible: float
@@ -205,9 +374,15 @@ class JudicialPDFGenerator:
         diferencia_recalculo: dict | None = None,
         cuerpo_legal: str | None = None,
         alertas: list[str] | None = None,
+        resultado: LiquidationResult | None = None,
     ):
         """Genera el dictamen a partir de la salida del motor LiquidationCore
-        (ReportSummaryBuilder.build_summary + ReportTableBuilder.build_matrix)."""
+        (ReportSummaryBuilder.build_summary + ReportTableBuilder.build_matrix).
+
+        `resultado` (hallazgo del despacho, 01/12/2026): con él, el documento agrega
+        los datos de la liquidación, el total en letras, las gráficas, el detalle del
+        cálculo por tramo, el método y las convenciones. Sin él, el documento sale
+        como antes (memoriales de recálculo y llamadores antiguos)."""
         # Horizontal (Sprint 50, hallazgo de la prueba practica Civil/Familia): la
         # tabla de cronologia tiene 10-11 columnas de fechas/montos/texto -- en
         # vertical (Letter portrait, ~468pt utiles) no cabe ni con wrap; en
@@ -238,6 +413,9 @@ class JudicialPDFGenerator:
                     Paragraph(f"Juzgado: {encabezado['juzgado']}", self.styles["Normal"])
                 )
             elementos.append(Spacer(1, 12))
+
+        if resultado is not None:
+            elementos.extend(self._datos_de_la_liquidacion(resultado))
 
         # Sprint 47: parrafo de fundamento legal para los memoriales de
         # recalculo historico (Art. 53 C.P. / Art. 151 CPACA) -- mismo patron
@@ -313,6 +491,16 @@ class JudicialPDFGenerator:
             )
         )
         elementos.append(tabla_resumen)
+        if resultado is not None and not resultado.is_empty():
+            elementos.append(Spacer(1, 8))
+            elementos.append(
+                Paragraph(
+                    "<b>Total adeudado en letras:</b> "
+                    f"{monto_en_letras(max(resultado.final_balance().total(), Decimal('0')))}",
+                    self.styles["Normal"],
+                )
+            )
+            elementos.extend(self._graficas(resultado, ancho_disponible))
         elementos.append(Spacer(1, 30))
 
         # Tabla de cronología detallada
@@ -354,7 +542,7 @@ class JudicialPDFGenerator:
                 fila["fecha"],
                 Paragraph(fila["concepto"], self.styles["CeldaConcepto"]),
                 fila["base_capital"],
-                fila["tasa"],
+                fila.get("tasa_periodo", fila["tasa"]),
                 fila["interes"],
                 fila["indexacion"],
                 fila["pago"],
@@ -398,6 +586,10 @@ class JudicialPDFGenerator:
                 )
         tabla_cronologia.setStyle(TableStyle(estilo_cronologia))
         elementos.append(tabla_cronologia)
+
+        if resultado is not None:
+            elementos.extend(self._detalle_por_tramo(resultado, ancho_disponible))
+            elementos.extend(self._metodo_y_convenciones(resultado, ancho_disponible))
 
         if renta_liquida is not None:
             elementos.append(Spacer(1, 30))
