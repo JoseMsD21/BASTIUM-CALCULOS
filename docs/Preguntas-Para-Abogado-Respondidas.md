@@ -3318,6 +3318,9 @@ la Ley 2466/2025). Fórmula general: `HEFD = 1 + recargo_festivo(fecha) + 0,25`,
 01/07/2027. **Eliminar la entrada manual.** La fecha de cada hora decide la fila; un turno que cruza la fecha de cambio
 se parte en dos tramos.
 
+*Aplicada el 2026-12-02 (Sprint 131, bloque F, parte 1; PR #102): el factor sale del recargo festivo vigente y se
+quitó la entrada manual del porcentaje.*
+
 **P2 — Auxilio de transporte, trabajo doméstico por días.**
 - (a) Tope de 2 SMMLV: no hay norma ni doctrina oficial. Parámetro `tope_auxilio_base = DEVENGADO_MES | TIEMPO_COMPLETO`,
   por defecto **DEVENGADO_MES** (el cálculo actual; la lectura que no le quita al trabajador un derecho sin norma).

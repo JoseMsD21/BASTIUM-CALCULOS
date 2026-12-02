@@ -844,10 +844,12 @@ liquida así (base de 360 días/año, 720 para vacaciones):
 **Horas extra (desde el Sprint 95, 2026-11-22):** en el Detalle de un expediente Laboral aparece el grupo
 **"Horas extra"**. Con **"Agregar"** registras cada grupo de horas: concepto (**HED** diurna, **HEN** nocturna,
 **HEFD** festiva diurna, **HEFN** festiva nocturna), fecha de causación, cantidad de horas y valor de la hora.
-El diálogo muestra el factor que aplica según la fecha (Ley 2466/2025): HED 1,25 y HEN 1,75 siempre; HEFD/HEFN
-2,05/2,55 desde el 1-jul-2025, 2,15/2,65 desde el 1-jul-2026 y 2,25/2,75 desde el 1-jul-2027. Para horas
-festivas **anteriores al 1-jul-2025** el despacho aún no confirmó el factor, así que el diálogo te pide el
-porcentaje a mano. Si un período cruza un 1 de julio, registra una fila por tramo. Las horas extra salen como
+El diálogo muestra el factor que aplica según la fecha; lo fija el sistema y no se digita ningún porcentaje
+(desde el 2026-12-02). HED 1,25 y HEN 1,75 siempre; HEFD/HEFN salen del recargo festivo vigente
+(`1 + recargo + 0,25` y `1 + recargo + 0,75`): 2,00/2,50 hasta el 30-jun-2025, 2,05/2,55 desde el 1-jul-2025,
+2,15/2,65 desde el 1-jul-2026 y 2,25/2,75 desde el 1-jul-2027 (Ley 2466/2025; respuesta del despacho del 27/11/2026).
+Las filas que guardaste antes con un porcentaje digitado se liquidan ahora con el factor del sistema. Si un período
+cruza un 1 de julio, registra una fila por tramo. Las horas extra salen como
 rubro propio en el resultado y en el PDF/Word; **no** entran en la base de prestaciones ni de la sanción
 moratoria (pendiente de confirmación del despacho). La fecha debe estar dentro del contrato.
 
