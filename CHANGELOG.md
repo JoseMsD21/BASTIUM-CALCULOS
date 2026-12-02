@@ -542,6 +542,13 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- **Horas extra festivas antes del 01/07/2025 por recargo** (Sprint 131, bloque F, parte 1; respuesta del despacho
+  del 27/11/2026, Sprint 119 P1; PR #102): el factor de HEFD/HEFN sale siempre del recargo festivo vigente en la fecha
+  (`HEFD = 1 + recargo + 0,25`; `HEFN = 1 + recargo + 0,75`). Antes del 01/07/2025 (recargo 75 %) da 2,00 y 2,50; los
+  tramos de la Ley 2466 no cambian. El diálogo de horas extra ya no pide porcentaje y desaparece el error por falta de
+  porcentaje; las filas guardadas con porcentaje digitado se liquidan con el factor del motor (la columna
+  `porcentaje_manual` queda sin uso, sin migración). Cambia cifras solo en esas horas: HEFN, 2 h × $10.000 el
+  30/06/2025 = $50.000,00.
 - **Interés redondeado una vez por tramo** (Sprint 131, bloque B; respuesta del despacho del 27/11/2026, Sprint 118
   P3; PR #99): `PoliticaCausacion.EXACTA_POR_PERIODO` es el valor por defecto en `LiquidationCore` y
   `UniversalLiquidationService`; el interés de cada tramo se suma con la tasa completa y se redondea a centavos una
