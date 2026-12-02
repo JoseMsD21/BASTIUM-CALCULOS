@@ -7,6 +7,26 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+**Resumen:** reúne todo lo construido desde la 0.1.0 (Sprints 29 a 131, este último en curso). Lo principal:
+
+- **Cifras y cálculo:** formato colombiano en pantalla, PDF y Word (`$1.500.000,00`, `6,00 %`); intereses con un
+  solo redondeo por tramo (causación exacta por período, por defecto); interés civil lineal 6 %/365; Suma Única con
+  abonos tramo a tramo.
+- **Calendario y plazos:** vacancia judicial hasta el 10 de enero; perfiles de calendario (judicial ordinario, tutela,
+  hábeas corpus, administrativo, penal, mercantil convencional); vencimientos con trazabilidad; ley aplicable según
+  la fecha de inicio del término; notificación por mensaje de datos con acuse.
+- **Áreas nuevas o ampliadas:** cuotas alimentarias con reajuste anual, horas extra (incluidas las festivas antes del
+  01/07/2025 por recargo), fruto civil, contrato realidad, motores pensionales y actuariales (retroactivo, bono
+  pensional, cotizaciones omisas, tasa de reemplazo), prescripción y caducidad en el flujo de liquidación.
+- **Aplicación:** sistema de diseño, modo claro/oscuro, barra lateral de navegación, Dashboard, migración automática
+  de la base al arrancar, identidad visual oficial (logos y membrete en PDF/Word), licencia Apache 2.0.
+- **Equipo:** flujo de trabajo de 6 estados con tablero Kanban sincronizado, guía de etiquetas y preguntas al despacho
+  con su registro de respuestas.
+
+El detalle sprint por sprint sigue a continuación.
+
 Sprints 31-37: primer sistema de diseño visual de la GUI y mejoras de UX construidas sobre él
 (navegación, pantalla de inicio, formularios, listados, feedback no bloqueante, jerarquía de botones,
 persistencia de ventana y accesibilidad de teclado). Sprints 39-40: dos bugs reales corregidos (etiquetas
@@ -652,4 +672,6 @@ a su publicación pública en GitHub.
   (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`).
 - Badges de CI, versión y licencia, y aviso legal corto, en `README.md`.
 
+[Unreleased]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.2.0
 [0.1.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.1.0
