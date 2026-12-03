@@ -4287,7 +4287,7 @@ class TestTributarioStrategy:
 
     def test_tope_suspensivo_suspende_el_interes_entre_el_tope_y_la_reanudacion(self):
         # Admision 2022-03-05 -> fecha_tope_24m = 2024-03-05.
-        # Notificacion de la sentencia 2024-03-10 -> reanudacion = 2024-03-21.
+        # Ejecutoria (constancia) 2024-03-20 -> reanudacion = 2024-03-21.
         # Dias sin interes: 2024-03-06 a 2024-03-20 = 15 dias, todos en marzo de
         # 2024 (interes diario 8.551,91 sobre 10.000.000, ver test anterior).
         # Diferencia esperada frente a la misma obligacion sin demanda:
@@ -4303,6 +4303,7 @@ class TestTributarioStrategy:
         con_demanda = _impuesto()
         con_demanda.fecha_admision_demanda = date(2022, 3, 5)
         con_demanda.fecha_notificacion_sentencia = date(2024, 3, 10)
+        con_demanda.fecha_ejecutoria = date(2024, 3, 20)
 
         resultado_sin = TributarioStrategy().liquidar(
             obligaciones=[sin_demanda], abonos=[], fecha_corte=date(2024, 3, 31)
@@ -4347,6 +4348,71 @@ class TestTributarioStrategy:
         )
         # Sprint 131 (bloque B): un solo redondeo por tramo; antes 222349.66.
         assert diferencia == Decimal("222349.73")
+
+    def test_ejecutoria_estimada_desde_la_notificacion_se_marca_como_estimada(self):
+        # Notificacion 2024-03-01 (viernes): 10 habiles judiciales -> 2024-03-15; +1
+        # habil -> ejecutoria estimada 2024-03-18; se reanuda el 2024-03-19.
+        impuesto = _obligacion_tributaria(
+            categoria="IMPUESTO_A_CARGO",
+            valor=Decimal("10000000.00"),
+            fecha_origen=date(2022, 2, 1),
+        )
+        impuesto.fecha_admision_demanda = date(2022, 3, 5)
+        impuesto.fecha_notificacion_sentencia = date(2024, 3, 1)
+        resultado = TributarioStrategy().liquidar(
+            obligaciones=[impuesto], abonos=[], fecha_corte=date(2024, 3, 31)
+        )
+        alerta = next(a for a in resultado.alertas if "634" in a)
+        assert "2024-03-06" in alerta and "2024-03-18" in alerta
+        assert "ejecutoria estimada" in alerta
+
+    def test_demanda_sin_sentencia_queda_en_suspension_en_curso(self):
+        impuesto = _obligacion_tributaria(
+            categoria="IMPUESTO_A_CARGO",
+            valor=Decimal("10000000.00"),
+            fecha_origen=date(2022, 2, 1),
+        )
+        impuesto.fecha_admision_demanda = date(2022, 3, 5)
+        resultado = TributarioStrategy().liquidar(
+            obligaciones=[impuesto], abonos=[], fecha_corte=date(2024, 3, 31)
+        )
+        alerta = next(a for a in resultado.alertas if "634" in a)
+        assert "suspensión en curso" in alerta
+        assert "2024-03-31" in alerta
+
+    def test_ejemplo_del_despacho_suspendidos_del_11_03_al_05_08_de_2026(self):
+        impuesto = _obligacion_tributaria(
+            categoria="IMPUESTO_A_CARGO",
+            valor=Decimal("10000000.00"),
+            fecha_origen=date(2023, 1, 10),
+        )
+        impuesto.fecha_admision_demanda = date(2024, 3, 10)
+        impuesto.fecha_ejecutoria = date(2026, 8, 5)
+        resultado = TributarioStrategy().liquidar(
+            obligaciones=[impuesto], abonos=[], fecha_corte=date(2026, 9, 30)
+        )
+        alerta = next(a for a in resultado.alertas if "634" in a)
+        assert "2026-03-11" in alerta and "2026-08-05" in alerta
+        assert "suspensión en curso" not in alerta
+        assert "INCLUSIVO_INICIO_Y_FIN" in alerta
+
+    def test_ejecutoria_sin_admision_lanza_value_error(self):
+        impuesto = _obligacion_tributaria(valor=Decimal("1000000.00"))
+        impuesto.fecha_ejecutoria = date(2024, 3, 10)
+        with pytest.raises(ValueError, match="admisi"):
+            TributarioStrategy().liquidar(
+                obligaciones=[impuesto], abonos=[], fecha_corte=date(2024, 3, 31)
+            )
+
+    def test_ejecutoria_anterior_a_la_notificacion_lanza_value_error(self):
+        impuesto = _obligacion_tributaria(valor=Decimal("1000000.00"))
+        impuesto.fecha_admision_demanda = date(2024, 1, 10)
+        impuesto.fecha_notificacion_sentencia = date(2024, 3, 10)
+        impuesto.fecha_ejecutoria = date(2024, 3, 1)
+        with pytest.raises(ValueError, match="anterior"):
+            TributarioStrategy().liquidar(
+                obligaciones=[impuesto], abonos=[], fecha_corte=date(2024, 3, 31)
+            )
 
     def test_notificacion_de_sentencia_sin_admision_lanza_value_error(self):
         impuesto = _obligacion_tributaria(valor=Decimal("1000000.00"))
