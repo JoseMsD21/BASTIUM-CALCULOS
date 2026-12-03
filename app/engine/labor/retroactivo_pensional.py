@@ -170,6 +170,12 @@ class RetroactivoPensionalResult:
     alertas: tuple[str, ...]
     modo_tasa_art141: ModoTasaArt141 = ModoTasaArt141.VIGENTE_AL_PAGO
     fecha_vencimiento_plazo: date | None = None
+    # Total de intereses del art. 141 con el OTRO modo de tasa (siempre visible
+    # junto al principal, respuesta del 27/11/2026). None si no hay mora Art. 141
+    # (criterio de buena fe: solo indexacion).
+    modo_tasa_alterno: ModoTasaArt141 | None = None
+    total_intereses_alterno: Decimal | None = None
+    total_alterno: Decimal | None = None
 
 
 def _ultimo_dia_del_mes(anio: int, mes: int) -> date:
@@ -216,7 +222,13 @@ def mesadas_por_anio_aplicables(fecha_causacion: date, mesada_inicial: Decimal |
     """Numero de mesadas al año segun el Acto Legislativo 01 de 2005: 14 si la
     pension se causo antes del 31/07/2011 y la mesada no supera 3 SMMLV (del
     año de causacion); en los demas casos, 13. Si no se conoce la mesada
-    inicial (modo salario minimo) se toma el SMMLV, que nunca supera el tope."""
+    inicial (modo salario minimo) se toma el SMMLV, que nunca supera el tope.
+
+    PENDIENTE DE CONFIRMAR con el despacho: una pension causada ANTES del
+    25/07/2005 (entrada en vigor del Acto Legislativo 01 de 2005) por encima
+    de 3 SMMLV queda aqui con 13 mesadas, pero el inciso 8 del Acto limita a
+    13 solo las pensiones causadas "a partir de la vigencia" del acto y la
+    respuesta del despacho no cubre ese caso."""
     if fecha_causacion >= FECHA_LIMITE_MESADA_14:
         return 13
     smmlv = get_smlmv_for_year(fecha_causacion.year)
@@ -426,8 +438,15 @@ def calcular_retroactivo_pensional(
         else CriterioMoraPensional.INTERES_MORATORIO_ART_141
     )
 
+    es_buena_fe = criterio == CriterioMoraPensional.INDEXACION_IPC_BUENA_FE
     liquidadas: list[MesadaLiquidada] = []
     ultima_certificada: date | None = None
+    modo_alterno = (
+        ModoTasaArt141.POR_PERIODO
+        if modo_tasa_art141 == ModoTasaArt141.VIGENTE_AL_PAGO
+        else ModoTasaArt141.VIGENTE_AL_PAGO
+    )
+    intereses_alterno = _CERO
     for mesada in mesadas:
         dias_mora = max((fecha_corte - mesada.fecha_exigibilidad).days, 0)
         interes = _CERO
@@ -445,6 +464,9 @@ def calcular_retroactivo_pensional(
                 dias_mora = max((fecha_corte - base_mora).days, 0)
             mora = interes_mora_pensional(mesada.valor, base_mora, fecha_corte, modo_tasa_art141)
             interes = mora.interes
+            intereses_alterno += interes_mora_pensional(
+                mesada.valor, base_mora, fecha_corte, modo_alterno
+            ).interes
             pendientes = mora.dias_pendientes_certificacion
             if mora.ultima_fecha_usura_certificada is not None:
                 ultima_certificada = mora.ultima_fecha_usura_certificada
@@ -480,4 +502,7 @@ def calcular_retroactivo_pensional(
         alertas=alertas,
         modo_tasa_art141=modo_tasa_art141,
         fecha_vencimiento_plazo=vencimiento,
+        modo_tasa_alterno=None if es_buena_fe else modo_alterno,
+        total_intereses_alterno=None if es_buena_fe else intereses_alterno,
+        total_alterno=None if es_buena_fe else total_mesadas + intereses_alterno,
     )

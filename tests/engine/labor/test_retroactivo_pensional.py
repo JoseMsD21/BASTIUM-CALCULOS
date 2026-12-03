@@ -481,3 +481,43 @@ def test_reajuste_por_ipc_sin_mesada_inicial_lanza_error():
         generar_mesadas(
             date(2024, 1, 1), date(2025, 1, 31), 12, ModoReajusteMesada.IPC_CON_PISO_SMMLV
         )
+
+
+def test_resultado_trae_el_total_alterno_del_art_141_en_el_mismo_calculo():
+    # Mesada de abril exigible el 30/04/2026, corte 30/06/2026: 61 dias.
+    # Por defecto (tasa vigente al pago) 42.299,02; alterno por periodo 41.888,89.
+    kwargs = dict(
+        fecha_causacion=date(2026, 4, 1),
+        fecha_corte=date(2026, 6, 30),
+        mesadas_por_anio=12,
+        modo_reajuste=ModoReajusteMesada.PORCENTAJE,
+        mesada_inicial=Decimal("1000000.00"),
+        reajustes_pct_por_anio={},
+    )
+    resultado = calcular_retroactivo_pensional(**kwargs)
+    por_periodo = calcular_retroactivo_pensional(
+        **kwargs, modo_tasa_art141=ModoTasaArt141.POR_PERIODO
+    )
+
+    assert resultado.mesadas[0].interes_moratorio == Decimal("42299.02")
+    assert resultado.modo_tasa_alterno == ModoTasaArt141.POR_PERIODO
+    assert resultado.total_intereses_alterno == por_periodo.total_intereses_moratorios
+    assert resultado.total_intereses_alterno != resultado.total_intereses_moratorios
+    assert resultado.total_alterno == por_periodo.total
+    # El alterno de la corrida por periodo es el de tasa vigente al pago.
+    assert por_periodo.modo_tasa_alterno == ModoTasaArt141.VIGENTE_AL_PAGO
+    assert por_periodo.total_intereses_alterno == resultado.total_intereses_moratorios
+
+
+def test_buena_fe_no_tiene_total_alterno_de_tasa():
+    resultado = calcular_retroactivo_pensional(
+        fecha_causacion=date(2026, 4, 1),
+        fecha_corte=date(2026, 6, 30),
+        mesadas_por_anio=12,
+        modo_reajuste=ModoReajusteMesada.PORCENTAJE,
+        mesada_inicial=Decimal("1000000.00"),
+        reajustes_pct_por_anio={},
+        buena_fe_o_cambio_jurisprudencial=True,
+    )
+    assert resultado.total_intereses_alterno is None
+    assert resultado.total_alterno is None
