@@ -19,11 +19,14 @@ from app.engine.labor.retroactivo_pensional import (
     RUBRO_MORA_ART_141,
     CriterioMoraPensional,
     ModoReajusteMesada,
+    ModoTasaArt141,
     TipoMesada,
     calcular_retroactivo_pensional,
     generar_mesadas,
     indexacion_mesada_ipc,
     interes_mora_pensional,
+    mesadas_por_anio_aplicables,
+    vencimiento_plazo_reconocimiento,
 )
 from scripts.migrate_parametros_legales import migrar
 
@@ -180,7 +183,7 @@ def test_mora_art_141_cruza_dos_tramos_de_usura():
     # junio: 1.000.000 x 0.000693426569 x 30 = 20.802,797070
     # total = 41.888,888384 -> 41.888,89
     resultado = interes_mora_pensional(
-        Decimal("1000000.00"), date(2026, 4, 30), date(2026, 6, 30)
+        Decimal("1000000.00"), date(2026, 4, 30), date(2026, 6, 30), ModoTasaArt141.POR_PERIODO
     )
     assert resultado.interes == Decimal("41888.89")
     assert resultado.dias_mora == 61
@@ -190,7 +193,7 @@ def test_mora_art_141_posterior_al_ultimo_tramo_certificado_se_suspende():
     # Sprint 110: corte 25/08/2026, tabla certificada hasta 31/07/2026. Solo
     # causa julio (21.496,22); los 25 dias de agosto quedan pendientes.
     resultado = interes_mora_pensional(
-        Decimal("1000000.00"), date(2026, 6, 30), date(2026, 8, 25)
+        Decimal("1000000.00"), date(2026, 6, 30), date(2026, 8, 25), ModoTasaArt141.POR_PERIODO
     )
     assert resultado.interes == Decimal("21496.22")
     assert resultado.dias_mora == 56
@@ -270,6 +273,7 @@ def test_retroactivo_con_mora_pendiente_de_certificacion_emite_alerta():
         modo_reajuste=ModoReajusteMesada.PORCENTAJE,
         mesada_inicial=Decimal("1000000.00"),
         reajustes_pct_por_anio={},
+        modo_tasa_art141=ModoTasaArt141.POR_PERIODO,
     )
 
     # junio (exig 30/06): 21.496,22 ; julio (exig 31/07): 0 ; agosto no exigible.
@@ -320,3 +324,160 @@ def test_buena_fe_no_emite_alerta_de_usura_aunque_el_corte_pase_la_certificacion
     )
     assert resultado.alertas == ()
     assert resultado.total_intereses_moratorios == Decimal("0.00")
+
+
+# ---------------------------------------------------------------------------
+# Bloque H del Sprint 131 (respuesta del despacho del 27/11/2026)
+# ---------------------------------------------------------------------------
+
+
+def test_mora_vigente_al_pago_usa_una_sola_tasa_la_del_corte():
+    # Por defecto (VIGENTE_AL_PAGO): tasa de usura del 30/06/2026 (0.000693426569
+    # diaria) sobre los 61 dias de mora, sin cambiar de tasa por periodo.
+    # 1.000.000 x 0.000693426569 x 61 = 42.299,020709 -> 42.299,02
+    # (POR_PERIODO da 41.888,89: mayo con su propia tasa, ver test anterior).
+    resultado = interes_mora_pensional(
+        Decimal("1000000.00"), date(2026, 4, 30), date(2026, 6, 30)
+    )
+    assert resultado.interes == Decimal("42299.02")
+    assert resultado.dias_mora == 61
+    assert resultado.dias_pendientes_certificacion == 0
+
+
+def test_mora_vigente_al_pago_sin_tasa_certificada_al_corte_no_extrapola():
+    resultado = interes_mora_pensional(
+        Decimal("1000000.00"), date(2026, 6, 30), date(2026, 8, 25)
+    )
+    assert resultado.interes == Decimal("0.00")
+    assert resultado.dias_mora == 56
+    assert resultado.dias_pendientes_certificacion == 56
+    assert resultado.ultima_fecha_usura_certificada == date(2026, 7, 31)
+
+
+def test_el_modo_de_tasa_por_defecto_es_vigente_al_pago():
+    resultado = calcular_retroactivo_pensional(
+        fecha_causacion=date(2026, 5, 1),
+        fecha_corte=date(2026, 7, 31),
+        mesadas_por_anio=12,
+        modo_reajuste=ModoReajusteMesada.PORCENTAJE,
+        mesada_inicial=Decimal("1000000.00"),
+        reajustes_pct_por_anio={},
+    )
+    assert resultado.modo_tasa_art141 == ModoTasaArt141.VIGENTE_AL_PAGO
+
+
+@pytest.mark.parametrize(
+    ("solicitud", "meses", "esperado"),
+    [
+        (date(2026, 3, 15), 4, date(2026, 7, 15)),
+        (date(2025, 12, 31), 2, date(2026, 2, 28)),
+        (date(2025, 10, 31), 4, date(2026, 2, 28)),
+    ],
+)
+def test_vencimiento_del_plazo_de_reconocimiento(solicitud, meses, esperado):
+    assert vencimiento_plazo_reconocimiento(solicitud, meses) == esperado
+
+
+def test_mora_corre_desde_el_vencimiento_del_plazo_para_las_mesadas_atrasadas():
+    # Solicitud completa 15/03/2026, 4 meses (Ley 797) -> vence el 15/07/2026.
+    # Mesadas de mayo y junio (atrasadas): mora desde el 15/07 hasta el 31/07 =
+    # 16 dias x 0.000693426569 x 1.000.000 = 11.094,825104 -> 11.094,83 cada una.
+    # Mesada de julio: exigible el 31/07, 0 dias.
+    resultado = calcular_retroactivo_pensional(
+        date(2026, 5, 1),
+        date(2026, 7, 31),
+        12,
+        ModoReajusteMesada.PORCENTAJE,
+        mesada_inicial=Decimal("1000000.00"),
+        reajustes_pct_por_anio={},
+        fecha_solicitud_completa=date(2026, 3, 15),
+    )
+    assert resultado.fecha_vencimiento_plazo == date(2026, 7, 15)
+    assert [m.dias_mora for m in resultado.mesadas] == [16, 16, 0]
+    assert [m.interes_moratorio for m in resultado.mesadas] == [
+        Decimal("11094.83"), Decimal("11094.83"), Decimal("0.00")
+    ]
+    assert resultado.total_intereses_moratorios == Decimal("22189.66")
+
+
+def test_mesada_posterior_al_vencimiento_corre_desde_su_propia_causacion():
+    # Plazo de 2 meses (Ley 717) desde el 30/04/2026 -> vence el 30/06/2026.
+    # Mesada de mayo (exig 31/05): atrasada, mora desde el 30/06 -> 31 dias.
+    # Mesada de junio (exig 30/06): no es anterior al vencimiento, 31 dias.
+    resultado = calcular_retroactivo_pensional(
+        date(2026, 5, 1),
+        date(2026, 7, 31),
+        12,
+        ModoReajusteMesada.PORCENTAJE,
+        mesada_inicial=Decimal("1000000.00"),
+        reajustes_pct_por_anio={},
+        fecha_solicitud_completa=date(2026, 4, 30),
+        plazo_reconocimiento_meses=2,
+    )
+    assert [m.dias_mora for m in resultado.mesadas] == [31, 31, 0]
+
+
+@pytest.mark.parametrize(
+    ("causacion", "mesada", "esperado"),
+    [
+        (date(2010, 12, 1), Decimal("1000000.00"), 14),
+        (date(2010, 12, 1), Decimal("2000000.00"), 13),  # supera 3 SMMLV (515.000 x 3)
+        (date(2011, 7, 30), None, 14),
+        (date(2011, 7, 31), None, 13),
+        (date(2024, 1, 1), Decimal("1300000.00"), 13),
+    ],
+)
+def test_mesadas_por_anio_segun_acto_legislativo_01_de_2005(causacion, mesada, esperado):
+    assert mesadas_por_anio_aplicables(causacion, mesada) == esperado
+
+
+def test_generar_mesadas_deduce_13_mesadas_cuando_no_se_indican():
+    mesadas = generar_mesadas(
+        date(2023, 11, 1), date(2025, 1, 31), None, ModoReajusteMesada.SALARIO_MINIMO
+    )
+    assert len(mesadas) == 17  # igual al caso de 13 mesadas indicadas
+    assert sum(m.valor for m in mesadas) == Decimal("21803500.00")
+
+
+def test_reajuste_por_ipc_del_anio_anterior():
+    # 2024: 2.000.000. 2025 = 2.000.000 x (1 + 5,20 %) = 2.104.000,00 (IPC 2024).
+    # 2026 = 2.104.000 x (1 + 5,10 %) = 2.211.304,00 (IPC 2025). Todas sobre el SMMLV.
+    mesadas = generar_mesadas(
+        date(2024, 1, 1),
+        date(2026, 1, 31),
+        12,
+        ModoReajusteMesada.IPC_CON_PISO_SMMLV,
+        mesada_inicial=Decimal("2000000.00"),
+    )
+    valores = {m.periodo.year: m.valor for m in mesadas}
+    assert valores == {
+        2024: Decimal("2000000.00"),
+        2025: Decimal("2104000.00"),
+        2026: Decimal("2211304.00"),
+    }
+
+
+def test_reajuste_por_ipc_tiene_piso_en_el_salario_minimo():
+    # 2024: 1.300.000 (= SMMLV). 2025: 1.300.000 x 1,052 = 1.367.600 < SMMLV
+    # 1.423.500 -> sube al piso. 2026: 1.423.500 x 1,051 = 1.496.098,50 < SMMLV
+    # 1.750.905 -> sube al piso.
+    mesadas = generar_mesadas(
+        date(2024, 1, 1),
+        date(2026, 1, 31),
+        12,
+        ModoReajusteMesada.IPC_CON_PISO_SMMLV,
+        mesada_inicial=Decimal("1300000.00"),
+    )
+    valores = {m.periodo.year: m.valor for m in mesadas}
+    assert valores == {
+        2024: Decimal("1300000.00"),
+        2025: Decimal("1423500.00"),
+        2026: Decimal("1750905.00"),
+    }
+
+
+def test_reajuste_por_ipc_sin_mesada_inicial_lanza_error():
+    with pytest.raises(ValueError, match="mesada inicial"):
+        generar_mesadas(
+            date(2024, 1, 1), date(2025, 1, 31), 12, ModoReajusteMesada.IPC_CON_PISO_SMMLV
+        )
