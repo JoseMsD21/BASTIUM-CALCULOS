@@ -2071,6 +2071,10 @@ sobre la vigencia actual del incremento 14%/7%, con la norma/sentencia que lo re
 
 **Estado en el código:** ver `Pendientes.md`, Sprint 85 (fuente de verdad del avance) y su tarjeta en el tablero Kanban.
 
+**Estado en el código (2026-12-03):** implementados en el motor (PR #110, Sprint 131 bloque H) la tasa del art. 141
+vigente al pago (`modo_tasa_art141`, con `POR_PERIODO` como alterno), la mora desde el vencimiento del plazo para
+reconocer, el reajuste por IPC con piso del SMMLV y las 13/14 mesadas del A.L. 01/2005. Falta la pantalla.
+
 ---
 
 ## Sprint 86/87 (seguimiento) — Tabla actuarial completa (FAC1/FAC2), serie DTF Pensional, y cuál fórmula de FAC3 es la correcta
