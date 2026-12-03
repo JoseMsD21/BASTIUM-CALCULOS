@@ -7,6 +7,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Retroactivo pensional (Sprint 131, bloque H; respuesta del despacho del 27/11/2026)
+
+- **Cambia cifras:** los intereses de mora del art. 141 de la Ley 100 se liquidan por defecto con la tasa de usura
+  vigente al pago (la de la fecha de corte) sobre todos los días de mora (`modo_tasa_art141 = VIGENTE_AL_PAGO`). La
+  tasa de cada período (`POR_PERIODO`) queda como alterno y su total viene siempre en el mismo resultado. Si la tasa
+  del corte no está certificada, la mora queda pendiente de certificación.
+- La mora de las mesadas atrasadas corre desde el vencimiento del plazo para reconocer la pensión (4 meses, Ley 797;
+  2 meses, Ley 717) cuando se indica la fecha de la solicitud completa.
+- Nuevo reajuste anual `IPC_CON_PISO_SMMLV` (art. 14 Ley 100) y número de mesadas (13 o 14) deducido del Acto
+  Legislativo 01 de 2005 cuando no se indica.
+- El motor aún no está en ninguna pantalla.
+
 ### Cambios pedidos por el despacho el 01/12/2026
 
 - **Documento explicado (PDF y Word):** además del resumen y la cronología, trae los datos de la

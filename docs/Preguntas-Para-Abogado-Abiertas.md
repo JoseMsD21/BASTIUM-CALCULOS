@@ -80,6 +80,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 ## Índice
 
 - [Sprint 131 — Repregunta pendiente: cierre del plazo (`modo_cierre_plazo`)](#sprint-131--repregunta-pendiente-cierre-del-plazo-modo_cierre_plazo)
+- [Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar](#sprint-131-bloque-h--retroactivo-pensional-dos-supuestos-por-confirmar)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -98,6 +99,33 @@ se ofrecen (por ejemplo, "medianoche" y "hora de cierre del despacho") y cuál e
 calendario?
 
 **Qué necesito exactamente:** las opciones de cierre del plazo y la predeterminada por perfil de calendario.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 118 P2 y Sprint 120 P2) el retroactivo pensional liquida la
+mora del art. 141 con la tasa vigente al pago y la hace correr desde el vencimiento del plazo para reconocer la
+pensión (4 meses, Ley 797; 2 meses, Ley 717). Al programarlo (PR #110, tarjeta #82) quedaron dos puntos que la
+respuesta no cubre; el motor usa un supuesto en cada uno, que conviene confirmar antes de llevarlo a pantalla.
+
+**Pregunta 1 — ¿Qué día empieza la mora de las mesadas atrasadas?** *Por qué:* hoy los intereses corren desde el día
+**siguiente** al vencimiento del plazo (solicitud completa el 15/03/2026 → plazo vence el 15/07/2026 → mora desde el
+16/07/2026). Si el día del vencimiento ya cuenta, cada mesada atrasada suma un día más de intereses.
+
+**Pregunta 2 — Pensión causada antes del 25/07/2005 por encima de 3 SMMLV: ¿13 o 14 mesadas?** *Por qué:* si no se
+indica el número de mesadas, el motor aplica el Acto Legislativo 01 de 2005: 14 si la pensión se causó antes del
+31/07/2011 y no supera 3 SMMLV; 13 en los demás casos. Pero el inciso 8 del Acto limita a 13 solo las pensiones
+causadas "a partir de la vigencia" del acto (25/07/2005); una pensión causada antes, aunque supere 3 SMMLV, podría
+conservar la mesada 14. Hoy el motor le da 13.
+
+**Qué necesito exactamente:** (1) "día siguiente al vencimiento" o "el mismo día del vencimiento"; (2) 13 o 14
+mesadas para una pensión causada antes del 25/07/2005 que supere 3 SMMLV, con la norma o sentencia que lo respalde.
 
 **Respuesta del despacho:**
 
