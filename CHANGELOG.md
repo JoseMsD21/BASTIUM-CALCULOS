@@ -7,6 +7,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Fruto civil (Sprint 131, bloque J; respuesta del despacho del 27/11/2026)
+
+- El motor del fruto civil distingue al poseedor de buena fe (frutos desde la contestación de la demanda) y de mala fe
+  (desde el inicio de la posesión, el valor por defecto y el comportamiento anterior), según los arts. 964 a 966 C.C.
+- Nuevos: descuento de equidad del 15 % cuando no se prueban gastos ordinarios; expensas necesarias (siempre se
+  abonan) y mejoras útiles (solo en buena fe, hechas antes de contestar) con el saldo neto de frutos; base de las
+  costas separada del capital (`base_costas_frutos`: total de frutos, derecho disputado o ambos).
+- Con los valores por defecto ninguna cifra cambia. Las opciones nuevas aún no están en la pantalla.
+
 ### Retroactivo pensional (Sprint 131, bloque H; respuesta del despacho del 27/11/2026)
 
 - **Cambia cifras:** los intereses de mora del art. 141 de la Ley 100 se liquidan por defecto con la tasa de usura
