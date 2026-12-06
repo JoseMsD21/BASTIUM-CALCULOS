@@ -9130,7 +9130,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
 | H | **Retroactivo pensional** (118, 120 P2) — 🟡 motor hecho (PR #110); falta en pantalla | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
 | I | **Agencias en derecho** (18) | Override manual con alerta no bloqueante; rango [mín, máx] (nunca un punto) sin porcentaje del juez; numeral 11 del PCSJA25-12355 con tope de 6 SMMLV; ejecutivos según sentido de la sentencia; disparadores por oposición; transcribir el art. 5 del PSAA16-10554 a `tarifas.csv` con prueba por fila (hasta entonces esas filas bloquean); `fecha_corte_tarifa` | **Sí** (sugerencias de agencias) | Transcripción por una persona | #49 |
-| J | **Fruto civil** (120 P5, 121 P2) | `modo_buena_fe_frutos` (buena fe desde la contestación; mala fe desde el inicio de la posesión); gastos ordinarios, expensas y mejoras según arts. 964-966; costas sobre el total de frutos con `base_costas_frutos` alterno | **Sí** (Civil) | — | #83 |
+| J | **Fruto civil** (120 P5, 121 P2) — 🟡 motor hecho (PR #111); falta en la estrategia Civil y en pantalla | `modo_buena_fe_frutos` (buena fe desde la contestación; mala fe desde el inicio de la posesión); gastos ordinarios, expensas y mejoras según arts. 964-966; costas sobre el total de frutos con `base_costas_frutos` alterno | **Sí** (Civil) | — | #83 |
 | K | **Cálculo actuarial y mortalidad de inválidos** (97/98, 120 P3) | Transcribir con doble digitación la tabla de inválidos de la Resolución 0585 de 1994 (hombres y mujeres) y la fórmula literal del Decreto 1296 de 2022; PR entra desde la resolución; prueba contra un ejemplo oficial de Colpensiones/UGPP; bloqueo con alerta mientras falten las tablas; la tabla FAC1/SMN anterior no se acepta | **Sí** (cuando se habilite) | Transcripción por una persona | #29 |
 | L | **Identidad en documentos** (122, 124) | Gráficas del juzgado: tinta #18181B sobre hueso #FAF9F6, sin trazo a mano, tabla de datos al pie, sin ejes truncados; semáforo de estado del cálculo (Verificado / Revise advertencias / Dato faltante); borgoña #AE1C21 en documentos; ladrillo #C82E2E solo en acentos grandes de la interfaz; "huella de verificación" (no "sello") | No | — | #65 |
 | M | **Vistas con/sin indexación** (120 P8) | Dos vistas no sumables con banner; `permitir_suma_indexacion_intereses` | Depende | — (respondida el 29/11/2026: no se suman en laboral, pensional y comercial; el 6 % civil sí, sobre el capital indexado) | #84 |
@@ -9352,6 +9352,36 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   13 mesadas cuando no se indica el número.
 - **Falta del bloque H:** cablear el retroactivo pensional a una pantalla, con el interruptor `modo_tasa_art141` y el
   total alterno visible en el documento.
+
+**Bloque J, parte del motor — ✅ Hecho (2026-12-06, PR #111, tarjeta #83 sigue abierta):**
+- `app/engine/civil/fruto_civil.py` (convenciones 6 a 10 del módulo), todos los parámetros nuevos con valor por
+  defecto que conserva el comportamiento anterior. **Buena o mala fe** (`modo_buena_fe_frutos`): `MALA_FE` por
+  defecto (frutos desde el inicio de la posesión, `fecha_inicial`); `BUENA_FE` desde la contestación de la demanda
+  (`fecha_buena_fe_hasta`, obligatoria en ese modo; el día de la contestación es el primero con frutos). En buena fe
+  los gastos ordinarios puntuales anteriores a la contestación no se descuentan y se informan en `gastos_no_abonados`.
+- **Descuento de equidad** (`descuento_equidad_sin_gastos`): 15 % del valor bruto de cada mes cuando no se prueban
+  gastos ordinarios; no se combina con gastos probados (error si se pasan ambos).
+- **Expensas necesarias** (art. 965, `ExpensaNecesaria`): siempre se abonan, por el monto que fija el usuario, sin
+  indexar. **Mejoras útiles** (art. 966, `MejoraUtil`): solo en buena fe y solo las hechas antes de contestar;
+  `criterio_mejoras` = `VALOR_OBRAS` (por defecto) o `MAYOR_VALOR_VENAL`. El resultado trae `saldo_neto_frutos`
+  (frutos − expensas − mejoras; positivo = el poseedor debe al dueño).
+- **Base de costas** (`base_costas_frutos`): `TOTAL_FRUTOS` (por defecto), `DERECHO_DISPUTADO` o
+  `DERECHO_DISPUTADO_MAS_FRUTOS` (con `avaluo_derecho`, art. 26 CGP); el resultado trae `base_costas`, separada del
+  capital de frutos. Fuente: respuesta del despacho del 27/11/2026, Sprint 120 P5 y Sprint 121 P2.
+- Cifras: con los valores por defecto ninguna cifra existente cambia (valor de oro del caso base 2.731.013,92). Casos
+  nuevos (canon 1.000.000 con referencia 31/01/2019, privación 01/02/2019 a 30/04/2019): buena fe con contestación el
+  15/03/2019 da 1.569.056,63 (marzo 17/31 = 553.947,29 + abril 1.015.109,34; en mala fe, 3.031.013,92 desde
+  febrero); descuento de equidad: gastos 454.652,09 y fruto 2.576.361,83. Reproducidos en la revisión los tres
+  valores; con contestación posterior al fin de la privación el fruto es 0,00 sin meses.
+- Pruebas: `tests/engine/civil/test_fruto_civil.py` (ampliada); suite completa en verde (2224), CI en verde en 3.13,
+  3.14 y 3.15 y `ruff` limpio.
+- **Supuestos por confirmar** (Preguntas Abiertas, Sprint 131, bloque J): el día de la contestación es el primero con
+  frutos; las expensas necesarias no se indexan; el criterio de mejoras por defecto es el valor de las obras; el 15 %
+  se aplica mes a mes sobre el canon del período.
+- **Falta del bloque J:** el fruto civil ya está en la estrategia Civil/Familia desde el Sprint 100, pero con los
+  valores por defecto: hay que llevar a `CivilFamiliaStrategy` y al formulario de la obligación el modo de buena o mala
+  fe con la fecha de contestación, el descuento de equidad, las expensas, las mejoras y la base de costas, y mostrar
+  `saldo_neto_frutos` y `base_costas` en el resultado y en los documentos.
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por

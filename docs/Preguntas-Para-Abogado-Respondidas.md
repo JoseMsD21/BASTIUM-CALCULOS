@@ -3532,6 +3532,11 @@ sentencias que sostienen la incompatibilidad. *(Ver la repregunta del Sprint 131
 
 **Fecha:** 27/11/2026
 
+**Estado en el código (2026-12-06):** la P5 (fruto civil: buena o mala fe, gastos ordinarios, expensas necesarias,
+mejoras útiles y descuento de equidad del 15 %) está implementada en el motor (PR #111, Sprint 131 bloque J), junto con
+`base_costas_frutos` de la P2 del Sprint 121. Falta llevarla a la estrategia Civil y a la pantalla; cuatro supuestos
+quedan en Preguntas Abiertas (Sprint 131, bloque J).
+
 ---
 
 ## Sprint 121 — Horas extra, fruto civil y Suma Única con abonos: cuatro confirmaciones
