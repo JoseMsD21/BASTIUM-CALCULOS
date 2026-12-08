@@ -3,7 +3,7 @@ CATALOGO_PARAMETROS (Sprint 57). Centraliza en un solo lugar:
 
 - La (de)serializacion JSON de `ParametroLegal.areas_derecho` (lista de
   codigos `AreaDerecho`), usada tanto por `parametro_service.agregar_valor()`
-  como por `scripts/migrate_parametros_area_unidad.py` como por
+  como por `database/migraciones/migrate_parametros_area_unidad.py` como por
   `app/views/configuracion.py::ParametroFormDialog`, para no repetir
   `json.dumps`/`json.loads` en los tres lugares.
 - `AREA_UNIDAD_POR_CLAVE`, el diccionario clave -> (areas, unidad) tal como

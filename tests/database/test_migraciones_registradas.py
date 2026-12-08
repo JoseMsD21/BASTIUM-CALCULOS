@@ -1,7 +1,7 @@
-"""Guardia (Sprint 118): toda migracion en scripts/migrate_*.py debe estar registrada
+"""Guardia (Sprint 118): toda migracion en database/migraciones/migrate_*.py debe estar registrada
 en database.database.aplicar_migraciones_pendientes().
 
-Origen: Sprint 117. `scripts/migrate_salario_domestico_sprint96.py` existia, pero
+Origen: Sprint 117. `database/migraciones/migrate_salario_domestico_sprint96.py` existia, pero
 nadie la llamaba al arrancar, y una bastium.db anterior al Sprint 96 rompia la app con
 `no such column: obligaciones.salario_diario`. Esta prueba hace que ese olvido falle
 en CI en vez de en la maquina del usuario.
@@ -22,13 +22,13 @@ def _funcion_aplicar_migraciones() -> ast.FunctionDef:
 
 
 def _alias_importados(funcion: ast.FunctionDef) -> dict[str, str]:
-    """modulo scripts.migrate_* -> nombre local con el que se importa su `migrar`."""
+    """modulo database.migraciones.migrate_* -> nombre local con el que se importa su `migrar`."""
     alias = {}
     for nodo in ast.walk(funcion):
         if (
             isinstance(nodo, ast.ImportFrom)
             and nodo.module
-            and nodo.module.startswith("scripts.migrate_")
+            and nodo.module.startswith("database.migraciones.migrate_")
         ):
             for nombre in nodo.names:
                 if nombre.name == "migrar":

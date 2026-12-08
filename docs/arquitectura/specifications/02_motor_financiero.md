@@ -45,8 +45,8 @@ tiempo.
 - `app/engine/tax/tope_suspensivo.py` (Sprint 84 seguimiento; regla del art. 634 par. 2 E.T. desde el Sprint
   131, bloque G, PR #109): suspension del interes moratorio tributario por demanda ante lo contencioso
   administrativo. Campos capturados en `Obligacion`: `fecha_admision_demanda`, `fecha_notificacion_sentencia`
-  (migracion `scripts/migrate_tope_suspensivo_tributario_sprint84.py`) y `fecha_ejecutoria` (constancia
-  secretarial; migracion `scripts/migrate_ejecutoria_tributario_sprint131.py`). Calculados, nunca guardados:
+  (migracion `database/migraciones/migrate_tope_suspensivo_tributario_sprint84.py`) y `fecha_ejecutoria` (constancia
+  secretarial; migracion `database/migraciones/migrate_ejecutoria_tributario_sprint131.py`). Calculados, nunca guardados:
   `fecha_tope_24m` = admision + 24 meses calendario (dia topado a fin de mes) y la reanudacion =
   `calcular_fecha_reanudacion_interes(ejecutoria, borde)`: el dia siguiente a la ejecutoria con
   `BordeSuspension.INCLUSIVO_INICIO_Y_FIN` (por defecto) o la propia ejecutoria con `EXCLUSIVO_FIN` (sin

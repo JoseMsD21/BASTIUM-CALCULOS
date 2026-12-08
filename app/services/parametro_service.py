@@ -10,7 +10,8 @@ Ver docs/historico/superpowers/specs/2026-07-20-parametros-legales-versionados-d
 para el diseno completo, en particular la Adenda de modos de resolucion.
 
 Tabla append-only para las filas de sistema (sembradas por
-scripts/migrate_parametros_legales.py / scripts/migrate_ipc_variacion_anual.py,
+database/migraciones/migrate_parametros_legales.py /
+database/migraciones/migrate_ipc_variacion_anual.py,
 creado_por_sistema=True): nunca se editan ni se borran. Las filas creadas por
 un usuario desde la GUI (creado_por_sistema=False) SI se pueden editar/borrar
 -- ver editar_valor()/eliminar_valor() mas abajo -- excepcion deliberada,
@@ -312,7 +313,7 @@ CATALOGO_PARAMETROS: dict[str, InfoParametro] = {
     # consulta desde get_ipc_for_date) -- existe solo para que
     # HistorialParametroDialog pueda mostrarla junto al indice ya calculado,
     # via CLAVE_CRUDA_DE (abajo). Sembrada por
-    # scripts/migrate_ipc_variacion_anual.py.
+    # database/migraciones/migrate_ipc_variacion_anual.py.
     "IPC_VARIACION_ANUAL": InfoParametro(
         "Variacion porcentual anual del IPC (dato crudo, antes de acumular)",
         "Indicadores historicos",
@@ -335,7 +336,7 @@ CLAVE_CRUDA_DE: dict[str, str] = {"IPC_INDICE_ACUMULADO": "IPC_VARIACION_ANUAL"}
 # de abajo), pero IPC_VARIACION_ANUAL (Sprint 58) es la unica excepcion: es la
 # variacion % anual CRUDA del IPC, un dato historico real que legitimamente
 # puede ser 0% o negativa en un año de deflacion -- no es un error de captura.
-# La migracion (scripts/migrate_ipc_variacion_anual.py) siembra los 59 valores
+# La migracion (database/migraciones/migrate_ipc_variacion_anual.py) siembra los 59 valores
 # historicos saltandose agregar_valor() (inserta directo por ORM), pero un
 # usuario agregando un valor nuevo desde ParametroFormDialog si pasa por aqui.
 # Set en vez de un campo nuevo en InfoParametro: hoy es un caso unico: si

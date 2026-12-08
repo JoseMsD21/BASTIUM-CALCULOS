@@ -28,7 +28,7 @@ def init_db() -> None:
 def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     """Aplica, en orden y de forma idempotente, todas las migraciones de
     esquema/indices/datos que el proyecto acumulo sprint a sprint en
-    scripts/migrate_*.py (Sprints 8, 12, 15, 16, 18, 19, 20, 25) mas la
+    database/migraciones/migrate_*.py (Sprints 8, 12, 15, 16, 18, 19, 20, 25) mas la
     siembra de parametros_legales.
 
     `Base.metadata.create_all()` (init_db(), arriba) solo crea tablas que
@@ -50,57 +50,75 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     alterar, asi que correrlos de mas es gratis (una consulta PRAGMA, no un
     ALTER TABLE) tanto en una bastium.db ya al dia como en una recien
     creada."""
-    from scripts.migrate_add_indices_recalculo_historico import (
+    from database.migraciones.migrate_add_indices_recalculo_historico import (
         migrar as migrar_indices_recalculo_historico,
     )
-    from scripts.migrate_add_indices_rendimiento import migrar as migrar_indices
-    from scripts.migrate_anatocismo_comercial import migrar as migrar_anatocismo
-    from scripts.migrate_aplica_indexacion_ipc import migrar as migrar_indexacion_ipc
-    from scripts.migrate_costas_tipo_proceso import migrar as migrar_costas
-    from scripts.migrate_creado_por_sistema import migrar as migrar_creado_por_sistema
-    from scripts.migrate_dismissal_indemnity_sprint92 import (
+    from database.migraciones.migrate_add_indices_rendimiento import migrar as migrar_indices
+    from database.migraciones.migrate_anatocismo_comercial import migrar as migrar_anatocismo
+    from database.migraciones.migrate_aplica_indexacion_ipc import migrar as migrar_indexacion_ipc
+    from database.migraciones.migrate_costas_tipo_proceso import migrar as migrar_costas
+    from database.migraciones.migrate_creado_por_sistema import migrar as migrar_creado_por_sistema
+    from database.migraciones.migrate_dismissal_indemnity_sprint92 import (
         migrar as migrar_dismissal_indemnity_sprint92,
     )
-    from scripts.migrate_ejecutoria_tributario_sprint131 import (
+    from database.migraciones.migrate_ejecutoria_tributario_sprint131 import (
         migrar as migrar_ejecutoria_tributario_sprint131,
     )
-    from scripts.migrate_es_smmlv_laboral import migrar as migrar_es_smmlv
-    from scripts.migrate_fecha_providencia_costas import (
+    from database.migraciones.migrate_es_smmlv_laboral import migrar as migrar_es_smmlv
+    from database.migraciones.migrate_fecha_providencia_costas import (
         migrar as migrar_fecha_providencia_costas,
     )
-    from scripts.migrate_fechas_anuales_fijas import migrar as migrar_fechas_anuales_fijas
-    from scripts.migrate_fruto_civil_sprint100 import migrar as migrar_fruto_civil_sprint100
-    from scripts.migrate_ibc_usura_1971_1997 import migrar as migrar_ibc_usura_1971_1997
-    from scripts.migrate_indexacion_ipc_areas_sprint43 import (
+    from database.migraciones.migrate_fechas_anuales_fijas import (
+        migrar as migrar_fechas_anuales_fijas,
+    )
+    from database.migraciones.migrate_fruto_civil_sprint100 import (
+        migrar as migrar_fruto_civil_sprint100,
+    )
+    from database.migraciones.migrate_ibc_usura_1971_1997 import (
+        migrar as migrar_ibc_usura_1971_1997,
+    )
+    from database.migraciones.migrate_indexacion_ipc_areas_sprint43 import (
         migrar as migrar_indexacion_ipc_areas_sprint43,
     )
-    from scripts.migrate_interes_sobre_capital_indexado import (
+    from database.migraciones.migrate_interes_sobre_capital_indexado import (
         migrar as migrar_interes_capital_indexado,
     )
-    from scripts.migrate_ipc_variacion_anual import migrar as migrar_ipc_variacion_anual
-    from scripts.migrate_moneda_trm import migrar as migrar_moneda_trm
-    from scripts.migrate_pago_anticipado_obligaciones import migrar as migrar_pago_anticipado
-    from scripts.migrate_parametros_area_unidad import migrar as migrar_parametros_area_unidad
-    from scripts.migrate_parametros_legales import migrar as migrar_parametros_legales
-    from scripts.migrate_reajuste_anual_familia import migrar as migrar_reajuste_anual_familia
-    from scripts.migrate_salario_domestico_sprint96 import (
+    from database.migraciones.migrate_ipc_variacion_anual import (
+        migrar as migrar_ipc_variacion_anual,
+    )
+    from database.migraciones.migrate_moneda_trm import migrar as migrar_moneda_trm
+    from database.migraciones.migrate_pago_anticipado_obligaciones import (
+        migrar as migrar_pago_anticipado,
+    )
+    from database.migraciones.migrate_parametros_area_unidad import (
+        migrar as migrar_parametros_area_unidad,
+    )
+    from database.migraciones.migrate_parametros_legales import migrar as migrar_parametros_legales
+    from database.migraciones.migrate_reajuste_anual_familia import (
+        migrar as migrar_reajuste_anual_familia,
+    )
+    from database.migraciones.migrate_salario_domestico_sprint96 import (
         migrar as migrar_salario_domestico_sprint96,
     )
-    from scripts.migrate_seguridad_social_laboral import migrar as migrar_seguridad_social
-    from scripts.migrate_sprint47_recalculo_historico import (
+    from database.migraciones.migrate_seguridad_social_laboral import (
+        migrar as migrar_seguridad_social,
+    )
+    from database.migraciones.migrate_sprint47_recalculo_historico import (
         migrar as migrar_recalculo_historico_sprint47,
     )
-    from scripts.migrate_tipo_accion_proceso import migrar as migrar_tipo_accion_proceso
-    from scripts.migrate_tipo_proceso_expediente import (
+    from database.migraciones.migrate_tipo_accion_proceso import (
+        migrar as migrar_tipo_accion_proceso,
+    )
+    from database.migraciones.migrate_tipo_proceso_expediente import (
         migrar as migrar_tipo_proceso_expediente,
     )
-    from scripts.migrate_titulo_ejecutivo_sprint106 import (
+    from database.migraciones.migrate_titulo_ejecutivo_sprint106 import (
         migrar as migrar_titulo_ejecutivo_sprint106,
     )
-    from scripts.migrate_tope_suspensivo_tributario_sprint84 import (
+    from database.migraciones.migrate_tope_suspensivo_tributario_sprint84 import (
         migrar as migrar_tope_suspensivo_tributario_sprint84,
     )
-    from scripts.migrate_tributario import migrar as migrar_tributario
+    from database.migraciones.migrate_tributario import migrar as migrar_tributario
 
     ruta = db_path if db_path is not None else _resolve_db_path()
 

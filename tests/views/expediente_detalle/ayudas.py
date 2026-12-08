@@ -126,7 +126,7 @@ def _expediente_civil_con_obligacion_indexada(monkeypatch) -> int:
     # get_ipc_interpolado_for_date -> parametro_service, en vez del diccionario
     # en memoria de historical_index.py -- se siembra IPC_INDICE_ACUMULADO
     # completo desde el mismo diccionario congelado que usa
-    # scripts/migrate_parametros_legales.py, para no re-transcribir a mano.
+    # database/migraciones/migrate_parametros_legales.py, para no re-transcribir a mano.
     for anio, valor in _IPC_INDICE_ACUMULADO.items():
         session.add(
             ParametroLegal(
@@ -221,7 +221,8 @@ def _expediente_honorarios_con_cuota_litis_excesiva(monkeypatch) -> int:
 
 def _expediente_sancionatorio_con_hecho_posterior_a_2026(monkeypatch) -> int:
     """
-    Siembra la tabla historica UVT real (via scripts.migrate_parametros_legales.migrar(),
+    Siembra la tabla historica UVT real (via
+    database.migraciones.migrate_parametros_legales.migrar(),
     mismo patron que tests/engine/indexation/test_historical_index.py) para que el hecho de 2027
     genuinamente quede fuera de rango (la serie historica cubre 2006-2026), en vez de
     que la resolucion falle solo porque la BD en memoria esta vacia.
@@ -234,7 +235,7 @@ def _expediente_sancionatorio_con_hecho_posterior_a_2026(monkeypatch) -> int:
     monkeypatch.setattr(
         session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
     )
-    from scripts.migrate_parametros_legales import migrar
+    from database.migraciones.migrate_parametros_legales import migrar
 
     migrar()
 

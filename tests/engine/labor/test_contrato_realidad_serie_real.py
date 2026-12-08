@@ -13,7 +13,7 @@ from app.engine.labor.contrato_realidad import (
     AnioContratoRealidadPrivado,
     liquidar_contrato_realidad_privado,
 )
-from scripts.migrate_parametros_legales import migrar
+from database.migraciones.migrate_parametros_legales import migrar
 
 
 def test_factor_2025_a_2026_es_la_variacion_ipc_2025():

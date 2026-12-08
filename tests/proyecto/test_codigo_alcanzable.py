@@ -38,7 +38,7 @@ SIN_CONECTAR = {
 
 def _modulos() -> dict[str, Path]:
     modulos = {}
-    for patron in ("app/**/*.py", "database/*.py", "config/*.py"):
+    for patron in ("app/**/*.py", "database/**/*.py", "config/*.py"):
         for archivo in RAIZ.glob(patron):
             if "__pycache__" in archivo.parts:
                 continue

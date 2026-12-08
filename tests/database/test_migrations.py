@@ -182,7 +182,7 @@ def test_migracion_reajuste_anual_agrega_columnas_con_default_ninguno_y_null(tmp
     tipo_reajuste_anual='NINGUNO' (mismo default que el modelo SQLAlchemy,
     TipoReajusteAnual.NINGUNO) y obligacion_padre_id=NULL despues de migrar --
     nunca None/obligatorio en filas legadas."""
-    from scripts.migrate_reajuste_anual_familia import migrar
+    from database.migraciones.migrate_reajuste_anual_familia import migrar
 
     db_path = tmp_path / "reajuste_anual.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -228,7 +228,7 @@ def test_migracion_fechas_anuales_fijas_agrega_columnas_con_default_mensual_y_nu
     TipoRecurrencia.MENSUAL) y fechas_anuales_fijas=NULL despues de migrar --
     mismo criterio que test_migracion_reajuste_anual_agrega_columnas_con_default_ninguno_y_null
     (Sprint 41) para tipo_reajuste_anual/obligacion_padre_id."""
-    from scripts.migrate_fechas_anuales_fijas import migrar
+    from database.migraciones.migrate_fechas_anuales_fijas import migrar
 
     db_path = tmp_path / "fechas_anuales_fijas.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -350,7 +350,7 @@ def test_aplicar_migraciones_pendientes_agrega_columnas_sprint92(tmp_path):
 
 
 def test_aplicar_migraciones_pendientes_agrega_columnas_sprint96(tmp_path):
-    """Sprint 117 (regresion): `scripts/migrate_salario_domestico_sprint96.py`
+    """Sprint 117 (regresion): `database/migraciones/migrate_salario_domestico_sprint96.py`
     existia pero `aplicar_migraciones_pendientes()` nunca lo llamaba -- una
     bastium.db anterior al Sprint 96 fallaba al abrir la app con
     `no such column: obligaciones.salario_diario` (el Dashboard fue el primero
@@ -378,7 +378,7 @@ def test_aplicar_migraciones_pendientes_agrega_columnas_sprint96(tmp_path):
 
 
 def test_migracion_dismissal_indemnity_sprint92_es_idempotente(tmp_path):
-    from scripts.migrate_dismissal_indemnity_sprint92 import migrar
+    from database.migraciones.migrate_dismissal_indemnity_sprint92 import migrar
 
     db_path = tmp_path / "dismissal_indemnity_sprint92.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -399,7 +399,7 @@ def test_migracion_dismissal_indemnity_sprint92_es_idempotente(tmp_path):
 
 
 def test_migracion_indexacion_ipc_areas_sprint43_es_idempotente(tmp_path):
-    from scripts.migrate_indexacion_ipc_areas_sprint43 import migrar
+    from database.migraciones.migrate_indexacion_ipc_areas_sprint43 import migrar
 
     db_path = tmp_path / "indexacion_ipc_sprint43.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -515,8 +515,8 @@ def test_migrar_parametros_area_unidad_agrega_columnas_y_completa_filas_legadas(
     DEFAULT unico posible porque el valor varia por clave) y completarlas para
     cualquier fila ya sembrada, segun AREA_UNIDAD_POR_CLAVE."""
     from app.services.areas_parametro import deserializar_areas
+    from database.migraciones.migrate_parametros_area_unidad import migrar
     from database.models import AreaDerecho
-    from scripts.migrate_parametros_area_unidad import migrar
 
     db_path = tmp_path / "sin_area_unidad.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -574,7 +574,7 @@ def test_migrar_parametros_area_unidad_no_toca_filas_ya_migradas(tmp_path):
     """No debe sobrescribir una fila que ya tiene areas_derecho/unidad
     asignados (aunque el valor guardado sea distinto del que la tabla
     propondria hoy) -- solo completa filas todavia sin migrar."""
-    from scripts.migrate_parametros_area_unidad import migrar
+    from database.migraciones.migrate_parametros_area_unidad import migrar
 
     db_path = tmp_path / "parcial.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -611,7 +611,7 @@ def test_aplicar_migraciones_pendientes_completa_area_unidad_de_las_683_filas(tm
 
     742 = 683 + 59 (Sprint 58: migrar_ipc_variacion_anual siembra
     IPC_VARIACION_ANUAL, una fila por año 1967-2025, ver
-    scripts/migrate_ipc_variacion_anual.py).
+    database/migraciones/migrate_ipc_variacion_anual.py).
 
     842 = 742 + 100 (Sprint 81: _TRAMOS_IBC_USURA gano ~50 tramos nuevos
     anteriores a 1997-07-01; en una bastium.db nueva, migrar_parametros_legales
@@ -620,7 +620,7 @@ def test_aplicar_migraciones_pendientes_completa_area_unidad_de_las_683_filas(tm
     asi que migrar_ibc_usura_1971_1997 los encuentra ya sembrados y no agrega
     nada mas; los 100 vienen de la siembra "desde cero" de esas dos claves con
     50 filas nuevas cada una, no de esa migracion nueva. Ver
-    scripts/migrate_ibc_usura_1971_1997.py).
+    database/migraciones/migrate_ibc_usura_1971_1997.py).
 
     859 = 842 + 17 (Sprint 96, seguimiento: AUXILIO_TRANSPORTE, una fila por
     año 2010-2026, ver _AUXILIO_TRANSPORTE_POR_ANIO en historical_index.py)."""
@@ -653,8 +653,8 @@ def test_aplicar_migraciones_pendientes_no_falla_sobre_bd_real_anterior_al_sprin
     corrido la migracion del Sprint 57 (le faltan fisicamente las columnas
     areas_derecho/unidad).
 
-    Causa raiz: `scripts/migrate_parametros_legales.py`/
-    `scripts/migrate_ipc_variacion_anual.py` verifican si una clave ya esta
+    Causa raiz: `database/migraciones/migrate_parametros_legales.py`/
+    `database/migraciones/migrate_ipc_variacion_anual.py` verifican si una clave ya esta
     sembrada via `session.query(ParametroLegal)...` (ORM) -- y el modelo
     `ParametroLegal` (database/models.py) ya declara areas_derecho/unidad
     como columnas mapeadas desde el Sprint 57, asi que SQLAlchemy siempre
@@ -756,7 +756,7 @@ def test_aplicar_migraciones_pendientes_agrega_columnas_tope_suspensivo_sprint84
     fecha_admision_demanda/fecha_notificacion_sentencia -- deben agregarse al
     arrancar y la migracion debe ser idempotente."""
     from database.database import aplicar_migraciones_pendientes
-    from scripts.migrate_tope_suspensivo_tributario_sprint84 import migrar
+    from database.migraciones.migrate_tope_suspensivo_tributario_sprint84 import migrar
 
     db_path = tmp_path / "sin_tope_suspensivo.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -784,7 +784,7 @@ def test_aplicar_migraciones_pendientes_agrega_tipo_proceso_sprint105(tmp_path):
     debe agregarse al arrancar (nullable: los expedientes viejos quedan sin
     tipo de proceso) y la migracion debe ser idempotente."""
     from database.database import aplicar_migraciones_pendientes
-    from scripts.migrate_tipo_proceso_expediente import migrar
+    from database.migraciones.migrate_tipo_proceso_expediente import migrar
 
     db_path = tmp_path / "sin_tipo_proceso.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -816,7 +816,7 @@ def test_aplicar_migraciones_pendientes_agrega_columnas_titulo_ejecutivo_sprint1
     ejecutivo en expedientes -- deben agregarse al arrancar (todas NULL en los
     expedientes existentes) y la migracion debe ser idempotente."""
     from database.database import aplicar_migraciones_pendientes
-    from scripts.migrate_titulo_ejecutivo_sprint106 import _COLUMNAS, migrar
+    from database.migraciones.migrate_titulo_ejecutivo_sprint106 import _COLUMNAS, migrar
 
     db_path = tmp_path / "sin_titulo_ejecutivo.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -860,7 +860,7 @@ def test_aplicar_migraciones_pendientes_agrega_columnas_fruto_civil_sprint100(tm
     agregarse al arrancar (NULL en las obligaciones existentes) y la migracion
     debe ser idempotente."""
     from database.database import aplicar_migraciones_pendientes
-    from scripts.migrate_fruto_civil_sprint100 import _COLUMNAS, migrar
+    from database.migraciones.migrate_fruto_civil_sprint100 import _COLUMNAS, migrar
 
     db_path = tmp_path / "sin_fruto_civil.db"
     engine = create_engine(f"sqlite:///{db_path}")
@@ -888,7 +888,7 @@ def test_init_db_crea_la_tabla_horas_extra_laborales_en_una_bd_existente(tmp_pat
     NUEVA, no una columna -- `init_db()` (Base.metadata.create_all, llamado en
     cada arranque antes de aplicar_migraciones_pendientes, ver main.py) la crea
     en una bastium.db anterior sin ALTER TABLE, igual que descuentos_laborales
-    (ver scripts/migrate_es_smmlv_laboral.py)."""
+    (ver database/migraciones/migrate_es_smmlv_laboral.py)."""
     from database.database import aplicar_migraciones_pendientes, init_db
 
     db_path = tmp_path / "sin_horas_extra.db"
@@ -923,7 +923,7 @@ def test_aplicar_migraciones_pendientes_agrega_fecha_ejecutoria_sprint131(tmp_pa
     obligaciones.fecha_ejecutoria -- debe agregarse al arrancar (opcional) y la
     migracion debe ser idempotente."""
     from database.database import aplicar_migraciones_pendientes
-    from scripts.migrate_ejecutoria_tributario_sprint131 import migrar
+    from database.migraciones.migrate_ejecutoria_tributario_sprint131 import migrar
 
     db_path = tmp_path / "sin_ejecutoria.db"
     engine = create_engine(f"sqlite:///{db_path}")

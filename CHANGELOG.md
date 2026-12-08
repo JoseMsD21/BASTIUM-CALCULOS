@@ -7,6 +7,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Migraciones junto a la base de datos (2026-12-08)
+
+- Las 28 migraciones pasan de `scripts/` a `database/migraciones/` (mismos nombres) y sus pruebas a
+  `tests/database/migraciones/`. La app las sigue aplicando sola al arrancar; se comprobó sobre una copia de una base
+  de julio, que quedó al día, y una segunda pasada no cambia nada.
+- `scripts/` queda solo con herramientas que se corren a mano o desde GitHub (tablero, recálculo histórico, medición
+  de velocidad y el ejemplo de liquidación).
+
 ### Reglas por área en un archivo por área (2026-12-08)
 
 - `app/services/area_strategy.py` (2.896 líneas) pasa a ser la carpeta `app/services/area_strategy/`: `comun.py`

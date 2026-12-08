@@ -169,7 +169,7 @@ def test_gastos_mayores_que_el_canon_dan_neto_negativo_sin_ocultarlo():
 @pytest.fixture
 def _parametros_legales_en_memoria():
     # La interpolacion anual lee IPC_INDICE_ACUMULADO de parametros_legales.
-    from scripts.migrate_parametros_legales import migrar
+    from database.migraciones.migrate_parametros_legales import migrar
 
     migrar()
 

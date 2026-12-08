@@ -33,7 +33,7 @@ queda solo con "(Sin especificar)" y deshabilitado.
 ## Persistencia
 
 `expedientes.tipo_proceso` — `VARCHAR(60)`, nullable, guarda el `codigo`. Migración idempotente
-`scripts/migrate_tipo_proceso_expediente.py`, registrada en
+`database/migraciones/migrate_tipo_proceso_expediente.py`, registrada en
 `database.database.aplicar_migraciones_pendientes()`. Los expedientes anteriores quedan en
 `NULL` ("Sin especificar") y funcionan igual que antes.
 

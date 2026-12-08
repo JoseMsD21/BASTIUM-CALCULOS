@@ -1362,7 +1362,7 @@ Agregar la validación: IBC_Seguridad_Social = max(Salario_Proporcional, 1_SMMLV
 se aplica antes de reutilizar `LaborScheduler` sin cambios, y el piso de IBC (`max(salario_proporcional,
 1_SMMLV)`) se aplica solo a la base de `SeguridadSocialCalculator`. Columnas nuevas
 `salario_diario`/`dias_laborados_semana` en `Obligacion`, migración en
-`scripts/migrate_salario_domestico_sprint96.py`. Sigue sin cablear al formulario de UI (queda como pieza
+`database/migraciones/migrate_salario_domestico_sprint96.py`. Sigue sin cablear al formulario de UI (queda como pieza
 pendiente, no una pregunta al despacho) y sin implementar el auxilio de transporte (no existe ningún
 concepto de auxilio de transporte en el motor todavía) — pregunta de seguimiento en
 `Preguntas-Para-Abogado-Abiertas.md`, "Sprint 96 (seguimiento)". Ver `Pendientes.md`, Sprint 96.
