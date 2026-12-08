@@ -7,6 +7,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Tablero del equipo (2026-12-08, PR #103)
+
+- **Arreglo:** el flujo *Sincronizar tablero* usa un grupo de concurrencia por issue o PR (y uno para el espejo
+  programado). Antes compartían un solo grupo y GitHub cancelaba los eventos que llegaban casi a la vez (el
+  01/12/2026, 7 de 9 movimientos seguidos se perdieron y algunas tarjetas quedaron con dos etiquetas `estado:*`).
+
 ### Fruto civil (Sprint 131, bloque J; respuesta del despacho del 27/11/2026)
 
 - El motor del fruto civil distingue al poseedor de buena fe (frutos desde la contestación de la demanda) y de mala fe
