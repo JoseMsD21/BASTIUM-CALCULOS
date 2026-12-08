@@ -401,8 +401,8 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   ajustadas al nuevo formato; suite completa en verde (2117) y `ruff` limpio.
 - **Queda pendiente (menor):** cablear `formatear_tasa_tecnica` cuando el anexo de parámetros muestre tasas técnicas;
   tres textos aún con el formato anterior: la fuente de tasa del ajuste de usura (`area_strategy.py`, "Tope de usura
-  vigente: …%", hoy no se muestra en pantalla ni en los documentos), la etiqueta de las gráficas (`charts.py`,
-  `(40%)` sin espacio duro) y el signo del recálculo histórico (`recalculo_historico.py`, guion `-` en vez de `−`).
+  vigente: …%", hoy no se muestra en pantalla ni en los documentos), ~~la etiqueta de las gráficas (`charts.py`,
+  `(40%)` sin espacio duro)~~ (módulo eliminado el 08/12/2026: las gráficas nuevas usan `formatear_porcentaje`) y el signo del recálculo histórico (`recalculo_historico.py`, guion `-` en vez de `−`).
 
 **Bloque B — ✅ Hecho (2026-11-30, PR #99, tarjeta #9):**
 - `PoliticaCausacion.EXACTA_POR_PERIODO` pasa a ser el valor por defecto en `LiquidationCore`
