@@ -89,6 +89,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque F — Aportes por período: proporción empleador / trabajador](#sprint-131-bloque-f--aportes-por-período-proporción-empleador--trabajador)
 - [Sprint 88 — Indemnización sustitutiva: qué porcentaje de cotización se usa en cada período](#sprint-88--indemnización-sustitutiva-qué-porcentaje-de-cotización-se-usa-en-cada-período)
 - [Sprint 131, bloque K — Tabla de mortalidad de inválidos: validar la extracción](#sprint-131-bloque-k--tabla-de-mortalidad-de-inválidos-validar-la-extracción)
+- [Sprint 132 — Plazos de tutela en el gestor de casos: ¿días corridos o hábiles sin vacancia?](#sprint-132--plazos-de-tutela-en-el-gestor-de-casos-días-corridos-o-hábiles-sin-vacancia)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -390,6 +391,38 @@ fila. Si el despacho prefiere, puede cotejar algunas edades contra su copia de l
 
 **Qué necesito exactamente:** (1) "sí, la extracción basta" o "no, hay que digitarla" (y, si quieren cotejar, qué
 edades revisaron); (2) "de acuerdo con la corrección" o el valor que traiga su copia de la resolución.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 132 — Plazos de tutela en el gestor de casos: ¿días corridos o hábiles sin vacancia?
+
+**Contexto:** la respuesta del 27/11/2026 (Sprint 118, P6) dice que en tutela y hábeas corpus "todos los días y horas
+son hábiles" para **interponer**, y que para **impugnación y fallo** se usan días hábiles sin vacancia, "verificando
+caso a caso". El calculador de BASTIUM cuenta hoy los plazos de tutela en días corridos. El gestor de casos que
+entregó el despacho (Sprint 132) los cuenta en días hábiles sin vacancia. Con un calendario único hay que elegir
+una regla, y la diferencia cambia la fecha de vencimiento:
+
+| Ejemplo | Días corridos | Días hábiles sin vacancia |
+|---|---|---|
+| 3 días para impugnar, notificado el viernes 4/12/2026 | lunes 7/12/2026 | jueves 10/12/2026 (el martes 8 es festivo) |
+| 10 días para fallar, desde el lunes 21/12/2026 | jueves 31/12/2026 | miércoles 6/01/2027 (el 25/12 y el 1/01 son festivos) |
+
+Mientras tanto, el gestor **no calcula** plazos de tutela: los muestra bloqueados con un aviso para contarlos a mano.
+
+**Pregunta 1 — Para impugnar el fallo (3 días) y para fallar (10 días), ¿se cuentan días hábiles sin vacancia (sin
+sábados, domingos ni festivos, pero sí durante la vacancia judicial) o días corridos?** *Por qué:* define la fecha que
+el gestor le muestra al abogado como vencimiento.
+
+**Pregunta 2 — ¿Hay otros términos de tutela (cumplimiento del fallo, incidente de desacato) que deban contarse
+distinto?** *Por qué:* el gestor los sugerirá cuando se registre la actuación.
+
+**Qué necesito exactamente:** (1) "hábiles sin vacancia" o "corridos" para impugnación y fallo; (2) la regla de cada
+término adicional, o "igual que los anteriores".
 
 **Respuesta del despacho:**
 

@@ -15,11 +15,21 @@ PROHIBIDOS = {
 RED = {"socket", "ssl", "http", "urllib", "smtplib", "imaplib", "poplib", "ftplib", "telnetlib"}
 # Capas: quién puede importar a quién (el núcleo no depende de nada del gestor).
 NO_PUEDE_IMPORTAR = {
-    "nucleo": ("app.gestor.plataforma",),
-}
-# Lo único de la aplicación que el gestor usa directamente (una sola pieza por función). El
-# cálculo entrará solo por el puente al motor, en su propio PR.
+    "nucleo": (
+        "app.gestor.plataforma", "app.gestor.casos", "app.gestor.agentes",
+        "app.gestor.conocimiento", "app.gestor.extraccion", "app.gestor.clientes",
+    ),
+    "plataforma": ("app.gestor.casos", "app.gestor.clientes", "app.gestor.agentes"),
+    "agentes": ("app.gestor.casos", "app.gestor.clientes"),
+}  # fmt: skip
+# Lo único de la aplicación que el gestor usa directamente (una sola pieza por función).
 IMPORTS_APP_PERMITIDOS = {"app.core.formato", "app.core.letras", "app.domain.radicado"}
+# Puertas únicas: el cálculo entra solo por `motor.py` (ADR-008/009) y los plazos solo por el
+# adaptador del calendario único (`nucleo/calendario.py`).
+PUERTAS = {
+    "motor.py": ("app._version", "app.engine."),
+    "calendario.py": ("app.engine.temporal.calendar",),
+}
 
 
 def _modulos(archivo: Path) -> set[str]:
@@ -76,5 +86,6 @@ def test_solo_usa_piezas_permitidas_de_la_aplicacion():
         if m.startswith("app.")
         and not m.startswith("app.gestor")
         and m not in IMPORTS_APP_PERMITIDOS
+        and not m.startswith(PUERTAS.get(a.name, ()))
     ]
     assert violaciones == []

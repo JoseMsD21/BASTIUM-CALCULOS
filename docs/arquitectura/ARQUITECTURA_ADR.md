@@ -243,3 +243,10 @@ cifrados: debe resolverse en el bloque P antes de que el gestor guarde datos rea
 punto de entrada, sus módulos figuran como `app.gestor.*` en la lista de pendientes de conectar
 (`tests/proyecto/test_codigo_alcanzable.py`, tarjeta #64).
 
+**Calendario (fase 2, 08/12/2026):** el gestor usa el calendario de `app/engine/temporal/` a través de una capa
+delgada (`app/gestor/nucleo/calendario.py`); el de la suite no se trae. En 2024–2028 los dos coinciden en los perfiles
+judicial ordinario, administrativo, mercantil y hábeas corpus (la única diferencia era Chiquinquirá, que el despacho
+ya confirmó). En tutela no coinciden: la app cuenta días corridos y la suite días hábiles sin vacancia, cada una con
+una parte de la respuesta P6 del Sprint 118. Hasta que el despacho responda (Preguntas abiertas, Sprint 132), el
+gestor no calcula plazos de tutela.
+
