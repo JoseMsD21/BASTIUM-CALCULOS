@@ -753,7 +753,9 @@ class TestLaboralStrategy:
         # sobre el SMLMV resuelto, no sobre 1.00 -- misma proporcion
         # (multiplicador 2.62) que test_liquida_sin_mora_si_se_pago_el_mismo_dia_de_terminacion
         # verifica para un salario de 3000000.00 (7860000.00 = 3000000.00 * 2.62).
-        assert resultado.final_balance().principal == Decimal("2299843.86")
+        # 877.803 < 2 SMMLV: suma ademas el auxilio de transporte 2020 (102.854) en
+        # cesantias, sus intereses y prima (x 2,12): 2.299.843,86 + 218.050,48.
+        assert resultado.final_balance().principal == Decimal("2517894.34")
 
     def test_es_smmlv_false_conserva_el_valor_digitado(self):
         obligacion = _obligacion_laboral(
@@ -1111,11 +1113,12 @@ class TestLaboralStrategy:
         assert resultado.final_balance().principal == Decimal("7860000.00")
         assert not any("auxilio" in item.concept for item in resultado.items)
 
-    def test_salario_mensual_sin_salario_diario_no_suma_auxilio_transporte(self):
-        # La respuesta del despacho se limito al trabajo domestico por dias:
-        # un contrato con salario mensual directo (salario_diario None) se
-        # liquida exactamente igual que antes, aunque gane menos de 2 SMMLV.
-        # 1.000.000 x 2,62 = 2.620.000,00.
+    def test_salario_mensual_hasta_2_smmlv_suma_auxilio_transporte(self):
+        # Respuesta del despacho (27/11/2026, Sprint 122 P2 b): el auxilio aplica
+        # tambien a salario mensual; "el derecho depende de ganar hasta 2 SMMLV, no
+        # de como se pacte el pago". Mes completo: auxilio 2020 = 102.854 entero.
+        # 1.000.000 x 2,62 = 2.620.000,00; el auxilio suma 102.854 x 2,12 (cesantias +
+        # intereses 12 % + prima) = 218.050,48 -> 2.838.050,48 (vacaciones sin auxilio).
         obligacion = _obligacion_laboral(
             salario=Decimal("1000000.00"),
             fecha_inicio=date(2020, 1, 1),
@@ -1126,7 +1129,58 @@ class TestLaboralStrategy:
             obligaciones=[obligacion], abonos=[], fecha_corte=obligacion.fecha_fin
         )
 
-        assert resultado.final_balance().principal == Decimal("2620000.00")
+        assert resultado.final_balance().principal == Decimal("2838050.48")
+
+    def test_salario_mensual_por_encima_de_2_smmlv_no_suma_auxilio_transporte(self):
+        # 3.000.000 > 2 x 877.803: sin auxilio (misma cifra de siempre).
+        obligacion = _obligacion_laboral(
+            salario=Decimal("3000000.00"),
+            fecha_inicio=date(2020, 1, 1),
+            fecha_fin=date(2020, 12, 31),
+        )
+
+        resultado = LaboralStrategy().liquidar(
+            obligaciones=[obligacion], abonos=[], fecha_corte=obligacion.fecha_fin
+        )
+
+        assert resultado.final_balance().principal == Decimal("7860000.00")
+
+    def test_auxilio_tope_devengado_por_defecto_alerta_la_lectura_de_tiempo_completo(self):
+        # 2026: SMMLV 1.750.905 (2 SMMLV = 3.501.810), auxilio 249.095.
+        # Salario diario 150.000 x 3 dias/semana: devengado 1.928.571,43 (<= tope),
+        # tiempo completo 150.000 x 30 = 4.500.000 (> tope). Por defecto causa auxilio
+        # 249.095 x 3 / 7 = 106.755,00 y avisa de la lectura alterna.
+        obligacion = _obligacion_laboral(
+            salario=Decimal("1.00"),
+            fecha_inicio=date(2026, 1, 1),
+            fecha_fin=date(2026, 12, 31),
+        )
+        obligacion.salario_diario = Decimal("150000.00")
+        obligacion.dias_laborados_semana = 3
+
+        resultado = LaboralStrategy().liquidar(
+            obligaciones=[obligacion], abonos=[], fecha_corte=obligacion.fecha_fin
+        )
+
+        assert any("106.755,00" in i.concept for i in resultado.items)
+        assert any("lectura alternativa por tiempo completo" in a for a in resultado.alertas)
+
+    def test_auxilio_tope_tiempo_completo_no_causa_auxilio_y_alerta(self):
+        obligacion = _obligacion_laboral(
+            salario=Decimal("1.00"),
+            fecha_inicio=date(2026, 1, 1),
+            fecha_fin=date(2026, 12, 31),
+        )
+        obligacion.salario_diario = Decimal("150000.00")
+        obligacion.dias_laborados_semana = 3
+        obligacion.tope_auxilio_base = "TIEMPO_COMPLETO"
+
+        resultado = LaboralStrategy().liquidar(
+            obligaciones=[obligacion], abonos=[], fecha_corte=obligacion.fecha_fin
+        )
+
+        assert not any("auxilio de transporte" in i.concept for i in resultado.items)
+        assert any("lectura alternativa por salario devengado" in a for a in resultado.alertas)
 
     def test_salario_diario_sin_auxilio_configurado_para_el_anio_alerta_y_no_lo_suma(self):
         # AUXILIO_TRANSPORTE se siembra 2010-2026: para un contrato que termina

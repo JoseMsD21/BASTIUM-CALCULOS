@@ -37,7 +37,8 @@ from app.engine.labor.horas_extra import (
 from app.engine.labor.incapacidad import IncapacidadCalculator
 from app.engine.labor.moratory_indemnity import MoratoryIndemnityCalculator
 from app.engine.labor.salario_domestico import (
-    auxilio_transporte_domestico,
+    TopeAuxilioBase,
+    auxilio_transporte_con_alerta,
     calcular_ibc_seguridad_social_domestico,
     salario_diario_a_mensual,
 )
@@ -1660,8 +1661,9 @@ class LaboralStrategy(AreaStrategy):
         - Sin AUXILIO_TRANSPORTE configurado para ese año: auxilio 0 y alerta
           NO bloqueante (no se inventa un valor ni se tumba la liquidacion).
         """
-        if obligacion.salario_diario is None or obligacion.dias_laborados_semana is None:
-            return Decimal("0.00"), None
+        por_dias = obligacion.salario_diario is not None and (
+            obligacion.dias_laborados_semana is not None
+        )
         anio = obligacion.fecha_fin.year
         try:
             auxilio_mensual = get_auxilio_transporte_for_year(anio)
@@ -1670,13 +1672,19 @@ class LaboralStrategy(AreaStrategy):
                 f"Auxilio de transporte no incluido en la base de cesantías y prima: {error} "
                 "Agréguelo en Configuración > Parámetros legales (AUXILIO_TRANSPORTE)."
             )
-        auxilio = auxilio_transporte_domestico(
+        return auxilio_transporte_con_alerta(
             auxilio_mensual=auxilio_mensual,
-            dias_laborados_semana=obligacion.dias_laborados_semana,
+            dias_laborados_semana=obligacion.dias_laborados_semana if por_dias else 7,
             salario_mensual_equivalente=obligacion.valor,
             smmlv_mensual=get_smlmv_for_year(anio),
+            salario_tiempo_completo=(
+                obligacion.salario_diario * Decimal("30") if por_dias else obligacion.valor
+            ),
+            tope_base=TopeAuxilioBase(
+                getattr(obligacion, "tope_auxilio_base", None)
+                or TopeAuxilioBase.DEVENGADO_MES.value
+            ),
         )
-        return auxilio, None
 
     def _promedio_mensual_horas_extra(self, obligacion) -> Decimal:
         """Promedio mensual de horas extra y recargos del contrato (Sprint 131,

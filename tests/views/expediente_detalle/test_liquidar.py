@@ -294,10 +294,12 @@ def test_liquidar_area_laboral_con_mora_e_indexacion_ipc_muestra_toast_de_alerta
     with qtbot.waitSignal(page.liquidacion_finalizada, timeout=5000):
         page._liquidar()
 
-    assert len(toasts_mostrados) == 1
-    mensaje, tipo = toasts_mostrados[0]
-    assert "Doble Actualización Prohibida" in mensaje
-    assert tipo == "warning"
+    # Un contrato con salario mensual de hasta 2 SMMLV ahora también causa auxilio de
+    # transporte (Sprint 131, bloque F): sin ese parámetro sembrado en la prueba, sale
+    # además su alerta; aquí solo importa la de doble actualización.
+    dobles = [t for t in toasts_mostrados if "Doble Actualización Prohibida" in t[0]]
+    assert len(dobles) == 1
+    assert dobles[0][1] == "warning"
 
 
 def test_liquidar_area_laboral_pagado_a_tiempo_no_incluye_sancion_moratoria(qtbot, monkeypatch):

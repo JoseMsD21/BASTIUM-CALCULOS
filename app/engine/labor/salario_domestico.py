@@ -1,4 +1,5 @@
 from decimal import Decimal
+from enum import Enum
 
 from app.engine.math.rounding import Rounding
 
@@ -7,6 +8,27 @@ DIAS_SEMANA = Decimal("7")
 # Respuesta del despacho (Sprint 96, seguimiento): el auxilio de transporte
 # "aplica para salarios de hasta 2 SMMLV".
 TOPE_SMMLV_AUXILIO_TRANSPORTE = Decimal("2")
+
+ALERTA_AUXILIO_LECTURA_ALTERNA = (
+    "Auxilio calculado con base devengada en el mes. Existe una lectura alternativa por "
+    "tiempo completo."
+)
+
+
+class TopeAuxilioBase(Enum):
+    """Con que salario se compara el tope de 2 SMMLV del auxilio de transporte
+    (Sprint 131, bloque F; respuesta del despacho del 27/11/2026, Sprint 122 P2 a).
+    No hay norma ni doctrina oficial que lo fije.
+
+    DEVENGADO_MES (default): el salario realmente devengado en el mes (salario
+        proporcional a los dias trabajados). Es la lectura que no le quita al
+        trabajador un derecho sin norma.
+    TIEMPO_COMPLETO: el salario de tiempo completo (salario diario x 30). Es la
+        lectura alternativa; el despacho la acepta como criterio interpretativo.
+    """
+
+    DEVENGADO_MES = "DEVENGADO_MES"
+    TIEMPO_COMPLETO = "TIEMPO_COMPLETO"
 
 
 def salario_diario_a_mensual(salario_diario, dias_laborados_semana) -> Decimal:
@@ -80,7 +102,12 @@ def dias_laborados_mes(dias_laborados_semana) -> Decimal:
 
 
 def auxilio_transporte_domestico(
-    auxilio_mensual, dias_laborados_semana, salario_mensual_equivalente, smmlv_mensual
+    auxilio_mensual,
+    dias_laborados_semana,
+    salario_mensual_equivalente,
+    smmlv_mensual,
+    tope_base: TopeAuxilioBase = TopeAuxilioBase.DEVENGADO_MES,
+    salario_tiempo_completo=None,
 ) -> Decimal:
     """Auxilio de transporte mensual de un contrato de trabajo domestico por
     dias/jornada parcial (Sprint 96, seguimiento). Respuesta del despacho
@@ -100,6 +127,11 @@ def auxilio_transporte_domestico(
       `salario_mensual_equivalente`, el salario mensual proporcional que
       produce `salario_diario_a_mensual` (el mismo `valor` sobre el que se
       liquidan las prestaciones). Si lo supera, retorna 0,00.
+    - `tope_base` (respuesta del 27/11/2026, Sprint 122 P2 a): con
+      `TIEMPO_COMPLETO` el tope se compara contra `salario_tiempo_completo`
+      (salario diario x 30) en vez del salario devengado; el monto del auxilio
+      sigue siendo proporcional a los dias trabajados. Sin ese salario se usa
+      el devengado.
     """
     auxilio_mensual = Decimal(str(auxilio_mensual))
     salario_mensual_equivalente = Decimal(str(salario_mensual_equivalente))
@@ -112,7 +144,45 @@ def auxilio_transporte_domestico(
     if smmlv_mensual <= 0:
         raise ValueError("El SMMLV mensual debe ser mayor que cero.")
 
+    salario_tope = salario_mensual_equivalente
+    if tope_base is TopeAuxilioBase.TIEMPO_COMPLETO and salario_tiempo_completo is not None:
+        salario_tope = Decimal(str(salario_tiempo_completo))
+        if salario_tope < 0:
+            raise ValueError("El salario de tiempo completo no puede ser negativo.")
+
     dias_mes = dias_laborados_mes(dias_laborados_semana)
-    if salario_mensual_equivalente > TOPE_SMMLV_AUXILIO_TRANSPORTE * smmlv_mensual:
+    if salario_tope > TOPE_SMMLV_AUXILIO_TRANSPORTE * smmlv_mensual:
         return Decimal("0.00")
     return Rounding.money(auxilio_mensual / DIAS_MES_COMERCIAL * dias_mes)
+
+
+def auxilio_transporte_con_alerta(
+    auxilio_mensual,
+    dias_laborados_semana,
+    salario_mensual_equivalente,
+    smmlv_mensual,
+    salario_tiempo_completo,
+    tope_base: TopeAuxilioBase = TopeAuxilioBase.DEVENGADO_MES,
+) -> tuple[Decimal, str | None]:
+    """Auxilio de transporte con la base de tope elegida y, si las dos lecturas
+    (devengado en el mes / tiempo completo) dan un resultado distinto, la alerta
+    visible que pide el despacho (27/11/2026, Sprint 122 P2 a). Devuelve
+    `(auxilio, alerta)`; la alerta es None si ambas lecturas coinciden."""
+    comunes = dict(
+        auxilio_mensual=auxilio_mensual,
+        dias_laborados_semana=dias_laborados_semana,
+        salario_mensual_equivalente=salario_mensual_equivalente,
+        smmlv_mensual=smmlv_mensual,
+        salario_tiempo_completo=salario_tiempo_completo,
+    )
+    devengado = auxilio_transporte_domestico(**comunes, tope_base=TopeAuxilioBase.DEVENGADO_MES)
+    completo = auxilio_transporte_domestico(**comunes, tope_base=TopeAuxilioBase.TIEMPO_COMPLETO)
+    auxilio = devengado if tope_base is TopeAuxilioBase.DEVENGADO_MES else completo
+    if devengado == completo:
+        return auxilio, None
+    if tope_base is TopeAuxilioBase.DEVENGADO_MES:
+        return auxilio, ALERTA_AUXILIO_LECTURA_ALTERNA
+    return auxilio, (
+        "Auxilio calculado con base de tiempo completo. Existe una lectura alternativa por "
+        "salario devengado en el mes."
+    )
