@@ -10,9 +10,19 @@ Provee metricas listas para presentar (interes acumulado, pagos aplicados, saldo
 - `app/engine/reports/summary.py`, `table_builder.py`, `chart_builder.py`: `ReportSummaryBuilder` y
   `ReportTableBuilder` construyen las filas/totales (incluida la fila de indexacion) que muestran tanto la
   pantalla de Resultado como los exportadores PDF/Word.
-- `app/reports/charts.py` (`BastiumChartGenerator`), `app/reports/pdf.py` (`JudicialPDFGenerator`),
-  `app/reports/word.py`: generacion de graficas y documentos, conectados a los botones "Exportar a PDF" y
-  "Exportar a Word" de la pantalla de resultado.
+- `app/reports/pdf.py` (`JudicialPDFGenerator`) y `app/reports/word.py` (`WordReportGenerator`): documentos
+  conectados a los botones "Exportar a PDF" y "Exportar a Word" de la pantalla de resultado. Con el parametro
+  `resultado` (Sprint 134) agregan las secciones explicadas.
+- `app/reports/explicacion.py` (Sprint 134): deriva la explicacion SOLO del `LiquidationResult`, sin recalcular:
+  `tramos_de_calculo` (desde, hasta, dias, capital base, tasa, interes), `pasos_hacia_el_total` (capital +
+  intereses + indexacion + costas − abonos = total; el capital por diferencia para que cierre exacto),
+  `composicion_saldo_final`, `fuentes_de_tasa` y los textos fijos `METODO` y `CONVENCIONES`, que describen el
+  motor tal como esta programado. **Si cambia el motor, esos textos se actualizan en el mismo PR.**
+- `app/reports/graficas_liquidacion.py` (Sprint 134): grafica de puente "Como se llega al total adeudado" y
+  barras "Composicion del saldo final", en PNG en memoria; mismo color por rubro en las dos.
+- `app/core/letras.py` (Sprint 134): `monto_en_letras(Decimal)`, determinista, escala larga (mil millones =
+  10^9, billon = 10^12), centavos con ROUND_HALF_UP.
+- `app/reports/charts.py` (`BastiumChartGenerator`): modulo antiguo, sin uso.
 
 ## Estado en el MVP
 La pantalla "Resultado de Liquidacion" (`app/views/liquidaciones.py`) muestra la tabla y los totales en

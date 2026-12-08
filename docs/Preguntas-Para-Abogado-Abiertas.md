@@ -79,49 +79,18 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 
 ## Índice
 
-- [Sprint 131 — Repreguntas de las respuestas del 27/11/2026: cinco puntos que se contradicen](#sprint-131--repreguntas-de-las-respuestas-del-27112026-cinco-puntos-que-se-contradicen)
+- [Sprint 131 — Repregunta pendiente: cierre del plazo (`modo_cierre_plazo`)](#sprint-131--repregunta-pendiente-cierre-del-plazo-modo_cierre_plazo)
+- [Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar](#sprint-131-bloque-h--retroactivo-pensional-dos-supuestos-por-confirmar)
+- [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
 
-## Sprint 131 — Repreguntas de las respuestas del 27/11/2026: cinco puntos que se contradicen
+## Sprint 131 — Repregunta pendiente: cierre del plazo (`modo_cierre_plazo`)
 
-**Contexto:** el 27/11/2026 el despacho respondió los Sprints 18, 79, 97/98, 118 a 124 y 129 (ver
-`Preguntas-Para-Abogado-Respondidas.md`). Casi todo quedó claro y pasa a programarse (`Pendientes.md`, Sprint 131).
-Estos cinco puntos **se contradicen dentro de la misma respuesta o con algo que el despacho ya confirmó antes**, y
-cada uno cambia cifras o plazos. Hasta que se aclaren, el software mantiene el comportamiento actual.
-La Pregunta 6 (agregada el 30/11/2026) no es una contradicción sino un parámetro que la respuesta dejó sin definir.
-
-**Pregunta 1 — Costas primero: ¿activo por defecto o solo si una providencia lo ordena?** *Por qué:* la tabla del Sprint
-79 dice "1° costas aprobadas → 2° intereses → 3° capital" para Civil, Comercial, Laboral, Pensional y Sancionatorio (y la
-respuesta del 16/11 también puso las costas primero). Pero el mismo texto dice después que el indicador `costas_primero`
-"se activa únicamente si una providencia lo ordena". Son dos valores por defecto distintos, y cambian el saldo de toda
-liquidación con costas y abonos.
-
-**Pregunta 2 — ¿La regla "indexación e intereses no se suman" aplica al interés civil del 6 %?** *Por qué:* los Sprints
-79 y 120 (P8) dicen que intereses moratorios e indexación no se acumulan sobre el mismo capital (doctrina de la Sala
-Laboral) y que deben mostrarse como dos vistas separadas. Pero el despacho confirmó antes que el **interés civil puro del
-6 % sí es compatible con la indexación** (Suma Única, Sprint 104: interés sobre el capital indexado, patrón X9), y el
-documento maestro dice lo mismo. ¿La incompatibilidad aplica solo a los intereses moratorios **comerciales/laborales**
-(que ya incluyen la inflación) y no al 6 % civil?
-
-**Pregunta 3 — Festivo de Chiquinquirá: ¿se aplica ya o esperamos la verificación en el Diario Oficial?** *Por qué:* la
-P2 del Sprint 118 dice "sí, es festivo nacional (Ley 2578 de 2026, art. 6)" con sus fechas; pero más adelante la misma
-respuesta pide no cargar ningún festivo nuevo "mientras la ley no esté verificada en el Diario Oficial". El software ya
-lo aplica desde 2026 (la librería de festivos lo trae). ¿Se mantiene, o el despacho necesita que verifiquemos antes el
-Diario Oficial?
-
-**Pregunta 4 — Decretos del auxilio de transporte 2025 y 2026.** *Por qué:* los **valores coinciden** con los del
-software ($200.000 en 2025 y $249.095 en 2026), pero la respuesta cita decretos distintos para el mismo año: para 2026,
-"Decreto 1470 de 2025" en un lugar y "Decreto 0159 de 2026" en otro (y luego dice que el 0159 es el del salario mínimo);
-para 2025, "Decreto 1573 de 2024" en un lugar y "Decreto 1470 de 2024" en otro. ¿Cuál es el decreto de cada año? (El
-número se imprime como fuente en los documentos.)
-
-**Pregunta 5 — Tasas efectivas anuales pactadas: ¿días reales sobre 365 o 30E/360?** *Por qué:* el Sprint 119 P5 fija
-`forma_tasa = EFECTIVA_ANUAL` con `i = (1 + ea)^(días/360) − 1` y base **30E/360**. Hoy el software convierte las tasas
-efectivas anuales con días reales sobre 365 (Sprints 1 y 76, confirmado antes). Cambiar a 360 sube el interés de **todas**
-las liquidaciones comerciales con tasa pactada. ¿Se confirma 30E/360 para las tasas efectivas anuales, o 30/360 era solo
-para el mes comercial del tramo a tramo (Sprint 121 P4)?
+**Contexto:** el 27/11/2026 el despacho respondió los Sprints 18, 79, 97/98, 118 a 124 y 129, y se le repreguntaron
+seis puntos (tarjeta #87). El 29/11/2026 respondió las Preguntas 1 a 5 (ver `Preguntas-Para-Abogado-Respondidas.md`,
+Sprint 131). Queda solo esta, que no es una contradicción sino un parámetro que la respuesta dejó sin definir.
 
 **Pregunta 6 — Cierre del plazo (`modo_cierre_plazo`): ¿cuándo termina el último día?** *Por qué:* la respuesta del
 Sprint 118 P2 dice que el art. 59 de la Ley 4/1913 cierra los plazos a medianoche, pero que parte de la doctrina
@@ -130,9 +99,70 @@ ni cuál va por defecto. Sin eso no se puede programar ni cablear el cómputo de
 se ofrecen (por ejemplo, "medianoche" y "hora de cierre del despacho") y cuál es la predeterminada por perfil de
 calendario?
 
-**Qué necesito exactamente:** (1) "por defecto" o "solo con providencia"; (2) sí/no, y a qué intereses aplica; (3)
-"mantener" o "esperar verificación"; (4) el decreto de 2025 y el de 2026; (5) "365" o "360"; (6) las opciones de
-cierre del plazo y la predeterminada.
+**Qué necesito exactamente:** las opciones de cierre del plazo y la predeterminada por perfil de calendario.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 118 P2 y Sprint 120 P2) el retroactivo pensional liquida la
+mora del art. 141 con la tasa vigente al pago y la hace correr desde el vencimiento del plazo para reconocer la
+pensión (4 meses, Ley 797; 2 meses, Ley 717). Al programarlo (PR #110, tarjeta #82) quedaron dos puntos que la
+respuesta no cubre; el motor usa un supuesto en cada uno, que conviene confirmar antes de llevarlo a pantalla.
+
+**Pregunta 1 — ¿Qué día empieza la mora de las mesadas atrasadas?** *Por qué:* hoy los intereses corren desde el día
+**siguiente** al vencimiento del plazo (solicitud completa el 15/03/2026 → plazo vence el 15/07/2026 → mora desde el
+16/07/2026). Si el día del vencimiento ya cuenta, cada mesada atrasada suma un día más de intereses.
+
+**Pregunta 2 — Pensión causada antes del 25/07/2005 por encima de 3 SMMLV: ¿13 o 14 mesadas?** *Por qué:* si no se
+indica el número de mesadas, el motor aplica el Acto Legislativo 01 de 2005: 14 si la pensión se causó antes del
+31/07/2011 y no supera 3 SMMLV; 13 en los demás casos. Pero el inciso 8 del Acto limita a 13 solo las pensiones
+causadas "a partir de la vigencia" del acto (25/07/2005); una pensión causada antes, aunque supere 3 SMMLV, podría
+conservar la mesada 14. Hoy el motor le da 13.
+
+**Qué necesito exactamente:** (1) "día siguiente al vencimiento" o "el mismo día del vencimiento"; (2) 13 o 14
+mesadas para una pensión causada antes del 25/07/2005 que supere 3 SMMLV, con la norma o sentencia que lo respalde.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 120 P5 y Sprint 121 P2) el fruto civil distingue al poseedor de
+buena y de mala fe (arts. 964 a 966 C.C.), abona expensas necesarias y mejoras útiles, aplica el descuento de equidad
+del 15 % y separa la base de las costas. Al programarlo (PR #111, tarjeta #83) quedaron cuatro puntos que la respuesta
+no precisa; el motor usa un supuesto en cada uno, que conviene confirmar antes de llevarlo a pantalla.
+
+**Pregunta 1 — ¿El día de la contestación de la demanda ya genera frutos para el poseedor de buena fe?** *Por qué:*
+hoy el motor cuenta frutos desde el mismo día de la contestación (contestación el 15/03/2019 → marzo con 17 de 31
+días). Si se cuentan desde el día siguiente, cada caso de buena fe pierde un día de frutos.
+
+**Pregunta 2 — ¿Las expensas necesarias se indexan?** *Por qué:* la respuesta dice que las obras materiales se pagan
+"por lo que valgan al restituir" y que los impuestos prediales, valorizaciones y expensas de propiedad horizontal se
+reembolsan "indexados". El motor no indexa ninguna expensa: toma el monto que digita el usuario, que debe ponerlo ya
+al valor que corresponda. Si el despacho prefiere que el sistema indexe esos reembolsos por IPC desde su fecha, el
+saldo a favor del poseedor sube.
+
+**Pregunta 3 — Mejoras útiles: ¿qué criterio va por defecto?** *Por qué:* la respuesta dice que el dueño elige entre
+el valor de las obras al restituir y el mayor valor venal del bien, pero no cuál se muestra si no se indica. El motor
+usa por defecto el valor de las obras (`VALOR_OBRAS`).
+
+**Pregunta 4 — Descuento de equidad del 15 %: ¿sobre el total o mes a mes?** *Por qué:* el motor descuenta el 15 % del
+canon de cada mes y redondea por mes; aplicarlo una sola vez sobre el total bruto puede dar unos centavos de
+diferencia.
+
+**Qué necesito exactamente:** (1) "desde el día de la contestación" o "desde el día siguiente"; (2) si las expensas
+necesarias (o solo prediales, valorizaciones y propiedad horizontal) se indexan, y desde qué fecha; (3) el criterio de
+mejoras por defecto; (4) "mes a mes" o "sobre el total".
 
 **Respuesta del despacho:**
 

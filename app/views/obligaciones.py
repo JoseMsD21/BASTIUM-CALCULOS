@@ -35,7 +35,10 @@ from app.engine.tax.tope_suspensivo import (
     calcular_fecha_reanudacion_interes,
     calcular_fecha_tope_24m,
 )
-from app.services.areas_parametro import opciones_tipo_accion_proceso_por_area
+from app.services.areas_parametro import (
+    descripcion_termino,
+    opciones_tipo_accion_proceso_por_area,
+)
 from app.services.recurrencia_fechas_fijas import (
     deserializar_fechas_anuales,
     serializar_fechas_anuales,
@@ -210,15 +213,27 @@ class ObligacionFormDialog(FormDialogBase):
         # fijo por el area del expediente), asi que se puebla una sola vez aqui, sin
         # necesidad de re-filtrar en _actualizar_campos_visibles como
         # combo_tipo_reajuste_anual (que ademas depende de si el tipo es RECURRENTE).
+        # Hallazgo del despacho (01/12/2026): el abogado elige el PROCESO o el TITULO,
+        # nunca el termino. La primera opcion (None) es el supuesto de siempre del
+        # Dashboard: proceso ejecutivo. "ejecutiva" no se repite como opcion aparte;
+        # una obligacion vieja guardada con "ejecutiva" abre en esa primera opcion,
+        # que significa lo mismo. El termino aplicable lo muestra
+        # `etiqueta_termino_aplicable` debajo del combo.
         self.combo_tipo_accion_proceso = QComboBox()
-        self.combo_tipo_accion_proceso.addItem("(Ninguno)", userData=None)
+        self.combo_tipo_accion_proceso.addItem(
+            "Proceso ejecutivo (el sistema lo asume si no elige otro)", userData=None
+        )
         for valor, etiqueta in opciones_tipo_accion_proceso_por_area(AreaDerecho(self._area)):
+            if valor == "ejecutiva":
+                continue
             self.combo_tipo_accion_proceso.addItem(etiqueta, userData=valor)
         self.combo_tipo_accion_proceso.setToolTip(
-            "Tipo de acción (prescripción) o de proceso (caducidad) aplicable a esta "
-            "obligación. Determina qué plazo usa la alerta de vencimiento del Dashboard. "
-            "Opcional: si se deja en (Ninguno), la obligación no se alerta."
+            "Elija el proceso o el título con el que se cobra esta obligación. El sistema "
+            "deduce solo el término de prescripción o caducidad y su norma, y con él "
+            "calcula la alerta de vencimiento del Dashboard."
         )
+        self.etiqueta_termino_aplicable = QLabel()
+        self.etiqueta_termino_aplicable.setWordWrap(True)
 
         # Tipo de recurrencia y fechas anuales fijas (Sprint 73): igual que el
         # reajuste anual de arriba, solo aplica a una obligacion RECURRENTE de
@@ -773,8 +788,9 @@ class ObligacionFormDialog(FormDialogBase):
         self.layout_datos_basicos.addRow(
             "Reajuste anual (Recurrente, Civil/Familia)", self.combo_tipo_reajuste_anual
         )
+        self.layout_datos_basicos.addRow("Tipo de proceso", self.combo_tipo_accion_proceso)
         self.layout_datos_basicos.addRow(
-            "Tipo de acción/proceso", self.combo_tipo_accion_proceso
+            "Término que aplica el sistema", self.etiqueta_termino_aplicable
         )
         self.layout_datos_basicos.addRow(
             "Tipo de recurrencia (Recurrente, Civil/Familia)", self.combo_tipo_recurrencia
@@ -1099,6 +1115,11 @@ class ObligacionFormDialog(FormDialogBase):
         # _actualizar_campos_visibles (ej. tocar otro control).
         self.combo_categoria.currentIndexChanged.connect(self._actualizar_campos_visibles)
         self.campo_fecha_origen.dateChanged.connect(self._actualizar_indicador_unidad_smlmv_uvt)
+        self.campo_fecha_origen.dateChanged.connect(self._actualizar_termino_aplicable)
+        self.combo_tipo_accion_proceso.currentIndexChanged.connect(
+            self._actualizar_termino_aplicable
+        )
+        self._actualizar_termino_aplicable()
         # Beneficiario (Sprint 74): la fila de estudia/discapacidad_permanente
         # cambia segun el tipo elegido, y la vista previa de vigencia se
         # recalcula en vivo con cualquier campo que la afecte.
@@ -1499,6 +1520,15 @@ class ObligacionFormDialog(FormDialogBase):
         fecha_origen = date(qdate_origen.year(), qdate_origen.month(), qdate_origen.day())
         unidad = "UVT" if fecha_origen >= FECHA_CORTE_SMLMV_A_UVT else "SMLMV"
         self.label_unidad_smlmv_uvt.setText(f"Se aplicará como: {unidad}")
+
+    def _actualizar_termino_aplicable(self, *_args) -> None:
+        """Muestra el término de prescripción o caducidad que el sistema deduce del
+        tipo de proceso elegido y de la fecha de origen (exigibilidad)."""
+        qdate_origen = self.campo_fecha_origen.date()
+        fecha_origen = date(qdate_origen.year(), qdate_origen.month(), qdate_origen.day())
+        self.etiqueta_termino_aplicable.setText(
+            descripcion_termino(self.combo_tipo_accion_proceso.currentData(), fecha_origen)
+        )
 
     def _actualizar_campos_tributario(self) -> None:
         if self._area != "TRIBUTARIO":

@@ -13,12 +13,21 @@ esa mecanica como un error de derecho sustancial para esta figura.
 ## Componentes
 - `app/engine/civil/fruto_civil.py`:
   - `calcular_fruto_civil(canon_mensual, fecha_referencia, fecha_inicial, fecha_final,
-    gasto_conservacion_mensual=0, gastos_conservacion=None) -> ResultadoFrutoCivil`.
+    gasto_conservacion_mensual=0, gastos_conservacion=None, modo_buena_fe_frutos=MALA_FE,
+    fecha_buena_fe_hasta=None, descuento_equidad_sin_gastos=False, expensas_necesarias=None,
+    mejoras_utiles=None, criterio_mejoras="VALOR_OBRAS", base_costas_frutos=TOTAL_FRUTOS,
+    avaluo_derecho=None) -> ResultadoFrutoCivil` (parametros del Sprint 131, bloque J, con valores por defecto
+    que conservan el comportamiento anterior).
+  - `ModoBuenaFeFrutos` (`BUENA_FE`/`MALA_FE`), `BaseCostasFrutos` (`TOTAL_FRUTOS`/`DERECHO_DISPUTADO`/
+    `DERECHO_DISPUTADO_MAS_FRUTOS`), `ExpensaNecesaria(fecha, monto, concepto="")` y
+    `MejoraUtil(fecha, valor_obras, mayor_valor_venal=None, concepto="")`.
   - `GastoConservacion(fecha, monto, concepto="")`: gasto puntual por fecha.
   - `FrutoCivilMes`: detalle por mes (tramo `desde`/`hasta`, `dias`/`dias_mes`, `ipc_mes`,
     `canon_indexado_mes`, `canon_periodo`, `gastos_conservacion`, `fruto_neto`).
   - `ResultadoFrutoCivil`: `ipc_referencia`, `serie_ipc` (`MENSUAL`/`ANUAL`), `meses`, `total_canon`,
-    `total_gastos_conservacion`, `total_fruto_civil`.
+    `total_gastos_conservacion`, `total_fruto_civil` y, desde el Sprint 131 bloque J, `modo_buena_fe_frutos`,
+    `fecha_inicio_frutos`, `gastos_no_abonados`, `descuento_equidad_aplicado`, `total_expensas_necesarias`,
+    `total_mejoras_utiles`, `criterio_mejoras`, `saldo_neto_frutos`, `base_costas_frutos` y `base_costas`.
 
 ## Convenciones
 1. **Indexacion:** `canon_mes = canon_mensual x IPC(mes) / IPC(fecha_referencia)`. `IPC(mes)` es el indice
@@ -35,10 +44,29 @@ esa mecanica como un error de derecho sustancial para esta figura.
 5. **Redondeo:** a centavos por mes (canon indexado del mes, canon del periodo, gastos, neto); los totales
    suman los valores redondeados. El neto mensual puede ser negativo y se muestra tal cual.
 
+Sprint 131, bloque J (respuesta del despacho del 27/11/2026, Sprint 120 P5 y Sprint 121 P2; arts. 964 a 966 C.C.):
+
+6. **Buena o mala fe** (`modo_buena_fe_frutos`): `BUENA_FE` restituye frutos desde la contestacion de la demanda
+   (`fecha_buena_fe_hasta`, obligatoria; el dia de la contestacion es el primero con frutos); `MALA_FE` (por defecto,
+   comportamiento anterior) desde `fecha_inicial`. En buena fe los gastos puntuales anteriores a la contestacion no
+   se descuentan y se informan en `gastos_no_abonados`. Si la contestacion es posterior al fin del periodo, no hay
+   meses y el fruto es 0.
+7. **Descuento de equidad** (`descuento_equidad_sin_gastos`): sin gastos ordinarios probados, 15 % del canon de cada
+   mes (redondeado por mes). No se combina con gastos probados (error).
+8. **Expensas necesarias** (art. 965): siempre se abonan al poseedor, por el monto que fija el usuario, sin indexar.
+9. **Mejoras utiles** (art. 966): solo en buena fe y solo las hechas antes de la contestacion; `VALOR_OBRAS` (por
+   defecto) o `MAYOR_VALOR_VENAL` (si la mejora no lo trae, se usa el valor de las obras). En mala fe no se pagan en
+   dinero. `saldo_neto_frutos = total_fruto_civil - expensas - mejoras` (positivo: el poseedor debe al duenio).
+10. **Base de costas** (`base_costas_frutos`): `TOTAL_FRUTOS` (por defecto), `DERECHO_DISPUTADO` (avaluo, art. 26 CGP)
+    o `DERECHO_DISPUTADO_MAS_FRUTOS`; las dos ultimas exigen `avaluo_derecho`. Se presenta separada del capital.
+
+Supuestos de las convenciones 6 a 9 por confirmar: Preguntas Abiertas, Sprint 131, bloque J.
+
 ## Fuera de alcance (pendiente de confirmacion del despacho)
 - Intereses sobre los frutos.
-- Distincion poseedor de buena/mala fe del Art. 964 C.C. (desde cuando se deben los frutos, frutos que el
-  dueno "hubiera podido percibir"): hoy el usuario fija el periodo de privacion.
+- Frutos que el dueno "hubiera podido percibir" (art. 964 C.C.). La distincion de buena/mala fe ya esta en el
+  motor (convencion 6), pero la estrategia Civil/Familia y la pantalla aun usan los valores por defecto (mala fe:
+  el usuario fija el periodo de privacion).
 - Actualizacion de cada fruto mensual a una fecha de corte posterior (segunda indexacion).
 - Gastos de conservacion puntuales por fecha: el motor los soporta (`GastoConservacion`), pero la UI
   solo captura el gasto mensual fijo.

@@ -6,7 +6,6 @@ import pytest
 from app.engine.labor.horas_extra import (
     PORCENTAJE_RECARGO_NOCTURNO,
     ConceptoHoraExtra,
-    HoraExtraFestivaSinFactorConfirmadoError,
     LimiteHorasExtraLey2466Error,
     calcular_hora_extra,
     calcular_recargo,
@@ -15,7 +14,6 @@ from app.engine.labor.horas_extra import (
     liquidar_hora_extra,
     liquidar_hora_extra_con_porcentaje_manual,
     porcentaje_recargo_dominical_festivo,
-    requiere_porcentaje_manual,
     validar_limite_horas_extra_ley_2466,
 )
 
@@ -225,6 +223,9 @@ class TestFactorHoraExtra:
     @pytest.mark.parametrize(
         "fecha, hefd, hefn",
         [
+            # Hasta 30/06/2025 (recargo festivo 75%): respuesta del 27/11/2026, Sprint 119 P1
+            (date(2025, 6, 30), "2.00", "2.50"),
+            (date(2020, 5, 1), "2.00", "2.50"),
             # Tramo 1: jul 2025 - jun 2026 (recargo festivo 80%)
             (date(2025, 7, 1), "2.05", "2.55"),
             (date(2026, 6, 30), "2.05", "2.55"),
@@ -240,20 +241,14 @@ class TestFactorHoraExtra:
         assert factor_hora_extra(ConceptoHoraExtra.HEFD, fecha) == Decimal(hefd)
         assert factor_hora_extra(ConceptoHoraExtra.HEFN, fecha) == Decimal(hefn)
 
-    @pytest.mark.parametrize("fecha", [date(2025, 7, 1), date(2026, 7, 1), date(2027, 7, 1)])
+    @pytest.mark.parametrize(
+        "fecha", [date(2025, 6, 30), date(2025, 7, 1), date(2026, 7, 1), date(2027, 7, 1)]
+    )
     def test_hef_es_coherente_con_el_recargo_festivo_del_tramo(self, fecha):
         # La respuesta del despacho: HEFD = 25% + recargo festivo; HEFN = 75% + recargo festivo.
         festivo = porcentaje_recargo_dominical_festivo(fecha) / Decimal("100")
         assert factor_hora_extra(ConceptoHoraExtra.HEFD, fecha) == Decimal("1.25") + festivo
         assert factor_hora_extra(ConceptoHoraExtra.HEFN, fecha) == Decimal("1.75") + festivo
-
-    @pytest.mark.parametrize("concepto", [ConceptoHoraExtra.HEFD, ConceptoHoraExtra.HEFN])
-    def test_hef_antes_de_2025_07_01_no_tiene_factor_confirmado(self, concepto):
-        # La respuesta solo fija HEFD/HEFN desde el Tramo 1 (jul 2025): antes
-        # de esa fecha el codigo conserva el comportamiento previo (el
-        # llamador pasa el porcentaje a `calcular_hora_extra`).
-        with pytest.raises(HoraExtraFestivaSinFactorConfirmadoError):
-            factor_hora_extra(concepto, date(2025, 6, 30))
 
     def test_acepta_el_codigo_del_concepto_como_texto(self):
         assert factor_hora_extra("HEFN", date(2026, 7, 1)) == Decimal("2.65")
@@ -333,37 +328,18 @@ class TestLiquidarHoraExtra:
                 ConceptoHoraExtra.HED, Decimal("1"), Decimal("-1"), date(2026, 1, 1)
             )
 
-    def test_hef_antes_de_2025_07_01_lanza_error(self):
-        with pytest.raises(HoraExtraFestivaSinFactorConfirmadoError):
-            liquidar_hora_extra(
-                ConceptoHoraExtra.HEFD, Decimal("1"), Decimal("6250"), date(2025, 1, 1)
-            )
+    def test_hef_antes_de_2025_07_01_se_liquida_con_recargo_del_75(self):
+        # HEFD: 1 hora x 6.250 x 2,00 = 12.500,00.
+        assert liquidar_hora_extra(
+            ConceptoHoraExtra.HEFD, Decimal("1"), Decimal("6250"), date(2025, 1, 1)
+        ) == Decimal("12500.00")
 
 
-# --- Sprint 95 (conexion a la UI): porcentaje digitado para HEFD/HEFN previas
-# al Tramo 1 de la Ley 2466 -----------------------------------------------------
+# --- Sprint 95 (conexion a la UI): el factor siempre lo fija el motor ----------
 
 
-@pytest.mark.parametrize(
-    ("concepto", "fecha", "esperado"),
-    [
-        ("HED", date(2020, 3, 15), False),
-        ("HEN", date(2020, 3, 15), False),
-        ("HEFD", date(2025, 6, 30), True),
-        ("HEFN", date(2025, 6, 30), True),
-        ("HEFD", date(2025, 7, 1), False),
-        ("HEFN", date(2027, 7, 1), False),
-    ],
-)
-def test_requiere_porcentaje_manual_solo_para_festivas_antes_del_tramo_1(
-    concepto, fecha, esperado
-):
-    assert requiere_porcentaje_manual(concepto, fecha) is esperado
-
-
-def test_con_porcentaje_manual_usa_el_factor_del_motor_cuando_esta_confirmado():
-    # HEFD Tramo 1: 3 h x 8.000 x 2,05 = 49.200,00. El porcentaje digitado se
-    # ignora porque el despacho ya fijo el factor.
+def test_con_porcentaje_manual_usa_el_factor_del_motor():
+    # HEFD Tramo 1: 3 h x 8.000 x 2,05 = 49.200,00. El porcentaje digitado se ignora.
     monto, factor = liquidar_hora_extra_con_porcentaje_manual(
         "HEFD", Decimal("3"), Decimal("8000"), date(2025, 8, 10), Decimal("100")
     )
@@ -371,17 +347,10 @@ def test_con_porcentaje_manual_usa_el_factor_del_motor_cuando_esta_confirmado():
     assert factor == Decimal("2.05")
 
 
-def test_con_porcentaje_manual_aplica_el_digitado_si_no_hay_factor_confirmado():
-    # HEFN 30/06/2025 con 150 % digitado: 2 h x 10.000 x 2,5 = 50.000,00.
+def test_hefn_antes_del_tramo_1_usa_2_50_sin_porcentaje_digitado():
+    # HEFN 30/06/2025: 2 h x 10.000 x 2,50 = 50.000,00 (Sprint 119 P1).
     monto, factor = liquidar_hora_extra_con_porcentaje_manual(
-        "HEFN", Decimal("2"), Decimal("10000"), date(2025, 6, 30), Decimal("150")
+        "HEFN", Decimal("2"), Decimal("10000"), date(2025, 6, 30)
     )
     assert monto == Decimal("50000.00")
     assert factor == Decimal("2.5")
-
-
-def test_con_porcentaje_manual_sin_porcentaje_y_sin_factor_confirmado_lanza_error():
-    with pytest.raises(HoraExtraFestivaSinFactorConfirmadoError):
-        liquidar_hora_extra_con_porcentaje_manual(
-            "HEFD", Decimal("2"), Decimal("10000"), date(2025, 6, 30), None
-        )

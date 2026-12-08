@@ -1,0 +1,10 @@
+# Lo que BASTIUM necesita para funcionar en el equipo del despacho (sin herramientas de
+# desarrollo). Lo usan "Instalar BASTIUM.bat" e "Iniciar BASTIUM.bat". Las pruebas y el
+# análisis de código usan requirements.txt, que incluye todo esto.
+sqlalchemy
+python-docx
+reportlab
+rich
+matplotlib
+PySide6
+holidays
