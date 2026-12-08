@@ -1,5 +1,7 @@
 # Plan de integración del paquete "BASTIUM VERSION NOVIEMBRE" y forma de trabajo del equipo
 
+> Documento histórico (noviembre de 2026). Lo que quedaba pendiente se resolvió así: la capa API y el gestor de casos se adoptaron dentro del repositorio (Sprint 123 y Sprint 131, bloque P); **NotebookLM se descartó** (tarjeta #39). El flujo de trabajo vigente está en [FLUJO_DE_TRABAJO.md](../equipo/FLUJO_DE_TRABAJO.md).
+
 Última actualización: 2026-11-19 (Sprints 118 y 119).
 
 Este documento explica qué traía el paquete de cambios de noviembre, qué se integró, qué no y por qué, y cómo

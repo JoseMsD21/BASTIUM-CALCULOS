@@ -7,6 +7,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Documentación reorganizada y tablero sin columna "Hecho" (2026-12-08)
+
+- `docs/` organizada por carpetas según quién la usa: `producto/`, `usuario/`, `equipo/`, `arquitectura/`,
+  `despacho/`, `plan/`, `identidad/`, `datos/` e `historico/`. El índice es [docs/README.md](docs/README.md). Los
+  archivos se movieron conservando su historial; los enlaces y las rutas citadas en el código se actualizaron.
+- `Pendientes.md` queda solo con los sprints activos; los 121 terminados pasan completos, con el mismo título, a
+  [Sprints-Terminados.md](docs/plan/Sprints-Terminados.md).
+- En el tablero, lo terminado se **archiva** (sigue en "Archived items") en vez de ir a una columna "Hecho".
+- Se quitaron 15 fuentes que no se usaban (las 3 que usa la aplicación siguen en `app/assets/fonts/`).
+- Python mínimo documentado: 3.13 (lo que prueba la integración continua y lo que instala el instalador).
+
 ### Pago anticipado en el formulario de la obligación (Sprint 131, bloque E; PR #112)
 
 - En Civil/Familia y Comercial, el formulario de la obligación permite elegir qué hacer con un pago anticipado

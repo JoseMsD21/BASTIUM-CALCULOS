@@ -9,7 +9,7 @@ nuevo.
 
 ## Levantar el entorno
 
-Requiere Python 3.12 o más nuevo; **recomendado 3.15** (`py -3.15 -m venv .venv`). La CI corre en 3.13, 3.14
+Requiere Python 3.13 o más nuevo; **recomendado 3.15** (`py -3.15 -m venv .venv`). La CI corre en 3.13, 3.14
 y 3.15. Si `pip install` de `PySide6` se queda sin avanzar, borra el `.venv` y créalo de nuevo con 3.15 o 3.13. Instala
 con `pip install --prefer-binary -r requirements.txt`: si un paquete aún no publicó su versión precompilada para tu
 Python (pasó con lxml 6.2.1 en 3.14 y 3.15), pip usa la anterior en vez de intentar compilarlo y fallar.

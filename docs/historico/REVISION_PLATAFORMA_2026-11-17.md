@@ -1,5 +1,7 @@
 # Revisión del aporte "BASTIUM PLATAFORMA" (17/11/2026)
 
+> **Documento histórico:** revisión puntual del aporte del 17/11/2026. Lo decidido se sigue en [Pendientes.md](../plan/Pendientes.md) (Sprint 123) y en [ARQUITECTURA_ADR.md](../arquitectura/ARQUITECTURA_ADR.md).
+
 Fecha de la revisión: 23/11/2026. Base de comparación: `main` en `53b856d` (Sprint 121, 2045 pruebas).
 Material revisado: `bastium_plataforma_2026-11-17.patch` (154 archivos, ~15.000 líneas) y el ZIP con los
 mismos archivos ya aplicados. No se modificó el repositorio; las pruebas se corrieron en dos copias

@@ -94,8 +94,9 @@ injustificado) — más detalle en la
 ### 2.1. Qué necesitas tener instalado antes de empezar
 
 - **Windows** (el programa se desarrolló y probó en Windows).
-- **Python 3.12 o más nuevo** (recomendado **3.15**, la versión principal del proyecto desde el
-  2026-11-23; también se prueba en 3.13 y 3.14). Esto **no es solo una recomendación**: el código usa
+- **Python 3.13 o más nuevo** (recomendado **3.15**, la versión principal del proyecto desde el
+  2026-11-23; también se prueba en 3.13 y 3.14). Si usas el instalador (`Instalar BASTIUM.bat`), él lo
+  instala por ti. Esto **no es solo una recomendación**: el código usa
   sintaxis de Python que no existe en 3.11 ni anteriores (genéricos de función, PEP 695) — con una
   versión más vieja, el programa ni siquiera llega a abrir, falla al instalar con un error de sintaxis.
   **Nota:** si la instalación de `PySide6` se queda sin avanzar (pasó una vez con 3.14 en noviembre),
@@ -104,8 +105,8 @@ injustificado) — más detalle en la
   ```
   python --version
   ```
-  Si te muestra `Python 3.12.x`, `3.13.x`, `3.14.x` o `3.15.x`, estás bien. Si te muestra una versión más vieja
-  (3.11 o anterior) o te da un error, instala una versión reciente desde
+  Si te muestra `Python 3.13.x`, `3.14.x` o `3.15.x`, estás bien. Si te muestra una versión más vieja
+  (3.12 o anterior) o te da un error, instala una versión reciente desde
   [python.org](https://www.python.org/downloads/) (marca la casilla "Add Python to PATH" durante la
   instalación) — no hace falta desinstalar una versión vieja que ya tengas, Windows puede tener varias
   al mismo tiempo.
@@ -197,7 +198,7 @@ git pull origin main
 - **Si tu instalación es de hace varios meses, revisá también tu versión de Python** (paso
   [2.1](#21-qué-necesitas-tener-instalado-antes-de-empezar)) antes de actualizar — el requisito mínimo
   subió a Python 3.12 en algún punto del desarrollo (el código empezó a usar sintaxis que versiones
-  más viejas no entienden). Si tu Python es anterior a 3.12, instalá una versión más nueva antes de
+  más viejas no entienden). Si tu Python es anterior a 3.13, instalá una versión más nueva antes de
   correr `pip install -r requirements.txt`, o el segundo comando de arriba puede fallar o el programa
   puede no abrir después de actualizar.
 

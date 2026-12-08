@@ -83,7 +83,7 @@ instalarse).
 ## Para el equipo de desarrollo
 
 ```bash
-py -3.15 -m venv .venv && .venv\Scripts\activate    # Python 3.12 o más nuevo; recomendado 3.15
+py -3.15 -m venv .venv && .venv\Scripts\activate    # Python 3.13 o más nuevo; recomendado 3.15
 pip install -r requirements.txt
 python main.py                                      # abre la aplicación
 python -m pytest -q                                 # más de 2.000 pruebas
@@ -119,7 +119,7 @@ app/
 database/       Modelos SQLAlchemy y migraciones automáticas
 scripts/        Migraciones idempotentes y utilidades
 tests/          Pruebas automáticas (pytest)
-docs/           Documentación del proyecto (ver el mapa)
+docs/           Documentación por carpeta: producto, usuario, equipo, arquitectura, despacho, plan... (ver docs/README.md)
 ```
 
 ## Documentación
@@ -133,7 +133,7 @@ docs/           Documentación del proyecto (ver el mapa)
 | Por qué está construido así | [Decisiones de arquitectura (ADR)](docs/arquitectura/ARQUITECTURA_ADR.md) |
 | Qué falta y en qué va cada sprint | [Pendientes](docs/plan/Pendientes.md) y el [tablero Kanban](https://github.com/users/JoseMsD21/projects/1) |
 | Qué cambió en cada versión | [CHANGELOG](CHANGELOG.md) |
-| Cualquier otro documento | [Mapa de documentación](docs/README.md) |
+| Cualquier otro documento | [Índice de la documentación](docs/README.md) |
 
 ## Estado actual (2026-11-30)
 

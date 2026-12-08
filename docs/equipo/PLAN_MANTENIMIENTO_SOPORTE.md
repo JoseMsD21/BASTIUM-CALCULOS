@@ -2,16 +2,17 @@
 
 ## Versiones soportadas y vulnerabilidades
 
-BASTIUM es software pre-1.0 en desarrollo activo. Mientras no exista una versión 1.0 estable, solo la
-última versión etiquetada en `main` recibe correcciones. Proceso de reporte de vulnerabilidades (privado,
-no como issue público) en [SECURITY.md](../SECURITY.md).
+Qué versiones reciben correcciones y cómo reportar una vulnerabilidad (en privado, no como issue público):
+[SECURITY.md](../SECURITY.md#versiones-soportadas). Las versiones publicadas y qué trae cada una están en el
+[CHANGELOG](../../CHANGELOG.md); cuándo sube el número, en [CONTRIBUTING.md](../../CONTRIBUTING.md#versiones).
 
 ## Proceso de actualización
 
-Actualizar una instalación existente es `git pull origin main` + `pip install -r requirements.txt` +
-abrir la app — sin pasos manuales de migración, sin borrar `bastium.db` ni perder datos capturados. Detalle
-completo en [README.md](../../README.md#para-usuarios-instalar-y-abrir) y en la
-[Guía de Usuario](../usuario/GUIA_USUARIO.md#27-actualizar-a-una-versión-nueva-si-ya-tenías-bastium-instalado).
+Instalar o actualizar: descargar la versión nueva (o `git pull`) y abrir **`Instalar BASTIUM.bat`**, que pide
+autorización y descarga solo lo que falte (`requirements-app.txt`). Se hace sin pasos manuales de migración, sin
+borrar `bastium.db` ni perder datos capturados. El paso a paso vive en un solo lugar: la
+[Guía de Usuario, sección 2](../usuario/GUIA_USUARIO.md#2-instalación-paso-a-paso) (y, para actualizar, la
+[sección 2.7](../usuario/GUIA_USUARIO.md#27-actualizar-a-una-versión-nueva-si-ya-tenías-bastium-instalado)).
 
 Esto es posible porque las migraciones de esquema son automáticas e idempotentes en cada arranque — ver
 [ADR-002](../arquitectura/ARQUITECTURA_ADR.md#adr-002-sqlite--sqlalchemy-con-migraciones-idempotentes-automáticas-no-alembic).
