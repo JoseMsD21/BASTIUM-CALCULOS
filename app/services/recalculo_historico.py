@@ -7,7 +7,7 @@ Contexto (no repetir en cada docstring de abajo): el Sprint 30 corrigio dos
 computos de fecha/conteo -- `fecha_interrupcion_efectiva`
 (app/engine/temporal/prescripcion.py, prescripcion fecha-a-fecha real en vez
 de <= 365 dias fijos) y el conteo de dias de prestaciones sociales en
-`LaboralStrategy.liquidar` (app/services/area_strategy.py, ahora inclusivo
+`LaboralStrategy.liquidar` (app/services/area_strategy/, ahora inclusivo
 sobre base comercial de 360 dias) -- pero por diseno explicito no toco
 ninguna liquidacion ya guardada en AuditLog. El despacho confirmo
 (2026-08-13) que es obligatorio recalcular (verdad real / primacia de la

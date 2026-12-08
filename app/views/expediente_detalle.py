@@ -791,7 +791,7 @@ class ExpedienteDetallePage(QWidget):
         generar_cuotas_fechas_fijas en vez de generar_cuotas_mensuales -- mismo
         boton, mismo flujo, distinto generador segun la cadencia configurada en
         ObligacionFormDialog. tipo_recurrencia puede venir None en filas legacy
-        (mismo criterio tolerante que area_strategy.py) -- se trata igual que
+        (mismo criterio tolerante que area_strategy/) -- se trata igual que
         MENSUAL."""
         if not self.boton_generar_cuotas.isEnabled():
             return  # ya hay una generacion de cuotas en curso

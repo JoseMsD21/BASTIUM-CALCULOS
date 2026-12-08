@@ -13,7 +13,7 @@ sumado todo en un "GRAN TOTAL".
 
 Decision de diseno (Sprint 93, sin necesitar confirmacion del despacho -- ver
 el docstring de LaboralStrategy._eventos_salarios_dejados_de_percibir en
-app/services/area_strategy.py para el razonamiento completo sobre por que esto
+app/services/area_strategy/ para el razonamiento completo sobre por que esto
 no rompe el invariante "1 obligacion = 1 contrato" del Sprint 3): a diferencia
 de `generar_cuotas_mensuales` (reajuste_anual.py, Sprint 41/75), que persiste
 una Obligacion PUNTUAL hija por cada MES, este modulo no persiste nada -- los

@@ -56,7 +56,7 @@ AREA_UNIDAD_POR_CLAVE: dict[str, tuple[list[AreaDerecho], str]] = {
     "SMLMV": ([_CF, _LA, _SA, _CO, _HO], "COP"),
     # Sprint 43: IPC_INDICE_ACUMULADO ahora tambien alimenta la indexacion IPC de
     # Honorarios (incondicional), Laboral/Sancionatorio (condicional) y Comercial
-    # (modo b, pacto expreso) -- ver app/services/area_strategy.py. Tributario ya
+    # (modo b, pacto expreso) -- ver app/services/area_strategy/. Tributario ya
     # estaba en la lista (Art. 867-1 E.T., Sprint 15). Las 6 areas usan la clave
     # ahora, de ahi _LAS_6_AREAS en vez de enumerarlas a mano.
     "IPC_INDICE_ACUMULADO": (_LAS_6_AREAS, "índice"),
@@ -86,7 +86,7 @@ AREA_UNIDAD_POR_CLAVE: dict[str, tuple[list[AreaDerecho], str]] = {
     # Sprint 43: CIVIL_ANNUAL_RATE ahora tambien alimenta la tasa civil fija del
     # segundo termino de la formula de indexacion IPC de Honorarios y el modo (b)
     # de Comercial (capital indexado + interes civil puro) -- ver
-    # AreaStrategy._tasa_civil_anual_pct en app/services/area_strategy.py.
+    # AreaStrategy._tasa_civil_anual_pct en app/services/area_strategy/.
     "CIVIL_ANNUAL_RATE": ([_CF, _CO, _HO], "%"),
     "PRESCRIPCION_ORDINARIA_MESES": ([_CF], "meses"),
     "PRESCRIPCION_HONORARIOS_MESES": ([_HO], "meses"),

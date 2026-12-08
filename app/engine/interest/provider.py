@@ -55,7 +55,7 @@ class MemoryRateProvider(RateProvider):
         anterior (Sprint 25, hallazgo 1 -- _accrue_time_passage llama a
         get_rate una vez por cada día de mora, miles de llamadas para
         procesos con años de mora). Asume periodos no solapados -- ninguno de
-        los productores actuales (area_strategy.py, moratory_interest.py) los
+        los productores actuales (area_strategy/, moratory_interest.py) los
         solapa; si algún día se necesitan periodos solapados, esta búsqueda ya
         no sería correcta y habría que volver al scan lineal o agregar
         desempate explícito."""

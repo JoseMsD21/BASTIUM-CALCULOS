@@ -77,7 +77,7 @@ tiempo.
   judicial o acuerdo posterior de capitalizacion) con al menos un año de intereses vencidos; el resto de
   la liquidacion sigue en interes simple.
 - Multiples tasas de interes simultaneas por expediente (Sprint 21): cada `Obligacion` corre su propio
-  `LiquidationCore` independiente (`_liquidar_por_obligacion` en `app/services/area_strategy.py`), con su
+  `LiquidationCore` independiente (`_liquidar_por_obligacion` en `app/services/area_strategy/`), con su
   propia tasa y solo sus propios abonos, y los historiales se fusionan en una sola linea de tiempo
   consolidada. Aplica a `CivilFamiliaStrategy`, `ComercialStrategy`, `SancionatorioStrategy`,
   `HonorariosStrategy` y `TributarioStrategy` (no a `LaboralStrategy`, que no tiene tasa por obligacion).

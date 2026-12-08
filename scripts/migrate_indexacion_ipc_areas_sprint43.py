@@ -2,7 +2,7 @@
 y protegida_inflacion_uvr a la tabla obligaciones -- soporte de indexacion IPC en
 Comercial (XOR con la tasa comercial, solo con pacto expreso en el titulo) y
 Tributario (prohibicion de doble cobro si el titulo ya incorpora proteccion
-inflacionaria propia, ej. UVR). Ver app/services/area_strategy.py
+inflacionaria propia, ej. UVR). Ver app/services/area_strategy/
 (ComercialStrategy/TributarioStrategy) y database/models.py::Obligacion. Idempotente
 -- verifica con PRAGMA table_info antes de alterar cada columna individualmente,
 mismo patron que scripts/migrate_fechas_anuales_fijas.py (Sprint 73)."""

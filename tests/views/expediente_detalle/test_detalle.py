@@ -384,7 +384,7 @@ def test_boton_generar_cuotas_visible_para_civil_familia_y_comercial_oculto_para
 ):
     """Sprint 75 (hallazgo de revision de codigo posterior a Task 3): Comercial ya
     soporta generar_cuotas_mensuales igual que Civil/Familia (ver
-    app/services/area_strategy.py::ComercialStrategy._eventos_de_obligacion), asi que
+    app/services/area_strategy/::ComercialStrategy._eventos_de_obligacion), asi que
     el boton ya no puede quedar oculto para esa area -- de lo contrario un usuario de
     Comercial no tendria forma de llegar a esa funcionalidad desde la UI. Sigue oculto
     para el resto de areas (Laboral aqui, representativa de las que no soportan cuotas

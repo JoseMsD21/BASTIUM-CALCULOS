@@ -126,7 +126,7 @@ def generar_cuotas_mensuales(
     # Sprint 75 (hallazgo de revision de codigo): tasa_moratoria_anual e
     # ibc_vigente_anual son parametros de contrato, no dependen de la fecha de
     # cada cuota -- se copian verbatim del padre, igual que tasa_efectiva_anual.
-    # ComercialStrategy._validar_obligacion_comercial (app/services/area_strategy.py)
+    # ComercialStrategy._validar_obligacion_comercial (app/services/area_strategy/)
     # los exige en TODA obligacion comercial, incluidas las cuotas hijas PUNTUAL.
     tasa_moratoria_anual = obligacion_recurrente.tasa_moratoria_anual
     ibc_vigente_anual = obligacion_recurrente.ibc_vigente_anual

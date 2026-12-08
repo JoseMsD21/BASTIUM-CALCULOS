@@ -60,7 +60,7 @@ prescripcion/caducidad.
   `formatear_fecha` (dia/mes/año).
 
 ## Como se usa en el MVP
-`CivilFamiliaStrategy` (`app/services/area_strategy.py`) usa `FamilyScheduler` para expandir obligaciones
+`CivilFamiliaStrategy` (`app/services/area_strategy/`) usa `FamilyScheduler` para expandir obligaciones
 de tipo `RECURRENTE` en eventos mensuales antes de pasarlos al motor de liquidacion. `LaboralStrategy` usa
 `LaborScheduler` para el finiquito de un contrato terminado.
 

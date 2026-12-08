@@ -9,7 +9,7 @@ SIN que haga falta construir un motor de interes nuevo "por cuota".
 
 Razonamiento (ver Architecture punto 4 del plan): desde el Sprint 21,
 CivilFamiliaStrategy.liquidar() ya corre cada Obligacion en su PROPIO
-LiquidationCore aislado (ver _liquidar_por_obligacion en area_strategy.py) y
+LiquidationCore aislado (ver _liquidar_por_obligacion en area_strategy/) y
 solo despues funde los N resultados en una sola linea de tiempo consolidada
 (_fusionar_resultados), sumando el interes de cada obligacion en cada fila.
 Esto significa que, para N cuotas sin abonos, el interes final consolidado

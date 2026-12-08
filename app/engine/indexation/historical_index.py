@@ -291,7 +291,7 @@ def get_ipc_interpolado_for_date(fecha: date) -> Decimal:
 # commiteado) -- bloqueo de infraestructura, documentado en Sprint 8 de
 # Pendientes.md, no una decision pendiente.
 #
-# CivilFamiliaStrategy._evento_indexacion (area_strategy.py) usa esta tabla via
+# CivilFamiliaStrategy._evento_indexacion (area_strategy/) usa esta tabla via
 # get_ipc_interpolado_mensual_for_date para toda fecha desde 2003-01 en
 # adelante (real o estimada), con fallback documentado a
 # get_ipc_interpolado_for_date (anual) solo para fechas anteriores a 2003 --

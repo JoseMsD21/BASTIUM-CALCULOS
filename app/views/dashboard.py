@@ -310,7 +310,7 @@ class DashboardView(QWidget):
         claves de parametro que realmente se van a necesitar con
         `precargar_parametro` (ambos en `app/services/parametro_service.py`)
         antes de iterar. La cache sola (mismo patrón que ya usan las
-        `AreaStrategy` en `app/services/area_strategy.py`) solo evita reabrir
+        `AreaStrategy` en `app/services/area_strategy/`) solo evita reabrir
         sesión cuando dos obligaciones comparten la misma `fecha_origen` exacta
         -- en datos reales cada obligación suele tener una fecha distinta, así
         que sin la precarga cada fecha distinta seguiría abriendo su propia
