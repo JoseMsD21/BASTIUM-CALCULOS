@@ -81,6 +81,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 
 - [Sprint 131 — Repregunta pendiente: cierre del plazo (`modo_cierre_plazo`)](#sprint-131--repregunta-pendiente-cierre-del-plazo-modo_cierre_plazo)
 - [Sprint 131, bloque F — Horas extra en la base: período del promedio](#sprint-131-bloque-f--horas-extra-en-la-base-período-del-promedio)
+- [Sprint 131, bloque G — Ejecutoria estimada: ¿con qué calendario?](#sprint-131-bloque-g--ejecutoria-estimada-con-qué-calendario)
 - [Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar](#sprint-131-bloque-h--retroactivo-pensional-dos-supuestos-por-confirmar)
 - [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
@@ -123,6 +124,28 @@ horas extra se concentran en una parte del contrato.
 
 **Qué necesito exactamente:** "todo el contrato" o el período de cada prestación (cuál para la prima, cuál para las
 cesantías y sus intereses y cuál para las indemnizaciones de los arts. 64 y 65 CST).
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque G — Ejecutoria estimada: ¿con qué calendario?
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 120 P1) la suspensión de intereses tributarios llega hasta la
+ejecutoria; sin constancia secretarial se estima con 10 días hábiles de apelación desde la notificación más un día
+hábil (PR #109, tarjeta #81).
+
+**Pregunta 1 — ¿La ejecutoria estimada descuenta la vacancia judicial y la Semana Santa?** *Por qué:* hoy se cuenta
+con el calendario administrativo (descuenta fines de semana y festivos, pero **no** la vacancia del 20 de diciembre al
+10 de enero ni la Semana Santa). Si en la jurisdicción contencioso administrativa esos días no corren para el término
+de apelación, una sentencia notificada a mediados de diciembre o antes de Semana Santa tendría una ejecutoria estimada
+más tardía y más días sin interés.
+
+**Qué necesito exactamente:** "calendario administrativo" (como hoy) o "calendario judicial" (con vacancia y Semana
+Santa) para estimar la ejecutoria.
 
 **Respuesta del despacho:**
 

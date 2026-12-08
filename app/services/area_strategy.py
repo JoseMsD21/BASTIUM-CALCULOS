@@ -64,9 +64,11 @@ from app.engine.tax.sanciones import (
     calcular_sancion_inexactitud,
 )
 from app.engine.tax.tope_suspensivo import (
+    BordeSuspension,
     RateProviderConTopeSuspensivo,
     calcular_fecha_reanudacion_interes,
     calcular_fecha_tope_24m,
+    estimar_fecha_ejecutoria,
 )
 from app.engine.temporal.schedulers.base import Event
 from app.engine.temporal.schedulers.family import FamilyScheduler
@@ -2462,10 +2464,10 @@ class TributarioStrategy(AreaStrategy):
     dentro de esa obligacion; un abono no se reparte entre obligaciones distintas del
     mismo expediente (ej. un impuesto y su sancion capturados como 2 obligaciones).
 
-    Tope suspensivo (Sprint 84 seguimiento): si la obligacion tiene
+    Suspension art. 634 par. 2 E.T. (Sprint 131, bloque G): si la obligacion tiene
     fecha_admision_demanda (demanda ante lo contencioso administrativo), el interes
-    moratorio no se causa entre fecha_tope_24m (admision + 24 meses) y
-    fecha_reanudacion_interes (notificacion de la sentencia + 11 dias) -- ver
+    moratorio no se causa desde el dia siguiente al mes 24 de la admision hasta la
+    ejecutoria de la providencia que pone fin al proceso (constancia o estimada) -- ver
     app/engine/tax/tope_suspensivo.py y `_construir_rate_provider_obligacion`.
     """
 
@@ -2562,49 +2564,54 @@ class TributarioStrategy(AreaStrategy):
         return resultado
 
     @staticmethod
-    def _fechas_tope_suspensivo(obligacion) -> tuple[date, date | None] | None:
-        """(fecha_tope_24m, fecha_reanudacion_interes) calculadas a partir de los
-        2 campos capturados, o None si la obligacion no tiene demanda
-        contenciosa (fecha_admision_demanda nula). Sprint 84 (seguimiento)."""
+    def _fechas_tope_suspensivo(obligacion) -> tuple[date, date | None, bool] | None:
+        """(fecha_tope_24m, fecha_reanudacion_interes, ejecutoria_estimada) calculadas
+        a partir de los campos capturados, o None si la obligacion no tiene demanda
+        contenciosa (fecha_admision_demanda nula). La ejecutoria sale de la constancia
+        (fecha_ejecutoria); sin constancia se estima desde la notificacion de la
+        sentencia; sin ninguna de las dos la reanudacion es None ("suspension en
+        curso"). Sprint 131, bloque G (art. 634 par. 2 E.T.)."""
         if obligacion.fecha_admision_demanda is None:
             return None
+        ejecutoria = obligacion.fecha_ejecutoria
+        estimada = False
+        if ejecutoria is None and obligacion.fecha_notificacion_sentencia is not None:
+            ejecutoria = estimar_fecha_ejecutoria(obligacion.fecha_notificacion_sentencia)
+            estimada = True
         reanudacion = None
-        if obligacion.fecha_notificacion_sentencia is not None:
+        if ejecutoria is not None:
             reanudacion = calcular_fecha_reanudacion_interes(
-                obligacion.fecha_notificacion_sentencia
+                ejecutoria, BordeSuspension.INCLUSIVO_INICIO_Y_FIN
             )
-        return calcular_fecha_tope_24m(obligacion.fecha_admision_demanda), reanudacion
+        return calcular_fecha_tope_24m(obligacion.fecha_admision_demanda), reanudacion, estimada
 
     def _alerta_tope_suspensivo(self, obligacion, fecha_corte: date) -> str | None:
-        """Sprint 84 (seguimiento): alerta informativa (no bloqueante) con el
-        periodo en que el tope suspensivo dejo de causar interes moratorio.
-        None si no hay demanda o si el periodo suspendido no alcanza a empezar
-        antes de fecha_corte."""
+        """Alerta informativa (no bloqueante) con el periodo en que el art. 634 par. 2
+        E.T. suspendio el interes moratorio. None si no hay demanda o si el periodo
+        suspendido no alcanza a empezar antes de fecha_corte."""
         fechas = self._fechas_tope_suspensivo(obligacion)
         if fechas is None:
             return None
-        tope, reanudacion = fechas
+        tope, reanudacion, estimada = fechas
         primer_dia = tope + timedelta(days=1)
         if primer_dia > fecha_corte:
             return None
         if reanudacion is not None and reanudacion <= primer_dia:
             return None
-        if reanudacion is None:
-            periodo = (
-                f"desde el {primer_dia.isoformat()} hasta la fecha de corte "
-                f"({fecha_corte.isoformat()}), sentencia aún no notificada"
-            )
-            detalle = f"fecha tope 24 meses: {tope.isoformat()}"
-        else:
-            ultimo_dia = min(reanudacion - timedelta(days=1), fecha_corte)
-            periodo = f"del {primer_dia.isoformat()} al {ultimo_dia.isoformat()}"
-            detalle = (
-                f"fecha tope 24 meses: {tope.isoformat()}; reanudación del interés: "
-                f"{reanudacion.isoformat()}"
-            )
+        en_curso = reanudacion is None or reanudacion > fecha_corte
+        ultimo_dia = fecha_corte if reanudacion is None else min(
+            reanudacion - timedelta(days=1), fecha_corte
+        )
+        notas = [f"fecha del mes 24: {tope.isoformat()}"]
+        if estimada:
+            notas.append("ejecutoria estimada")
+        if en_curso:
+            notas.append("suspensión en curso")
+        notas.append(f"borde de suspensión: {BordeSuspension.INCLUSIVO_INICIO_Y_FIN.value}")
         return (
-            f"Tope suspensivo por demanda contencioso administrativa en "
-            f"'{obligacion.concepto}': sin interés moratorio {periodo} ({detalle})."
+            f"Intereses suspendidos por el art. 634, par. 2 del E.T. desde "
+            f"{primer_dia.isoformat()} hasta {ultimo_dia.isoformat()} en "
+            f"'{obligacion.concepto}' ({'; '.join(notas)})."
         )
 
     def _alerta_pendiente_certificacion_usura(self, obligacion, fecha_corte: date) -> str | None:
@@ -2670,18 +2677,33 @@ class TributarioStrategy(AreaStrategy):
                 f"(un hecho tributario es un evento unico, no admite RECURRENTE)."
             )
 
-        # Sprint 84 (seguimiento): tope suspensivo por demanda contenciosa.
-        if obligacion.fecha_notificacion_sentencia is not None:
-            if obligacion.fecha_admision_demanda is None:
+        # Sprint 131, bloque G (art. 634 par. 2 E.T.): fechas de la demanda contenciosa.
+        if obligacion.fecha_admision_demanda is None:
+            if obligacion.fecha_notificacion_sentencia is not None:
                 raise ValueError(
                     f"La obligacion tributaria '{obligacion.concepto}' tiene fecha de "
                     "notificacion de la sentencia pero no fecha de admision de la demanda."
                 )
-            if obligacion.fecha_notificacion_sentencia < obligacion.fecha_admision_demanda:
+            if obligacion.fecha_ejecutoria is not None:
+                raise ValueError(
+                    f"La obligacion tributaria '{obligacion.concepto}' tiene fecha de "
+                    "ejecutoria pero no fecha de admision de la demanda."
+                )
+        else:
+            admision = obligacion.fecha_admision_demanda
+            notificacion = obligacion.fecha_notificacion_sentencia
+            if notificacion is not None and notificacion < admision:
                 raise ValueError(
                     f"En la obligacion tributaria '{obligacion.concepto}' la fecha de "
                     "notificacion de la sentencia es anterior a la de admision de la "
                     "demanda."
+                )
+            ejecutoria = obligacion.fecha_ejecutoria
+            if ejecutoria is not None and ejecutoria < (notificacion or admision):
+                raise ValueError(
+                    f"En la obligacion tributaria '{obligacion.concepto}' la fecha de "
+                    "ejecutoria es anterior a la de notificacion de la sentencia (o a la "
+                    "de admision de la demanda)."
                 )
 
         if obligacion.categoria == "IMPUESTO_A_CARGO":
@@ -2817,7 +2839,7 @@ class TributarioStrategy(AreaStrategy):
         fechas = self._fechas_tope_suspensivo(obligacion)
         if fechas is None:
             return provider
-        tope, reanudacion = fechas
+        tope, reanudacion, _estimada = fechas
         return RateProviderConTopeSuspensivo(provider, tope, reanudacion)
 
     def _construir_rate_provider_base(

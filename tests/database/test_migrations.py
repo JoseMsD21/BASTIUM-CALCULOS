@@ -916,3 +916,29 @@ def test_init_db_crea_la_tabla_horas_extra_laborales_en_una_bd_existente(tmp_pat
         "valor_hora",
         "porcentaje_manual",
     }
+
+
+def test_aplicar_migraciones_pendientes_agrega_fecha_ejecutoria_sprint131(tmp_path):
+    """Sprint 131, bloque G: una bastium.db anterior no tiene
+    obligaciones.fecha_ejecutoria -- debe agregarse al arrancar (opcional) y la
+    migracion debe ser idempotente."""
+    from database.database import aplicar_migraciones_pendientes
+    from scripts.migrate_ejecutoria_tributario_sprint131 import migrar
+
+    db_path = tmp_path / "sin_ejecutoria.db"
+    engine = create_engine(f"sqlite:///{db_path}")
+    Base.metadata.create_all(engine)
+    engine.dispose()
+
+    con = sqlite3.connect(db_path)
+    con.execute("ALTER TABLE obligaciones DROP COLUMN fecha_ejecutoria")
+    con.commit()
+    con.close()
+
+    aplicar_migraciones_pendientes(db_path)
+
+    con = sqlite3.connect(db_path)
+    columnas = {fila[1] for fila in con.execute("PRAGMA table_info(obligaciones)")}
+    con.close()
+    assert "fecha_ejecutoria" in columnas
+    assert migrar(db_path) is False
