@@ -15,7 +15,7 @@ def calcular_tope_usura(ibc_vigente: Decimal, fecha: date) -> Decimal:
     45/1990 art. 72) x ibc_vigente.
 
     No lanza ni rechaza nada: la respuesta del despacho
-    (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 2) fue explicita en que
+    (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 2) fue explicita en que
     superar este tope no se rechaza ni se recorta
     silenciosamente -- la sancion es la perdida del exceso cobrado, doblado, a favor
     del deudor (ver ComercialStrategy._calcular_sancion_usura). Esta funcion solo

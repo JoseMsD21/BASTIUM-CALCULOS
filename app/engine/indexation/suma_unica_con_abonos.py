@@ -42,7 +42,7 @@ aplica en cada abono para producir la cronologia auditable fila por fila
 funcion sigue como referencia literal del algoritmo del despacho (sin costas,
 redondeo solo al final). Tasa: `TASA_INTERES_MENSUAL_PURA` (0,0048676),
 confirmada por el despacho para "algoritmos de suma unica con abonos" (ver
-docs/Preguntas-Para-Abogado-Respondidas.md, "Sprint 104 (seguimiento)").
+docs/despacho/Preguntas-Para-Abogado-Respondidas.md, "Sprint 104 (seguimiento)").
 """
 
 from collections.abc import Callable

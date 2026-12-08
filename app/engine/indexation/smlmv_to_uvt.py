@@ -13,7 +13,7 @@ def resolver_base_sancion(fecha_hecho: date, cantidad: Decimal) -> Decimal:
     Convierte una cantidad de SMLMV o UVT a pesos, segun la fecha del hecho sancionatorio
     (Ley 1955 de 2019, art. 49): antes del 2020-01-01 la base es el SMLMV del año del
     hecho; desde esa fecha, la base es la UVT vigente de la DIAN (tabla historica
-    2006-2026, ver docs/superpowers/specs/2026-07-21-tabla-historica-uvt-design.md).
+    2006-2026, ver docs/historico/superpowers/specs/2026-07-21-tabla-historica-uvt-design.md).
     """
     if fecha_hecho < FECHA_CORTE_SMLMV_A_UVT:
         smlmv_del_anio = get_smlmv_for_year(fecha_hecho.year)

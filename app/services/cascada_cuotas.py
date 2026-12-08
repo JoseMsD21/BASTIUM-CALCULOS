@@ -1,5 +1,5 @@
 """Sprint 75: motor de cascada para repartir un pago entre varias cuotas-hija
-seleccionadas por rango. Ver docs/superpowers/specs/
+seleccionadas por rango. Ver docs/historico/superpowers/specs/
 2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md, seccion "Alcance",
 punto 4.
 

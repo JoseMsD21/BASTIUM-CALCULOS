@@ -2,7 +2,7 @@
 
 Comun al bono pensional Tipo A (Sprint 86) y al calculo actuarial de
 cotizaciones omisas (Sprint 87). Formulas y datos de la respuesta del
-despacho del 16/11/2026 (`docs/Preguntas-Para-Abogado-Respondidas.md`,
+despacho del 16/11/2026 (`docs/despacho/Preguntas-Para-Abogado-Respondidas.md`,
 "Sprint 86/87 (seguimiento)"):
 
 - Interpolacion por dias entre cumpleaños: `v0 = (d1*v2 + d2*v1)/(d1+d2)`

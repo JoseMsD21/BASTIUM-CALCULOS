@@ -3,7 +3,7 @@
 > Resumen operativo del documento maestro del equipo
 > [ESTILO_Y_LOGICA_DE_BASTIUM.pdf](ESTILO_Y_LOGICA_DE_BASTIUM.pdf) (131 páginas, 12-nov-2026). Si este resumen y el
 > PDF difieren, manda el PDF. Lo que todavía no aplica la aplicación de escritorio está marcado como **pendiente**,
-> con su estado en [Pendientes.md](../Pendientes.md) (Sprint 122 y siguientes).
+> con su estado en [Pendientes.md](../plan/Pendientes.md) (Sprint 122 y siguientes).
 
 ## Qué hay en esta carpeta
 
@@ -15,16 +15,16 @@
 
 Los logos no viven aquí sino en [`app/assets/marca/`](../../app/assets/marca/), porque la aplicación y los reportes
 los usan directamente (ver [Logos](#logos)). El mapa de flujo del producto está en
-[Visión y alcance](../VISION_Y_ALCANCE.md#mapa-de-flujo-del-producto).
+[Visión y alcance](../producto/VISION_Y_ALCANCE.md#mapa-de-flujo-del-producto).
 
 ## Cómo está organizado el PDF maestro
 
 | Páginas | Contenido | Dónde se aplica en el repo |
 |---|---|---|
 | 1-3 | Identidad gráfica, UX del SaaS, estilo de redacción y layout del PDF | Esta guía |
-| 4-6 | Arquitectura multi-agente (n8n, NotebookLM, Claude, Qwen) y código de ejemplo (FastAPI, flujo de documento) | [Visión y alcance](../VISION_Y_ALCANCE.md#visión-de-plataforma-a-futuro) y [ARQUITECTURA_ADR.md](../ARQUITECTURA_ADR.md) |
+| 4-6 | Arquitectura multi-agente (n8n, NotebookLM, Claude, Qwen) y código de ejemplo (FastAPI, flujo de documento) | [Visión y alcance](../producto/VISION_Y_ALCANCE.md#visión-de-plataforma-a-futuro) y [ARQUITECTURA_ADR.md](../arquitectura/ARQUITECTURA_ADR.md) |
 | 7-35 | Tablero de referencias visuales ("Human Scribble"): ilustraciones de terceros, solo como inspiración | No se copian al producto |
-| 36-115 | Lógica jurídica: ciclo de la obligación, lógica procesal, indicadores, cambios normativos, intereses, indexación, unidades de tiempo, excepciones, obligaciones por área, tablas históricas, reglas de cálculo | Consolida [`REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`](../REQUERIMIENTOS%20DE%20CALCULO%20Y%20REGLAS%20LOGICAS%20-%20BASTIUM.pdf), que ya es la fuente de los requisitos; ver [Lógica jurídica](#lógica-jurídica-páginas-36-131) |
+| 36-115 | Lógica jurídica: ciclo de la obligación, lógica procesal, indicadores, cambios normativos, intereses, indexación, unidades de tiempo, excepciones, obligaciones por área, tablas históricas, reglas de cálculo | Consolida [`REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`](../producto/REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf), que ya es la fuente de los requisitos; ver [Lógica jurídica](#lógica-jurídica-páginas-36-131) |
 | 116-131 | "Especificaciones Técnicas de Lexpress" (escaneado): entidades, máquinas de estado por área, semáforo de alertas, plantillas, roles y matriz de vacíos | Ver [Lógica jurídica](#lógica-jurídica-páginas-36-131) |
 
 ## Filosofía: "Lujo silencioso y Human Scribble"
@@ -126,7 +126,7 @@ Reglas:
 |---|---|
 | Membrete: logo sobrio arriba a la izquierda + lema | ✅ Hecho (Sprint 122), PDF y Word |
 | Tablas de liquidación con bordes limpios, miles separados y decimales precisos | ✅ Ya existía (Sprints 50 y 108) |
-| "Huella de verificación" al final (QR + marca de agua + SHA-256) junto a la firma del apoderado. El despacho decidió (27/11/2026) no llamarla "sello" ni "firma": prueba que el archivo no cambió, no quién ni cuándo | Pendiente. El parche de plataforma del 17-nov trae un sello SHA-256 (ver [revisión](../REVISION_PLATAFORMA_2026-11-17.md)) |
+| "Huella de verificación" al final (QR + marca de agua + SHA-256) junto a la firma del apoderado. El despacho decidió (27/11/2026) no llamarla "sello" ni "firma": prueba que el archivo no cambió, no quién ni cuándo | Pendiente. El parche de plataforma del 17-nov trae un sello SHA-256 (ver [revisión](../historico/REVISION_PLATAFORMA_2026-11-17.md)) |
 
 ## Mockups de la plataforma
 

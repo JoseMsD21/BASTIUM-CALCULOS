@@ -145,7 +145,7 @@ def _estrategia_imputacion_por_obligacion(obligacion):
     """Capital-primero para toda cuota-hija generada por recurrencia
     (obligacion_padre_id no nulo, Sprint 75); orden legal general
     (indexacion->interes->capital) para el resto -- ver decision 2 de
-    docs/superpowers/specs/2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md."""
+    docs/historico/superpowers/specs/2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md."""
     if obligacion.obligacion_padre_id is not None:
         return AllocationEngine.allocate_capital_primero
     return AllocationEngine.allocate
@@ -165,7 +165,7 @@ def _liquidar_por_obligacion(
     """Corre un LiquidationCore independiente por obligacion -- cada una con su propia
     tasa (via rate_provider_fn) y solo sus propios abonos (Abono.obligacion_id) -- y
     fusiona los historiales en una sola linea de tiempo consolidada para el reporte del
-    expediente. Ver docs/superpowers/specs/2026-07-31-sprint21-multiples-tasas-design.md
+    expediente. Ver docs/historico/superpowers/specs/2026-07-31-sprint21-multiples-tasas-design.md
     (Sprint 21): LiquidationCore mantiene un solo PendingDebt agregado por instancia, asi
     que la unica forma de que dos obligaciones acumulen interes a tasas distintas
     simultaneamente es correrlas en instancias separadas.
@@ -799,7 +799,7 @@ class CivilFamiliaStrategy(AreaStrategy):
         Civil/Familia, que usa `get_ipc_interpolado_mensual_for_date` (interpolacion
         lineal por dias DENTRO del mes, la formula que el despacho exigio como la
         unica juridicamente valida -- ver Sprint 8 en
-        docs/Preguntas-Para-Abogado-Respondidas.md) en vez de la interpolacion anual
+        docs/despacho/Preguntas-Para-Abogado-Respondidas.md) en vez de la interpolacion anual
         generica, siempre que la tabla `_IPC_MENSUAL` (historical_index.py) cubra
         AMBAS fechas (causacion y corte).
 
@@ -906,14 +906,14 @@ class ComercialStrategy(AreaStrategy):
     Area Comercial (Art. 884 C.Co.). Cada obligacion debe traer su propia tasa
     remuneratoria (tasa_efectiva_anual), tasa moratoria (tasa_moratoria_anual),
     fecha de vencimiento y el IBC vigente aplicable (ibc_vigente_anual) -- no hay
-    fallback automatico a un IBC de referencia en este sprint (ver docs/Pendientes.md,
+    fallback automatico a un IBC de referencia en este sprint (ver docs/plan/Pendientes.md,
     Sprint 2 y Sprint 5).
 
     Split real de tasa remuneratoria (antes del vencimiento) / moratoria (despues)
     solo aplica a obligaciones PUNTUAL. RECURRENTE usa una sola tasa moratoria para
     todo el periodo, igual que CivilFamiliaStrategy, porque el vencimiento de cada
     cuota individual no esta modelado
-    (ver docs/superpowers/specs/2026-07-15-area-comercial-design.md).
+    (ver docs/historico/superpowers/specs/2026-07-15-area-comercial-design.md).
 
     Indexacion IPC (Sprint 43, respuesta del despacho -- XOR estricto, NO como
     opcion libre acumulable a los intereses comerciales): `soporta_indexacion_ipc`
@@ -1025,7 +1025,8 @@ class ComercialStrategy(AreaStrategy):
         fecha_corte: date,
         ids_con_cuotas_generadas: set | None = None,
     ) -> dict | None:
-        """Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 2): una tasa
+        """Respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 2):
+        una tasa
         pactada por encima de la usura NO se rechaza ni se recorta silenciosamente.
         Se liquida con la tasa realmente pactada y, aparte, se calcula:
           Intereses_Cobrados_En_Exceso = Intereses_Cobrados - Intereses_Cobrados_Con_Tasa_Usura
@@ -1148,7 +1149,8 @@ class ComercialStrategy(AreaStrategy):
             )
 
         # Una tasa pactada por encima del tope de usura ya NO se rechaza aqui (ver
-        # respuesta del despacho, docs/Preguntas-Para-Abogado-Respondidas.md Sprint 2): se liquida
+        # respuesta del despacho, docs/despacho/Preguntas-Para-Abogado-Respondidas.md Sprint 2):
+        # se liquida
         # igual y la sancion legal (perdida del exceso, doblado) se calcula y resta
         # del saldo en liquidar() -> _calcular_sancion_usura/_aplicar_sanciones_usura.
 
@@ -1442,8 +1444,8 @@ class LaboralStrategy(AreaStrategy):
 
     Seguridad social (cotizaciones IBC, pension, salud, ARL, FSP) es opt-in
     via el flag `incluir_seguridad_social` de la obligacion (requiere ademas
-    `nivel_riesgo_arl`, I-V) -- ver docs/Pendientes.md, Sprint 16, y
-    docs/superpowers/specs/2026-07-18-area-laboral-design.md.
+    `nivel_riesgo_arl`, I-V) -- ver docs/plan/Pendientes.md, Sprint 16, y
+    docs/historico/superpowers/specs/2026-07-18-area-laboral-design.md.
 
     Salarios y prestaciones dejadas de percibir (Sprint 93, categoria
     `SALARIOS_DEJADOS_DE_PERCIBIR`, ver `app.core.constants.CATEGORIAS_LABORAL`):
@@ -1458,7 +1460,7 @@ class LaboralStrategy(AreaStrategy):
     contrato que nunca estuvo vigente en ese periodo).
 
     Decision de diseno (sin necesitar confirmacion del despacho, ver
-    docs/Pendientes.md Sprint 93): esta categoria nueva coexiste con
+    docs/plan/Pendientes.md Sprint 93): esta categoria nueva coexiste con
     `LIQUIDACION_CONTRATO_LABORAL` sin romper el invariante "1 obligacion = 1
     contrato" del Sprint 3 -- una obligacion `SALARIOS_DEJADOS_DE_PERCIBIR` no
     representa un contrato, representa la reconstruccion de un periodo SIN
@@ -1541,7 +1543,7 @@ class LaboralStrategy(AreaStrategy):
         # prestaciones ya causadas. Deliberadamente independiente del bloque
         # de mora de arriba (ninguno excluye al otro): el despacho confirmo
         # que ambos son compatibles y pueden coexistir en el mismo expediente
-        # (ver docs/Preguntas-Para-Abogado-Abiertas.md, Sprint 92), asi que el
+        # (ver docs/despacho/Preguntas-Para-Abogado-Abiertas.md, Sprint 92), asi que el
         # evento se agrega solo si `despido_injustificado` esta marcado, sin
         # depender de `hay_mora`.
         self._eventos_despido_injustificado(obligacion, eventos, promedio_horas_extra)
@@ -1719,7 +1721,7 @@ class LaboralStrategy(AreaStrategy):
         dias_trabajados_prestaciones (Sprint 30, corregido 2026-08-03):
         conteo inclusivo (+1) sobre base comercial de 360 dias (12 meses de
         30 dias) -- confirmado por el despacho para cesantias/intereses/
-        prima/vacaciones (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 3).
+        prima/vacaciones (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 3).
         NO es el mismo valor que `dias_trabajados` (calendario real) que usa
         seguridad social.
         """
@@ -1747,8 +1749,8 @@ class LaboralStrategy(AreaStrategy):
     def _eventos_seguridad_social(self, obligacion, dias_trabajados: int, eventos: list) -> None:
         """Cotizaciones IBC (pension, salud, ARL, FSP) e incapacidades --
         opt-in via `obligacion.incluir_seguridad_social` (ver
-        docs/Pendientes.md, Sprint 16, y
-        docs/superpowers/specs/2026-07-18-area-laboral-design.md). Muta
+        docs/plan/Pendientes.md, Sprint 16, y
+        docs/historico/superpowers/specs/2026-07-18-area-laboral-design.md). Muta
         `eventos` directamente en vez de retornar una lista nueva.
         """
         dias_suspension = sum(
@@ -2264,7 +2266,8 @@ class HonorariosStrategy(AreaStrategy):
     `costas_tipo_proceso`/`costas_instancia`.
 
     Tope de cuota litis (un solo tope, no dos en cascada -- corregido Sprint 4, ver
-    respuesta del despacho en docs/Preguntas-Para-Abogado-Respondidas.md: el PDF trae un 50% en una
+    respuesta del despacho en docs/despacho/Preguntas-Para-Abogado-Respondidas.md: el PDF trae un
+    50% en una
     seccion y un 30% en otra, pero el tope legal absoluto y definitivo es el 50%
     acumulado, no ambos a la vez):
     - honorarios fijos + cuota litis <= 50% del beneficio obtenido. Si se excede,
@@ -2290,7 +2293,7 @@ class HonorariosStrategy(AreaStrategy):
     es identico a antes de este sprint (tasa pactada, sin indexar).
 
     Limitaciones conocidas, documentadas en vez de construidas (fuera de alcance
-    razonable de este sprint, ver docs/Pendientes.md Sprint 43):
+    razonable de este sprint, ver docs/plan/Pendientes.md Sprint 43):
     - "De oficio" (automatico, sin checkbox, en etapa declarativa/restitucion de
       mutuos) vs. "a peticion de parte" (con checkbox, en etapa ejecutiva): este
       modelo no tiene un concepto de "etapa procesal" del expediente, asi que el
@@ -2788,7 +2791,7 @@ class TributarioStrategy(AreaStrategy):
             # _alerta_pendiente_certificacion_usura). Interpretacion: sin
             # techo certificado no hay forma de verificar que la tasa
             # combinada no supere la usura, asi que la indexacion de ese
-            # tramo tambien se suspende (ver docs/specifications).
+            # tramo tambien se suspende (ver docs/arquitectura/specifications).
             fecha_calculo = fecha_fin_mora_certificada(fecha_corte)
             # Defensa en profundidad: solo lanza si la tabla de usura tiene un
             # vacio interno; nunca debe tumbar el expediente completo.

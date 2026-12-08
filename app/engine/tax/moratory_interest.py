@@ -8,7 +8,8 @@ historicos en vez de recibir una tasa manual (comparar con
 ComercialStrategy._construir_rate_provider en app/services/area_strategy.py,
 que sí usa una tasa pactada).
 
-Ver docs/superpowers/specs/2026-07-20-sprint11a-tributario-interes-renta-liquida-design.md.
+Ver
+docs/historico/superpowers/specs/2026-07-20-sprint11a-tributario-interes-renta-liquida-design.md.
 
 Division lineal 365/366 dias (Sprint 84, respuesta del despacho 22/08/2026):
 "a diferencia del sistema financiero NIIF, el Estatuto Tributario exige la

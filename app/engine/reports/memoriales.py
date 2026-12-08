@@ -8,7 +8,7 @@ este modulo no reimplementa generacion de PDF/Word, solo arma los datos
 (titulo/encabezado/resumen/cronologia/diferencia/cuerpo legal) especificos
 del memorial.
 
-Protocolo confirmado por el despacho (docs/Preguntas-Para-Abogado-Respondidas.md,
+Protocolo confirmado por el despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md,
 Sprint 47), segun estado procesal del Expediente:
 - EN_TRAMITE: "Memorial de Actualizacion/Correccion" (principios de verdad
   real y primacia de la realidad, Art. 53 C.P.), para presentar antes del

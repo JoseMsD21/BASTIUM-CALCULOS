@@ -1,7 +1,7 @@
 """Sprint 106: formato de fecha unico dia/mes/año en toda la app y widgets de
 fecha estructurados.
 
-Pedido del despacho (docs/Pendientes.md, Sprint 106): "PARA TODO EL
+Pedido del despacho (docs/plan/Pendientes.md, Sprint 106): "PARA TODO EL
 DESARROLLO DEBE TENERSE UN SOLO FORMATO DE FECHA: DÍA/MES/AÑO". Antes de este
 sprint ningun `QDateEdit` fijaba `setDisplayFormat`, asi que el formato
 dependia de la configuracion regional del sistema operativo. Toda vista crea
@@ -10,7 +10,7 @@ tests/views/test_fecha_widgets.py lo exige).
 
 `SelectorFechasAnuales` reemplaza el texto libre "MM-DD" del campo de fechas
 anuales fijas (Sprint 73) por un widget estructurado Dia/Mes, segun la
-respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint
+respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint
 106). El formato GUARDADO no cambia: sigue siendo la lista JSON de "MM-DD" que
 consume app/services/recurrencia_fechas_fijas.py -- solo cambia lo que el
 usuario ve y escribe (dia antes que mes), asi que no hace falta migrar datos.

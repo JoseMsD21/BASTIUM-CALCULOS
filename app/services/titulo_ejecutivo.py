@@ -3,12 +3,12 @@ sola vez por caso (ver `Expediente.tipo_titulo` y siguientes en
 database/models.py).
 
 `fecha_limite_prescripcion` es un campo CALCULADO (respuesta del despacho,
-docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 106) y por eso no se
+docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 106) y por eso no se
 guarda en la base de datos: se deriva siempre de `fecha_exigibilidad` y
 `termino_prescripcion_anos`.
 
 Desde que fecha se cuenta: ni la respuesta del despacho ni
-docs/Pendientes.md (Sprint 106) lo precisan; se cuenta desde
+docs/plan/Pendientes.md (Sprint 106) lo precisan; se cuenta desde
 `fecha_exigibilidad`, el mismo punto de partida que ya usa el motor de
 prescripcion existente (`calcular_prescripcion(fecha_exigibilidad, ...)` en
 app/engine/temporal/prescripcion.py). El computo es el mismo calendario de ese

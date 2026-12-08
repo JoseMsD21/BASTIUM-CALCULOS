@@ -1,7 +1,7 @@
 """Beneficio dejado de percibir como fruto civil (Sprint 100).
 
 Regla del despacho (respuesta al "Sprint 97 (seguimiento)", ver
-docs/Preguntas-Para-Abogado-Respondidas.md):
+docs/despacho/Preguntas-Para-Abogado-Respondidas.md):
 
     "El fruto civil se calcula sobre el rendimiento financiero u operativo
     real del activo (ej. canon de arrendamiento de mercado), indexado mes a
@@ -18,7 +18,7 @@ Funcion AISLADA del area Civil -- sin cablear a ningun `AreaStrategy`, modelo
 de datos ni UI todavia.
 
 Convenciones (decisiones de implementacion, documentadas en
-docs/specifications/08_motor_civil_fruto_civil.md):
+docs/arquitectura/specifications/08_motor_civil_fruto_civil.md):
 
 1. Indexacion mes a mes: canon del mes m =
    `canon_mensual x IPC(m) / IPC(fecha_referencia)`, donde IPC(m) es el

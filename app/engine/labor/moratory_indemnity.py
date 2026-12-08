@@ -35,7 +35,7 @@ class MoratoryIndemnityCalculator:
       - Fase 2 (dia 721 en adelante): cesa el dia de salario; corren
         intereses moratorios a la tasa maxima legal (SFC, tasa de usura)
         sobre los salarios y cesantias adeudadas.
-    Verificado contra REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf,
+    Verificado contra REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf,
     paginas 51 y 3427-3433.
 
     Sprint 110 (respuesta del despacho, 26/08/2026: "NUNCA extrapolar. Opcion

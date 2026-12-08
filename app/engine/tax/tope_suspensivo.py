@@ -2,8 +2,9 @@
 Suspension de intereses moratorios tributarios durante el proceso contencioso
 (art. 634, par. 2 E.T., mod. Ley 1819 de 2016, art. 278) -- Sprint 131, bloque G.
 
-Respuesta del despacho (27/11/2026, Sprint 120 P1 y 121 P4, docs/Preguntas-Para-
-Abogado-Respondidas.md): los intereses corren hasta el dia 24 (mes 24) contado
+Respuesta del despacho (27/11/2026, Sprint 120 P1 y 121 P4,
+docs/despacho/Preguntas-Para-Abogado-Respondidas.md): los intereses corren hasta el dia 24 (mes
+24) contado
 desde la admision de la demanda, INCLUSIVE; quedan suspendidos desde el dia
 siguiente hasta la ejecutoria de la providencia que pone fin al proceso,
 inclusive; se reanudan el dia siguiente a la ejecutoria. No existe ningun plazo
@@ -11,7 +12,7 @@ de "11 dias" en la norma (DIAN, Oficios 10073 y 14743 de 2025); esa lectura de
 la respuesta del 16/11/2026 (Sprint 84) queda sustituida.
 
 Decisiones de implementacion (documentadas en
-docs/specifications/02_motor_financiero.md):
+docs/arquitectura/specifications/02_motor_financiero.md):
 
 - Solo fecha_admision_demanda, fecha_notificacion_sentencia y fecha_ejecutoria
   (opcionales salvo la admision) se guardan; el tope de 24 meses y la fecha de

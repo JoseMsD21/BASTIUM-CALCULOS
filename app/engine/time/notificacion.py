@@ -3,7 +3,7 @@
 La notificación personal se entiende realizada pasados dos días hábiles siguientes al envío y
 los términos corren desde el día siguiente. La sentencia C-420 de 2020 la declaró exequible
 condicionada a que se pruebe que el destinatario recibió o accedió al mensaje. Respuesta del
-despacho del 27/11/2026, Sprint 118 P5 (docs/Preguntas-Para-Abogado-Respondidas.md).
+despacho del 27/11/2026, Sprint 118 P5 (docs/despacho/Preguntas-Para-Abogado-Respondidas.md).
 """
 
 from dataclasses import dataclass

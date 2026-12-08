@@ -1,5 +1,5 @@
 """Sprint 75: dialogo de pago por rango de cuotas-hija, con preview de la
-cascada antes de confirmar. Ver docs/superpowers/specs/
+cascada antes de confirmar. Ver docs/historico/superpowers/specs/
 2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md, seccion "Alcance",
 punto 5.
 

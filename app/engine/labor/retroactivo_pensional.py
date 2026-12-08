@@ -3,7 +3,7 @@
 Genera la serie de mesadas atrasadas de una pension entre su fecha de
 causacion (status pensional) y una fecha de corte, y liquida sobre cada
 mesada, segun la respuesta del despacho del 16/11/2026
-(docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 85):
+(docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 85):
 
 1. **Intereses moratorios del Art. 141 Ley 100 de 1993** -- "Es la tasa
    maxima de interes moratorio vigente (tasa de usura) certificada por la

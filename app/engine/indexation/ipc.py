@@ -22,7 +22,7 @@ class IPCIndexation:
         # no se castiga el capital histórico del acreedor. El incremento es cero.
         # (Caso de uso distinto a deflactar(), mas abajo: ese metodo SI reduce
         # el capital a proposito, para retrotraer una cifra a una fecha
-        # anterior -- ver su docstring, Sprint 101 en docs/Pendientes.md.)
+        # anterior -- ver su docstring, Sprint 101 en docs/plan/Pendientes.md.)
         if final_index <= initial_index:
             return Decimal("0.00")
             
@@ -43,7 +43,7 @@ class IPCIndexation:
         """
         Desindexa (deflacta) una cantidad única a valor de una fecha anterior:
         VA = VH * IPC_Inicial / IPC_Final (X7.INDEXACION-CANTIDAD-UNICA.md,
-        Sprint 101 en docs/Pendientes.md). Es el inverso matematico de la
+        Sprint 101 en docs/plan/Pendientes.md). Es el inverso matematico de la
         razon que usa calculate() (IPC_Final/IPC_Inicial), pero a diferencia
         de calculate() -- que devuelve solo el delta/incremento y nunca un
         valor negativo (por el guard de deflacion del art. 21 Ley 100) --

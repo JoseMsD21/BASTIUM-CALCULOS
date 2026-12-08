@@ -1336,7 +1336,8 @@ class TestComercialStrategy:
         assert resultado_comercial.final_balance().interest == Decimal("3033.42")
 
     def test_tasa_moratoria_excede_tope_de_usura_no_lanza_error_y_aplica_sancion_doblada(self):
-        # Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 2): no se
+        # Respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 2):
+        # no se
         # rechaza ni se recorta la tasa silenciosamente. Se liquida con la tasa pactada, se
         # calcula el exceso de interes cobrado frente a la tasa de usura vigente, y se resta
         # del saldo el doble de ese exceso (sancion legal por usura, Ley 45/1990 art. 72).
@@ -1777,7 +1778,8 @@ class TestComercialStrategy:
     def test_obligacion_usd_sin_trm_aplicable_usa_el_proveedor_dinamico_en_la_fecha_de_origen(
         self,
     ):
-        # Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 12): "eliminar
+        # Respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 12):
+        # "eliminar
         # la logica de TRM congelada al inicio" -- trm_aplicable ya NO es
         # obligatorio. Sin el, se usa el TRMProvider inyectado (en produccion,
         # SFCTRMProvider, la API en vivo de la SFC), consultado en la fecha real
@@ -2375,7 +2377,8 @@ def test_evento_costas_procesales_manual_gana_sobre_automatico():
 
 
 def test_evento_costas_procesales_manual_fuera_de_rango_lanza_error():
-    # Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 18): mayor cuantia
+    # Respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 18):
+    # mayor cuantia
     # (>150 SMMLV) permite 1%-5% -- el sistema debe rechazar, no truncar, un valor
     # fuera de ese rango (ejemplo textual del despacho: "el usuario no podra ingresar
     # un 8% de agencias en derecho" en un proceso de Mayor Cuantia).
@@ -2471,7 +2474,8 @@ class TestHonorariosStrategy:
     def test_cuota_litis_sola_por_encima_de_30_por_ciento_no_lanza_error_si_el_total_no_excede_50(
         self,
     ):
-        # Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 4): no se
+        # Respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 4):
+        # no se
         # aplican dos topes en cascada -- el unico tope legal es el 50% acumulado. cuota litis =
         # 10M * 35% = 3.5M (35% individual, por encima de lo que antes era un tope
         # propio de 30%), pero honorarios_fijos=0 asi que el total (3.5M) sigue por
@@ -3550,7 +3554,7 @@ class TestLaboralStrategy:
     def test_despido_injustificado_coexiste_con_sancion_moratoria(self):
         # Sin pago (mora, fase 1) y despido injustificado a la vez -- el sprint
         # confirma que son conceptos compatibles, ninguno excluye al otro (ver
-        # docs/Preguntas-Para-Abogado-Abiertas.md, Sprint 92): ambos eventos
+        # docs/despacho/Preguntas-Para-Abogado-Abiertas.md, Sprint 92): ambos eventos
         # deben coexistir en el mismo expediente.
         obligacion = _obligacion_laboral(fecha_pago_total=None, despido_injustificado=True)
 
@@ -3891,7 +3895,8 @@ class TestTributarioStrategy:
         # Comercial/CivilFamilia desde el Sprint 21, ver _liquidar_por_obligacion) -- es la
         # unica forma de darle 0% de interes a una sancion con mora > 3 anios mientras el
         # impuesto sigue acumulando el interes E.T. 635. Efecto secundario aceptado y
-        # documentado (docs/Pendientes.md, Sprint 15): un abono ya no se imputa automaticamente
+        # documentado (docs/plan/Pendientes.md, Sprint 15): un abono ya no se imputa
+        # automaticamente
         # contra el saldo combinado del expediente (sanciones primero, impuesto despues) --
         # cada abono debe indicar explicitamente, via `obligacion_id`, cual obligacion paga,
         # igual que en las demas areas desde el Sprint 21. Dentro de CADA obligacion, desde
@@ -3964,7 +3969,7 @@ class TestTributarioStrategy:
         assert resultado.final_balance().total() == Decimal("0.00")
 
     def test_impuesto_con_mora_mayor_a_3_anios_indexa_y_topa_al_interes_de_usura_plena(self):
-        # Caso real del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 15):
+        # Caso real del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 15):
         # impuesto de $100.000.000 vencido el 2018-05-10, liquidado el 2023-05-10 (5 anios
         # de mora).
         # Sprint 84 (respuesta del despacho, 22/08/2026): el interes E.T. 635 y el techo de
@@ -5101,7 +5106,7 @@ def test_sprint76_sancionatorio_no_cambia_de_formula():
 
 def test_sprint76_radicado_2224_reproduce_el_gran_total_con_la_opcion_a():
     # Caso de la prueba practica del Sprint 76 (Radicado 2224, ver
-    # docs/Preguntas-Para-Abogado-Abiertas.md): cuota de $300.000/mes desde
+    # docs/despacho/Preguntas-Para-Abogado-Abiertas.md): cuota de $300.000/mes desde
     # noviembre de 2023, dia 1, reajustada cada 1 de enero por SMMLV
     # (1.160.000 -> 1.300.000 -> 1.423.500, redondeo encadenado a centavos:
     # 336.206,90 en 2024 y 368.146,56 en 2025), 6 % anual, sin IPC, corte
