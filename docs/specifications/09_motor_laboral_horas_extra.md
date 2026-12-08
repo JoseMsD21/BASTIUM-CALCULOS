@@ -47,11 +47,14 @@ Desde el 2026-12-02 (PR #102) el usuario ya no digita porcentaje en ningun caso.
 2. Un turno que cruza un cambio de tramo se registra en dos filas (respuesta del 27/11/2026, Sprint 119 P1).
 3. `fecha_causacion` debe estar dentro del contrato (`fecha_inicio` a `fecha_fin`).
 4. La categoria "Salarios y prestaciones dejadas de percibir" no admite horas extra.
-5. No cambia ningun otro rubro: las horas extra no entran en la base de prestaciones, de la moratoria del
-   Art. 65 CST, de la indexacion IPC ni de las costas.
+5. Desde el PR #108 (Sprint 131, bloque F, parte 2) su promedio mensual (total de horas extra del contrato /
+   meses comerciales) entra en la base de cesantias, intereses, prima e indemnizaciones de los Arts. 64 y 65 CST;
+   no entra en vacaciones (Art. 192 num. 1 CST, alerta "Vacaciones liquidadas sin horas extra"), ni en la
+   indexacion IPC ni en las costas. Sin indicador de habitualidad (respuesta del 27/11/2026, Sprint 121 P1).
 
 ## Fuera de alcance / pendiente de confirmar
-- Si las horas extra habituales deben integrar la base salarial de prestaciones/moratoria (Art. 127 CST).
+- Periodo del promedio: hoy todo el contrato; por confirmar si cada prestacion usa su propio periodo (Preguntas
+  Abiertas, Sprint 131, bloque F).
 - Topes de la Ley 2466 (2 h/dia, 12 h/semana, `validar_limite_horas_extra_ley_2466`): una fila puede
   agrupar horas de varios dias, asi que no se validan por fila.
 - Recargos (nocturno, dominical/festivo diurno/nocturno) siguen sin conectar a la UI.

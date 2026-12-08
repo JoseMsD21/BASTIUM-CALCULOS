@@ -3463,6 +3463,10 @@ curso"; `fecha_ejecutoria` queda vacía y es opcional.
 05/08/2026 → suspendidos del 11/03/2026 al 05/08/2026; vuelven a correr el 06/08/2026. Alerta: "Intereses suspendidos
 por el art. 634, par. 2 del E.T. desde (fecha) hasta (fecha)".
 
+*Aplicada el 2026-12-08 (Pendientes, Sprint 131, bloque G; PR #109), junto con la aclaración de la P4 del Sprint 121
+sobre los "11 días". El borde alternativo existe en el motor, sin interruptor en pantalla; el calendario usado para la
+ejecutoria estimada quedó por confirmar en Preguntas Abiertas, Sprint 131, bloque G.*
+
 Término de apelación y ejecutoria según el estatuto procesal:
 
 | Estatuto | Providencia | Días | Momento de ejecutoria | Norma |
@@ -3574,6 +3578,9 @@ suplementario y el de días de descanso obligatorio. Regla: `base_prestaciones =
 recargos)`; `base_vacaciones = salario_basico`. El promedio se toma del período de cada prestación. **No hay indicador
 de habitualidad:** si el valor existe en el período, entra. Alerta: "Vacaciones liquidadas sin horas extra (CST, art.
 192, num. 1)".
+
+*Aplicada el 2026-12-08 (Pendientes, Sprint 131, bloque F, parte 2; PR #108): el promedio se toma del período completo
+del contrato para todas las prestaciones; ese punto quedó por confirmar en Preguntas Abiertas, Sprint 131, bloque F.*
 
 **P2 — Fruto civil con costas.** Las costas se calculan sobre el **valor total de los frutos** que ordena la sentencia
 (lo reconocido en pretensiones) y se presentan separadas del capital de frutos. Parámetro `base_costas_frutos` para el

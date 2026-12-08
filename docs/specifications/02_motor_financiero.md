@@ -42,21 +42,27 @@ tiempo.
   exceso (puede dejar saldo a favor del deudor). Solo se invoca desde el area Comercial.
 - `app/engine/tax/moratory_interest.py`: interes moratorio del E.T. art. 635 para el area Tributario,
   reutilizando el mismo motor de tramos historicos.
-- `app/engine/tax/tope_suspensivo.py` (Sprint 84 seguimiento): tope suspensivo del interes moratorio
-  tributario por demanda ante lo contencioso administrativo. Campos capturados en `Obligacion`:
-  `fecha_admision_demanda`, `fecha_notificacion_sentencia` (columnas nuevas, migracion
-  `scripts/migrate_tope_suspensivo_tributario_sprint84.py`). Calculados, nunca guardados:
-  `fecha_tope_24m` = admision + 24 meses calendario (dia topado a fin de mes) y
-  `fecha_reanudacion_interes` = notificacion + 11 dias calendario. `RateProviderConTopeSuspensivo`
-  envuelve el rate provider E.T. 635 de la obligacion y deja a 0% los dias estrictamente posteriores
-  al tope y estrictamente anteriores a la reanudacion (el dia del tope y el de reanudacion causan
-  interes). Sin sentencia notificada, la suspension corre desde el tope hasta la fecha de corte; si
-  la reanudacion cae en o antes del tope, no hay suspension. `TributarioStrategy` agrega una alerta
-  informativa con el periodo suspendido. En el formulario, la casilla "Hay demanda ante lo
-  contencioso administrativo" (no se guarda: se deduce de que haya fecha de admision) hace
-  obligatorias las 2 fechas; sin la casilla se guardan nulas (interpretacion de "obligatorios en el
-  formulario": una obligacion sin demanda no tiene esas fechas). El calculo del techo/actualizacion
-  del Art. 867-1 (`calcular_interes_moratorio_tributario`) NO aplica el tope suspensivo.
+- `app/engine/tax/tope_suspensivo.py` (Sprint 84 seguimiento; regla del art. 634 par. 2 E.T. desde el Sprint
+  131, bloque G, PR #109): suspension del interes moratorio tributario por demanda ante lo contencioso
+  administrativo. Campos capturados en `Obligacion`: `fecha_admision_demanda`, `fecha_notificacion_sentencia`
+  (migracion `scripts/migrate_tope_suspensivo_tributario_sprint84.py`) y `fecha_ejecutoria` (constancia
+  secretarial; migracion `scripts/migrate_ejecutoria_tributario_sprint131.py`). Calculados, nunca guardados:
+  `fecha_tope_24m` = admision + 24 meses calendario (dia topado a fin de mes) y la reanudacion =
+  `calcular_fecha_reanudacion_interes(ejecutoria, borde)`: el dia siguiente a la ejecutoria con
+  `BordeSuspension.INCLUSIVO_INICIO_Y_FIN` (por defecto) o la propia ejecutoria con `EXCLUSIVO_FIN` (sin
+  interruptor en pantalla). Sin constancia pero con notificacion, `estimar_fecha_ejecutoria` = notificacion + 10
+  dias habiles (perfil `ADMINISTRATIVO`) + 1 dia habil, marcada "ejecutoria estimada". Ya no existe el
+  "+ 11 dias" de la notificacion (no esta en la norma; Oficios DIAN 10073 y 14743 de 2025; respuesta del
+  despacho del 27/11/2026, Sprint 120 P1 y 121 P4). `RateProviderConTopeSuspensivo` envuelve el rate provider
+  E.T. 635 y deja a 0% los dias estrictamente posteriores al tope y anteriores a la reanudacion (el dia del tope
+  causa interes; el de la ejecutoria no). Sin ejecutoria ni notificacion, la suspension corre desde el tope hasta
+  la fecha de corte ("suspension en curso"); si la reanudacion cae en o antes del tope, no hay suspension.
+  `TributarioStrategy` agrega la alerta "Intereses suspendidos por el art. 634, par. 2 del E.T. desde (fecha)
+  hasta (fecha)" con el borde usado. En el formulario, la casilla "Hay demanda ante lo contencioso
+  administrativo" (no se guarda: se deduce de que haya fecha de admision) hace obligatoria la admision;
+  notificacion y ejecutoria son opcionales; se rechazan notificacion o ejecutoria sin admision y ejecutoria
+  anterior a la notificacion. Sin la casilla se guardan nulas. El calculo del techo/actualizacion del Art. 867-1
+  (`calcular_interes_moratorio_tributario`) NO aplica la suspension.
 - `app/engine/liquidation/models.py`: `PendingDebt(principal, interest, indexation)` — inmutable, con
   `.total()`.
 - `app/engine/liquidation/balance.py`: `BalanceEngine` — funciones puras `add_principal`, `add_interest`,

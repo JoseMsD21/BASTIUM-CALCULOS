@@ -7,6 +7,30 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Suspensión de intereses tributarios por demanda (Sprint 131, bloque G; PR #109)
+
+- **Cambia cifras (Tributario):** con demanda contenciosa, el interés moratorio corre hasta el mes 24 de la admisión
+  inclusive y queda suspendido hasta la **ejecutoria** inclusive (art. 634 par. 2 E.T.); se quitó el "+ 11 días" de
+  la notificación, que la norma no tiene. Campo nuevo **Fecha de ejecutoria** (constancia secretarial, opcional;
+  columna `obligaciones.fecha_ejecutoria` con su migración); sin ella se estima con 10 días hábiles de apelación más
+  uno ("ejecutoria estimada"), y sin sentencia queda "suspensión en curso". Ejemplo: notificación 10/03/2024 sin
+  constancia → el interés vuelve el 27/03/2024 (antes el 21/03). Respuesta del despacho del 27/11/2026, Sprint 120 P1
+  y 121 P4.
+
+### Horas extra en la base de prestaciones (Sprint 131, bloque F, parte 2; PR #108)
+
+- **Cambia cifras (Laboral):** el promedio mensual de las horas extra registradas entra en la base de cesantías,
+  intereses a las cesantías, prima e indemnizaciones de los arts. 64 y 65 CST; no entra en vacaciones (art. 192
+  num. 1 CST) y aparece la alerta "Vacaciones liquidadas sin horas extra (CST, art. 192, num. 1)". Sin indicador de
+  habitualidad. Ejemplo: contrato 2020 con salario $3.000.000 y 10 h HED a $10.000: prestaciones de $7.860.000,00 a
+  $7.882.083,35. Solo cambian los contratos con horas extra. Respuesta del despacho del 27/11/2026, Sprint 121 P1.
+
+### Tablero del equipo (2026-12-08, PR #103)
+
+- **Arreglo:** el flujo *Sincronizar tablero* usa un grupo de concurrencia por issue o PR (y uno para el espejo
+  programado). Antes compartían un solo grupo y GitHub cancelaba los eventos que llegaban casi a la vez (el
+  01/12/2026, 7 de 9 movimientos seguidos se perdieron y algunas tarjetas quedaron con dos etiquetas `estado:*`).
+
 ### Fruto civil (Sprint 131, bloque J; respuesta del despacho del 27/11/2026)
 
 - El motor del fruto civil distingue al poseedor de buena fe (frutos desde la contestación de la demanda) y de mala fe

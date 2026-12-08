@@ -885,8 +885,14 @@ El diálogo muestra el factor que aplica según la fecha; lo fija el sistema y n
 2,15/2,65 desde el 1-jul-2026 y 2,25/2,75 desde el 1-jul-2027 (Ley 2466/2025; respuesta del despacho del 27/11/2026).
 Las filas que guardaste antes con un porcentaje digitado se liquidan ahora con el factor del sistema. Si un período
 cruza un 1 de julio, registra una fila por tramo. Las horas extra salen como
-rubro propio en el resultado y en el PDF/Word; **no** entran en la base de prestaciones ni de la sanción
-moratoria (pendiente de confirmación del despacho). La fecha debe estar dentro del contrato.
+rubro propio en el resultado y en el PDF/Word. Además, desde el 2026-12-08 su **promedio mensual** (total de horas
+extra del contrato ÷ meses del contrato) se suma al salario en la base de cesantías, intereses a las cesantías, prima
+e indemnizaciones de los Arts. 64 y 65 CST; las filas de cesantías y prima lo muestran ("base: salario … + promedio de
+horas extra …"). **No** entra en vacaciones (Art. 192 num. 1 CST) y la liquidación lo advierte con la alerta
+"Vacaciones liquidadas sin horas extra (CST, art. 192, num. 1)". No hace falta marcar si son habituales: si están
+registradas, entran (respuesta del despacho del 27/11/2026). Ejemplo: contrato del 01/01/2020 al 31/12/2020 con
+salario $3.000.000 y 10 h HED a $10.000 → promedio $10.416,67; las prestaciones pasan de $7.860.000,00 a
+$7.882.083,35 y las vacaciones siguen en $1.500.000,00. La fecha debe estar dentro del contrato.
 
 **Qué NO calcula todavía esta área:** régimen pensional (IBL, densidad de semanas, tasa de reemplazo) —
 ver [sección 8](#8-funciones-pendientes-o-en-desarrollo).
@@ -1271,11 +1277,24 @@ para cada una desde su propia fila.
 abono se reparte **en proporción** a lo que se debe de cada concepto (impuesto e intereses) en la fecha del
 pago, no "primero intereses" como en lo civil. Si hay costas, se pagan primero.
 
-**Demanda ante lo contencioso administrativo (tope suspensivo, Sprint 84):** en el formulario de la obligación
-tributaria marca **"Hay demanda ante lo contencioso administrativo"** y llena la fecha de admisión de la
-demanda y la de notificación de la sentencia (ambas obligatorias al marcar la casilla). El programa calcula y
-muestra la fecha tope (admisión + 24 meses) y la de reanudación del interés (notificación + 11 días): el interés
-moratorio **no corre** entre esas dos fechas, y el resultado trae una alerta informativa con el periodo.
+**Demanda ante lo contencioso administrativo (art. 634 par. 2 E.T., desde el 2026-12-08):** en el formulario de
+la obligación tributaria marca **"Hay demanda ante lo contencioso administrativo"** y llena la fecha de admisión de la
+demanda (obligatoria). La **fecha de notificación de la sentencia** y la **fecha de ejecutoria** (la de la constancia
+secretarial; marca "Registrar" para llenarla) son opcionales. El programa muestra el mes 24 de la admisión y la fecha
+de reanudación del interés:
+- con fecha de ejecutoria: el día siguiente a la ejecutoria;
+- sin ejecutoria pero con notificación: la estima (10 días hábiles de apelación desde la notificación más un día
+  hábil) y la marca **"(ejecutoria estimada)"**;
+- sin notificación ni ejecutoria: **"Suspensión en curso"**: el interés se liquida hasta el mes 24 y no vuelve a
+  correr hasta la fecha de corte.
+
+El interés moratorio corre hasta el mes 24 inclusive y **no corre** desde el día siguiente hasta la ejecutoria
+inclusive. El resultado trae la alerta "Intereses suspendidos por el art. 634, par. 2 del E.T. desde (fecha) hasta
+(fecha)". Ejemplo: admisión 05/03/2022 y notificación 10/03/2024 → ejecutoria estimada 26/03/2024, sin interés del
+06/03 al 26/03 y vuelve a correr el 27/03; con constancia de ejecutoria del 20/03/2024, vuelve el 21/03. Antes del
+2026-12-08 el programa reanudaba el interés 11 días después de la notificación; esa regla no está en la norma y se
+quitó. El programa rechaza una notificación o ejecutoria sin fecha de admisión, y una ejecutoria anterior a la
+notificación.
 
 ### 5.16. Editar o eliminar una obligación o un abono
 

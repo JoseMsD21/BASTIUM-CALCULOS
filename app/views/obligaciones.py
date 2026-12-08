@@ -34,6 +34,7 @@ from app.engine.labor.salario_domestico import salario_diario_a_mensual
 from app.engine.tax.tope_suspensivo import (
     calcular_fecha_reanudacion_interes,
     calcular_fecha_tope_24m,
+    estimar_fecha_ejecutoria,
 )
 from app.services.areas_parametro import (
     descripcion_termino,
@@ -48,6 +49,7 @@ from app.services.vigencia_alimentos import (
     validar_fecha_corte_beneficiario_obligatoria,
 )
 from app.views.fecha_widgets import (
+    CampoFechaOpcional,
     SelectorFechasAnuales,
     crear_campo_fecha,
     formatear_fecha,
@@ -525,9 +527,9 @@ class ObligacionFormDialog(FormDialogBase):
         )
         self.check_demanda_contenciosa.setToolTip(
             "Marca si la obligacion esta en discusion ante lo contencioso "
-            "administrativo: a los 24 meses de admitida la demanda el interes "
-            "moratorio deja de causarse hasta 11 dias despues de notificada la "
-            "sentencia."
+            "administrativo: desde el dia siguiente al mes 24 de admitida la demanda "
+            "el interes moratorio se suspende hasta la ejecutoria de la providencia "
+            "que pone fin al proceso (art. 634, par. 2 E.T.)."
         )
         self.campo_fecha_admision_demanda = crear_campo_fecha()
         self.campo_fecha_admision_demanda.setCalendarPopup(True)
@@ -539,15 +541,20 @@ class ObligacionFormDialog(FormDialogBase):
             "Calculada: fecha de admision de la demanda + 24 meses. Desde el dia "
             "siguiente deja de causarse el interes moratorio."
         )
-        self.campo_fecha_notificacion_sentencia = crear_campo_fecha()
-        self.campo_fecha_notificacion_sentencia.setCalendarPopup(True)
+        self.campo_fecha_notificacion_sentencia = CampoFechaOpcional()
         self.campo_fecha_notificacion_sentencia.setToolTip(
-            "Fecha de notificacion de la sentencia que resolvio la demanda."
+            "Fecha de notificacion de la sentencia que resolvio la demanda. Opcional: "
+            "sin sentencia la suspension queda en curso."
+        )
+        self.campo_fecha_ejecutoria = CampoFechaOpcional()
+        self.campo_fecha_ejecutoria.setToolTip(
+            "Fecha de ejecutoria de la constancia secretarial. Opcional: si falta y hay "
+            "notificacion, se estima (10 dias habiles de apelacion mas un dia habil)."
         )
         self.label_fecha_reanudacion_interes = QLabel()
         self.label_fecha_reanudacion_interes.setToolTip(
-            "Calculada: fecha de notificacion de la sentencia + 11 dias. Desde ese dia "
-            "el interes moratorio vuelve a causarse."
+            "Calculada: el dia siguiente a la ejecutoria (constancia o estimada). "
+            "Desde ese dia el interes moratorio vuelve a causarse."
         )
 
         self.campo_base_sancion = QLineEdit()
@@ -894,6 +901,7 @@ class ObligacionFormDialog(FormDialogBase):
         self.layout_datos_basicos.addRow(
             "Fecha de notificacion de la sentencia", self.campo_fecha_notificacion_sentencia
         )
+        self.layout_datos_basicos.addRow("Fecha de ejecutoria", self.campo_fecha_ejecutoria)
         self.layout_datos_basicos.addRow(
             "Reanudacion del interes (calculada)", self.label_fecha_reanudacion_interes
         )
@@ -1030,6 +1038,7 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_admision_demanda: False,
                 self.label_fecha_tope_24m: False,
                 self.campo_fecha_notificacion_sentencia: False,
+                self.campo_fecha_ejecutoria: False,
                 self.label_fecha_reanudacion_interes: False,
             },
         )
@@ -1129,9 +1138,14 @@ class ObligacionFormDialog(FormDialogBase):
         self.campo_fecha_admision_demanda.dateChanged.connect(
             self._actualizar_fechas_calculadas_demanda
         )
-        self.campo_fecha_notificacion_sentencia.dateChanged.connect(
-            self._actualizar_fechas_calculadas_demanda
-        )
+        for campo_opcional in (
+            self.campo_fecha_notificacion_sentencia,
+            self.campo_fecha_ejecutoria,
+        ):
+            campo_opcional.check.toggled.connect(self._actualizar_fechas_calculadas_demanda)
+            campo_opcional.campo_fecha.dateChanged.connect(
+                self._actualizar_fechas_calculadas_demanda
+            )
         # Sprint 93: la categoria SALARIOS_DEJADOS_DE_PERCIBIR (unica categoria
         # de Laboral que muestra el reajuste anual/oculta despido injustificado
         # y seguridad social) se elige con el mismo combo_categoria -- sin este
@@ -1403,10 +1417,10 @@ class ObligacionFormDialog(FormDialogBase):
                     self.campo_fecha_admision_demanda.setDate(
                         _qdate(obligacion.fecha_admision_demanda)
                     )
-                    if obligacion.fecha_notificacion_sentencia is not None:
-                        self.campo_fecha_notificacion_sentencia.setDate(
-                            _qdate(obligacion.fecha_notificacion_sentencia)
-                        )
+                    self.campo_fecha_notificacion_sentencia.establecer_fecha(
+                        obligacion.fecha_notificacion_sentencia
+                    )
+                    self.campo_fecha_ejecutoria.establecer_fecha(obligacion.fecha_ejecutoria)
 
             # Beneficiario (Sprint 74): precarga si esta obligacion ya tiene uno
             # persistido -- fuera del elif de arriba, aplica a cualquier area
@@ -1510,7 +1524,10 @@ class ObligacionFormDialog(FormDialogBase):
             self.check_protegida_inflacion_uvr,
             self.check_demanda_contenciosa,
             self.campo_fecha_admision_demanda,
-            self.campo_fecha_notificacion_sentencia,
+            self.campo_fecha_notificacion_sentencia.check,
+            self.campo_fecha_notificacion_sentencia.campo_fecha,
+            self.campo_fecha_ejecutoria.check,
+            self.campo_fecha_ejecutoria.campo_fecha,
             self.campo_honorarios_fijos,
             self.campo_cuota_litis_pct,
             self.campo_beneficio_obtenido,
@@ -1602,6 +1619,7 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_admision_demanda: con_demanda,
                 self.label_fecha_tope_24m: con_demanda,
                 self.campo_fecha_notificacion_sentencia: con_demanda,
+                self.campo_fecha_ejecutoria: con_demanda,
                 self.label_fecha_reanudacion_interes: con_demanda,
             },
         )
@@ -1612,14 +1630,23 @@ class ObligacionFormDialog(FormDialogBase):
         return date(qdate.year(), qdate.month(), qdate.day())
 
     def _actualizar_fechas_calculadas_demanda(self) -> None:
-        """Muestra en vivo fecha_tope_24m (admision + 24 meses) y
-        fecha_reanudacion_interes (notificacion + 11 dias) -- Sprint 84
-        (seguimiento). Solo lectura: se recalculan siempre en el motor."""
+        """Muestra en vivo el mes 24 de la admision y la reanudacion del interes (dia
+        siguiente a la ejecutoria; estimada si solo hay notificacion) -- art. 634 par.
+        2 E.T., Sprint 131 bloque G. Solo lectura: se recalculan siempre en el motor."""
         admision = self._qdate_a_date(self.campo_fecha_admision_demanda.date())
-        notificacion = self._qdate_a_date(self.campo_fecha_notificacion_sentencia.date())
         self.label_fecha_tope_24m.setText(formatear_fecha(calcular_fecha_tope_24m(admision)))
+        ejecutoria = self.campo_fecha_ejecutoria.fecha()
+        estimada = False
+        notificacion = self.campo_fecha_notificacion_sentencia.fecha()
+        if ejecutoria is None and notificacion is not None:
+            ejecutoria = estimar_fecha_ejecutoria(notificacion)
+            estimada = True
+        if ejecutoria is None:
+            self.label_fecha_reanudacion_interes.setText("Suspension en curso (sin ejecutoria)")
+            return
+        texto = formatear_fecha(calcular_fecha_reanudacion_interes(ejecutoria))
         self.label_fecha_reanudacion_interes.setText(
-            formatear_fecha(calcular_fecha_reanudacion_interes(notificacion))
+            f"{texto} (ejecutoria estimada)" if estimada else texto
         )
 
     def _actualizar_campos_beneficiario(self) -> None:
@@ -2513,27 +2540,43 @@ class ObligacionFormDialog(FormDialogBase):
                 if campo_valor < Decimal("0"):
                     raise ValueError(f"{nombre_campo} no puede ser negativo.")
 
-        # Tope suspensivo (Sprint 84 seguimiento): ambas fechas obligatorias
-        # cuando hay demanda contenciosa (casilla marcada); sin demanda se
-        # guardan nulas. RENTA_LIQUIDA nunca las lleva (no es una deuda).
+        # Suspension art. 634 par. 2 E.T. (Sprint 131, bloque G): con demanda
+        # contenciosa (casilla marcada) la admision es obligatoria; notificacion y
+        # ejecutoria son opcionales. Sin demanda se guardan nulas. RENTA_LIQUIDA
+        # nunca las lleva (no es una deuda).
         fecha_admision_demanda = None
         fecha_notificacion_sentencia = None
+        fecha_ejecutoria = None
         if categoria != "RENTA_LIQUIDA" and self.check_demanda_contenciosa.isChecked():
             fecha_admision_demanda = self._qdate_a_date(self.campo_fecha_admision_demanda.date())
-            fecha_notificacion_sentencia = self._qdate_a_date(
-                self.campo_fecha_notificacion_sentencia.date()
-            )
-            if fecha_notificacion_sentencia < fecha_admision_demanda:
+            fecha_notificacion_sentencia = self.campo_fecha_notificacion_sentencia.fecha()
+            fecha_ejecutoria = self.campo_fecha_ejecutoria.fecha()
+            if (
+                fecha_notificacion_sentencia is not None
+                and fecha_notificacion_sentencia < fecha_admision_demanda
+            ):
                 raise ValueError(
                     "La fecha de notificacion de la sentencia no puede ser anterior a la "
                     "fecha de admision de la demanda."
                 )
+            if fecha_ejecutoria is not None and fecha_ejecutoria < (
+                fecha_notificacion_sentencia or fecha_admision_demanda
+            ):
+                raise ValueError(
+                    "La fecha de ejecutoria no puede ser anterior a la de notificacion de "
+                    "la sentencia ni a la de admision de la demanda."
+                )
             self._validar_fecha_no_posterior_a_corte(
                 fecha_admision_demanda, "La fecha de admision de la demanda"
             )
-            self._validar_fecha_no_posterior_a_corte(
-                fecha_notificacion_sentencia, "La fecha de notificacion de la sentencia"
-            )
+            if fecha_notificacion_sentencia is not None:
+                self._validar_fecha_no_posterior_a_corte(
+                    fecha_notificacion_sentencia, "La fecha de notificacion de la sentencia"
+                )
+            if fecha_ejecutoria is not None:
+                self._validar_fecha_no_posterior_a_corte(
+                    fecha_ejecutoria, "La fecha de ejecutoria"
+                )
 
         session = session_module.get_session()
         obligacion_id = guardar_o_actualizar(
@@ -2561,6 +2604,7 @@ class ObligacionFormDialog(FormDialogBase):
             protegida_inflacion_uvr=self.check_protegida_inflacion_uvr.isChecked(),
             fecha_admision_demanda=fecha_admision_demanda,
             fecha_notificacion_sentencia=fecha_notificacion_sentencia,
+            fecha_ejecutoria=fecha_ejecutoria,
         )
         session.close()
         return obligacion_id
