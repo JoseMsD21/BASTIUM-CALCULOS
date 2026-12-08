@@ -7,6 +7,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Pruebas que vigilan el orden del repositorio (2026-12-08)
+
+- Nuevas pruebas en `tests/proyecto/` que fallan si se rompe la estructura: carpetas de `tests/` sin su par en el
+  código, archivos sueltos o `__init__.py` en `tests/`, archivos nuevos en la raíz o en `docs/` fuera de su lista,
+  enlaces rotos en la documentación y módulos que ni la aplicación ni los scripts usan. Las reglas están en
+  [CONTRIBUTING.md](CONTRIBUTING.md#dónde-va-cada-archivo).
+- 18 módulos que hoy no se alcanzan desde la aplicación quedan anotados en `SIN_CONECTAR` para revisarlos en la
+  reorganización de `app/`; la lista solo puede achicarse.
+
 ### Pruebas reorganizadas y código sin uso eliminado (2026-12-08)
 
 - `tests/` organizada como **espejo de `app/`** (`tests/engine/<submódulo>/`, `tests/services/`, `tests/views/`…),
