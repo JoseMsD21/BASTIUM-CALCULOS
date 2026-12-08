@@ -4,7 +4,6 @@
 sqlalchemy
 python-docx
 reportlab
-rich
 matplotlib
 PySide6
 holidays

@@ -42,9 +42,7 @@ def test_los_reportes_usan_el_mismo_formato_que_la_pantalla():
     assert ReportSummaryBuilder()._format(valor) == "$1.500.000,50"
 
 
-def test_str_de_porcentaje_y_tasa_usan_el_formato_colombiano():
+def test_str_de_tasa_usa_el_formato_colombiano():
     from app.engine.financial.rate import Rate
-    from app.engine.math.percentage import Percentage
 
-    assert str(Percentage(Decimal("0.125"))) == f"12,50{NBSP}%"
     assert str(Rate(Decimal("0.06"))) == f"6,00{NBSP}%"

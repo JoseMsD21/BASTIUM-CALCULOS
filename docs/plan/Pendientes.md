@@ -193,7 +193,7 @@ usa el despacho en sus casos RAIS.
 
 **Depende de:** Nada. Bloquea Sprint 98, Sprint 99 y Sprint 100.
 
-**Contexto:** BASTIUM hoy no tiene ningún soporte real para indemnización de perjuicios extracontractuales. Lo que existe (`DANO_EMERGENTE`, `LUCRO_CESANTE_CONSOLIDADO`, `DANOS_MORALES` en `app/core/constants.py` y `app/engine/liquidation/engine.py`) son solo etiquetas de un capital plano dentro de Civil/Familia — sin fórmula actuarial, sin tabla de mortalidad, sin distinción de beneficiario. `CivilIndemnityScheduler` (`app/engine/temporal/schedulers/civil.py`) es código muerto: su docstring habla de "sentencias de Responsabilidad Civil Extracontractual" pero ninguna `AreaStrategy` lo usa, solo aparece en `tests/temporal/test_civil.py` y `tests/integration/test_universal.py`.
+**Contexto:** BASTIUM hoy no tiene ningún soporte real para indemnización de perjuicios extracontractuales. Lo que existe (`DANO_EMERGENTE`, `LUCRO_CESANTE_CONSOLIDADO`, `DANOS_MORALES` en `app/core/constants.py` y `app/engine/liquidation/engine.py`) son solo etiquetas de un capital plano dentro de Civil/Familia — sin fórmula actuarial, sin tabla de mortalidad, sin distinción de beneficiario. `CivilIndemnityScheduler` (`app/engine/temporal/schedulers/civil.py`) es código muerto: su docstring habla de "sentencias de Responsabilidad Civil Extracontractual" pero ninguna `AreaStrategy` lo usa, solo aparece en `tests/engine/temporal/test_civil.py` y `tests/casos/test_universal.py`.
 
 Las 8 plantillas de Ediciones Sistematizadas Equidad que cubren este dominio (`X1.DAÑO-EMERGENTE.md`, `X2.LUCRO-CESANTE-VICTIMA-INCAPACITADO.md`, `X3.LUCRO-CESANTE-CONYUGE-E-HIJO.md`, `X4.LUCRO-CESANTE-PADRES.md`, `X5.LUCRO-CESANTE-PADRES-HIJO-MENOR-FALLECIDO.md`, `X6.LIQUIDACION-BENEFICIO-DEJADO-DE-PERCIBIR-COMO-FRUTO-CIVIL.md`, `X8.INDEMNIZACION-PERJUCIOS-OCASIONADOS-AL-PENSIONADO-FONDO-PRIVADO.md`, `X10.LUCRO-CESANTE-X BENEFICIO DEJADO DE PERCIBIR.md`) comparten un núcleo matemático (hoja `CalculosIndemnizacion` en X2-X5/X8/X10, hoja `PH` en X1/X6) que BASTIUM no tiene: una fórmula financiera de anualidad (`S = Ra × [(1+i)ⁿ-1]/i` para el periodo consolidado, `S = Ra × [(1+i)ⁿ-1]/[i(1+i)ⁿ]` para el periodo futuro, donde `i` es la tasa judicial mensual equivalente al 6% EA — 0,4867% nominal mensual, Art. 2232 C.C.), combinada con tablas de mortalidad de rentistas (Resolución 1555 de 2010 Superfinanciera, hoja `TablasMortalidad`, tabla separada por sexo, edad → años de expectativa de vida) para proyectar el periodo futuro.
 
@@ -401,8 +401,8 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   ajustadas al nuevo formato; suite completa en verde (2117) y `ruff` limpio.
 - **Queda pendiente (menor):** cablear `formatear_tasa_tecnica` cuando el anexo de parámetros muestre tasas técnicas;
   tres textos aún con el formato anterior: la fuente de tasa del ajuste de usura (`area_strategy.py`, "Tope de usura
-  vigente: …%", hoy no se muestra en pantalla ni en los documentos), la etiqueta de las gráficas (`charts.py`,
-  `(40%)` sin espacio duro) y el signo del recálculo histórico (`recalculo_historico.py`, guion `-` en vez de `−`).
+  vigente: …%", hoy no se muestra en pantalla ni en los documentos), ~~la etiqueta de las gráficas (`charts.py`,
+  `(40%)` sin espacio duro)~~ (módulo eliminado el 08/12/2026: las gráficas nuevas usan `formatear_porcentaje`) y el signo del recálculo histórico (`recalculo_historico.py`, guion `-` en vez de `−`).
 
 **Bloque B — ✅ Hecho (2026-11-30, PR #99, tarjeta #9):**
 - `PoliticaCausacion.EXACTA_POR_PERIODO` pasa a ser el valor por defecto en `LiquidationCore`
@@ -416,7 +416,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 
   | Caso | Prueba | Antes | Después |
   |---|---|---|---|
-  | 10.000.000 al 6 % durante 366 días | `tests/liquidation/test_politica_causacion.py` (cálculo manual) | 601.645,44 | 601.643,84 |
+  | 10.000.000 al 6 % durante 366 días | `tests/engine/liquidation/test_politica_causacion.py` (cálculo manual) | 601.645,44 | 601.643,84 |
   | Civil 1.000.000, 6 % lineal, 548 días (interés) | `test_civil_familia_suma_unica_activa_interes_es_mayor_que_legado` | 90.080,24 | 90.082,19 |
   | Civil, mismo caso con indexación (saldo final) | `tests/views/test_liquidaciones.py` | 1.157.592,66 | 1.157.595,10 |
   | Comercial 1.000.000, 6 % EA, 19 días (interés) | `test_sin_mora_usa_solo_tasa_remuneratoria` | 3.033,35 | 3.033,42 |
@@ -429,7 +429,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 
   El Excel del despacho para el Radicado 2224 da $7.999.230,14; la diferencia restante viene de que el Excel aproxima
   el interés mes a mes con un 0,50 % fijo y redondea el reajuste del SMMLV (ver Sprint 76).
-- Pruebas: `tests/liquidation/test_politica_causacion.py` (el valor por defecto es la política exacta en el núcleo y
+- Pruebas: `tests/engine/liquidation/test_politica_causacion.py` (el valor por defecto es la política exacta en el núcleo y
   en el motor universal) y valores de oro actualizados en `tests/services`, `tests/family` y `tests/views`, cada uno
   con el valor anterior en comentario; suite completa en verde (2145), CI en verde en 3.13, 3.14 y 3.15 y `ruff`
   limpio. Reproducido en la revisión: 10.000.000 al 6 % durante 366 días con el motor por defecto da 601.643,84
@@ -449,7 +449,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Cifras (`cambia-cifras`, solo plazos, ningún monto): 5 días hábiles desde el 05/01/2028 vencen el 17/01/2028 (antes
   18/01); un mes desde el 03/12/2027 vence el 11/01/2028 (antes 12/01); el 11/01/2024 pasa a ser hábil. Solo cambian
   los años en que el 11 de enero cae entre semana y no es festivo.
-- Pruebas: `tests/temporal/test_calendar.py` ampliada (vacancia y perfiles); suite completa en verde (2124) y `ruff`
+- Pruebas: `tests/engine/time/test_calendar.py` ampliada (vacancia y perfiles); suite completa en verde (2124) y `ruff`
   limpio.
 - Lo que faltaba de esta parte se completó en la parte 2 (abajo).
 
@@ -466,7 +466,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   reproducidos en la revisión: 5 días hábiles desde el 05/01/2028 vencen el 17/01/2028 (saltos: 06-07/01 vacancia,
   08-09/01 fin de semana, 10/01 festivo, 15-16/01 fin de semana); 5 días convencionales mercantiles desde el
   02/03/2026 vencen el 09/03/2026 (el 07/03 es sábado).
-- Pruebas: `tests/temporal/test_calendar.py` (6 nuevas: perfil mercantil, trazabilidad, meses en vacancia, años y
+- Pruebas: `tests/engine/time/test_calendar.py` (6 nuevas: perfil mercantil, trazabilidad, meses en vacancia, años y
   días calendario, cantidad no positiva); CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
 - Lo que faltaba de esta parte sigue en la parte 3 (abajo).
 
@@ -480,7 +480,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   P3.
 - Ninguna cifra cambia: la función es nueva y todavía no la usan los cálculos ni las pantallas. Ejemplo reproducido
   en la revisión: el 05/04/2026 da `CPT_ANTERIOR` con la alerta; el 06/04/2026 da `NUEVO_CPT` sin alerta.
-- Pruebas: `tests/temporal/test_ley_aplicable.py` (4 nuevas); suite completa en verde (2134), CI en verde en 3.13,
+- Pruebas: `tests/engine/time/test_ley_aplicable.py` (4 nuevas); suite completa en verde (2134), CI en verde en 3.13,
   3.14 y 3.15 y `ruff` limpio.
 - Lo que faltaba de esta parte sigue en la parte 4 (abajo).
 
@@ -496,7 +496,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Ninguna cifra cambia: la función es nueva y todavía no la usan los cálculos ni las pantallas. Ejemplo reproducido
   en la revisión: envío el 02/03/2026 sin acuse → notificada el 04/03 y el término empieza el 05/03, con las dos
   alertas; con acuse el 09/03/2026 → el término empieza el 10/03, sin alertas.
-- Pruebas: `tests/temporal/test_notificacion_mensaje_datos.py` (7 nuevas); suite completa en verde (2141), CI en
+- Pruebas: `tests/engine/time/test_notificacion_mensaje_datos.py` (7 nuevas); suite completa en verde (2141), CI en
   verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
 - Lo que faltaba de esta parte sigue en la parte 5 (abajo).
 
@@ -513,7 +513,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Ninguna cifra cambia: el perfil es nuevo y no lo usa ningún cálculo ni pantalla; los demás perfiles se comportan
   igual. Ejemplo reproducido en la revisión: `sumar_dias_habiles(02/03/2026, 5, PENAL)` lanza el error que pide elegir
   el perfil por despacho; con el perfil ordinario sigue dando el 09/03/2026.
-- Pruebas: `tests/temporal/test_calendar.py` (3 nuevas); suite completa en verde (2144), CI en verde en 3.13, 3.14 y
+- Pruebas: `tests/engine/time/test_calendar.py` (3 nuevas); suite completa en verde (2144), CI en verde en 3.13, 3.14 y
   3.15 y `ruff` limpio.
 - **Falta del bloque D:** `modo_cierre_plazo` (hay que definir sus valores y el valor por defecto);
   `borde_suspension` (va con el bloque G, #81); cablear la notificación por mensaje de datos a las pantallas (#12);
@@ -558,8 +558,8 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   $7.867.066,67; moratoria a 30 días con HED 10 h, $3.010.416,67 (antes $3.000.000,00). Ningún valor de referencia
   existente cambió. Reproducido en la revisión: con HED 10 h, cesantías $3.010.416,67 + intereses $361.250,00 +
   prima $3.010.416,68 (dos semestres de $1.505.208,34) + vacaciones $1.500.000,00 = $7.882.083,35.
-- Pruebas: `tests/services/test_laboral_horas_extra.py`, `tests/services/test_area_strategy.py` y
-  `tests/views/test_expediente_detalle.py`; suite completa en verde (2226, con `main` al día) y `ruff` limpio.
+- Pruebas: `tests/services/test_laboral_horas_extra.py`, `tests/services/area_strategy/` y
+  `tests/views/expediente_detalle/`; suite completa en verde (2226, con `main` al día) y `ruff` limpio.
 - **Supuesto por confirmar** (Preguntas Abiertas, Sprint 131, bloque F): la respuesta dice que "el promedio se toma
   del período de cada prestación"; como en el finiquito todo se liquida al terminar el contrato, se usa el período
   completo del contrato para todas (la prima usa la misma base, como ya hacía con el auxilio de transporte).
@@ -582,7 +582,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   el 01/04 → capital de la primera cuota 1.000,00 → 700,00 y capital al corte 2.000,00 → 1.700,00 (saldo a favor
   300,00 → 0,00). Reproducido en la revisión contra `main`. Ningún valor de referencia existente cambió (Radicado 2224
   incluido).
-- Pruebas: `tests/liquidation/test_pago_anticipado.py` (11 pruebas, incluida la del sobrepago a mitad del proceso);
+- Pruebas: `tests/engine/liquidation/test_pago_anticipado.py` (11 pruebas, incluida la del sobrepago a mitad del proceso);
   suite completa en verde (2146), CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
 
 **Bloque E, captura en pantalla — ✅ Hecho (2026-12-08, PR #112, cierra la tarjeta #11):**
@@ -595,7 +595,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   por defecto: **ninguna cifra cambia** si el usuario no toca los campos.
 - `_liquidar_por_obligacion` pasa ambos valores al motor de cada obligación; las alertas ya salen en el resultado.
 - Pruebas: `tests/services/test_pago_anticipado_obligacion.py`, `tests/scripts/test_migrate_pago_anticipado_obligaciones.py`
-  y casos nuevos en `tests/views/test_obligaciones.py`.
+  y casos nuevos en `tests/views/obligaciones/`.
 
 **Bloque H, parte del motor — ✅ Hecho (2026-12-03, PR #110, tarjeta #82 sigue abierta):**
 - `app/engine/labor/retroactivo_pensional.py`. **Tasa del art. 141** (`modo_tasa_art141`): `VIGENTE_AL_PAGO` por
@@ -654,8 +654,8 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   alerta "suspensión en curso". Reproducido en la revisión: 10 hábiles desde el domingo 10/03/2024 vencen el 22/03 y
   el día hábil siguiente es el 26/03 (el 25/03/2024 es festivo); el ejemplo del despacho (ejecutoria 05/08/2026)
   reanuda el 06/08/2026.
-- Pruebas: `tests/engine/tax/test_tope_suspensivo.py`, `tests/services/test_area_strategy.py`,
-  `tests/views/test_obligaciones.py` y `tests/database/test_migrations.py`; suite completa en verde (2237, con `main`
+- Pruebas: `tests/engine/tax/test_tope_suspensivo.py`, `tests/services/area_strategy/`,
+  `tests/views/obligaciones/` y `tests/database/test_migrations.py`; suite completa en verde (2237, con `main`
   al día) y `ruff` limpio.
 - **Supuesto por confirmar** (Preguntas Abiertas, Sprint 131, bloque G): la ejecutoria estimada se cuenta con el
   perfil `ADMINISTRATIVO`, que no descuenta la vacancia judicial ni la Semana Santa; si en lo contencioso

@@ -139,7 +139,7 @@ def test_con_indexacion_agrega_la_indexacion_ipc_y_no_toca_la_base_de_datos():
     resultado = liquidar_vista_sensibilidad(expediente_id, FECHA_CORTE, con_indexacion=True)
 
     # Mismo capital/fechas que
-    # tests/views/test_expediente_detalle.py::test_liquidar_area_civil_con_indexacion_ipc_...
+    # tests/views/expediente_detalle/::test_liquidar_area_civil_con_indexacion_ipc_...
     # (indice IPC mensual real, Sprint 80): 61933.78.
     assert resultado.final_balance().indexation == Decimal("61933.78")
     assert _banderas_guardadas(expediente_id) == (False, False)

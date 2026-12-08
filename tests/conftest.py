@@ -9,14 +9,27 @@ except ImportError:  # pragma: no cover - solo en entornos sin Qt
     QSettings = None
 
 try:
-    from sqlalchemy import create_engine
-    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy import create_engine, event
+    from sqlalchemy.orm import close_all_sessions, sessionmaker
+    from sqlalchemy.pool import Pool
 
     import database.database as database_module
     import database.session as session_module
     from database.models import Base
 except ImportError:  # pragma: no cover - solo en entornos sin SQLAlchemy
     create_engine = None
+
+# Conexiones SQLite que abre SQLAlchemy durante la prueba en curso (cualquier engine: el de la
+# fixture de abajo, los de los ayudantes o los que una prueba crea por su cuenta). Al terminar
+# la prueba se cierran las que sigan abiertas: sin esto, Python las cierra mas tarde en el
+# recolector de basura y avisa "ResourceWarning: unclosed database" en otra prueba (#68).
+_CONEXIONES_ABIERTAS: list = []
+
+if create_engine is not None:
+
+    @event.listens_for(Pool, "connect")
+    def _registrar_conexion(conexion_dbapi, _registro):
+        _CONEXIONES_ABIERTAS.append(conexion_dbapi)
 
 
 @pytest.fixture(autouse=True)
@@ -72,4 +85,20 @@ def _db_en_memoria_por_defecto(monkeypatch):
     # Sprint 126 (#68): cerrar las conexiones del pool del engine en memoria al
     # terminar cada test. Sin esto, la conexion SQLite quedaba abierta hasta el
     # garbage collector y generaba miles de "ResourceWarning: unclosed database".
-    engine.dispose()
+    #
+    # 2026-12-08 (seguimiento de #68): con eso solo quedaban ~680 avisos en la corrida
+    # con cobertura, por dos huecos: (1) una sesion que la prueba o el codigo deja
+    # abierta retiene su conexion y `dispose()` no la cierra; (2) los ayudantes que
+    # crean su propio engine (`crear_sesion_en_memoria` en tests/views/conftest.py y
+    # los de tests/views/expediente_detalle/ayudas.py) lo dejan en
+    # `session_module.SessionLocal` y nadie lo cerraba. Esta fixture corre su cierre
+    # antes de que `monkeypatch` deshaga los parches, asi que todavia ve ese engine.
+    close_all_sessions()
+    actual = getattr(session_module.SessionLocal, "kw", {}).get("bind")
+    for motor in {engine, actual} - {None}:
+        motor.dispose()
+    while _CONEXIONES_ABIERTAS:
+        try:
+            _CONEXIONES_ABIERTAS.pop().close()
+        except Exception:  # noqa: BLE001 -- ya cerrada o de otro hilo: no hay nada que liberar
+            pass

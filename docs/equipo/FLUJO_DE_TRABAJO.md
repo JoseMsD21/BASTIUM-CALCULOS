@@ -154,6 +154,6 @@ una tarjeta a mano en el tablero, el issue también lo refleja. Las reglas está
 **Tablero ↔ `Pendientes.md`:**
 - Cada cambio de estado se hace **en los dos lugares en el mismo paso** (normalmente en el mismo PR).
 - Cada sprint de `Pendientes.md` cita su tarjeta (`Tarjeta: #N`) y cada tarjeta enlaza su sprint.
-- La prueba `tests/docs/test_estados_pendientes.py` exige que todo sprint de `Pendientes.md` tenga uno de los 5
+- La prueba `tests/proyecto/test_estados_pendientes.py` exige que todo sprint de `Pendientes.md` tenga uno de los 5
   estados, que todo sprint de `Sprints-Terminados.md` esté ✅ Hecho y que ninguno esté en los dos; la revisión
   verifica que coincida con su tarjeta.

@@ -1492,7 +1492,7 @@ de seguimiento — la ya registrada en "Sprint 97 (seguimiento)" cubre lo que fa
 **Contexto (actualizado 2026-08-20):** la plantilla `X9.INDEXACION-CON-ABONOS.md` documenta
 un algoritmo de indexar un capital único, aplicar abonos parciales sucesivos, y reindexar el saldo restante
 tras cada abono. El Sprint 102 verificó con un caso sintético
-(`test_civil_familia_suma_unica_con_abonos_no_reproduce_el_patron_x9`, `tests/services/test_area_strategy.py`)
+(`test_civil_familia_suma_unica_con_abonos_no_reproduce_el_patron_x9`, `tests/services/area_strategy/`)
 que el motor actual de BASTIUM **NO** reproduce este patrón — ver Sprint 104 en `Pendientes.md` para el
 detalle técnico completo y la cifra exacta de la brecha ($29.084,08 de diferencia en un caso de $1.000.000
 con 2 abonos). Ya no se necesitaba el ejemplo del despacho para *confirmar* si había discrepancia (ya estaba
