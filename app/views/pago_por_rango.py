@@ -131,9 +131,7 @@ class PagoPorRangoDialog(QDialog):
                     abonos_existentes = (
                         session.query(Abono).filter(Abono.obligacion_id == cuota.id).all()
                     )
-                    rate_provider = strategy._construir_rate_provider_obligacion(
-                        cuota, fecha_pago
-                    )
+                    rate_provider = strategy._construir_rate_provider_obligacion(cuota, fecha_pago)
                     deuda = deuda_pendiente_cuota(
                         cuota, abonos_existentes, fecha_pago, rate_provider
                     )

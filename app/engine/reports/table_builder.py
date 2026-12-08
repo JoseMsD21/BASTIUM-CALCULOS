@@ -7,7 +7,7 @@ from app.engine.liquidation.result import LiquidationResult
 class ReportTableBuilder:
     """
     Capa de presentación:
-    Transforma el rigor matemático del LiquidationResult en una matriz 
+    Transforma el rigor matemático del LiquidationResult en una matriz
     de diccionarios formateados, listos para ser inyectados en PDF, Excel o UI.
     """
 

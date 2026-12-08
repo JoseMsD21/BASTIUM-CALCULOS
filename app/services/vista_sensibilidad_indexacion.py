@@ -57,9 +57,7 @@ class ObligacionVistaSensibilidad:
     ) -> None:
         object.__setattr__(self, "_original", original)
         object.__setattr__(self, "aplica_indexacion_ipc", aplica_indexacion_ipc)
-        object.__setattr__(
-            self, "interes_sobre_capital_indexado", interes_sobre_capital_indexado
-        )
+        object.__setattr__(self, "interes_sobre_capital_indexado", interes_sobre_capital_indexado)
 
     def __getattr__(self, nombre: str) -> Any:
         return getattr(self._original, nombre)

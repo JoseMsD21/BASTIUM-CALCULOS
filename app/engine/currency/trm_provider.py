@@ -62,14 +62,16 @@ class SFCTRMProvider(TRMProvider):
 
     def get_trm(self, fecha_referencia: date) -> Decimal:
         fecha_iso = fecha_referencia.isoformat()
-        query = urllib.parse.urlencode({
-            "$where": (
-                f"vigenciadesde<='{fecha_iso}T23:59:59' AND "
-                f"vigenciahasta>='{fecha_iso}T00:00:00'"
-            ),
-            "$order": "vigenciadesde DESC",
-            "$limit": "1",
-        })
+        query = urllib.parse.urlencode(
+            {
+                "$where": (
+                    f"vigenciadesde<='{fecha_iso}T23:59:59' AND "
+                    f"vigenciahasta>='{fecha_iso}T00:00:00'"
+                ),
+                "$order": "vigenciadesde DESC",
+                "$limit": "1",
+            }
+        )
         url = f"{self._ENDPOINT}?{query}"
         try:
             with urllib.request.urlopen(url, timeout=self._timeout_segundos) as response:

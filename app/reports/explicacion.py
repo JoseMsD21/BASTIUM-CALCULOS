@@ -172,8 +172,7 @@ CONVENCIONES = [
     ("Concepto", "Cuota, obligación, abono, costas, indexación o corte de la liquidación."),
     (
         "Base capital",
-        "Capital que genera interés después del movimiento. No incluye costas ni "
-        "intereses.",
+        "Capital que genera interés después del movimiento. No incluye costas ni intereses.",
     ),
     (
         "Tasa",
@@ -184,8 +183,7 @@ CONVENCIONES = [
     ("Interés", "Interés causado en el tramo que termina en esa fecha."),
     (
         "Indexación / sanciones",
-        "Actualización del capital por IPC, o sanción tributaria, causada en ese "
-        "movimiento.",
+        "Actualización del capital por IPC, o sanción tributaria, causada en ese movimiento.",
     ),
     ("Pago", "Valor del abono efectivamente aplicado a la deuda."),
     ("Saldo capital / interés / total", "Lo que se debe justo después del movimiento."),

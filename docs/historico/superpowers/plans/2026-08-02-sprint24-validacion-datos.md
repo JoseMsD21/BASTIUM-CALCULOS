@@ -44,6 +44,7 @@ def test_tasa_efectiva_negativa_lanza_error_de_validacion(qtbot, monkeypatch):
     dialog.campo_fecha_origen.setDate(date(2025, 11, 20))
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 
@@ -59,6 +60,7 @@ def test_tasa_efectiva_absurdamente_alta_lanza_error_de_validacion(qtbot, monkey
     dialog.campo_fecha_origen.setDate(date(2025, 11, 20))
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 
@@ -74,6 +76,7 @@ def test_concepto_vacio_lanza_error_de_validacion(qtbot, monkeypatch):
     dialog.campo_fecha_origen.setDate(date(2025, 11, 20))
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 
@@ -89,11 +92,14 @@ def test_fecha_origen_posterior_a_fecha_de_corte_lanza_error_de_validacion(qtbot
     dialog.campo_fecha_origen.setDate(date(2026, 7, 1))  # posterior al corte
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 
 
-def test_fecha_inicio_recurrente_posterior_a_fecha_de_corte_lanza_error_de_validacion(qtbot, monkeypatch):
+def test_fecha_inicio_recurrente_posterior_a_fecha_de_corte_lanza_error_de_validacion(
+    qtbot, monkeypatch
+):
     expediente_id = _expediente_de_prueba(monkeypatch)  # fecha_corte_default = 2026-06-01
 
     dialog = ObligacionFormDialog(expediente_id=expediente_id)
@@ -106,6 +112,7 @@ def test_fecha_inicio_recurrente_posterior_a_fecha_de_corte_lanza_error_de_valid
     dialog.campo_dia_pago.setValue(5)
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 ```
@@ -136,34 +143,37 @@ En `app/views/obligaciones.py`, inmediatamente después del método `_parse_deci
 370, antes de `def _parse_campos_civil_familia`), agregar:
 
 ```python
-    def _validar_rango(self, valor: Decimal, minimo: Decimal, maximo: Decimal, nombre_campo: str) -> None:
-        """Rechaza valores fuera de un rango de sentido comun (Sprint 24) -- no es la
-        validacion de usura (esa sigue viviendo en usury_validator.py y corre solo al
-        liquidar), es solo para atajar errores de tecleo al guardar (ej. una tasa
-        pactada de 99999%)."""
-        if valor < minimo or valor > maximo:
-            raise ValueError(f"{nombre_campo} debe estar entre {minimo} y {maximo}.")
+def _validar_rango(
+    self, valor: Decimal, minimo: Decimal, maximo: Decimal, nombre_campo: str
+) -> None:
+    """Rechaza valores fuera de un rango de sentido comun (Sprint 24) -- no es la
+    validacion de usura (esa sigue viviendo en usury_validator.py y corre solo al
+    liquidar), es solo para atajar errores de tecleo al guardar (ej. una tasa
+    pactada de 99999%)."""
+    if valor < minimo or valor > maximo:
+        raise ValueError(f"{nombre_campo} debe estar entre {minimo} y {maximo}.")
 
-    def _validar_concepto_no_vacio(self) -> None:
-        if not self.campo_concepto.text().strip():
-            raise ValueError("El concepto es obligatorio.")
 
-    def _validar_fecha_no_posterior_a_corte(self, fecha: date) -> None:
-        """La fecha de origen/inicio de una obligacion no puede quedar despues de la
-        fecha de corte del expediente (Sprint 24): de lo contrario la liquidacion no
-        tendria ningun dia que acumular intereses, y el dato casi siempre es un error
-        de captura (ano equivocado, dia/mes invertido)."""
-        session = session_module.get_session()
-        try:
-            expediente = session.get(Expediente, self._expediente_id)
-        finally:
-            session.close()
-        if fecha > expediente.fecha_corte_default:
-            raise ValueError(
-                "La fecha de origen/inicio no puede ser posterior a la fecha de corte "
-                f"del expediente ({expediente.fecha_corte_default.isoformat()})."
-            )
+def _validar_concepto_no_vacio(self) -> None:
+    if not self.campo_concepto.text().strip():
+        raise ValueError("El concepto es obligatorio.")
 
+
+def _validar_fecha_no_posterior_a_corte(self, fecha: date) -> None:
+    """La fecha de origen/inicio de una obligacion no puede quedar despues de la
+    fecha de corte del expediente (Sprint 24): de lo contrario la liquidacion no
+    tendria ningun dia que acumular intereses, y el dato casi siempre es un error
+    de captura (ano equivocado, dia/mes invertido)."""
+    session = session_module.get_session()
+    try:
+        expediente = session.get(Expediente, self._expediente_id)
+    finally:
+        session.close()
+    if fecha > expediente.fecha_corte_default:
+        raise ValueError(
+            "La fecha de origen/inicio no puede ser posterior a la fecha de corte "
+            f"del expediente ({expediente.fecha_corte_default.isoformat()})."
+        )
 ```
 
 - [ ] **Step 5: Cablear los helpers en `guardar()`**
@@ -178,9 +188,8 @@ En `app/views/obligaciones.py`, dentro de `guardar()`, después de la línea:
 agregar:
 
 ```python
-
-        self._validar_rango(tasa, Decimal("0"), Decimal("1000"), "La tasa efectiva anual")
-        self._validar_concepto_no_vacio()
+self._validar_rango(tasa, Decimal("0"), Decimal("1000"), "La tasa efectiva anual")
+self._validar_concepto_no_vacio()
 ```
 
 Y después de las líneas que calculan `fecha_origen`/`fecha_inicio`:
@@ -196,9 +205,8 @@ Y después de las líneas que calculan `fecha_origen`/`fecha_inicio`:
 agregar:
 
 ```python
-
-        fecha_relevante = fecha_origen if tipo == TipoObligacion.PUNTUAL else fecha_inicio
-        self._validar_fecha_no_posterior_a_corte(fecha_relevante)
+fecha_relevante = fecha_origen if tipo == TipoObligacion.PUNTUAL else fecha_inicio
+self._validar_fecha_no_posterior_a_corte(fecha_relevante)
 ```
 
 (antes de la línea `session = session_module.get_session()` que sigue).
@@ -245,6 +253,7 @@ def test_cuota_litis_fuera_de_rango_lanza_error_de_validacion(qtbot, monkeypatch
     dialog.campo_beneficio_obtenido.setText("10000000.00")
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 
@@ -263,6 +272,7 @@ def test_costas_pct_fuera_de_rango_lanza_error_de_validacion(qtbot, monkeypatch)
     dialog.campo_costas_pct.setText("-5.00")
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 ```
@@ -299,25 +309,27 @@ En `app/views/obligaciones.py`, el método completo pasa de:
 a:
 
 ```python
-    def _parse_campos_honorarios(self) -> dict:
-        honorarios_fijos, cuota_litis_pct, beneficio_obtenido = self._parse_decimales(
-            [self.campo_honorarios_fijos, self.campo_cuota_litis_pct, self.campo_beneficio_obtenido],
-            "Honorarios fijos, % cuota litis y beneficio obtenido deben ser numeros validos.",
+def _parse_campos_honorarios(self) -> dict:
+    honorarios_fijos, cuota_litis_pct, beneficio_obtenido = self._parse_decimales(
+        [self.campo_honorarios_fijos, self.campo_cuota_litis_pct, self.campo_beneficio_obtenido],
+        "Honorarios fijos, % cuota litis y beneficio obtenido deben ser numeros validos.",
+    )
+    self._validar_rango(
+        cuota_litis_pct, Decimal("0"), Decimal("100"), "El % de cuota litis pactada"
+    )
+    costas_pct = None
+    texto_costas = self.campo_costas_pct.text().strip()
+    if texto_costas:
+        (costas_pct,) = self._parse_decimales(
+            [self.campo_costas_pct], "% Costas judiciales debe ser un numero valido."
         )
-        self._validar_rango(cuota_litis_pct, Decimal("0"), Decimal("100"), "El % de cuota litis pactada")
-        costas_pct = None
-        texto_costas = self.campo_costas_pct.text().strip()
-        if texto_costas:
-            (costas_pct,) = self._parse_decimales(
-                [self.campo_costas_pct], "% Costas judiciales debe ser un numero valido."
-            )
-            self._validar_rango(costas_pct, Decimal("0"), Decimal("100"), "El % de costas judiciales")
-        return {
-            "honorarios_fijos_pactados": honorarios_fijos,
-            "cuota_litis_pactada_pct": cuota_litis_pct,
-            "beneficio_obtenido": beneficio_obtenido,
-            "costas_pct_manual": costas_pct,
-        }
+        self._validar_rango(costas_pct, Decimal("0"), Decimal("100"), "El % de costas judiciales")
+    return {
+        "honorarios_fijos_pactados": honorarios_fijos,
+        "cuota_litis_pactada_pct": cuota_litis_pct,
+        "beneficio_obtenido": beneficio_obtenido,
+        "costas_pct_manual": costas_pct,
+    }
 ```
 
 - [ ] **Step 4: Correr los tests para verificar que pasan**
@@ -358,6 +370,7 @@ def test_cantidad_smlmv_uvt_no_positiva_lanza_error_de_validacion(qtbot, monkeyp
     dialog.campo_cantidad_smlmv_uvt.setText("0")
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 ```
@@ -432,6 +445,7 @@ def test_tasa_moratoria_comercial_absurdamente_alta_lanza_error_de_validacion(qt
     dialog.campo_fecha_vencimiento.setDate(date(2025, 2, 1))
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 
@@ -450,6 +464,7 @@ def test_ibc_vigente_negativo_lanza_error_de_validacion(qtbot, monkeypatch):
     dialog.campo_fecha_vencimiento.setDate(date(2025, 2, 1))
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 ```
@@ -525,12 +540,15 @@ def test_laboral_concepto_vacio_lanza_error_de_validacion(qtbot, monkeypatch):
     dialog.campo_fecha_fin.setDate(date(2020, 12, 31))
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 
 
 def test_laboral_fecha_inicio_contrato_posterior_a_fecha_de_corte_lanza_error(qtbot, monkeypatch):
-    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.LABORAL)  # corte = 2026-06-01
+    expediente_id = _expediente_de_prueba(
+        monkeypatch, area=AreaDerecho.LABORAL
+    )  # corte = 2026-06-01
 
     dialog = ObligacionFormDialog(expediente_id=expediente_id, area="LABORAL")
     qtbot.addWidget(dialog)
@@ -540,6 +558,7 @@ def test_laboral_fecha_inicio_contrato_posterior_a_fecha_de_corte_lanza_error(qt
     dialog.campo_fecha_fin.setDate(date(2026, 12, 31))
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 ```
@@ -625,12 +644,15 @@ def test_tributario_concepto_vacio_lanza_error_de_validacion(qtbot, monkeypatch)
     dialog.campo_fecha_origen.setDate(date(2024, 3, 1))
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 
 
 def test_tributario_fecha_origen_posterior_a_fecha_de_corte_lanza_error(qtbot, monkeypatch):
-    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.TRIBUTARIO)  # corte = 2026-06-01
+    expediente_id = _expediente_de_prueba(
+        monkeypatch, area=AreaDerecho.TRIBUTARIO
+    )  # corte = 2026-06-01
 
     dialog = ObligacionFormDialog(expediente_id=expediente_id, area="TRIBUTARIO")
     qtbot.addWidget(dialog)
@@ -640,6 +662,7 @@ def test_tributario_fecha_origen_posterior_a_fecha_de_corte_lanza_error(qtbot, m
     dialog.campo_fecha_origen.setDate(date(2026, 7, 1))  # posterior al corte
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 ```
@@ -728,7 +751,10 @@ def test_agregar_valor_rechaza_vigente_hasta_anterior_a_vigente_desde():
 
     with pytest.raises(ValueError):
         agregar_valor(
-            "IBC_CONSUMO_ORDINARIO", Decimal("16.24"), date(2026, 2, 1), "abogado1",
+            "IBC_CONSUMO_ORDINARIO",
+            Decimal("16.24"),
+            date(2026, 2, 1),
+            "abogado1",
             vigente_hasta=date(2026, 1, 1),
         )
 
@@ -737,12 +763,18 @@ def test_agregar_valor_rechaza_tramo_cerrado_solapado():
     from app.services.parametro_service import agregar_valor
 
     agregar_valor(
-        "IBC_CONSUMO_ORDINARIO", Decimal("16.24"), date(2026, 1, 1), "abogado1",
+        "IBC_CONSUMO_ORDINARIO",
+        Decimal("16.24"),
+        date(2026, 1, 1),
+        "abogado1",
         vigente_hasta=date(2026, 1, 31),
     )
     with pytest.raises(ValueError):
         agregar_valor(
-            "IBC_CONSUMO_ORDINARIO", Decimal("16.50"), date(2026, 1, 15), "abogado1",
+            "IBC_CONSUMO_ORDINARIO",
+            Decimal("16.50"),
+            date(2026, 1, 15),
+            "abogado1",
             vigente_hasta=date(2026, 2, 15),
         )
 
@@ -751,11 +783,17 @@ def test_agregar_valor_permite_tramo_cerrado_consecutivo_sin_solape():
     from app.services.parametro_service import agregar_valor
 
     agregar_valor(
-        "IBC_CONSUMO_ORDINARIO", Decimal("16.24"), date(2026, 1, 1), "abogado1",
+        "IBC_CONSUMO_ORDINARIO",
+        Decimal("16.24"),
+        date(2026, 1, 1),
+        "abogado1",
         vigente_hasta=date(2026, 1, 31),
     )
     fila = agregar_valor(
-        "IBC_CONSUMO_ORDINARIO", Decimal("16.82"), date(2026, 2, 1), "abogado1",
+        "IBC_CONSUMO_ORDINARIO",
+        Decimal("16.82"),
+        date(2026, 2, 1),
+        "abogado1",
         vigente_hasta=date(2026, 2, 28),
     )
     assert fila.valor == Decimal("16.82")

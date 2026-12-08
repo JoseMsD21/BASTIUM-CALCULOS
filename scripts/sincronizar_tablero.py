@@ -183,7 +183,7 @@ def _api_poner_etiqueta(
 def _api_espejo(token: str, repo: str) -> None:
     consulta = (
         "query($p:ID!,$c:String){node(id:$p){... on ProjectV2{items(first:100,after:$c){"
-        "pageInfo{hasNextPage endCursor} nodes{fieldValueByName(name:\"Status\"){"
+        'pageInfo{hasNextPage endCursor} nodes{fieldValueByName(name:"Status"){'
         "... on ProjectV2ItemFieldSingleSelectValue{name}} content{... on Issue{number state "
         "repository{nameWithOwner} labels(first:30){nodes{name}}}}}}}}}"
     )

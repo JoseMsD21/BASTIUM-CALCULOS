@@ -84,14 +84,23 @@ def grafica_evolucion_saldo(resultado: LiquidationResult) -> bytes | None:
         maximo = max(maximo, base + alto)
         eje.bar(indice, float(alto), bottom=float(base), color=color, width=0.6)
         eje.text(
-            indice, float(base + alto), texto, ha="center", va="bottom", fontsize=8.5,
-            fontweight="bold" if es_total else "normal", color=NEGRO,
+            indice,
+            float(base + alto),
+            texto,
+            ha="center",
+            va="bottom",
+            fontsize=8.5,
+            fontweight="bold" if es_total else "normal",
+            color=NEGRO,
         )
         if not es_total:
             # Línea punteada que une el nivel alcanzado con la barra siguiente.
             eje.plot(
-                [indice + 0.3, indice + 0.7], [float(acumulado)] * 2,
-                color=GRIS, linewidth=0.8, linestyle=":",
+                [indice + 0.3, indice + 0.7],
+                [float(acumulado)] * 2,
+                color=GRIS,
+                linewidth=0.8,
+                linestyle=":",
             )
     eje.set_xticks(range(len(pasos)))
     eje.set_xticklabels([nombre for nombre, _valor in pasos], fontsize=9)
@@ -125,7 +134,11 @@ def grafica_composicion_saldo(resultado: LiquidationResult) -> bytes | None:
         eje.text(
             barra.get_width() + maximo * 0.02,
             barra.get_y() + barra.get_height() / 2,
-            etiqueta, va="center", ha="left", fontsize=8, color=NEGRO,
+            etiqueta,
+            va="center",
+            ha="left",
+            fontsize=8,
+            color=NEGRO,
         )
     eje.set_xlim(0, maximo * 1.6)
     eje.invert_yaxis()

@@ -146,8 +146,7 @@ class CivilFamiliaStrategy(AreaStrategy):
         if not self._resolver_suma_unica(obligacion):
             return False
         return any(
-            abono.obligacion_id == obligacion.id and abono.fecha <= fecha_corte
-            for abono in abonos
+            abono.obligacion_id == obligacion.id and abono.fecha <= fecha_corte for abono in abonos
         )
 
     def _resolver_suma_unica(self, obligacion) -> bool:

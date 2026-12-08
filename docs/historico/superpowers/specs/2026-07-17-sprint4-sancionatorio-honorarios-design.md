@@ -108,6 +108,7 @@ class UVTNoDisponibleError(Exception):
     """Se lanza cuando se necesita el valor de UVT para una fecha posterior a 2020-01-01
     y no hay tabla historica cargada (ver Pendientes.md Sprint 5)."""
 
+
 class CuotaLitisExcedeTopeError(Exception):
     """Se lanza cuando honorarios fijos + cuota litis exceden el tope legal (30% cuota
     litis sola, 50% suma total del beneficio obtenido)."""

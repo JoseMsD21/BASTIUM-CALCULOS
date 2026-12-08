@@ -51,13 +51,13 @@ Expected: FAIL with `AttributeError: type object 'BalanceEngine' has no attribut
 In `app/engine/liquidation/balance.py`, add after `add_indexation`:
 
 ```python
-    @staticmethod
-    def capitalize_interest(debt: PendingDebt) -> PendingDebt:
-        return PendingDebt(
-            principal=debt.principal + debt.interest,
-            interest=Decimal("0.00"),
-            indexation=debt.indexation
-        )
+@staticmethod
+def capitalize_interest(debt: PendingDebt) -> PendingDebt:
+    return PendingDebt(
+        principal=debt.principal + debt.interest,
+        interest=Decimal("0.00"),
+        indexation=debt.indexation,
+    )
 ```
 
 - [ ] **Step 4: Run test to verify it passes**
@@ -87,8 +87,12 @@ Add to `tests/liquidation/test_engine.py`:
 ```python
 def test_capitalizacion_intereses_anatocismo_traslada_interes_devengado_al_capital():
     events = [
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2026, 1, 31), payload={}, event_type="CAPITALIZACION_INTERESES_ANATOCISMO"),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"
+        ),
+        Event(
+            date=date(2026, 1, 31), payload={}, event_type="CAPITALIZACION_INTERESES_ANATOCISMO"
+        ),
     ]
     # 1% diario sobre 1000.00 durante 30 dias (2026-01-02 a 2026-01-31) = 300.00 exacto
     engine = LiquidationCore(default_daily_rate=Rate.from_percent(Decimal("1.0")))
@@ -102,9 +106,17 @@ def test_capitalizacion_intereses_anatocismo_traslada_interes_devengado_al_capit
 
 def test_capitalizacion_intereses_anatocismo_con_interes_ya_pagado_no_capitaliza_nada():
     events = [
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("1000.00"), "reference": ""}, event_type="PAYMENT"),
-        Event(date=date(2026, 1, 31), payload={}, event_type="CAPITALIZACION_INTERESES_ANATOCISMO"),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"
+        ),
+        Event(
+            date=date(2026, 1, 1),
+            payload={"amount": Decimal("1000.00"), "reference": ""},
+            event_type="PAYMENT",
+        ),
+        Event(
+            date=date(2026, 1, 31), payload={}, event_type="CAPITALIZACION_INTERESES_ANATOCISMO"
+        ),
     ]
     engine = LiquidationCore(default_daily_rate=Rate.from_percent(Decimal("1.0")))
 
@@ -301,7 +313,9 @@ def test_migrar_es_idempotente_segunda_corrida_retorna_false(db_sin_columnas):
 
 def test_migrar_es_idempotente_si_ya_existe_solo_una_de_las_dos_columnas(db_sin_columnas):
     con = sqlite3.connect(db_sin_columnas)
-    con.execute("ALTER TABLE obligaciones ADD COLUMN anatocismo_demanda_judicial BOOLEAN NOT NULL DEFAULT 0")
+    con.execute(
+        "ALTER TABLE obligaciones ADD COLUMN anatocismo_demanda_judicial BOOLEAN NOT NULL DEFAULT 0"
+    )
     con.commit()
     con.close()
 
@@ -363,7 +377,9 @@ def migrar(db_path: Path = DB_PATH) -> bool:
 
 if __name__ == "__main__":
     if migrar():
-        print("Columnas anatocismo_demanda_judicial/anatocismo_fecha_acuerdo agregadas a obligaciones.")
+        print(
+            "Columnas anatocismo_demanda_judicial/anatocismo_fecha_acuerdo agregadas a obligaciones."
+        )
     else:
         print("Las columnas ya existian, no se hizo nada.")
 ```
@@ -451,52 +467,61 @@ def _obligacion_comercial(
 Then add these tests inside `class TestComercialStrategy` (anywhere after `_obligacion_comercial` is defined):
 
 ```python
-    def test_ambas_condiciones_de_anatocismo_a_la_vez_lanza_value_error(self):
-        obligacion = _obligacion_comercial(
-            anatocismo_demanda_judicial=True,
-            anatocismo_fecha_acuerdo=date(2026, 2, 15),
-        )
+def test_ambas_condiciones_de_anatocismo_a_la_vez_lanza_value_error(self):
+    obligacion = _obligacion_comercial(
+        anatocismo_demanda_judicial=True,
+        anatocismo_fecha_acuerdo=date(2026, 2, 15),
+    )
 
-        with pytest.raises(ValueError):
-            ComercialStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 3, 1))
-
-    def test_recurrente_con_anatocismo_activo_lanza_value_error(self):
-        obligacion = Obligacion(
-            id=2,
-            expediente_id=1,
-            tipo=TipoObligacion.RECURRENTE,
-            concepto="Cuotas de pagare a plazos",
-            categoria="CAPITAL_PAGARE",
-            fecha_origen=date(2025, 1, 1),
-            valor=Decimal("500000.00"),
-            tasa_efectiva_anual=Decimal("6.00"),
-            tasa_moratoria_anual=Decimal("24.00"),
-            fecha_vencimiento=date(2025, 1, 1),
-            ibc_vigente_anual=Decimal("20.00"),
-            dia_pago=5,
-            fecha_inicio=date(2025, 1, 1),
-            fecha_fin=date(2025, 3, 5),
-            anatocismo_demanda_judicial=True,
-        )
-
-        with pytest.raises(ValueError):
-            ComercialStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 5))
-
-    def test_acuerdo_posterior_que_no_cumple_un_anio_lanza_value_error(self):
-        # vencimiento 2025-02-01 + 365 dias = 2026-02-01; un acuerdo antes de esa fecha es invalido.
-        obligacion = _obligacion_comercial(anatocismo_fecha_acuerdo=date(2026, 1, 15))
-
-        with pytest.raises(ValueError):
-            ComercialStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 3, 1))
-
-    def test_acuerdo_posterior_que_cumple_exactamente_un_anio_no_lanza_error(self):
-        obligacion = _obligacion_comercial(anatocismo_fecha_acuerdo=date(2026, 2, 1))
-
-        resultado = ComercialStrategy().liquidar(
+    with pytest.raises(ValueError):
+        ComercialStrategy().liquidar(
             obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 3, 1)
         )
 
-        assert resultado.final_balance().principal > obligacion.valor
+
+def test_recurrente_con_anatocismo_activo_lanza_value_error(self):
+    obligacion = Obligacion(
+        id=2,
+        expediente_id=1,
+        tipo=TipoObligacion.RECURRENTE,
+        concepto="Cuotas de pagare a plazos",
+        categoria="CAPITAL_PAGARE",
+        fecha_origen=date(2025, 1, 1),
+        valor=Decimal("500000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        tasa_moratoria_anual=Decimal("24.00"),
+        fecha_vencimiento=date(2025, 1, 1),
+        ibc_vigente_anual=Decimal("20.00"),
+        dia_pago=5,
+        fecha_inicio=date(2025, 1, 1),
+        fecha_fin=date(2025, 3, 5),
+        anatocismo_demanda_judicial=True,
+    )
+
+    with pytest.raises(ValueError):
+        ComercialStrategy().liquidar(
+            obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 5)
+        )
+
+
+def test_acuerdo_posterior_que_no_cumple_un_anio_lanza_value_error(self):
+    # vencimiento 2025-02-01 + 365 dias = 2026-02-01; un acuerdo antes de esa fecha es invalido.
+    obligacion = _obligacion_comercial(anatocismo_fecha_acuerdo=date(2026, 1, 15))
+
+    with pytest.raises(ValueError):
+        ComercialStrategy().liquidar(
+            obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 3, 1)
+        )
+
+
+def test_acuerdo_posterior_que_cumple_exactamente_un_anio_no_lanza_error(self):
+    obligacion = _obligacion_comercial(anatocismo_fecha_acuerdo=date(2026, 2, 1))
+
+    resultado = ComercialStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 3, 1)
+    )
+
+    assert resultado.final_balance().principal > obligacion.valor
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -573,70 +598,82 @@ git commit -m "feat: validate anatocismo comercial enabling conditions in Comerc
 Add inside `class TestComercialStrategy`:
 
 ```python
-    def test_anatocismo_se_activa_con_demanda_judicial_y_mora_mayor_a_un_anio(self):
-        fecha_corte = date(2026, 3, 1)
-        obligacion_anatocismo = _obligacion_comercial(anatocismo_demanda_judicial=True)
-        resultado_anatocismo = ComercialStrategy().liquidar(
-            obligaciones=[obligacion_anatocismo], abonos=[], fecha_corte=fecha_corte
-        )
+def test_anatocismo_se_activa_con_demanda_judicial_y_mora_mayor_a_un_anio(self):
+    fecha_corte = date(2026, 3, 1)
+    obligacion_anatocismo = _obligacion_comercial(anatocismo_demanda_judicial=True)
+    resultado_anatocismo = ComercialStrategy().liquidar(
+        obligaciones=[obligacion_anatocismo], abonos=[], fecha_corte=fecha_corte
+    )
 
-        obligacion_simple = _obligacion_comercial()
-        resultado_simple = ComercialStrategy().liquidar(
-            obligaciones=[obligacion_simple], abonos=[], fecha_corte=fecha_corte
-        )
+    obligacion_simple = _obligacion_comercial()
+    resultado_simple = ComercialStrategy().liquidar(
+        obligaciones=[obligacion_simple], abonos=[], fecha_corte=fecha_corte
+    )
 
-        assert resultado_anatocismo.final_balance().principal > obligacion_anatocismo.valor
-        assert resultado_anatocismo.final_balance().total() > resultado_simple.final_balance().total()
+    assert resultado_anatocismo.final_balance().principal > obligacion_anatocismo.valor
+    assert resultado_anatocismo.final_balance().total() > resultado_simple.final_balance().total()
 
-    def test_anatocismo_se_activa_con_acuerdo_posterior_valido(self):
-        fecha_corte = date(2026, 3, 1)
-        obligacion = _obligacion_comercial(anatocismo_fecha_acuerdo=date(2026, 2, 15))
 
-        resultado = ComercialStrategy().liquidar(
-            obligaciones=[obligacion], abonos=[], fecha_corte=fecha_corte
-        )
+def test_anatocismo_se_activa_con_acuerdo_posterior_valido(self):
+    fecha_corte = date(2026, 3, 1)
+    obligacion = _obligacion_comercial(anatocismo_fecha_acuerdo=date(2026, 2, 15))
 
-        assert resultado.final_balance().principal > obligacion.valor
+    resultado = ComercialStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=fecha_corte
+    )
 
-    def test_anatocismo_no_se_activa_sin_condicion_habilitante(self):
-        fecha_corte = date(2026, 3, 1)
-        obligacion = _obligacion_comercial()
+    assert resultado.final_balance().principal > obligacion.valor
 
-        resultado = ComercialStrategy().liquidar(
-            obligaciones=[obligacion], abonos=[], fecha_corte=fecha_corte
-        )
 
-        assert resultado.final_balance().principal == obligacion.valor
+def test_anatocismo_no_se_activa_sin_condicion_habilitante(self):
+    fecha_corte = date(2026, 3, 1)
+    obligacion = _obligacion_comercial()
 
-    def test_anatocismo_no_se_activa_si_fecha_corte_es_anterior_a_capitalizacion(self):
-        fecha_corte = date(2025, 6, 1)  # vencimiento (2025-02-01) + 365 dias = 2026-02-01, aun no llega
-        obligacion = _obligacion_comercial(anatocismo_demanda_judicial=True)
+    resultado = ComercialStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=fecha_corte
+    )
 
-        resultado = ComercialStrategy().liquidar(
-            obligaciones=[obligacion], abonos=[], fecha_corte=fecha_corte
-        )
+    assert resultado.final_balance().principal == obligacion.valor
 
-        assert resultado.final_balance().principal == obligacion.valor
 
-    def test_abono_dentro_del_tramo_de_anatocismo_reduce_la_capitalizacion(self):
-        fecha_corte = date(2026, 3, 1)
+def test_anatocismo_no_se_activa_si_fecha_corte_es_anterior_a_capitalizacion(self):
+    fecha_corte = date(
+        2025, 6, 1
+    )  # vencimiento (2025-02-01) + 365 dias = 2026-02-01, aun no llega
+    obligacion = _obligacion_comercial(anatocismo_demanda_judicial=True)
 
-        obligacion_con_abono = _obligacion_comercial(anatocismo_demanda_judicial=True)
-        abono = Abono(
-            id=1, obligacion_id=1, fecha=date(2026, 1, 20), monto=Decimal("500000.00"), referencia="ref-1"
-        )
-        resultado_con_abono = ComercialStrategy().liquidar(
-            obligaciones=[obligacion_con_abono], abonos=[abono], fecha_corte=fecha_corte
-        )
+    resultado = ComercialStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=fecha_corte
+    )
 
-        obligacion_sin_abono = _obligacion_comercial(anatocismo_demanda_judicial=True)
-        resultado_sin_abono = ComercialStrategy().liquidar(
-            obligaciones=[obligacion_sin_abono], abonos=[], fecha_corte=fecha_corte
-        )
+    assert resultado.final_balance().principal == obligacion.valor
 
-        # El abono (2026-01-20, antes de la capitalizacion en 2026-02-01) reduce el saldo
-        # sobre el que se sigue devengando interes -- el total final con abono debe ser menor.
-        assert resultado_con_abono.final_balance().total() < resultado_sin_abono.final_balance().total()
+
+def test_abono_dentro_del_tramo_de_anatocismo_reduce_la_capitalizacion(self):
+    fecha_corte = date(2026, 3, 1)
+
+    obligacion_con_abono = _obligacion_comercial(anatocismo_demanda_judicial=True)
+    abono = Abono(
+        id=1,
+        obligacion_id=1,
+        fecha=date(2026, 1, 20),
+        monto=Decimal("500000.00"),
+        referencia="ref-1",
+    )
+    resultado_con_abono = ComercialStrategy().liquidar(
+        obligaciones=[obligacion_con_abono], abonos=[abono], fecha_corte=fecha_corte
+    )
+
+    obligacion_sin_abono = _obligacion_comercial(anatocismo_demanda_judicial=True)
+    resultado_sin_abono = ComercialStrategy().liquidar(
+        obligaciones=[obligacion_sin_abono], abonos=[], fecha_corte=fecha_corte
+    )
+
+    # El abono (2026-01-20, antes de la capitalizacion en 2026-02-01) reduce el saldo
+    # sobre el que se sigue devengando interes -- el total final con abono debe ser menor.
+    assert (
+        resultado_con_abono.final_balance().total() < resultado_sin_abono.final_balance().total()
+    )
 ```
 
 Also update `test_falta_un_campo_comercial_obligatorio_lanza_value_error` — no change needed there, it's unaffected.
@@ -651,32 +688,33 @@ Expected: FAIL for `test_anatocismo_se_activa_con_demanda_judicial...`, `test_an
 In `app/services/area_strategy.py`, in `ComercialStrategy`, add two new helper methods right after `_valor_en_pesos` (before `_eventos_de_obligacion`):
 
 ```python
-    def _fecha_capitalizacion_anatocismo(self, obligacion) -> Optional[date]:
-        if obligacion.anatocismo_demanda_judicial:
-            return obligacion.fecha_vencimiento + timedelta(days=365)
-        if obligacion.anatocismo_fecha_acuerdo is not None:
-            return obligacion.anatocismo_fecha_acuerdo
-        return None
+def _fecha_capitalizacion_anatocismo(self, obligacion) -> Optional[date]:
+    if obligacion.anatocismo_demanda_judicial:
+        return obligacion.fecha_vencimiento + timedelta(days=365)
+    if obligacion.anatocismo_fecha_acuerdo is not None:
+        return obligacion.anatocismo_fecha_acuerdo
+    return None
 
-    def _eventos_anatocismo(self, obligacion, fecha_corte: date) -> List[Event]:
-        fecha_capitalizacion = self._fecha_capitalizacion_anatocismo(obligacion)
-        if fecha_capitalizacion is None or fecha_capitalizacion > fecha_corte:
-            return []
 
-        eventos: List[Event] = []
-        fecha_evento = fecha_capitalizacion
-        while fecha_evento <= fecha_corte:
-            eventos.append(
-                Event(
-                    date=fecha_evento,
-                    payload={
-                        "label": "Capitalización de intereses (Art. 886 C.Co. — anatocismo comercial)"
-                    },
-                    event_type="CAPITALIZACION_INTERESES_ANATOCISMO",
-                )
+def _eventos_anatocismo(self, obligacion, fecha_corte: date) -> List[Event]:
+    fecha_capitalizacion = self._fecha_capitalizacion_anatocismo(obligacion)
+    if fecha_capitalizacion is None or fecha_capitalizacion > fecha_corte:
+        return []
+
+    eventos: List[Event] = []
+    fecha_evento = fecha_capitalizacion
+    while fecha_evento <= fecha_corte:
+        eventos.append(
+            Event(
+                date=fecha_evento,
+                payload={
+                    "label": "Capitalización de intereses (Art. 886 C.Co. — anatocismo comercial)"
+                },
+                event_type="CAPITALIZACION_INTERESES_ANATOCISMO",
             )
-            fecha_evento += timedelta(days=365)
-        return eventos
+        )
+        fecha_evento += timedelta(days=365)
+    return eventos
 ```
 
 Then modify `_eventos_de_obligacion` — replace:
@@ -930,21 +968,21 @@ with:
 7. In the `Obligacion(...)` constructor call inside `guardar()`, add the two new fields — replace:
 
 ```python
-            aplica_indexacion_ipc=self.check_aplica_indexacion_ipc.isChecked(),
-            moneda=moneda,
-            trm_aplicable=trm_aplicable,
-            trm_fecha_referencia=trm_fecha_referencia,
+aplica_indexacion_ipc = (self.check_aplica_indexacion_ipc.isChecked(),)
+moneda = (moneda,)
+trm_aplicable = (trm_aplicable,)
+trm_fecha_referencia = (trm_fecha_referencia,)
 ```
 
 with:
 
 ```python
-            aplica_indexacion_ipc=self.check_aplica_indexacion_ipc.isChecked(),
-            moneda=moneda,
-            trm_aplicable=trm_aplicable,
-            trm_fecha_referencia=trm_fecha_referencia,
-            anatocismo_demanda_judicial=anatocismo_demanda_judicial,
-            anatocismo_fecha_acuerdo=anatocismo_fecha_acuerdo,
+aplica_indexacion_ipc = (self.check_aplica_indexacion_ipc.isChecked(),)
+moneda = (moneda,)
+trm_aplicable = (trm_aplicable,)
+trm_fecha_referencia = (trm_fecha_referencia,)
+anatocismo_demanda_judicial = (anatocismo_demanda_judicial,)
+anatocismo_fecha_acuerdo = (anatocismo_fecha_acuerdo,)
 ```
 
 - [ ] **Step 4: Run test to verify it passes**

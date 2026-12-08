@@ -360,7 +360,9 @@ def _db_en_memoria_por_defecto(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
     monkeypatch.setattr(database_module, "engine", engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 ```
 
 - [ ] **Step 2: Eliminar `tests/views/conftest.py`**
@@ -391,10 +393,10 @@ lo usa ningún test). Borrar por completo estas líneas:
 def _db_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     return engine
-
-
 ```
 
 y en los imports del encabezado, quitar `from sqlalchemy import create_engine`,
@@ -412,10 +414,10 @@ que arranque cada test, así que la fixture es enteramente redundante. Borrar po
 def _db_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     monkeypatch.setattr(database_module, "engine", engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     return engine
-
-
 ```
 
 y en los imports, quitar `from sqlalchemy import create_engine`, `from sqlalchemy.orm import sessionmaker`,
@@ -442,8 +444,11 @@ def _parametros_legales_reales_en_memoria(monkeypatch):
     # contra los datos reales del sistema, no contra datos inventados.
     engine = create_engine("sqlite:///:memory:")
     monkeypatch.setattr(database_module, "engine", engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     from scripts.migrate_parametros_legales import migrar
+
     migrar()
 ```
 
@@ -461,6 +466,7 @@ def _parametros_legales_reales_en_memoria():
     # session_module.SessionLocal ya los deja listos el conftest.py raiz
     # (Sprint 28) antes de que esta fixture arranque.
     from scripts.migrate_parametros_legales import migrar
+
     migrar()
 ```
 
@@ -475,8 +481,11 @@ se usa ya en el resto del archivo).
 def _parametros_legales_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     monkeypatch.setattr(database_module, "engine", engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     from scripts.migrate_parametros_legales import migrar
+
     migrar()
 ```
 
@@ -489,6 +498,7 @@ def _parametros_legales_en_memoria():
     # session_module.SessionLocal ya los deja listos el conftest.py raiz
     # (Sprint 28) antes de que esta fixture arranque.
     from scripts.migrate_parametros_legales import migrar
+
     migrar()
 ```
 
@@ -512,9 +522,11 @@ En cada uno de estos 9 archivos, dentro de la fixture autouse existente, borrar 
 líneas (idénticas letra por letra en los 9 archivos):
 
 ```python
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+engine = create_engine("sqlite:///:memory:")
+Base.metadata.create_all(engine)
+monkeypatch.setattr(
+    session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+)
 ```
 
 ...dejando el resto del cuerpo de la fixture (el sembrado de `ParametroLegal`, `session.commit()`,

@@ -688,28 +688,27 @@ Expected: FAIL — `AttributeError: 'ParametroFormDialog' object has no attribut
 Reemplazar la construcción de `campo_vigente_hasta` (líneas 104-109):
 
 ```python
-        self.campo_vigente_hasta = QDateEdit(QDate.currentDate())
-        self.campo_vigente_hasta.setCalendarPopup(True)
-        self.campo_vigente_hasta.setToolTip(
-            "Fecha hasta la que este valor rige; solo aplica a parametros con un "
-            "rango de vigencia cerrado (ej. tramos historicos de tasas certificadas)."
-        )
-        self.casilla_indefinido = QCheckBox("Indefinido")
-        self.casilla_indefinido.setToolTip(
-            "Este parametro requiere una fecha de fin (modo TRAMO_CERRADO) -- no puede "
-            "quedar indefinido."
-        )
-        self._nota_vigente_hasta = QLabel()
-        self._nota_vigente_hasta.setWordWrap(True)
+self.campo_vigente_hasta = QDateEdit(QDate.currentDate())
+self.campo_vigente_hasta.setCalendarPopup(True)
+self.campo_vigente_hasta.setToolTip(
+    "Fecha hasta la que este valor rige; solo aplica a parametros con un "
+    "rango de vigencia cerrado (ej. tramos historicos de tasas certificadas)."
+)
+self.casilla_indefinido = QCheckBox("Indefinido")
+self.casilla_indefinido.setToolTip(
+    "Este parametro requiere una fecha de fin (modo TRAMO_CERRADO) -- no puede quedar indefinido."
+)
+self._nota_vigente_hasta = QLabel()
+self._nota_vigente_hasta.setWordWrap(True)
 
-        _contenedor_vigente_hasta = QWidget()
-        _layout_vigente_hasta = QVBoxLayout(_contenedor_vigente_hasta)
-        _layout_vigente_hasta.setContentsMargins(0, 0, 0, 0)
-        _fila_fecha_e_indefinido = QHBoxLayout()
-        _fila_fecha_e_indefinido.addWidget(self.campo_vigente_hasta)
-        _fila_fecha_e_indefinido.addWidget(self.casilla_indefinido)
-        _layout_vigente_hasta.addLayout(_fila_fecha_e_indefinido)
-        _layout_vigente_hasta.addWidget(self._nota_vigente_hasta)
+_contenedor_vigente_hasta = QWidget()
+_layout_vigente_hasta = QVBoxLayout(_contenedor_vigente_hasta)
+_layout_vigente_hasta.setContentsMargins(0, 0, 0, 0)
+_fila_fecha_e_indefinido = QHBoxLayout()
+_fila_fecha_e_indefinido.addWidget(self.campo_vigente_hasta)
+_fila_fecha_e_indefinido.addWidget(self.casilla_indefinido)
+_layout_vigente_hasta.addLayout(_fila_fecha_e_indefinido)
+_layout_vigente_hasta.addWidget(self._nota_vigente_hasta)
 ```
 
 Reemplazar la línea `self._layout_formulario.addRow("Vigente hasta", self.campo_vigente_hasta)` (línea 165) por:
@@ -1179,7 +1178,9 @@ class ParametroFormDialog(QDialog):
         super().__init__(parent)
         hacer_redimensionable(self)
         self._parametro_id = parametro_id
-        self.setWindowTitle("Editar valor de parametro" if parametro_id else "Agregar valor de parametro")
+        self.setWindowTitle(
+            "Editar valor de parametro" if parametro_id else "Agregar valor de parametro"
+        )
 ```
 
 Al final de `__init__` (después de `self._actualizar_area_unidad_sugeridas()`), agregar:
@@ -1192,38 +1193,40 @@ Al final de `__init__` (después de `self._actualizar_area_unidad_sugeridas()`),
 Agregar el nuevo método `_precargar_desde_parametro`, junto a `_actualizar_area_unidad_sugeridas`:
 
 ```python
-    def _precargar_desde_parametro(self, parametro_id: int) -> None:
-        session = session_module.get_session()
-        fila = session.get(ParametroLegal, parametro_id)
-        clave, valor, vigente_desde = fila.clave, fila.valor, fila.vigente_desde
-        vigente_hasta, usuario, motivo = fila.vigente_hasta, fila.usuario, fila.motivo
-        unidad, areas = fila.unidad, deserializar_areas(fila.areas_derecho or "[]")
-        session.close()
+def _precargar_desde_parametro(self, parametro_id: int) -> None:
+    session = session_module.get_session()
+    fila = session.get(ParametroLegal, parametro_id)
+    clave, valor, vigente_desde = fila.clave, fila.valor, fila.vigente_desde
+    vigente_hasta, usuario, motivo = fila.vigente_hasta, fila.usuario, fila.motivo
+    unidad, areas = fila.unidad, deserializar_areas(fila.areas_derecho or "[]")
+    session.close()
 
-        # Se fija DESPUES de _actualizar_area_unidad_sugeridas() (disparado por
-        # este mismo setCurrentIndex) para pisar la propuesta automatica con
-        # los valores REALES ya guardados en la fila -- mismo orden que usa
-        # ObligacionFormDialog._precargar_desde_obligacion.
-        self.combo_clave.setCurrentIndex(self.combo_clave.findData(clave))
-        self.combo_clave.setEnabled(False)
-        self.campo_valor.setText(str(valor))
-        self.campo_vigente_desde.setDate(QDate(vigente_desde.year, vigente_desde.month, vigente_desde.day))
-        if vigente_hasta is not None:
-            self.campo_vigente_hasta.setDate(
-                QDate(vigente_hasta.year, vigente_hasta.month, vigente_hasta.day)
-            )
-        self.campo_usuario.setText(usuario)
-        self.campo_motivo.setText(motivo or "")
-        areas_set = set(areas)
-        for area, casilla in self.casillas_area.items():
-            casilla.setChecked(area in areas_set)
-        if unidad is not None:
-            indice_unidad = self.campo_unidad.findText(unidad)
-            if indice_unidad >= 0:
-                self.campo_unidad.setCurrentIndex(indice_unidad)
-            else:
-                self.campo_unidad.setCurrentText("Otros...")
-                self._campo_unidad_otros.setText(unidad)
+    # Se fija DESPUES de _actualizar_area_unidad_sugeridas() (disparado por
+    # este mismo setCurrentIndex) para pisar la propuesta automatica con
+    # los valores REALES ya guardados en la fila -- mismo orden que usa
+    # ObligacionFormDialog._precargar_desde_obligacion.
+    self.combo_clave.setCurrentIndex(self.combo_clave.findData(clave))
+    self.combo_clave.setEnabled(False)
+    self.campo_valor.setText(str(valor))
+    self.campo_vigente_desde.setDate(
+        QDate(vigente_desde.year, vigente_desde.month, vigente_desde.day)
+    )
+    if vigente_hasta is not None:
+        self.campo_vigente_hasta.setDate(
+            QDate(vigente_hasta.year, vigente_hasta.month, vigente_hasta.day)
+        )
+    self.campo_usuario.setText(usuario)
+    self.campo_motivo.setText(motivo or "")
+    areas_set = set(areas)
+    for area, casilla in self.casillas_area.items():
+        casilla.setChecked(area in areas_set)
+    if unidad is not None:
+        indice_unidad = self.campo_unidad.findText(unidad)
+        if indice_unidad >= 0:
+            self.campo_unidad.setCurrentIndex(indice_unidad)
+        else:
+            self.campo_unidad.setCurrentText("Otros...")
+            self._campo_unidad_otros.setText(unidad)
 ```
 
 Necesita el import `import database.session as session_module` al inicio de `app/views/configuracion.py` (revisar si ya existe — si no, agregarlo junto a los demás imports).
@@ -1283,7 +1286,11 @@ git commit -m "feat: ParametroFormDialog soporta modo edicion via parametro_id"
 Agregar `serializar_areas` al import ya existente de `app.services.areas_parametro` en la cabecera del archivo (hoy solo importa `AREA_UNIDAD_POR_CLAVE, deserializar_areas`):
 
 ```python
-from app.services.areas_parametro import AREA_UNIDAD_POR_CLAVE, deserializar_areas, serializar_areas
+from app.services.areas_parametro import (
+    AREA_UNIDAD_POR_CLAVE,
+    deserializar_areas,
+    serializar_areas,
+)
 ```
 
 ```python
@@ -1338,9 +1345,7 @@ def test_historial_parametro_dialog_eliminar_borra_y_refresca(qtbot, monkeypatch
         areas_derecho=[AreaDerecho.COMERCIAL],
         unidad="veces",
     )
-    monkeypatch.setattr(
-        QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes
-    )
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     dialogo = HistorialParametroDialog("USURA_MULTIPLICADOR")
     qtbot.addWidget(dialogo)
 

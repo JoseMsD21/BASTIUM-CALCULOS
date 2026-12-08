@@ -130,7 +130,9 @@ def test_iconos_disponibles_tiene_exactamente_el_set_minimo_del_sprint_31():
     )
 
 
-@pytest.mark.parametrize("nombre", sorted({"home", "back", "settings", "save", "cancel", "delete", "export"}))
+@pytest.mark.parametrize(
+    "nombre", sorted({"home", "back", "settings", "save", "cancel", "delete", "export"})
+)
 def test_icon_carga_cada_icono_del_set_minimo_sin_estar_vacio(qtbot, nombre):
     resultado = icon(nombre)
 
@@ -426,9 +428,7 @@ _HEX = re.compile(r"^#[0-9A-F]{6}$")
 
 
 def test_todas_las_constantes_de_color_son_hex_de_6_digitos_en_mayusculas():
-    valores = [
-        v for k, v in vars(colores).items() if k.isupper() and isinstance(v, str)
-    ]
+    valores = [v for k, v in vars(colores).items() if k.isupper() and isinstance(v, str)]
     assert len(valores) >= 20
     for valor in valores:
         assert _HEX.match(valor), f"{valor!r} no es un hex #RRGGBB en mayusculas"
@@ -937,24 +937,24 @@ a:
 Cambiar `_crear_barra_navegacion` completo de:
 
 ```python
-    def _crear_barra_navegacion(self) -> None:
-        barra = QToolBar("Navegacion")
-        barra.setMovable(False)
+def _crear_barra_navegacion(self) -> None:
+    barra = QToolBar("Navegacion")
+    barra.setMovable(False)
 
-        self.boton_volver = QPushButton("← Volver")
-        self.boton_volver.clicked.connect(self._volver)
-        barra.addWidget(self.boton_volver)
+    self.boton_volver = QPushButton("← Volver")
+    self.boton_volver.clicked.connect(self._volver)
+    barra.addWidget(self.boton_volver)
 
-        self.boton_inicio = QPushButton("\U0001F3E0 Inicio")
-        self.boton_inicio.clicked.connect(self._ir_inicio)
-        barra.addWidget(self.boton_inicio)
+    self.boton_inicio = QPushButton("\U0001f3e0 Inicio")
+    self.boton_inicio.clicked.connect(self._ir_inicio)
+    barra.addWidget(self.boton_inicio)
 
-        self.boton_parametros = QPushButton("⚙ Parametros")
-        self.boton_parametros.clicked.connect(self._ir_a_parametros)
-        barra.addWidget(self.boton_parametros)
+    self.boton_parametros = QPushButton("⚙ Parametros")
+    self.boton_parametros.clicked.connect(self._ir_a_parametros)
+    barra.addWidget(self.boton_parametros)
 
-        self.addToolBar(barra)
-        self._actualizar_botones_navegacion()
+    self.addToolBar(barra)
+    self._actualizar_botones_navegacion()
 ```
 
 a:

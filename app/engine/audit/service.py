@@ -50,9 +50,7 @@ def historial_de_expediente(session: Session, expediente_id: int) -> list[AuditL
     )
 
 
-def historial_de_expedientes(
-    session: Session, expediente_ids: list[int]
-) -> list[AuditLog]:
+def historial_de_expedientes(session: Session, expediente_ids: list[int]) -> list[AuditLog]:
     """Liquidaciones ejecutadas para varios expedientes a la vez, más recientes
     primero -- mismo criterio de orden que `historial_de_expediente` pero en una
     sola consulta (`expediente_id.in_(...)`), para vistas agregadas como el

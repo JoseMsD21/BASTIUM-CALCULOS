@@ -78,6 +78,7 @@ def construir_rate_provider_moratorio_tributario(
 ) -> MemoryRateProvider:
     """Un RatePeriod diario por cada tramo histórico solapado, tasa = usura_anual - 2 puntos."""
 
+
 def calcular_interes_moratorio_tributario(
     capital: Decimal, fecha_exigibilidad: date, fecha_corte: date
 ) -> Decimal:
@@ -108,14 +109,14 @@ class RentaLiquidaGravableResult:
     hubo_perdida_liquida: bool
     renta_liquida_gravable: Decimal
 
+
 def depurar_renta_liquida_gravable(
     ingresos_brutos: Decimal,
     devoluciones_rebajas_descuentos: Decimal,
     costos: Decimal,
     deducciones: Decimal,
     rentas_exentas: Decimal,
-) -> RentaLiquidaGravableResult:
-    ...
+) -> RentaLiquidaGravableResult: ...
 ```
 
 Flujo (PDF págs. 38-39, "Lógica de Depuración: Impuesto sobre la Renta"):

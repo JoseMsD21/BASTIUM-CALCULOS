@@ -2,7 +2,6 @@ from decimal import ROUND_HALF_UP, Decimal
 
 
 class Rounding:
-
     MONEY = Decimal("0.01")
 
     SIX = Decimal("0.000001")
@@ -12,29 +11,14 @@ class Rounding:
     @staticmethod
     def money(value):
 
-        return Decimal(
-            str(value)
-        ).quantize(
-            Rounding.MONEY,
-            rounding=ROUND_HALF_UP
-        )
+        return Decimal(str(value)).quantize(Rounding.MONEY, rounding=ROUND_HALF_UP)
 
     @staticmethod
     def six(value):
 
-        return Decimal(
-            str(value)
-        ).quantize(
-            Rounding.SIX,
-            rounding=ROUND_HALF_UP
-        )
+        return Decimal(str(value)).quantize(Rounding.SIX, rounding=ROUND_HALF_UP)
 
     @staticmethod
     def twelve(value):
 
-        return Decimal(
-            str(value)
-        ).quantize(
-            Rounding.TWELVE,
-            rounding=ROUND_HALF_UP
-        )
+        return Decimal(str(value)).quantize(Rounding.TWELVE, rounding=ROUND_HALF_UP)

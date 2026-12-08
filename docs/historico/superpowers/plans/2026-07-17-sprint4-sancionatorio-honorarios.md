@@ -230,24 +230,50 @@ Expected: FAIL — `AssertionError`
 En `app/engine/liquidation/engine.py`, el set actual (líneas 28-33) es:
 
 ```python
-        self._capital_concepts = {
-            "INSTALLMENT", "CHILD_SUPPORT", "CLOTHING", "MULTA",
-            "CESANTIAS", "INTERESES_CESANTIAS", "PRIMA_JUNIO", "PRIMA_DICIEMBRE", "SANCION_MORATORIA",
-            "DANO_EMERGENTE", "LUCRO_CESANTE_CONSOLIDADO", "DANOS_MORALES", "CAPITAL_PAGARE",
-            "CAPITAL_LETRA_CAMBIO", "CAPITAL_CHEQUE", "CAPITAL_FACTURA"
-        }
+self._capital_concepts = {
+    "INSTALLMENT",
+    "CHILD_SUPPORT",
+    "CLOTHING",
+    "MULTA",
+    "CESANTIAS",
+    "INTERESES_CESANTIAS",
+    "PRIMA_JUNIO",
+    "PRIMA_DICIEMBRE",
+    "SANCION_MORATORIA",
+    "DANO_EMERGENTE",
+    "LUCRO_CESANTE_CONSOLIDADO",
+    "DANOS_MORALES",
+    "CAPITAL_PAGARE",
+    "CAPITAL_LETRA_CAMBIO",
+    "CAPITAL_CHEQUE",
+    "CAPITAL_FACTURA",
+}
 ```
 
 Cámbialo a:
 
 ```python
-        self._capital_concepts = {
-            "INSTALLMENT", "CHILD_SUPPORT", "CLOTHING", "MULTA",
-            "CESANTIAS", "INTERESES_CESANTIAS", "PRIMA_JUNIO", "PRIMA_DICIEMBRE", "SANCION_MORATORIA",
-            "DANO_EMERGENTE", "LUCRO_CESANTE_CONSOLIDADO", "DANOS_MORALES", "CAPITAL_PAGARE",
-            "CAPITAL_LETRA_CAMBIO", "CAPITAL_CHEQUE", "CAPITAL_FACTURA",
-            "MULTA_SANCIONATORIA", "HONORARIOS_PROFESIONALES", "COSTAS_PROCESALES"
-        }
+self._capital_concepts = {
+    "INSTALLMENT",
+    "CHILD_SUPPORT",
+    "CLOTHING",
+    "MULTA",
+    "CESANTIAS",
+    "INTERESES_CESANTIAS",
+    "PRIMA_JUNIO",
+    "PRIMA_DICIEMBRE",
+    "SANCION_MORATORIA",
+    "DANO_EMERGENTE",
+    "LUCRO_CESANTE_CONSOLIDADO",
+    "DANOS_MORALES",
+    "CAPITAL_PAGARE",
+    "CAPITAL_LETRA_CAMBIO",
+    "CAPITAL_CHEQUE",
+    "CAPITAL_FACTURA",
+    "MULTA_SANCIONATORIA",
+    "HONORARIOS_PROFESIONALES",
+    "COSTAS_PROCESALES",
+}
 ```
 
 - [ ] **Step 4: Correr el test para confirmar que pasa**
@@ -496,7 +522,9 @@ class SancionatorioStrategy(AreaStrategy):
             event_type=obligacion.categoria,
         )
 
-    def _construir_rate_provider(self, obligaciones: List, fecha_corte: date) -> MemoryRateProvider:
+    def _construir_rate_provider(
+        self, obligaciones: List, fecha_corte: date
+    ) -> MemoryRateProvider:
         fecha_mas_antigua = min(o.fecha_origen for o in obligaciones)
         tasa_diaria = EffectiveRateConverter.annual_to_daily(obligaciones[0].tasa_efectiva_anual)
 
@@ -618,17 +646,22 @@ class TestHonorariosStrategy:
         )
 
         with pytest.raises(CuotaLitisExcedeTopeError):
-            HonorariosStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 1))
+            HonorariosStrategy().liquidar(
+                obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 1)
+            )
 
     def test_suma_total_excede_50_por_ciento_aunque_cuota_litis_sola_no_exceda_30(self):
         # cuota litis = 10M * 25% = 2.5M (25% <= 30%, OK individualmente).
         # total = 3M + 2.5M = 5.5M > 5M (50% de 10M) -> debe fallar por el tope total.
         obligacion = _obligacion_honorarios(
-            honorarios_fijos_pactados=Decimal("3000000.00"), cuota_litis_pactada_pct=Decimal("25.00")
+            honorarios_fijos_pactados=Decimal("3000000.00"),
+            cuota_litis_pactada_pct=Decimal("25.00"),
         )
 
         with pytest.raises(CuotaLitisExcedeTopeError):
-            HonorariosStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 1))
+            HonorariosStrategy().liquidar(
+                obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 1)
+            )
 
     def test_genera_evento_de_costas_si_costas_pct_manual_esta_seteado(self):
         # honorarios = 1M + (10M*10%=1M) = 2M. costas = 10M * 5% = 500000.
@@ -660,14 +693,18 @@ class TestHonorariosStrategy:
         setattr(obligacion, campo, None)
 
         with pytest.raises(ValueError):
-            HonorariosStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 1))
+            HonorariosStrategy().liquidar(
+                obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 1)
+            )
 
     def test_obligacion_recurrente_lanza_value_error(self):
         obligacion = _obligacion_honorarios()
         obligacion.tipo = TipoObligacion.RECURRENTE
 
         with pytest.raises(ValueError):
-            HonorariosStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 1))
+            HonorariosStrategy().liquidar(
+                obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 1)
+            )
 
     def test_soporta_indexacion_ipc_es_false(self):
         assert HonorariosStrategy().soporta_indexacion_ipc is False
@@ -769,7 +806,9 @@ class HonorariosStrategy(AreaStrategy):
                 )
 
         cuota_litis_monto = self._cuota_litis_monto(obligacion)
-        tope_individual = obligacion.beneficio_obtenido * self.TOPE_CUOTA_LITIS_INDIVIDUAL_PCT / Decimal("100")
+        tope_individual = (
+            obligacion.beneficio_obtenido * self.TOPE_CUOTA_LITIS_INDIVIDUAL_PCT / Decimal("100")
+        )
         if cuota_litis_monto > tope_individual:
             raise CuotaLitisExcedeTopeError(
                 f"La cuota litis pactada ({obligacion.cuota_litis_pactada_pct}%) de "
@@ -778,7 +817,9 @@ class HonorariosStrategy(AreaStrategy):
             )
 
         total_honorarios = obligacion.honorarios_fijos_pactados + cuota_litis_monto
-        tope_total = obligacion.beneficio_obtenido * self.TOPE_HONORARIOS_TOTAL_PCT / Decimal("100")
+        tope_total = (
+            obligacion.beneficio_obtenido * self.TOPE_HONORARIOS_TOTAL_PCT / Decimal("100")
+        )
         if total_honorarios > tope_total:
             raise CuotaLitisExcedeTopeError(
                 f"La suma de honorarios fijos + cuota litis de '{obligacion.concepto}' "
@@ -800,7 +841,9 @@ class HonorariosStrategy(AreaStrategy):
             )
         ]
         if obligacion.costas_pct_manual is not None:
-            costas_monto = obligacion.beneficio_obtenido * obligacion.costas_pct_manual / Decimal("100")
+            costas_monto = (
+                obligacion.beneficio_obtenido * obligacion.costas_pct_manual / Decimal("100")
+            )
             eventos.append(
                 Event(
                     date=obligacion.fecha_origen,
@@ -813,7 +856,9 @@ class HonorariosStrategy(AreaStrategy):
             )
         return eventos
 
-    def _construir_rate_provider(self, obligaciones: List, fecha_corte: date) -> MemoryRateProvider:
+    def _construir_rate_provider(
+        self, obligaciones: List, fecha_corte: date
+    ) -> MemoryRateProvider:
         fecha_mas_antigua = min(o.fecha_origen for o in obligaciones)
         tasa_diaria = EffectiveRateConverter.annual_to_daily(obligaciones[0].tasa_efectiva_anual)
 

@@ -342,7 +342,11 @@ from app.engine.audit.service import historial_de_expediente, registrar_liquidac
 to:
 
 ```python
-from app.engine.audit.service import historial_de_expediente, reconstruir_liquidacion, registrar_liquidacion
+from app.engine.audit.service import (
+    historial_de_expediente,
+    reconstruir_liquidacion,
+    registrar_liquidacion,
+)
 ```
 
 - [x] **Step 4: Connect the double-click signal in `__init__`**

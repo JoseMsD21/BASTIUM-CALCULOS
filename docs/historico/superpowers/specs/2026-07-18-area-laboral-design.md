@@ -99,6 +99,7 @@ class MoratoryIndemnityResult:
     monto_fase2: Decimal
     total: Decimal
 
+
 class MoratoryIndemnityCalculator:
     LIMITE_FASE1_DIAS = 720  # 24 meses, PDF pag. 51 y 3427-3433
 
@@ -108,8 +109,7 @@ class MoratoryIndemnityCalculator:
         monto_adeudado: Decimal,
         fecha_terminacion: date,
         fecha_pago_o_corte: date,
-    ) -> MoratoryIndemnityResult:
-        ...
+    ) -> MoratoryIndemnityResult: ...
 ```
 
 Lógica:
@@ -135,7 +135,9 @@ usura distintos.
 
 ```python
 class LaboralStrategy(AreaStrategy):
-    soporta_indexacion_ipc = False  # prestaciones laborales no son indexables por IPC en este alcance
+    soporta_indexacion_ipc = (
+        False  # prestaciones laborales no son indexables por IPC en este alcance
+    )
 
     def liquidar(self, obligaciones, abonos, fecha_corte) -> LiquidationResult:
         if len(obligaciones) != 1:
@@ -162,18 +164,25 @@ class LaboralStrategy(AreaStrategy):
                 fecha_pago_o_corte=fecha_referencia_mora,
             )
             if mora.total > Decimal("0.00"):
-                eventos.append(Event(
-                    date=fecha_referencia_mora,
-                    payload={"amount": mora.total, "label": "Indemnizacion moratoria Art. 65 CST"},
-                    event_type="SANCION_MORATORIA",
-                ))
+                eventos.append(
+                    Event(
+                        date=fecha_referencia_mora,
+                        payload={
+                            "amount": mora.total,
+                            "label": "Indemnizacion moratoria Art. 65 CST",
+                        },
+                        event_type="SANCION_MORATORIA",
+                    )
+                )
 
         pagos = [
             Payment(date=abono.fecha, amount=abono.monto, reference=abono.referencia or "")
             for abono in abonos
         ]
         return UniversalLiquidationService().liquidar(
-            eventos_causacion=eventos, pagos=pagos, fecha_corte=fecha_corte,
+            eventos_causacion=eventos,
+            pagos=pagos,
+            fecha_corte=fecha_corte,
         )
         # Sin rate_provider: tasa diaria generica queda en 0 (default de UniversalLiquidationService).
         # Toda la mora del area Laboral ya esta resuelta en el evento SANCION_MORATORIA -- pasar un

@@ -55,14 +55,24 @@ Inserta los 4 tests siguientes justo ahí, antes de ese `import`:
 def test_civil_familia_dos_obligaciones_tasas_distintas_fechas_solapadas_liquidan_con_su_propia_tasa():
     fecha_corte = date(2026, 1, 11)
     obligacion_a = Obligacion(
-        id=101, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Obligacion A",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2026, 1, 1),
-        valor=Decimal("1000000.00"), tasa_efectiva_anual=Decimal("12.00"),
+        id=101,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Obligacion A",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2026, 1, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("12.00"),
     )
     obligacion_b = Obligacion(
-        id=102, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Obligacion B",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2026, 1, 1),
-        valor=Decimal("1000000.00"), tasa_efectiva_anual=Decimal("24.00"),
+        id=102,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Obligacion B",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2026, 1, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("24.00"),
     )
 
     resultado_combinado = CivilFamiliaStrategy().liquidar(
@@ -79,29 +89,48 @@ def test_civil_familia_dos_obligaciones_tasas_distintas_fechas_solapadas_liquida
     # El interes combinado debe ser exactamente la suma de cada obligacion liquidada con
     # su propia tasa por separado -- no depende de interacciones entre obligaciones porque
     # no hay abonos en este caso.
-    interes_esperado = resultado_solo_a.final_balance().interest + resultado_solo_b.final_balance().interest
+    interes_esperado = (
+        resultado_solo_a.final_balance().interest + resultado_solo_b.final_balance().interest
+    )
     assert resultado_combinado.final_balance().interest == interes_esperado
     # Si el bug de "toma la tasa de la primera obligacion para todo el expediente" siguiera
     # presente, el interes combinado seria 2 * interes_solo_a (ambas al 12%) en vez de la
     # suma de cada una a su propia tasa -- como B esta al doble de tasa que A, estos dos
     # valores son observablemente distintos, asi que esta asercion por si sola detecta el bug.
-    assert resultado_combinado.final_balance().interest != Decimal("2") * resultado_solo_a.final_balance().interest
+    assert (
+        resultado_combinado.final_balance().interest
+        != Decimal("2") * resultado_solo_a.final_balance().interest
+    )
 
 
 def test_civil_familia_abono_de_una_obligacion_no_afecta_el_saldo_de_otra():
     fecha_corte = date(2026, 1, 11)
     obligacion_a = Obligacion(
-        id=103, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Obligacion A",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2026, 1, 1),
-        valor=Decimal("1000000.00"), tasa_efectiva_anual=Decimal("12.00"),
+        id=103,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Obligacion A",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2026, 1, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("12.00"),
     )
     obligacion_b = Obligacion(
-        id=104, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Obligacion B",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2026, 1, 1),
-        valor=Decimal("1000000.00"), tasa_efectiva_anual=Decimal("12.00"),
+        id=104,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Obligacion B",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2026, 1, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("12.00"),
     )
     abono_a = Abono(
-        id=201, obligacion_id=103, fecha=date(2026, 1, 5), monto=Decimal("300000.00"), referencia="pago-a"
+        id=201,
+        obligacion_id=103,
+        fecha=date(2026, 1, 5),
+        monto=Decimal("300000.00"),
+        referencia="pago-a",
     )
 
     resultado = CivilFamiliaStrategy().liquidar(
@@ -119,7 +148,8 @@ def test_civil_familia_abono_de_una_obligacion_no_afecta_el_saldo_de_otra():
     # combinado debe ser exactamente A-con-abono + B-sin-abono, no una mezcla donde el abono
     # de A tambien reduce lo que B acumula.
     interes_esperado = (
-        resultado_solo_a_con_abono.final_balance().interest + resultado_solo_b_sin_abono.final_balance().interest
+        resultado_solo_a_con_abono.final_balance().interest
+        + resultado_solo_b_sin_abono.final_balance().interest
     )
     assert resultado.final_balance().interest == interes_esperado
 
@@ -127,7 +157,11 @@ def test_civil_familia_abono_de_una_obligacion_no_afecta_el_saldo_de_otra():
 def test_civil_familia_abono_con_obligacion_id_ajeno_al_expediente_lanza_value_error():
     obligacion = _obligacion_puntual()
     abono_huerfano = Abono(
-        id=202, obligacion_id=999, fecha=date(2025, 12, 1), monto=Decimal("1000.00"), referencia="huerfano"
+        id=202,
+        obligacion_id=999,
+        fecha=date(2025, 12, 1),
+        monto=Decimal("1000.00"),
+        referencia="huerfano",
     )
 
     with pytest.raises(ValueError):
@@ -139,21 +173,33 @@ def test_civil_familia_abono_con_obligacion_id_ajeno_al_expediente_lanza_value_e
 def test_civil_familia_dos_obligaciones_producen_una_sola_fila_de_cierre_consolidada():
     fecha_corte = date(2026, 1, 11)
     obligacion_a = Obligacion(
-        id=105, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Obligacion A",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2026, 1, 1),
-        valor=Decimal("1000000.00"), tasa_efectiva_anual=Decimal("12.00"),
+        id=105,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Obligacion A",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2026, 1, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("12.00"),
     )
     obligacion_b = Obligacion(
-        id=106, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Obligacion B",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2026, 1, 1),
-        valor=Decimal("1000000.00"), tasa_efectiva_anual=Decimal("24.00"),
+        id=106,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Obligacion B",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2026, 1, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("24.00"),
     )
 
     resultado = CivilFamiliaStrategy().liquidar(
         obligaciones=[obligacion_a, obligacion_b], abonos=[], fecha_corte=fecha_corte
     )
 
-    filas_de_cierre = [item for item in resultado.items if item.balance.event_type == "LIQUIDATION_CUTOFF"]
+    filas_de_cierre = [
+        item for item in resultado.items if item.balance.event_type == "LIQUIDATION_CUTOFF"
+    ]
     assert len(filas_de_cierre) == 1
     assert resultado.final_balance().principal == Decimal("2000000.00")
 ```
@@ -242,17 +288,21 @@ def _liquidar_por_obligacion(
             for abono in abonos_obligacion
         ]
         service = UniversalLiquidationService()
-        resultados.append(service.liquidar(
-            eventos_causacion=eventos_fn(obligacion),
-            pagos=pagos,
-            fecha_corte=fecha_corte,
-            rate_provider=rate_provider_fn(obligacion, fecha_corte),
-        ))
+        resultados.append(
+            service.liquidar(
+                eventos_causacion=eventos_fn(obligacion),
+                pagos=pagos,
+                fecha_corte=fecha_corte,
+                rate_provider=rate_provider_fn(obligacion, fecha_corte),
+            )
+        )
 
     return _fusionar_resultados(resultados, fecha_corte)
 
 
-def _fusionar_resultados(resultados: List[LiquidationResult], fecha_corte: date) -> LiquidationResult:
+def _fusionar_resultados(
+    resultados: List[LiquidationResult], fecha_corte: date
+) -> LiquidationResult:
     """Intercala los items de N LiquidationResult (uno por obligacion) en una sola linea
     de tiempo cronologica, recalculando el saldo consolidado del expediente en cada fila.
     Colapsa a la identidad cuando hay una sola obligacion (garantiza que los expedientes
@@ -274,17 +324,23 @@ def _fusionar_resultados(resultados: List[LiquidationResult], fecha_corte: date)
     for _fecha, indice_obligacion, _posicion, item in filas_regulares:
         ultimo_estado[indice_obligacion] = item.balance.debt
         saldo_consolidado = PendingDebt(
-            principal=sum((estado.principal for estado in ultimo_estado.values()), Decimal("0.00")),
-            interest=sum((estado.interest for estado in ultimo_estado.values()), Decimal("0.00")),
-            indexation=sum((estado.indexation for estado in ultimo_estado.values()), Decimal("0.00")),
-        )
-        items_fusionados.append(replace(
-            item,
-            capital_base=saldo_consolidado.principal,
-            balance=RunningBalance(
-                date=item.date, debt=saldo_consolidado, event_type=item.balance.event_type
+            principal=sum(
+                (estado.principal for estado in ultimo_estado.values()), Decimal("0.00")
             ),
-        ))
+            interest=sum((estado.interest for estado in ultimo_estado.values()), Decimal("0.00")),
+            indexation=sum(
+                (estado.indexation for estado in ultimo_estado.values()), Decimal("0.00")
+            ),
+        )
+        items_fusionados.append(
+            replace(
+                item,
+                capital_base=saldo_consolidado.principal,
+                balance=RunningBalance(
+                    date=item.date, debt=saldo_consolidado, event_type=item.balance.event_type
+                ),
+            )
+        )
 
     hubo_cierre = any(
         any(item.balance.event_type == "LIQUIDATION_CUTOFF" for item in resultado.items)
@@ -296,17 +352,21 @@ def _fusionar_resultados(resultados: List[LiquidationResult], fecha_corte: date)
             interest=sum((r.final_balance().interest for r in resultados), Decimal("0.00")),
             indexation=sum((r.final_balance().indexation for r in resultados), Decimal("0.00")),
         )
-        items_fusionados.append(LiquidationItem(
-            date=fecha_corte,
-            concept="Corte final de liquidación",
-            capital_base=saldo_final.principal,
-            interest_rate=Decimal("0.00"),
-            interest_amount=Decimal("0.00"),
-            indexation_amount=Decimal("0.00"),
-            payment_amount=Decimal("0.00"),
-            balance=RunningBalance(date=fecha_corte, debt=saldo_final, event_type="LIQUIDATION_CUTOFF"),
-            rate_source="Varias tasas — ver detalle por fila arriba",
-        ))
+        items_fusionados.append(
+            LiquidationItem(
+                date=fecha_corte,
+                concept="Corte final de liquidación",
+                capital_base=saldo_final.principal,
+                interest_rate=Decimal("0.00"),
+                interest_amount=Decimal("0.00"),
+                indexation_amount=Decimal("0.00"),
+                payment_amount=Decimal("0.00"),
+                balance=RunningBalance(
+                    date=fecha_corte, debt=saldo_final, event_type="LIQUIDATION_CUTOFF"
+                ),
+                rate_source="Varias tasas — ver detalle por fila arriba",
+            )
+        )
 
     return LiquidationResult(items_fusionados)
 ```
@@ -440,33 +500,40 @@ Dentro de `class TestComercialStrategy` en `tests/services/test_area_strategy.py
 `test_soporta_indexacion_ipc_es_false` (el último de la clase), agrega:
 
 ```python
-    def test_dos_obligaciones_tasas_distintas_fechas_solapadas_liquidan_con_su_propia_tasa(self):
-        fecha_corte = date(2025, 1, 11)  # antes del vencimiento (2025-06-01) de ambas
-        obligacion_a = _obligacion_comercial(
-            fecha_origen=date(2025, 1, 1), fecha_vencimiento=date(2025, 6, 1),
-            tasa_remuneratoria=Decimal("6.00"),
-        )
-        obligacion_a.id = 111
-        obligacion_b = _obligacion_comercial(
-            fecha_origen=date(2025, 1, 1), fecha_vencimiento=date(2025, 6, 1),
-            tasa_remuneratoria=Decimal("18.00"),
-        )
-        obligacion_b.id = 112
+def test_dos_obligaciones_tasas_distintas_fechas_solapadas_liquidan_con_su_propia_tasa(self):
+    fecha_corte = date(2025, 1, 11)  # antes del vencimiento (2025-06-01) de ambas
+    obligacion_a = _obligacion_comercial(
+        fecha_origen=date(2025, 1, 1),
+        fecha_vencimiento=date(2025, 6, 1),
+        tasa_remuneratoria=Decimal("6.00"),
+    )
+    obligacion_a.id = 111
+    obligacion_b = _obligacion_comercial(
+        fecha_origen=date(2025, 1, 1),
+        fecha_vencimiento=date(2025, 6, 1),
+        tasa_remuneratoria=Decimal("18.00"),
+    )
+    obligacion_b.id = 112
 
-        resultado_combinado = ComercialStrategy().liquidar(
-            obligaciones=[obligacion_a, obligacion_b], abonos=[], fecha_corte=fecha_corte
-        )
-        resultado_solo_a = ComercialStrategy().liquidar(
-            obligaciones=[obligacion_a], abonos=[], fecha_corte=fecha_corte
-        )
-        resultado_solo_b = ComercialStrategy().liquidar(
-            obligaciones=[obligacion_b], abonos=[], fecha_corte=fecha_corte
-        )
+    resultado_combinado = ComercialStrategy().liquidar(
+        obligaciones=[obligacion_a, obligacion_b], abonos=[], fecha_corte=fecha_corte
+    )
+    resultado_solo_a = ComercialStrategy().liquidar(
+        obligaciones=[obligacion_a], abonos=[], fecha_corte=fecha_corte
+    )
+    resultado_solo_b = ComercialStrategy().liquidar(
+        obligaciones=[obligacion_b], abonos=[], fecha_corte=fecha_corte
+    )
 
-        assert resultado_combinado.final_balance().principal == Decimal("2000000.00")
-        interes_esperado = resultado_solo_a.final_balance().interest + resultado_solo_b.final_balance().interest
-        assert resultado_combinado.final_balance().interest == interes_esperado
-        assert resultado_combinado.final_balance().interest != Decimal("2") * resultado_solo_a.final_balance().interest
+    assert resultado_combinado.final_balance().principal == Decimal("2000000.00")
+    interes_esperado = (
+        resultado_solo_a.final_balance().interest + resultado_solo_b.final_balance().interest
+    )
+    assert resultado_combinado.final_balance().interest == interes_esperado
+    assert (
+        resultado_combinado.final_balance().interest
+        != Decimal("2") * resultado_solo_a.final_balance().interest
+    )
 ```
 
 - [ ] **Step 2: Correr el test y verificar que falla**
@@ -533,52 +600,18 @@ por:
 Luego reemplaza el método `_construir_rate_provider` completo:
 
 ```python
-    def _construir_rate_provider(self, obligaciones: List, fecha_corte: date) -> MemoryRateProvider:
-        provider = MemoryRateProvider()
+def _construir_rate_provider(self, obligaciones: List, fecha_corte: date) -> MemoryRateProvider:
+    provider = MemoryRateProvider()
 
-        for obligacion in obligaciones:
-            tasa_moratoria_diaria = EffectiveRateConverter.annual_to_daily(obligacion.tasa_moratoria_anual)
-
-            if obligacion.tipo.value == "PUNTUAL":
-                tasa_remuneratoria_diaria = EffectiveRateConverter.annual_to_daily(obligacion.tasa_efectiva_anual)
-                inicio_remuneratorio = obligacion.fecha_origen - timedelta(days=1)
-                fin_remuneratorio = min(obligacion.fecha_vencimiento, fecha_corte)
-                provider.add_rate_period(
-                    start=inicio_remuneratorio,
-                    end=fin_remuneratorio,
-                    rate=tasa_remuneratoria_diaria,
-                    source="Tasa remuneratoria pactada (Art. 884 C.Co.)",
-                )
-                if obligacion.fecha_vencimiento < fecha_corte:
-                    inicio_moratorio = obligacion.fecha_vencimiento + timedelta(days=1)
-                    provider.add_rate_period(
-                        start=inicio_moratorio,
-                        end=fecha_corte,
-                        rate=tasa_moratoria_diaria,
-                        source="Tasa moratoria pactada (Art. 884 C.Co.)",
-                    )
-            else:
-                # RECURRENTE: sin split por cuota individual (alcance reducido, ver spec).
-                inicio = obligacion.fecha_inicio - timedelta(days=1)
-                provider.add_rate_period(
-                    start=inicio,
-                    end=fecha_corte,
-                    rate=tasa_moratoria_diaria,
-                    source="Tasa moratoria pactada (Art. 884 C.Co.)",
-                )
-
-        return provider
-```
-
-por:
-
-```python
-    def _construir_rate_provider_obligacion(self, obligacion, fecha_corte: date) -> MemoryRateProvider:
-        provider = MemoryRateProvider()
-        tasa_moratoria_diaria = EffectiveRateConverter.annual_to_daily(obligacion.tasa_moratoria_anual)
+    for obligacion in obligaciones:
+        tasa_moratoria_diaria = EffectiveRateConverter.annual_to_daily(
+            obligacion.tasa_moratoria_anual
+        )
 
         if obligacion.tipo.value == "PUNTUAL":
-            tasa_remuneratoria_diaria = EffectiveRateConverter.annual_to_daily(obligacion.tasa_efectiva_anual)
+            tasa_remuneratoria_diaria = EffectiveRateConverter.annual_to_daily(
+                obligacion.tasa_efectiva_anual
+            )
             inicio_remuneratorio = obligacion.fecha_origen - timedelta(days=1)
             fin_remuneratorio = min(obligacion.fecha_vencimiento, fecha_corte)
             provider.add_rate_period(
@@ -605,7 +638,47 @@ por:
                 source="Tasa moratoria pactada (Art. 884 C.Co.)",
             )
 
-        return provider
+    return provider
+```
+
+por:
+
+```python
+def _construir_rate_provider_obligacion(self, obligacion, fecha_corte: date) -> MemoryRateProvider:
+    provider = MemoryRateProvider()
+    tasa_moratoria_diaria = EffectiveRateConverter.annual_to_daily(obligacion.tasa_moratoria_anual)
+
+    if obligacion.tipo.value == "PUNTUAL":
+        tasa_remuneratoria_diaria = EffectiveRateConverter.annual_to_daily(
+            obligacion.tasa_efectiva_anual
+        )
+        inicio_remuneratorio = obligacion.fecha_origen - timedelta(days=1)
+        fin_remuneratorio = min(obligacion.fecha_vencimiento, fecha_corte)
+        provider.add_rate_period(
+            start=inicio_remuneratorio,
+            end=fin_remuneratorio,
+            rate=tasa_remuneratoria_diaria,
+            source="Tasa remuneratoria pactada (Art. 884 C.Co.)",
+        )
+        if obligacion.fecha_vencimiento < fecha_corte:
+            inicio_moratorio = obligacion.fecha_vencimiento + timedelta(days=1)
+            provider.add_rate_period(
+                start=inicio_moratorio,
+                end=fecha_corte,
+                rate=tasa_moratoria_diaria,
+                source="Tasa moratoria pactada (Art. 884 C.Co.)",
+            )
+    else:
+        # RECURRENTE: sin split por cuota individual (alcance reducido, ver spec).
+        inicio = obligacion.fecha_inicio - timedelta(days=1)
+        provider.add_rate_period(
+            start=inicio,
+            end=fecha_corte,
+            rate=tasa_moratoria_diaria,
+            source="Tasa moratoria pactada (Art. 884 C.Co.)",
+        )
+
+    return provider
 ```
 
 - [ ] **Step 4: Correr el test nuevo y verificar que pasa**
@@ -648,26 +721,31 @@ Dentro de `class TestSancionatorioStrategy` en `tests/services/test_area_strateg
 `test_sancionatorio_genera_evento_de_costas_si_esta_configurado` (el último de la clase), agrega:
 
 ```python
-    def test_dos_obligaciones_tasas_distintas_fechas_solapadas_liquidan_con_su_propia_tasa(self):
-        fecha_corte = date(2019, 6, 11)
-        obligacion_a = _obligacion_sancionatoria(tasa_efectiva_anual=Decimal("12.00"))
-        obligacion_a.id = 121
-        obligacion_b = _obligacion_sancionatoria(tasa_efectiva_anual=Decimal("24.00"))
-        obligacion_b.id = 122
+def test_dos_obligaciones_tasas_distintas_fechas_solapadas_liquidan_con_su_propia_tasa(self):
+    fecha_corte = date(2019, 6, 11)
+    obligacion_a = _obligacion_sancionatoria(tasa_efectiva_anual=Decimal("12.00"))
+    obligacion_a.id = 121
+    obligacion_b = _obligacion_sancionatoria(tasa_efectiva_anual=Decimal("24.00"))
+    obligacion_b.id = 122
 
-        resultado_combinado = SancionatorioStrategy().liquidar(
-            obligaciones=[obligacion_a, obligacion_b], abonos=[], fecha_corte=fecha_corte
-        )
-        resultado_solo_a = SancionatorioStrategy().liquidar(
-            obligaciones=[obligacion_a], abonos=[], fecha_corte=fecha_corte
-        )
-        resultado_solo_b = SancionatorioStrategy().liquidar(
-            obligaciones=[obligacion_b], abonos=[], fecha_corte=fecha_corte
-        )
+    resultado_combinado = SancionatorioStrategy().liquidar(
+        obligaciones=[obligacion_a, obligacion_b], abonos=[], fecha_corte=fecha_corte
+    )
+    resultado_solo_a = SancionatorioStrategy().liquidar(
+        obligaciones=[obligacion_a], abonos=[], fecha_corte=fecha_corte
+    )
+    resultado_solo_b = SancionatorioStrategy().liquidar(
+        obligaciones=[obligacion_b], abonos=[], fecha_corte=fecha_corte
+    )
 
-        interes_esperado = resultado_solo_a.final_balance().interest + resultado_solo_b.final_balance().interest
-        assert resultado_combinado.final_balance().interest == interes_esperado
-        assert resultado_combinado.final_balance().interest != Decimal("2") * resultado_solo_a.final_balance().interest
+    interes_esperado = (
+        resultado_solo_a.final_balance().interest + resultado_solo_b.final_balance().interest
+    )
+    assert resultado_combinado.final_balance().interest == interes_esperado
+    assert (
+        resultado_combinado.final_balance().interest
+        != Decimal("2") * resultado_solo_a.final_balance().interest
+    )
 ```
 
 - [ ] **Step 2: Correr el test y verificar que falla**
@@ -796,30 +874,35 @@ Dentro de `class TestHonorariosStrategy` en `tests/services/test_area_strategy.p
 `test_soporta_indexacion_ipc_es_false` (el último de la clase), agrega:
 
 ```python
-    def test_dos_obligaciones_tasas_distintas_fechas_solapadas_liquidan_con_su_propia_tasa(self):
-        fecha_corte = date(2026, 1, 11)
-        obligacion_a = _obligacion_honorarios(
-            cuota_litis_pactada_pct=Decimal("10.00"), tasa_efectiva_anual=Decimal("12.00")
-        )
-        obligacion_a.id = 131
-        obligacion_b = _obligacion_honorarios(
-            cuota_litis_pactada_pct=Decimal("10.00"), tasa_efectiva_anual=Decimal("24.00")
-        )
-        obligacion_b.id = 132
+def test_dos_obligaciones_tasas_distintas_fechas_solapadas_liquidan_con_su_propia_tasa(self):
+    fecha_corte = date(2026, 1, 11)
+    obligacion_a = _obligacion_honorarios(
+        cuota_litis_pactada_pct=Decimal("10.00"), tasa_efectiva_anual=Decimal("12.00")
+    )
+    obligacion_a.id = 131
+    obligacion_b = _obligacion_honorarios(
+        cuota_litis_pactada_pct=Decimal("10.00"), tasa_efectiva_anual=Decimal("24.00")
+    )
+    obligacion_b.id = 132
 
-        resultado_combinado = HonorariosStrategy().liquidar(
-            obligaciones=[obligacion_a, obligacion_b], abonos=[], fecha_corte=fecha_corte
-        )
-        resultado_solo_a = HonorariosStrategy().liquidar(
-            obligaciones=[obligacion_a], abonos=[], fecha_corte=fecha_corte
-        )
-        resultado_solo_b = HonorariosStrategy().liquidar(
-            obligaciones=[obligacion_b], abonos=[], fecha_corte=fecha_corte
-        )
+    resultado_combinado = HonorariosStrategy().liquidar(
+        obligaciones=[obligacion_a, obligacion_b], abonos=[], fecha_corte=fecha_corte
+    )
+    resultado_solo_a = HonorariosStrategy().liquidar(
+        obligaciones=[obligacion_a], abonos=[], fecha_corte=fecha_corte
+    )
+    resultado_solo_b = HonorariosStrategy().liquidar(
+        obligaciones=[obligacion_b], abonos=[], fecha_corte=fecha_corte
+    )
 
-        interes_esperado = resultado_solo_a.final_balance().interest + resultado_solo_b.final_balance().interest
-        assert resultado_combinado.final_balance().interest == interes_esperado
-        assert resultado_combinado.final_balance().interest != Decimal("2") * resultado_solo_a.final_balance().interest
+    interes_esperado = (
+        resultado_solo_a.final_balance().interest + resultado_solo_b.final_balance().interest
+    )
+    assert resultado_combinado.final_balance().interest == interes_esperado
+    assert (
+        resultado_combinado.final_balance().interest
+        != Decimal("2") * resultado_solo_a.final_balance().interest
+    )
 ```
 
 - [ ] **Step 2: Correr el test y verificar que falla**

@@ -118,18 +118,22 @@ la prueba **y** esta sección en el mismo PR. Un cálculo del motor cuya pantall
 ## Lint
 
 El repositorio usa [ruff](https://docs.astral.sh/ruff/) como linter/formatter (configurado en
-`pyproject.toml`: line-length 99, target Python 3.15, reglas `E`/`F`/`I`/`UP`/`B`):
+`pyproject.toml`: line-length 99, reglas `E`/`F`/`I`/`UP`/`B`, y versión de destino Python 3.13, la mínima que
+soporta BASTIUM, para que ni el formateador ni las correcciones automáticas usen sintaxis que 3.13 no entiende):
 
 ```bash
-python -m ruff check .
-python -m ruff format .
+python -m ruff check .   # errores
+python -m ruff format .  # formato: déjalo aplicado antes de subir
 ```
+
+El CI revisa las dos cosas: un error de ruff o un archivo sin formatear hace fallar el PR (el formato se exige desde
+el 2026-12-08). Si falla por formato, basta con correr `python -m ruff format .` y subir el cambio.
 
 ## Flujo de trabajo del equipo (paso a paso)
 
 `main` está protegida: **nadie sube cambios directamente a `main`**. Todo cambio entra mediante un
 Pull Request (PR) que el responsable del proyecto (@JoseMsD21) revisa y aprueba antes de integrarse.
-La CI (ruff + pytest con cobertura mínima de 90%) también debe estar en verde.
+La CI (ruff, formato y pytest con cobertura mínima de 90%) también debe estar en verde.
 
 ### Una sola vez (configuración inicial)
 

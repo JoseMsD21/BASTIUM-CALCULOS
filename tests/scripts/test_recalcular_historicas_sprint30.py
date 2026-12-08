@@ -115,9 +115,7 @@ def test_procesar_liquidacion_en_tramite_recalcula_y_genera_memorial(session, tm
     session.flush()
     log_viejo = _log_pre_sprint30(session, expediente)
 
-    resultado = procesar_liquidacion(
-        session, log_viejo, carpeta_salida=tmp_path, formato="pdf"
-    )
+    resultado = procesar_liquidacion(session, log_viejo, carpeta_salida=tmp_path, formato="pdf")
 
     assert resultado.accion == ACCION_RECALCULAR_MEMORIAL_ACTUALIZACION
     assert resultado.audit_log_nuevo_id is not None
@@ -132,9 +130,7 @@ def test_procesar_liquidacion_cosa_juzgada_no_recalcula_ni_genera_memorial(sessi
     session.flush()
     log_viejo = _log_pre_sprint30(session, expediente)
 
-    resultado = procesar_liquidacion(
-        session, log_viejo, carpeta_salida=tmp_path, formato="pdf"
-    )
+    resultado = procesar_liquidacion(session, log_viejo, carpeta_salida=tmp_path, formato="pdf")
 
     assert resultado.accion == ACCION_NO_RECALCULAR_COSA_JUZGADA
     assert resultado.audit_log_nuevo_id is None

@@ -31,8 +31,7 @@ def test_migrar_preserva_las_filas_existentes_con_nulos(db_sin_columnas):
 
     con = sqlite3.connect(db_sin_columnas)
     fila = con.execute(
-        "SELECT concepto, salario_diario, dias_laborados_semana "
-        "FROM obligaciones WHERE id = 1"
+        "SELECT concepto, salario_diario, dias_laborados_semana FROM obligaciones WHERE id = 1"
     ).fetchone()
     con.close()
     assert fila == ("Liquidacion de contrato", None, None)

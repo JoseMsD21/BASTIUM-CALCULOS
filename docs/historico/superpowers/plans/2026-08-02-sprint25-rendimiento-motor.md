@@ -283,7 +283,9 @@ git commit -m "perf(sprint25): cache de get_parametro con alcance de una sola li
 Agregar a `tests/services/test_area_strategy.py`, después de `_obligacion_honorarios` (línea ~1207):
 
 ```python
-def test_honorarios_liquidar_reutiliza_honorarios_total_pct_entre_obligaciones_con_la_misma_fecha(monkeypatch):
+def test_honorarios_liquidar_reutiliza_honorarios_total_pct_entre_obligaciones_con_la_misma_fecha(
+    monkeypatch,
+):
     from app.services import parametro_service
 
     llamadas = []
@@ -303,7 +305,9 @@ def test_honorarios_liquidar_reutiliza_honorarios_total_pct_entre_obligaciones_c
     for indice, obligacion in enumerate(obligaciones, start=1):
         obligacion.id = indice
 
-    HonorariosStrategy().liquidar(obligaciones=obligaciones, abonos=[], fecha_corte=date(2026, 1, 1))
+    HonorariosStrategy().liquidar(
+        obligaciones=obligaciones, abonos=[], fecha_corte=date(2026, 1, 1)
+    )
 
     llamadas_honorarios = [l for l in llamadas if l[0] == "HONORARIOS_TOTAL_PCT"]
     assert len(llamadas_honorarios) == 1
@@ -312,7 +316,9 @@ def test_honorarios_liquidar_reutiliza_honorarios_total_pct_entre_obligaciones_c
 Agregar también un test que cuenta consultas para `CivilFamiliaStrategy` RECURRENTE con indexación (hallazgo 3), después de `test_civil_familia_recurrente_con_indexacion_cada_cuota_indexa_desde_su_propia_fecha`:
 
 ```python
-def test_civil_familia_recurrente_con_indexacion_reutiliza_ipc_entre_cuotas_del_mismo_anio(monkeypatch):
+def test_civil_familia_recurrente_con_indexacion_reutiliza_ipc_entre_cuotas_del_mismo_anio(
+    monkeypatch,
+):
     from app.services import parametro_service
 
     llamadas = []
@@ -325,15 +331,23 @@ def test_civil_familia_recurrente_con_indexacion_reutiliza_ipc_entre_cuotas_del_
     monkeypatch.setattr(parametro_service, "_resolver_fila", _contando)
 
     obligacion = Obligacion(
-        id=99, expediente_id=1, tipo=TipoObligacion.RECURRENTE,
-        concepto="Cuota alimentaria", categoria="CHILD_SUPPORT",
-        fecha_origen=date(2025, 1, 1), valor=Decimal("500000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), dia_pago=5,
-        fecha_inicio=date(2025, 1, 1), fecha_fin=date(2025, 12, 5),
+        id=99,
+        expediente_id=1,
+        tipo=TipoObligacion.RECURRENTE,
+        concepto="Cuota alimentaria",
+        categoria="CHILD_SUPPORT",
+        fecha_origen=date(2025, 1, 1),
+        valor=Decimal("500000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        dia_pago=5,
+        fecha_inicio=date(2025, 1, 1),
+        fecha_fin=date(2025, 12, 5),
         aplica_indexacion_ipc=True,
     )
 
-    CivilFamiliaStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 12, 5))
+    CivilFamiliaStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 12, 5)
+    )
 
     llamadas_ipc = [l for l in llamadas if l[0] == "IPC_INDICE_ACUMULADO"]
     # 12 cuotas (una por mes de 2025) todas resuelven IPC_INDICE_ACUMULADO
@@ -535,7 +549,9 @@ def migrar(db_path: Path = DB_PATH) -> bool:
 
 if __name__ == "__main__":
     if migrar():
-        print("Indices de rendimiento agregados (obligaciones, audit_logs, abonos, parametros_legales).")
+        print(
+            "Indices de rendimiento agregados (obligaciones, audit_logs, abonos, parametros_legales)."
+        )
     else:
         print("Los 4 indices ya existian, no se hizo nada.")
 ```
@@ -588,7 +604,9 @@ def test_columnas_de_filtrado_frecuente_tienen_indice(session):
         columna for idx in inspector.get_indexes("abonos") for columna in idx["column_names"]
     }
     indices_parametros = {
-        columna for idx in inspector.get_indexes("parametros_legales") for columna in idx["column_names"]
+        columna
+        for idx in inspector.get_indexes("parametros_legales")
+        for columna in idx["column_names"]
     }
 
     assert "expediente_id" in indices_obligaciones
@@ -654,11 +672,17 @@ def _preparar_db_en_memoria() -> None:
     session_module.SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
     session = session_module.get_session()
     for anio in range(1997, 2027):
-        session.add(ParametroLegal(
-            clave="IPC_INDICE_ACUMULADO", valor=Decimal("100") * Decimal("1.05") ** (anio - 1997),
-            vigente_desde=date(anio, 1, 1), vigente_hasta=None,
-            usuario="benchmark", motivo=None, creado_en=datetime.now(),
-        ))
+        session.add(
+            ParametroLegal(
+                clave="IPC_INDICE_ACUMULADO",
+                valor=Decimal("100") * Decimal("1.05") ** (anio - 1997),
+                vigente_desde=date(anio, 1, 1),
+                vigente_hasta=None,
+                usuario="benchmark",
+                motivo=None,
+                creado_en=datetime.now(),
+            )
+        )
     session.commit()
     session.close()
 
@@ -667,13 +691,19 @@ def _benchmark_mora_larga() -> float:
     """Hallazgo 1: MemoryRateProvider.get_rate escaneado dia a dia durante 29
     anios de mora (1997-01-01 a 2026-12-31, ~10950 llamadas)."""
     obligacion = Obligacion(
-        id=1, expediente_id=1, tipo=TipoObligacion.PUNTUAL,
-        concepto="Benchmark mora larga", categoria="DANO_EMERGENTE",
-        fecha_origen=date(1997, 1, 1), valor=Decimal("1000000.00"),
+        id=1,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Benchmark mora larga",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(1997, 1, 1),
+        valor=Decimal("1000000.00"),
         tasa_efectiva_anual=Decimal("6.00"),
     )
     inicio = time.perf_counter()
-    CivilFamiliaStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 12, 31))
+    CivilFamiliaStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 12, 31)
+    )
     return time.perf_counter() - inicio
 
 
@@ -681,15 +711,23 @@ def _benchmark_recurrente_con_indexacion() -> float:
     """Hallazgos 2/3: get_ipc_interpolado_for_date consultado una vez por
     cuota mensual (348 cuotas = 29 anios x 12 meses)."""
     obligacion = Obligacion(
-        id=2, expediente_id=1, tipo=TipoObligacion.RECURRENTE,
-        concepto="Benchmark cuotas con indexacion", categoria="CHILD_SUPPORT",
-        fecha_origen=date(1997, 1, 1), valor=Decimal("500000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), dia_pago=5,
-        fecha_inicio=date(1997, 1, 1), fecha_fin=date(2025, 12, 5),
+        id=2,
+        expediente_id=1,
+        tipo=TipoObligacion.RECURRENTE,
+        concepto="Benchmark cuotas con indexacion",
+        categoria="CHILD_SUPPORT",
+        fecha_origen=date(1997, 1, 1),
+        valor=Decimal("500000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        dia_pago=5,
+        fecha_inicio=date(1997, 1, 1),
+        fecha_fin=date(2025, 12, 5),
         aplica_indexacion_ipc=True,
     )
     inicio = time.perf_counter()
-    CivilFamiliaStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 12, 5))
+    CivilFamiliaStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 12, 5)
+    )
     return time.perf_counter() - inicio
 
 

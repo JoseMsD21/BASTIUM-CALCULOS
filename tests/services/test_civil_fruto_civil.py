@@ -83,9 +83,7 @@ def test_fruto_civil_sin_gasto_de_conservacion():
 
 
 def test_fruto_civil_con_abono_reduce_el_capital_sin_intereses():
-    abono = Abono(
-        id=1, obligacion_id=1, fecha=date(2019, 6, 1), monto=Decimal("1000000.00")
-    )
+    abono = Abono(id=1, obligacion_id=1, fecha=date(2019, 6, 1), monto=Decimal("1000000.00"))
     resultado = CivilFamiliaStrategy().liquidar([_fruto_civil()], [abono], date(2020, 1, 1))
 
     assert resultado.total_payments_applied() == Decimal("1000000.00")

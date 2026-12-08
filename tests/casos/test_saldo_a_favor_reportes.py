@@ -98,9 +98,7 @@ def test_liquidacion_con_sobrepago_aparece_en_el_word(tmp_path):
     tabla_cronologia = documento.tables[1]
     encabezados = [celda.text for celda in tabla_cronologia.rows[0].cells]
     indice_columna = encabezados.index("Saldo a favor")
-    valores_columna = [
-        fila.cells[indice_columna].text for fila in tabla_cronologia.rows[1:]
-    ]
+    valores_columna = [fila.cells[indice_columna].text for fila in tabla_cronologia.rows[1:]]
     assert "$3.000.000,00" in valores_columna
 
 

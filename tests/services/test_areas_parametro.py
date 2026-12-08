@@ -105,9 +105,7 @@ def test_opciones_comercial_incluye_cambiarias_y_caducidades_no_ordinaria():
 def test_opciones_honorarios_incluye_solo_su_prescripcion_propia():
     from app.services.areas_parametro import opciones_tipo_accion_proceso_por_area
 
-    valores = {
-        valor for valor, _ in opciones_tipo_accion_proceso_por_area(AreaDerecho.HONORARIOS)
-    }
+    valores = {valor for valor, _ in opciones_tipo_accion_proceso_por_area(AreaDerecho.HONORARIOS)}
     assert "honorarios_profesionales" in valores
     assert "CHEQUES" not in valores
 

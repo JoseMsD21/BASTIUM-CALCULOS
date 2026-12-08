@@ -418,23 +418,21 @@ Expected: `FAILED` — `AttributeError: ... no attribute 'vencimiento_calendario
 Agregar el método al final de la clase `CalendarUtils`:
 
 ```python
-    @staticmethod
-    def vencimiento_calendario(fecha_inicio: date, meses: int) -> date:
-        if meses < 1:
-            raise ValueError("meses debe ser al menos 1")
+@staticmethod
+def vencimiento_calendario(fecha_inicio: date, meses: int) -> date:
+    if meses < 1:
+        raise ValueError("meses debe ser al menos 1")
 
-        total_meses = fecha_inicio.month - 1 + meses
-        anio_destino = fecha_inicio.year + total_meses // 12
-        mes_destino = total_meses % 12 + 1
+    total_meses = fecha_inicio.month - 1 + meses
+    anio_destino = fecha_inicio.year + total_meses // 12
+    mes_destino = total_meses % 12 + 1
 
-        fecha_objetivo = CalendarUtils.safe_create_date(
-            anio_destino, mes_destino, fecha_inicio.day
-        )
+    fecha_objetivo = CalendarUtils.safe_create_date(anio_destino, mes_destino, fecha_inicio.day)
 
-        while not CalendarUtils.es_dia_habil(fecha_objetivo):
-            fecha_objetivo += timedelta(days=1)
+    while not CalendarUtils.es_dia_habil(fecha_objetivo):
+        fecha_objetivo += timedelta(days=1)
 
-        return fecha_objetivo
+    return fecha_objetivo
 ```
 
 Nota para años: llamar con `meses=12 * n_anios` (ej. 3 años = `meses=36`).

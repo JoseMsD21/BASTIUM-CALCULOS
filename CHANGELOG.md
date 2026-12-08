@@ -7,6 +7,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Formato de código uniforme (2026-12-08)
+
+- Todo el código Python queda con el formato de ruff (145 archivos reformateados, sin cambios de lógica: el árbol
+  de sintaxis de cada archivo es el mismo, salvo espacios sobrantes al final de 3 comentarios).
+- El CI ahora revisa el formato (`ruff format --check`): un archivo sin formatear hace fallar el PR.
+- La versión de destino de ruff pasa de 3.15 a 3.13, la mínima que soporta BASTIUM: con 3.15, el formateador
+  escribía `except A, B:` sin paréntesis, que solo entienden 3.14 y 3.15.
+
 ### Plantillas de GitHub al día (2026-12-08)
 
 - Nueva plantilla de issue **"Tarjeta de sprint"**: hallazgos, qué se va a hacer, definición de hecho, dependencias

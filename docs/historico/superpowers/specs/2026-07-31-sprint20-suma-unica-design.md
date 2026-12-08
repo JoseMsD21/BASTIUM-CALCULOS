@@ -84,11 +84,11 @@ Mismo patrón que `scripts/migrate_aplica_indexacion_ipc.py`: idempotente vía `
   `self._usar_suma_unica`.
 - `_accrue_time_passage` (línea 101) cambia la base de capital de:
   ```python
-  capital=self._current_debt.principal
+  capital = self._current_debt.principal
   ```
   a:
   ```python
-  capital=self._current_debt.principal + (
+  capital = self._current_debt.principal + (
       self._current_debt.indexation if self._usar_suma_unica else Decimal("0.00")
   )
   ```
@@ -108,9 +108,7 @@ Antes de llamar a `UniversalLiquidationService().liquidar(...)`, deriva el flag:
 
 ```python
 def _resolver_suma_unica(self, obligaciones: List) -> bool:
-    valores = {
-        o.interes_sobre_capital_indexado for o in obligaciones if o.aplica_indexacion_ipc
-    }
+    valores = {o.interes_sobre_capital_indexado for o in obligaciones if o.aplica_indexacion_ipc}
     if len(valores) > 1:
         raise ValueError(
             "Todas las obligaciones con indexación IPC del expediente deben usar el mismo "

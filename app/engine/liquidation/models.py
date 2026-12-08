@@ -9,11 +9,13 @@ class Installment:
     Representa una obligación histórica individual.
     Ejemplo: Cuota de marzo, o el capital de un pagaré.
     """
+
     due_date: date
     principal: Decimal
     concept: str
     remaining: Decimal
     state: str = "PENDING"
+
 
 @dataclass(frozen=True)
 class PaymentAllocation:
@@ -21,6 +23,7 @@ class PaymentAllocation:
     Representa la decisión matemática y jurídica de cómo se aplicó un pago.
     Garantiza la trazabilidad exacta de cada peso.
     """
+
     payment_date: date
     total_payment: Decimal
     to_interest: Decimal
@@ -29,6 +32,7 @@ class PaymentAllocation:
     # Sprint 79: parte del pago imputada a costas procesales (siempre primero,
     # ver AllocationEngine). Default 0.00 para no romper constructores previos.
     to_costas: Decimal = Decimal("0.00")
+
 
 @dataclass(frozen=True)
 class PendingDebt:
@@ -45,6 +49,7 @@ class PendingDebt:
     (`LiquidationCore._capital_base_actual`). Default 0.00: los constructores
     posicionales de 3 componentes previos a este sprint siguen siendo validos.
     """
+
     principal: Decimal
     interest: Decimal
     indexation: Decimal
@@ -54,23 +59,27 @@ class PendingDebt:
         """Retorna la suma total adeudada en este instante (costas en seco incluidas)."""
         return self.principal + self.interest + self.indexation + self.costas
 
+
 @dataclass(frozen=True)
 class RunningBalance:
     """
     Representa el saldo histórico tras procesar un evento.
     Cada evento (cuota, pago, causación) produce un nuevo RunningBalance.
     """
+
     date: date
     debt: PendingDebt
     event_type: str
 
+
 @dataclass(frozen=True)
 class LiquidationItem:
     """
-    Es la fila histórica definitiva. La salida (Output) que el motor 
+    Es la fila histórica definitiva. La salida (Output) que el motor
     entregará al Result y posteriormente a la interfaz/PDF para que
     el juez pueda auditar la trazabilidad.
     """
+
     date: date
     concept: str
     capital_base: Decimal

@@ -83,7 +83,9 @@ distinguir entre ambos:
 ```python
 class WordReportGenerator:
     def __init__(self, output_path: str): ...
-    def generate(self, title: str, summary: dict, table_data: list, encabezado: dict | None = None) -> None: ...
+    def generate(
+        self, title: str, summary: dict, table_data: list, encabezado: dict | None = None
+    ) -> None: ...
 ```
 
 Usa `python-docx` (ya en `requirements.txt`):

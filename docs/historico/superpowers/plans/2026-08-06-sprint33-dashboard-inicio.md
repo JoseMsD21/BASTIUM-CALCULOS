@@ -133,9 +133,7 @@ def test_dashboard_muestra_el_total_y_el_conteo_por_area(qtbot, monkeypatch):
     assert view.etiqueta_total_expedientes.text() == "Total de expedientes: 3"
 
     fila_civil = next(
-        fila
-        for fila, (codigo, _et, _hab) in enumerate(AREAS_DERECHO)
-        if codigo == "CIVIL_FAMILIA"
+        fila for fila, (codigo, _et, _hab) in enumerate(AREAS_DERECHO) if codigo == "CIVIL_FAMILIA"
     )
     fila_comercial = next(
         fila for fila, (codigo, _et, _hab) in enumerate(AREAS_DERECHO) if codigo == "COMERCIAL"
@@ -256,9 +254,7 @@ class DashboardView(QWidget):
 
         for fila, (codigo, etiqueta, _habilitada) in enumerate(AREAS_DERECHO):
             self.tabla_por_area.setItem(fila, 0, QTableWidgetItem(etiqueta))
-            self.tabla_por_area.setItem(
-                fila, 1, QTableWidgetItem(str(conteo_por_area[codigo]))
-            )
+            self.tabla_por_area.setItem(fila, 1, QTableWidgetItem(str(conteo_por_area[codigo])))
 ```
 
 - [ ] **Step 4: Correr los tests para verificar que pasan**
@@ -397,9 +393,7 @@ def test_dashboard_muestra_el_total_y_el_conteo_por_area(qtbot, monkeypatch):
     assert view.etiqueta_total_expedientes.text() == "Total de expedientes: 3"
 
     fila_civil = next(
-        fila
-        for fila, (codigo, _et, _hab) in enumerate(AREAS_DERECHO)
-        if codigo == "CIVIL_FAMILIA"
+        fila for fila, (codigo, _et, _hab) in enumerate(AREAS_DERECHO) if codigo == "CIVIL_FAMILIA"
     )
     fila_comercial = next(
         fila for fila, (codigo, _et, _hab) in enumerate(AREAS_DERECHO) if codigo == "COMERCIAL"
@@ -659,13 +653,9 @@ class DashboardView(QWidget):
 
         for fila, (codigo, etiqueta, _habilitada) in enumerate(AREAS_DERECHO):
             self.tabla_por_area.setItem(fila, 0, QTableWidgetItem(etiqueta))
-            self.tabla_por_area.setItem(
-                fila, 1, QTableWidgetItem(str(conteo_por_area[codigo]))
-            )
+            self.tabla_por_area.setItem(fila, 1, QTableWidgetItem(str(conteo_por_area[codigo])))
 
-    def _refrescar_alertas_vencimiento(
-        self, expedientes: list[Expediente], hoy: date
-    ) -> None:
+    def _refrescar_alertas_vencimiento(self, expedientes: list[Expediente], hoy: date) -> None:
         """Alerta si la prescripción de la acción ejecutiva (`TipoAccion.EJECUTIVA`
         -- el mismo default que usa `filtrar_cuotas_prescritas` en
         `app/engine/temporal/prescripcion.py`, ver Architecture del plan de este
@@ -789,9 +779,7 @@ def test_dashboard_muestra_liquidaciones_recientes_de_todos_los_expedientes(qtbo
     assert view.tabla_actividad.item(0, 2).text() == "CIVIL_FAMILIA"
 
 
-def test_dashboard_actividad_reciente_ordena_recientes_primero_y_recorta_a_10(
-    qtbot, monkeypatch
-):
+def test_dashboard_actividad_reciente_ordena_recientes_primero_y_recorta_a_10(qtbot, monkeypatch):
     _sesion_en_memoria(monkeypatch)
     session = session_module.get_session()
     expediente = _crear_expediente(session, "2026-021", AreaDerecho.CIVIL_FAMILIA)
@@ -941,13 +929,9 @@ class DashboardView(QWidget):
 
         for fila, (codigo, etiqueta, _habilitada) in enumerate(AREAS_DERECHO):
             self.tabla_por_area.setItem(fila, 0, QTableWidgetItem(etiqueta))
-            self.tabla_por_area.setItem(
-                fila, 1, QTableWidgetItem(str(conteo_por_area[codigo]))
-            )
+            self.tabla_por_area.setItem(fila, 1, QTableWidgetItem(str(conteo_por_area[codigo])))
 
-    def _refrescar_alertas_vencimiento(
-        self, expedientes: list[Expediente], hoy: date
-    ) -> None:
+    def _refrescar_alertas_vencimiento(self, expedientes: list[Expediente], hoy: date) -> None:
         """Alerta si la prescripción de la acción ejecutiva (`TipoAccion.EJECUTIVA`
         -- el mismo default que usa `filtrar_cuotas_prescritas` en
         `app/engine/temporal/prescripcion.py`, ver Architecture del plan de este
@@ -987,9 +971,7 @@ class DashboardView(QWidget):
             self.tabla_alertas.setItem(fila, 3, QTableWidgetItem(estado))
             self._expediente_ids_por_fila_alerta.append(expediente.id)
 
-    def _refrescar_actividad_reciente(
-        self, session, expedientes: list[Expediente]
-    ) -> None:
+    def _refrescar_actividad_reciente(self, session, expedientes: list[Expediente]) -> None:
         """Últimas liquidaciones ejecutadas en cualquier expediente, más recientes
         primero -- reutiliza `historial_de_expediente` (Sprint 9,
         `app/engine/audit/service.py`) una vez por expediente y fusiona/recorta el
@@ -1007,9 +989,7 @@ class DashboardView(QWidget):
                 0,
                 QTableWidgetItem(registro.fecha_ejecucion.strftime("%Y-%m-%d %H:%M")),
             )
-            self.tabla_actividad.setItem(
-                fila, 1, QTableWidgetItem(registro.expediente.radicado)
-            )
+            self.tabla_actividad.setItem(fila, 1, QTableWidgetItem(registro.expediente.radicado))
             self.tabla_actividad.setItem(fila, 2, QTableWidgetItem(registro.area_derecho))
 ```
 
@@ -1100,7 +1080,9 @@ def test_main_window_pasa_expediente_id_a_la_pagina_de_resultado(qtbot):
     window = MainWindow()
     qtbot.addWidget(window)
 
-    debt = PendingDebt(principal=Decimal("100.00"), interest=Decimal("0.00"), indexation=Decimal("0.00"))
+    debt = PendingDebt(
+        principal=Decimal("100.00"), interest=Decimal("0.00"), indexation=Decimal("0.00")
+    )
     balance = RunningBalance(date=date(2026, 1, 1), debt=debt, event_type="LIQUIDATION_CUTOFF")
     item = LiquidationItem(
         date=date(2026, 1, 1),
@@ -1293,6 +1275,7 @@ class MainWindow(QMainWindow):
 
         self._crear_barra_navegacion()
         self.show_page("expedientes")
+
     ...
 ```
 
@@ -1356,7 +1339,7 @@ class MainWindow(QMainWindow):
         self.boton_volver.clicked.connect(self._volver)
         barra.addWidget(self.boton_volver)
 
-        self.boton_inicio = QPushButton("\U0001F3E0 Inicio")
+        self.boton_inicio = QPushButton("\U0001f3e0 Inicio")
         self.boton_inicio.clicked.connect(self._ir_inicio)
         barra.addWidget(self.boton_inicio)
 

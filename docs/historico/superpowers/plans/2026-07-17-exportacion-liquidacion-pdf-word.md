@@ -93,18 +93,20 @@ from app.reports.pdf import JudicialPDFGenerator
 
 
 def _table_data():
-    return [{
-        "fecha": "15/04/2026",
-        "concepto": "Abono a capital",
-        "base_capital": "$1,500,000.50",
-        "tasa": "1.50%",
-        "interes": "$10,000.00",
-        "indexacion": "$0.00",
-        "pago": "$500,000.00",
-        "saldo_capital": "$1,500,000.50",
-        "saldo_interes": "$125,000.00",
-        "saldo_total": "$1,625,000.50",
-    }]
+    return [
+        {
+            "fecha": "15/04/2026",
+            "concepto": "Abono a capital",
+            "base_capital": "$1,500,000.50",
+            "tasa": "1.50%",
+            "interes": "$10,000.00",
+            "indexacion": "$0.00",
+            "pago": "$500,000.00",
+            "saldo_capital": "$1,500,000.50",
+            "saldo_interes": "$125,000.00",
+            "saldo_total": "$1,625,000.50",
+        }
+    ]
 
 
 def _summary():
@@ -122,7 +124,9 @@ def test_generate_crea_pdf_no_vacio(tmp_path):
     ruta = tmp_path / "liquidacion.pdf"
     generador = JudicialPDFGenerator(str(ruta))
 
-    generador.generate("LIQUIDACIÓN DE OBLIGACIONES — ÁREA CIVIL / FAMILIA", _summary(), _table_data())
+    generador.generate(
+        "LIQUIDACIÓN DE OBLIGACIONES — ÁREA CIVIL / FAMILIA", _summary(), _table_data()
+    )
 
     assert ruta.exists()
     assert ruta.stat().st_size > 0
@@ -153,57 +157,77 @@ accepts `title, summary, table_data`, not a fourth `encabezado` argument).
 Replace the `generate` method in `app/reports/pdf.py` (lines 83-145) with:
 
 ```python
-    def generate(self, title: str, summary: dict, table_data: list, encabezado: dict | None = None):
-        """Genera el dictamen a partir de la salida del motor LiquidationCore
-        (ReportSummaryBuilder.build_summary + ReportTableBuilder.build_matrix)."""
-        doc = SimpleDocTemplate(self.output_path, pagesize=letter)
-        elementos = []
+def generate(self, title: str, summary: dict, table_data: list, encabezado: dict | None = None):
+    """Genera el dictamen a partir de la salida del motor LiquidationCore
+    (ReportSummaryBuilder.build_summary + ReportTableBuilder.build_matrix)."""
+    doc = SimpleDocTemplate(self.output_path, pagesize=letter)
+    elementos = []
 
-        elementos.append(Paragraph(f"<b>{title}</b>", self.styles['BastiumTitle']))
+    elementos.append(Paragraph(f"<b>{title}</b>", self.styles["BastiumTitle"]))
 
-        if encabezado:
-            if encabezado.get("radicado"):
-                elementos.append(Paragraph(f"Radicado: {encabezado['radicado']}", self.styles['Normal']))
-            if encabezado.get("partes"):
-                elementos.append(Paragraph(encabezado["partes"], self.styles['Normal']))
-            if encabezado.get("juzgado"):
-                elementos.append(Paragraph(f"Juzgado: {encabezado['juzgado']}", self.styles['Normal']))
-            elementos.append(Spacer(1, 12))
+    if encabezado:
+        if encabezado.get("radicado"):
+            elementos.append(
+                Paragraph(f"Radicado: {encabezado['radicado']}", self.styles["Normal"])
+            )
+        if encabezado.get("partes"):
+            elementos.append(Paragraph(encabezado["partes"], self.styles["Normal"]))
+        if encabezado.get("juzgado"):
+            elementos.append(Paragraph(f"Juzgado: {encabezado['juzgado']}", self.styles["Normal"]))
+        elementos.append(Spacer(1, 12))
 
-        # Tabla de resumen ejecutivo
-        filas_resumen = [
-            ("Total Abonos Aplicados", summary["total_abonos"]),
-            ("Intereses Generados", summary["total_intereses_generados"]),
-            ("Saldo Final Capital", summary["saldo_final_capital"]),
-            ("Saldo Final Intereses", summary["saldo_final_intereses"]),
-            ("GRAN TOTAL ADEUDADO", summary["gran_total_adeudado"]),
+    # Tabla de resumen ejecutivo
+    filas_resumen = [
+        ("Total Abonos Aplicados", summary["total_abonos"]),
+        ("Intereses Generados", summary["total_intereses_generados"]),
+        ("Saldo Final Capital", summary["saldo_final_capital"]),
+        ("Saldo Final Intereses", summary["saldo_final_intereses"]),
+        ("GRAN TOTAL ADEUDADO", summary["gran_total_adeudado"]),
+    ]
+    datos_resumen = [["Rubro Financiero", "Monto Liquidado"]]
+    datos_resumen.extend(list(fila) for fila in filas_resumen)
+
+    tabla_resumen = Table(datos_resumen, colWidths=[250, 150])
+    tabla_resumen.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), self.c_black),
+                ("TEXTCOLOR", (0, 0), (-1, 0), self.c_cream),
+                ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+                ("BACKGROUND", (0, 1), (-1, -1), self.c_cream),
+                ("TEXTCOLOR", (0, 1), (-1, -1), self.c_black),
+                ("ALIGN", (1, 1), (-1, -1), "RIGHT"),
+                ("GRID", (0, 0), (-1, -1), 1, self.c_burgundy),
+                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+            ]
+        )
+    )
+    elementos.append(tabla_resumen)
+    elementos.append(Spacer(1, 30))
+
+    # Tabla de cronología detallada
+    elementos.append(
+        Paragraph(
+            "<b>Cronología Detallada de Imputaciones y Saldos</b>", self.styles["BastiumTitle"]
+        )
+    )
+
+    datos_cronologia = [
+        [
+            "Fecha",
+            "Concepto",
+            "Base Capital",
+            "Tasa",
+            "Interés",
+            "Pago",
+            "Saldo Capital",
+            "Saldo Interés",
+            "Saldo Total",
         ]
-        datos_resumen = [["Rubro Financiero", "Monto Liquidado"]]
-        datos_resumen.extend(list(fila) for fila in filas_resumen)
-
-        tabla_resumen = Table(datos_resumen, colWidths=[250, 150])
-        tabla_resumen.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.c_black),
-            ('TEXTCOLOR', (0, 0), (-1, 0), self.c_cream),
-            ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
-            ('BACKGROUND', (0, 1), (-1, -1), self.c_cream),
-            ('TEXTCOLOR', (0, 1), (-1, -1), self.c_black),
-            ('ALIGN', (1, 1), (-1, -1), 'RIGHT'),
-            ('GRID', (0, 0), (-1, -1), 1, self.c_burgundy),
-            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
-        ]))
-        elementos.append(tabla_resumen)
-        elementos.append(Spacer(1, 30))
-
-        # Tabla de cronología detallada
-        elementos.append(Paragraph("<b>Cronología Detallada de Imputaciones y Saldos</b>", self.styles['BastiumTitle']))
-
-        datos_cronologia = [[
-            "Fecha", "Concepto", "Base Capital", "Tasa", "Interés", "Pago",
-            "Saldo Capital", "Saldo Interés", "Saldo Total",
-        ]]
-        for fila in table_data:
-            datos_cronologia.append([
+    ]
+    for fila in table_data:
+        datos_cronologia.append(
+            [
                 fila["fecha"],
                 fila["concepto"],
                 fila["base_capital"],
@@ -213,22 +237,27 @@ Replace the `generate` method in `app/reports/pdf.py` (lines 83-145) with:
                 fila["saldo_capital"],
                 fila["saldo_interes"],
                 fila["saldo_total"],
-            ])
+            ]
+        )
 
-        tabla_cronologia = Table(datos_cronologia, repeatRows=1)
-        tabla_cronologia.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), self.c_black),
-            ('TEXTCOLOR', (0, 0), (-1, 0), self.c_cream),
-            ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BACKGROUND', (0, 1), (-1, -1), self.c_cream),
-            ('TEXTCOLOR', (0, 1), (-1, -1), self.c_black),
-            ('ALIGN', (2, 1), (-1, -1), 'RIGHT'),
-            ('GRID', (0, 0), (-1, -1), 0.5, self.c_burgundy),
-        ]))
-        elementos.append(tabla_cronologia)
+    tabla_cronologia = Table(datos_cronologia, repeatRows=1)
+    tabla_cronologia.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), self.c_black),
+                ("TEXTCOLOR", (0, 0), (-1, 0), self.c_cream),
+                ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BACKGROUND", (0, 1), (-1, -1), self.c_cream),
+                ("TEXTCOLOR", (0, 1), (-1, -1), self.c_black),
+                ("ALIGN", (2, 1), (-1, -1), "RIGHT"),
+                ("GRID", (0, 0), (-1, -1), 0.5, self.c_burgundy),
+            ]
+        )
+    )
+    elementos.append(tabla_cronologia)
 
-        doc.build(elementos)
+    doc.build(elementos)
 ```
 
 - [ ] **Step 4: Run test to verify it passes**
@@ -266,18 +295,20 @@ from app.reports.word import WordReportGenerator
 
 
 def _table_data():
-    return [{
-        "fecha": "15/04/2026",
-        "concepto": "Abono a capital",
-        "base_capital": "$1,500,000.50",
-        "tasa": "1.50%",
-        "interes": "$10,000.00",
-        "indexacion": "$0.00",
-        "pago": "$500,000.00",
-        "saldo_capital": "$1,500,000.50",
-        "saldo_interes": "$125,000.00",
-        "saldo_total": "$1,625,000.50",
-    }]
+    return [
+        {
+            "fecha": "15/04/2026",
+            "concepto": "Abono a capital",
+            "base_capital": "$1,500,000.50",
+            "tasa": "1.50%",
+            "interes": "$10,000.00",
+            "indexacion": "$0.00",
+            "pago": "$500,000.00",
+            "saldo_capital": "$1,500,000.50",
+            "saldo_interes": "$125,000.00",
+            "saldo_total": "$1,625,000.50",
+        }
+    ]
 
 
 def _summary():
@@ -312,8 +343,15 @@ def test_generate_incluye_titulo_encabezado_y_tabla_cronologica(tmp_path):
     tabla_cronologia = documento.tables[1]
     encabezados_columna = [celda.text for celda in tabla_cronologia.rows[0].cells]
     assert encabezados_columna == [
-        "Fecha", "Concepto", "Base Capital", "Tasa", "Interés", "Pago",
-        "Saldo Capital", "Saldo Interés", "Saldo Total",
+        "Fecha",
+        "Concepto",
+        "Base Capital",
+        "Tasa",
+        "Interés",
+        "Pago",
+        "Saldo Capital",
+        "Saldo Interés",
+        "Saldo Total",
     ]
     fila_datos = [celda.text for celda in tabla_cronologia.rows[1].cells]
     assert fila_datos[4] == "$10,000.00"
@@ -323,7 +361,9 @@ def test_generate_sin_encabezado_no_falla(tmp_path):
     ruta = tmp_path / "liquidacion_sin_encabezado.docx"
     generador = WordReportGenerator(str(ruta))
 
-    generador.generate("LIQUIDACIÓN DE OBLIGACIONES — ÁREA CIVIL / FAMILIA", _summary(), _table_data())
+    generador.generate(
+        "LIQUIDACIÓN DE OBLIGACIONES — ÁREA CIVIL / FAMILIA", _summary(), _table_data()
+    )
 
     assert ruta.exists()
     assert ruta.stat().st_size > 0
@@ -348,7 +388,9 @@ class WordReportGenerator:
         self.output_path = output_path
         self.c_burgundy = RGBColor(0xAE, 0x1C, 0x21)
 
-    def generate(self, title: str, summary: dict, table_data: list, encabezado: dict | None = None) -> None:
+    def generate(
+        self, title: str, summary: dict, table_data: list, encabezado: dict | None = None
+    ) -> None:
         documento = Document()
 
         parrafo_titulo = documento.add_paragraph()
@@ -392,8 +434,15 @@ class WordReportGenerator:
         run_subtitulo.font.color.rgb = self.c_burgundy
 
         columnas_cronologia = [
-            "Fecha", "Concepto", "Base Capital", "Tasa", "Interés", "Pago",
-            "Saldo Capital", "Saldo Interés", "Saldo Total",
+            "Fecha",
+            "Concepto",
+            "Base Capital",
+            "Tasa",
+            "Interés",
+            "Pago",
+            "Saldo Capital",
+            "Saldo Interés",
+            "Saldo Total",
         ]
         tabla_cronologia = documento.add_table(rows=1, cols=len(columnas_cronologia))
         tabla_cronologia.style = "Table Grid"
@@ -478,7 +527,9 @@ def test_main_window_pasa_expediente_id_a_la_pagina_de_resultado(qtbot):
     window = MainWindow()
     qtbot.addWidget(window)
 
-    debt = PendingDebt(principal=Decimal("100.00"), interest=Decimal("0.00"), indexation=Decimal("0.00"))
+    debt = PendingDebt(
+        principal=Decimal("100.00"), interest=Decimal("0.00"), indexation=Decimal("0.00")
+    )
     balance = RunningBalance(date=date(2026, 1, 1), debt=debt, event_type="LIQUIDATION_CUTOFF")
     item = LiquidationItem(
         date=date(2026, 1, 1),
@@ -569,7 +620,9 @@ from database.models import AreaDerecho, Base, Expediente
 def _expediente_para_exportar(monkeypatch) -> int:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 
     session = session_module.get_session()
     expediente = Expediente(
@@ -594,7 +647,9 @@ def test_exportar_pdf_crea_archivo_en_la_ruta_elegida(qtbot, monkeypatch, tmp_pa
         "app.views.liquidaciones.QFileDialog.getSaveFileName",
         lambda *args, **kwargs: (str(ruta_destino), "PDF (*.pdf)"),
     )
-    monkeypatch.setattr("app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        "app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None
+    )
 
     view = ResultadoLiquidacionView()
     qtbot.addWidget(view)
@@ -613,7 +668,9 @@ def test_exportar_word_crea_archivo_en_la_ruta_elegida(qtbot, monkeypatch, tmp_p
         "app.views.liquidaciones.QFileDialog.getSaveFileName",
         lambda *args, **kwargs: (str(ruta_destino), "Word (*.docx)"),
     )
-    monkeypatch.setattr("app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        "app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None
+    )
 
     view = ResultadoLiquidacionView()
     qtbot.addWidget(view)
@@ -767,7 +824,9 @@ class ResultadoLiquidacionView(QWidget):
             self.tabla.setItem(fila, 5, QTableWidgetItem(str(item.payment_amount)))
             self.tabla.setItem(fila, 6, QTableWidgetItem(str(item.balance.debt.total())))
 
-        self.etiqueta_interes_total.setText(f"Interes acumulado: {resultado.total_interest_accrued()}")
+        self.etiqueta_interes_total.setText(
+            f"Interes acumulado: {resultado.total_interest_accrued()}"
+        )
         self.etiqueta_pagos_total.setText(f"Pagos aplicados: {resultado.total_payments_applied()}")
         self.etiqueta_saldo_final.setText(f"Saldo final: {resultado.final_balance().total()}")
 
@@ -797,7 +856,9 @@ class ResultadoLiquidacionView(QWidget):
         title, encabezado, summary, table_data, radicado = self._construir_datos_reporte()
         nombre_sugerido = f"Liquidacion_{_sanitizar_nombre_archivo(radicado)}.pdf"
 
-        ruta, _filtro = QFileDialog.getSaveFileName(self, "Exportar a PDF", nombre_sugerido, "PDF (*.pdf)")
+        ruta, _filtro = QFileDialog.getSaveFileName(
+            self, "Exportar a PDF", nombre_sugerido, "PDF (*.pdf)"
+        )
         if not ruta:
             return
 
@@ -813,7 +874,9 @@ class ResultadoLiquidacionView(QWidget):
         title, encabezado, summary, table_data, radicado = self._construir_datos_reporte()
         nombre_sugerido = f"Liquidacion_{_sanitizar_nombre_archivo(radicado)}.docx"
 
-        ruta, _filtro = QFileDialog.getSaveFileName(self, "Exportar a Word", nombre_sugerido, "Word (*.docx)")
+        ruta, _filtro = QFileDialog.getSaveFileName(
+            self, "Exportar a Word", nombre_sugerido, "Word (*.docx)"
+        )
         if not ruta:
             return
 

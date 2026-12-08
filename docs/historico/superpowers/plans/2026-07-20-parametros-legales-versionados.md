@@ -61,8 +61,6 @@ git commit -m "feat: add ParametroLegal model for versioned legal parameters"
 Add at the end of `app/core/exceptions.py`:
 
 ```python
-
-
 class ParametroNoDisponibleError(Exception):
     """Se lanza cuando no hay un valor de un parametro legal versionado disponible
     para la fecha pedida (ver app/services/parametro_service.py)."""
@@ -104,16 +102,25 @@ from database.models import Base, ParametroLegal
 def _db_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     return engine
 
 
 def _insertar(clave, valor, vigente_desde, vigente_hasta=None):
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave=clave, valor=Decimal(valor), vigente_desde=vigente_desde, vigente_hasta=vigente_hasta,
-        usuario="test", motivo=None, creado_en=datetime.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave=clave,
+            valor=Decimal(valor),
+            vigente_desde=vigente_desde,
+            vigente_hasta=vigente_hasta,
+            usuario="test",
+            motivo=None,
+            creado_en=datetime.now(),
+        )
+    )
     session.commit()
     session.close()
 
@@ -202,68 +209,100 @@ class InfoParametro(NamedTuple):
 
 CATALOGO_PARAMETROS: dict[str, InfoParametro] = {
     "USURA_MULTIPLICADOR": InfoParametro(
-        "Multiplicador del tope de usura sobre el IBC", "Topes legales",
-        "Ley 45/1990, art. 72", ModoResolucion.ABIERTO,
+        "Multiplicador del tope de usura sobre el IBC",
+        "Topes legales",
+        "Ley 45/1990, art. 72",
+        ModoResolucion.ABIERTO,
     ),
     "CUOTA_LITIS_INDIVIDUAL_PCT": InfoParametro(
-        "Tope de cuota litis individual (% del beneficio obtenido)", "Topes legales",
-        "Ley 1123/2007", ModoResolucion.ABIERTO,
+        "Tope de cuota litis individual (% del beneficio obtenido)",
+        "Topes legales",
+        "Ley 1123/2007",
+        ModoResolucion.ABIERTO,
     ),
     "HONORARIOS_TOTAL_PCT": InfoParametro(
-        "Tope de honorarios fijos + cuota litis (% del beneficio obtenido)", "Topes legales",
-        "Criterio jurisprudencial/etico", ModoResolucion.ABIERTO,
+        "Tope de honorarios fijos + cuota litis (% del beneficio obtenido)",
+        "Topes legales",
+        "Criterio jurisprudencial/etico",
+        ModoResolucion.ABIERTO,
     ),
     "ET635_PUNTOS_DESCUENTO": InfoParametro(
         "Puntos que se restan a la usura vigente para el interes moratorio tributario",
-        "Topes legales", "Estatuto Tributario, art. 635", ModoResolucion.ABIERTO,
+        "Topes legales",
+        "Estatuto Tributario, art. 635",
+        ModoResolucion.ABIERTO,
     ),
     "CIVIL_ANNUAL_RATE": InfoParametro(
-        "Tasa de interes civil legal anual", "Topes legales",
-        "Art. 1617 Codigo Civil", ModoResolucion.ABIERTO,
+        "Tasa de interes civil legal anual",
+        "Topes legales",
+        "Art. 1617 Codigo Civil",
+        ModoResolucion.ABIERTO,
     ),
     "PRESCRIPCION_EJECUTIVA_MESES": InfoParametro(
-        "Plazo de prescripcion de la accion ejecutiva (meses)", "Plazos de prescripcion y caducidad",
-        "PDF paginas 16/19, 42, 43, 45", ModoResolucion.ABIERTO,
+        "Plazo de prescripcion de la accion ejecutiva (meses)",
+        "Plazos de prescripcion y caducidad",
+        "PDF paginas 16/19, 42, 43, 45",
+        ModoResolucion.ABIERTO,
     ),
     "PRESCRIPCION_ORDINARIA_MESES": InfoParametro(
-        "Plazo de prescripcion de la accion ordinaria (meses)", "Plazos de prescripcion y caducidad",
-        "Art. 2536 Codigo Civil", ModoResolucion.ABIERTO,
+        "Plazo de prescripcion de la accion ordinaria (meses)",
+        "Plazos de prescripcion y caducidad",
+        "Art. 2536 Codigo Civil",
+        ModoResolucion.ABIERTO,
     ),
     "PRESCRIPCION_HONORARIOS_MESES": InfoParametro(
-        "Plazo de prescripcion de honorarios profesionales (meses)", "Plazos de prescripcion y caducidad",
-        "PDF pagina 35", ModoResolucion.ABIERTO,
+        "Plazo de prescripcion de honorarios profesionales (meses)",
+        "Plazos de prescripcion y caducidad",
+        "PDF pagina 35",
+        ModoResolucion.ABIERTO,
     ),
     "PRESCRIPCION_CAMBIARIA_DIRECTA_MESES": InfoParametro(
-        "Plazo de prescripcion cambiaria directa (meses)", "Plazos de prescripcion y caducidad",
-        "Art. 789 C.Co.", ModoResolucion.ABIERTO,
+        "Plazo de prescripcion cambiaria directa (meses)",
+        "Plazos de prescripcion y caducidad",
+        "Art. 789 C.Co.",
+        ModoResolucion.ABIERTO,
     ),
     "PRESCRIPCION_CAMBIARIA_REGRESO_TENEDOR_MESES": InfoParametro(
         "Plazo de prescripcion cambiaria de regreso del tenedor (meses)",
-        "Plazos de prescripcion y caducidad", "Art. 790 C.Co.", ModoResolucion.ABIERTO,
+        "Plazos de prescripcion y caducidad",
+        "Art. 790 C.Co.",
+        ModoResolucion.ABIERTO,
     ),
     "PRESCRIPCION_CAMBIARIA_REGRESO_ENTRE_OBLIGADOS_MESES": InfoParametro(
         "Plazo de prescripcion cambiaria entre obligados de regreso (meses)",
-        "Plazos de prescripcion y caducidad", "Art. 791 C.Co.", ModoResolucion.ABIERTO,
+        "Plazos de prescripcion y caducidad",
+        "Art. 791 C.Co.",
+        ModoResolucion.ABIERTO,
     ),
     "CADUCIDAD_IMPUGNACION_INEFICACIA_SOCIETARIA_MESES": InfoParametro(
         "Plazo de caducidad de impugnacion de ineficacia societaria (meses)",
-        "Plazos de prescripcion y caducidad", "PDF pagina 40", ModoResolucion.ABIERTO,
+        "Plazos de prescripcion y caducidad",
+        "PDF pagina 40",
+        ModoResolucion.ABIERTO,
     ),
     "SMLMV": InfoParametro(
-        "Salario Minimo Legal Mensual Vigente", "Indicadores historicos",
-        "PDF paginas 55-57", ModoResolucion.ANUAL_EXACTO,
+        "Salario Minimo Legal Mensual Vigente",
+        "Indicadores historicos",
+        "PDF paginas 55-57",
+        ModoResolucion.ANUAL_EXACTO,
     ),
     "IPC_INDICE_ACUMULADO": InfoParametro(
         "Indice de Precios al Consumidor acumulado (cierre de ano, base 100 en 1966)",
-        "Indicadores historicos", "PDF pagina 62", ModoResolucion.ANUAL_EXACTO,
+        "Indicadores historicos",
+        "PDF pagina 62",
+        ModoResolucion.ANUAL_EXACTO,
     ),
     "IBC_CONSUMO_ORDINARIO": InfoParametro(
         "Interes Bancario Corriente, linea Consumo y Ordinario (% anual)",
-        "Indicadores historicos", "PDF paginas 58-61 (SFC)", ModoResolucion.TRAMO_CERRADO,
+        "Indicadores historicos",
+        "PDF paginas 58-61 (SFC)",
+        ModoResolucion.TRAMO_CERRADO,
     ),
     "USURA_CONSUMO_ORDINARIO": InfoParametro(
         "Tasa de usura, linea Consumo y Ordinario (% anual)",
-        "Indicadores historicos", "PDF paginas 58-61 (SFC)", ModoResolucion.TRAMO_CERRADO,
+        "Indicadores historicos",
+        "PDF paginas 58-61 (SFC)",
+        ModoResolucion.TRAMO_CERRADO,
     ),
 }
 
@@ -403,7 +442,10 @@ def test_agregar_valor_modo_abierto_no_admite_vigente_hasta():
 
     with pytest.raises(ValueError):
         agregar_valor(
-            "USURA_MULTIPLICADOR", Decimal("1.5"), date(2026, 1, 1), "abogado1",
+            "USURA_MULTIPLICADOR",
+            Decimal("1.5"),
+            date(2026, 1, 1),
+            "abogado1",
             vigente_hasta=date(2026, 12, 31),
         )
 
@@ -419,7 +461,10 @@ def test_agregar_valor_guarda_y_queda_disponible_para_get_parametro():
     from app.services.parametro_service import agregar_valor, get_parametro
 
     agregar_valor(
-        "SMLMV", Decimal("1900000.00"), date(2027, 1, 1), "abogado1",
+        "SMLMV",
+        Decimal("1900000.00"),
+        date(2027, 1, 1),
+        "abogado1",
         motivo="Publicado por el Gobierno",
     )
     assert get_parametro("SMLMV", date(2027, 3, 1)) == Decimal("1900000.00")
@@ -482,8 +527,6 @@ Expected: FAIL — `ImportError: cannot import name 'agregar_valor'` (and simila
 Append to `app/services/parametro_service.py` (after `get_parametro`):
 
 ```python
-
-
 def agregar_valor(
     clave: str,
     valor: Decimal,
@@ -614,7 +657,9 @@ from database.models import ParametroLegal
 def _db_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     monkeypatch.setattr(database_module, "engine", engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     return engine
 
 
@@ -626,14 +671,22 @@ def test_migrar_siembra_las_16_claves_del_catalogo():
     claves = {fila.clave for fila in session.query(ParametroLegal).all()}
     session.close()
     assert claves == {
-        "USURA_MULTIPLICADOR", "CUOTA_LITIS_INDIVIDUAL_PCT", "HONORARIOS_TOTAL_PCT",
-        "ET635_PUNTOS_DESCUENTO", "CIVIL_ANNUAL_RATE",
-        "PRESCRIPCION_EJECUTIVA_MESES", "PRESCRIPCION_ORDINARIA_MESES",
-        "PRESCRIPCION_HONORARIOS_MESES", "PRESCRIPCION_CAMBIARIA_DIRECTA_MESES",
+        "USURA_MULTIPLICADOR",
+        "CUOTA_LITIS_INDIVIDUAL_PCT",
+        "HONORARIOS_TOTAL_PCT",
+        "ET635_PUNTOS_DESCUENTO",
+        "CIVIL_ANNUAL_RATE",
+        "PRESCRIPCION_EJECUTIVA_MESES",
+        "PRESCRIPCION_ORDINARIA_MESES",
+        "PRESCRIPCION_HONORARIOS_MESES",
+        "PRESCRIPCION_CAMBIARIA_DIRECTA_MESES",
         "PRESCRIPCION_CAMBIARIA_REGRESO_TENEDOR_MESES",
         "PRESCRIPCION_CAMBIARIA_REGRESO_ENTRE_OBLIGADOS_MESES",
         "CADUCIDAD_IMPUGNACION_INEFICACIA_SOCIETARIA_MESES",
-        "SMLMV", "IPC_INDICE_ACUMULADO", "IBC_CONSUMO_ORDINARIO", "USURA_CONSUMO_ORDINARIO",
+        "SMLMV",
+        "IPC_INDICE_ACUMULADO",
+        "IBC_CONSUMO_ORDINARIO",
+        "USURA_CONSUMO_ORDINARIO",
     }
 
 
@@ -642,9 +695,11 @@ def test_migrar_smlmv_2026_coincide_con_el_valor_conocido():
 
     migrar()
     session = session_module.get_session()
-    fila = session.query(ParametroLegal).filter(
-        ParametroLegal.clave == "SMLMV", ParametroLegal.vigente_desde == date(2026, 1, 1)
-    ).one()
+    fila = (
+        session.query(ParametroLegal)
+        .filter(ParametroLegal.clave == "SMLMV", ParametroLegal.vigente_desde == date(2026, 1, 1))
+        .one()
+    )
     session.close()
     assert fila.valor == Decimal("1750905.00")
 
@@ -654,9 +709,14 @@ def test_migrar_ibc_usura_primer_tramo_1997_coincide_con_inicio_y_fin():
 
     migrar()
     session = session_module.get_session()
-    fila = session.query(ParametroLegal).filter(
-        ParametroLegal.clave == "IBC_CONSUMO_ORDINARIO", ParametroLegal.vigente_desde == date(1997, 7, 1)
-    ).one()
+    fila = (
+        session.query(ParametroLegal)
+        .filter(
+            ParametroLegal.clave == "IBC_CONSUMO_ORDINARIO",
+            ParametroLegal.vigente_desde == date(1997, 7, 1),
+        )
+        .one()
+    )
     session.close()
     assert fila.valor == Decimal("36.50")
     assert fila.vigente_hasta == date(1997, 8, 31)
@@ -667,7 +727,9 @@ def test_migrar_usura_multiplicador_coincide_con_la_constante_actual():
 
     migrar()
     session = session_module.get_session()
-    fila = session.query(ParametroLegal).filter(ParametroLegal.clave == "USURA_MULTIPLICADOR").one()
+    fila = (
+        session.query(ParametroLegal).filter(ParametroLegal.clave == "USURA_MULTIPLICADOR").one()
+    )
     session.close()
     assert fila.valor == Decimal("1.5")
 
@@ -727,9 +789,7 @@ from app.engine.temporal.prescripcion import (
 from app.services.area_strategy import HonorariosStrategy
 
 USUARIO_MIGRACION = "sistema"
-MOTIVO_MIGRACION = (
-    "Dato migrado automaticamente al implementar parametros legales versionados."
-)
+MOTIVO_MIGRACION = "Dato migrado automaticamente al implementar parametros legales versionados."
 ANCLA_SIN_FECHA_NORMA = date(1900, 1, 1)
 
 _CLAVE_POR_TIPO_ACCION = {
@@ -742,10 +802,17 @@ _CLAVE_POR_TIPO_ACCION = {
 }
 
 
-def _fila(clave: str, valor: Decimal, vigente_desde: date, vigente_hasta: date | None = None) -> ParametroLegal:
+def _fila(
+    clave: str, valor: Decimal, vigente_desde: date, vigente_hasta: date | None = None
+) -> ParametroLegal:
     return ParametroLegal(
-        clave=clave, valor=valor, vigente_desde=vigente_desde, vigente_hasta=vigente_hasta,
-        usuario=USUARIO_MIGRACION, motivo=MOTIVO_MIGRACION, creado_en=datetime.now(),
+        clave=clave,
+        valor=valor,
+        vigente_desde=vigente_desde,
+        vigente_hasta=vigente_hasta,
+        usuario=USUARIO_MIGRACION,
+        motivo=MOTIVO_MIGRACION,
+        creado_en=datetime.now(),
     )
 
 
@@ -762,8 +829,16 @@ def migrar() -> int:
     try:
         valores_unicos = [
             ("USURA_MULTIPLICADOR", TOPE_MULTIPLICADOR, ANCLA_SIN_FECHA_NORMA),
-            ("CUOTA_LITIS_INDIVIDUAL_PCT", HonorariosStrategy.TOPE_CUOTA_LITIS_INDIVIDUAL_PCT, date(2007, 1, 1)),
-            ("HONORARIOS_TOTAL_PCT", HonorariosStrategy.TOPE_HONORARIOS_TOTAL_PCT, ANCLA_SIN_FECHA_NORMA),
+            (
+                "CUOTA_LITIS_INDIVIDUAL_PCT",
+                HonorariosStrategy.TOPE_CUOTA_LITIS_INDIVIDUAL_PCT,
+                date(2007, 1, 1),
+            ),
+            (
+                "HONORARIOS_TOTAL_PCT",
+                HonorariosStrategy.TOPE_HONORARIOS_TOTAL_PCT,
+                ANCLA_SIN_FECHA_NORMA,
+            ),
             ("ET635_PUNTOS_DESCUENTO", PUNTOS_DESCUENTO_ET_635, ANCLA_SIN_FECHA_NORMA),
             ("CIVIL_ANNUAL_RATE", LegalRates.CIVIL_ANNUAL_RATE, ANCLA_SIN_FECHA_NORMA),
         ]
@@ -776,7 +851,11 @@ def migrar() -> int:
         for tipo_accion, clave in _CLAVE_POR_TIPO_ACCION.items():
             if _clave_ya_sembrada(session, clave):
                 continue
-            session.add(_fila(clave, Decimal(PLAZOS_PRESCRIPCION_MESES[tipo_accion]), ANCLA_SIN_FECHA_NORMA))
+            session.add(
+                _fila(
+                    clave, Decimal(PLAZOS_PRESCRIPCION_MESES[tipo_accion]), ANCLA_SIN_FECHA_NORMA
+                )
+            )
             sembradas += 1
 
         for tipo_proceso, meses in PLAZOS_CADUCIDAD_MESES_CONOCIDOS.items():
@@ -798,12 +877,16 @@ def migrar() -> int:
 
         if not _clave_ya_sembrada(session, "IBC_CONSUMO_ORDINARIO"):
             for tramo in _TRAMOS_IBC_USURA:
-                session.add(_fila("IBC_CONSUMO_ORDINARIO", tramo.ibc_anual, tramo.inicio, tramo.fin))
+                session.add(
+                    _fila("IBC_CONSUMO_ORDINARIO", tramo.ibc_anual, tramo.inicio, tramo.fin)
+                )
             sembradas += 1
 
         if not _clave_ya_sembrada(session, "USURA_CONSUMO_ORDINARIO"):
             for tramo in _TRAMOS_IBC_USURA:
-                session.add(_fila("USURA_CONSUMO_ORDINARIO", tramo.usura_anual, tramo.inicio, tramo.fin))
+                session.add(
+                    _fila("USURA_CONSUMO_ORDINARIO", tramo.usura_anual, tramo.inicio, tramo.fin)
+                )
             sembradas += 1
 
         session.commit()
@@ -868,12 +951,21 @@ from database.models import Base, ParametroLegal
 def _db_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="USURA_MULTIPLICADOR", valor=Decimal("1.5"), vigente_desde=date(1997, 7, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=datetime.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="USURA_MULTIPLICADOR",
+            valor=Decimal("1.5"),
+            vigente_desde=date(1997, 7, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=datetime.now(),
+        )
+    )
     session.commit()
     session.close()
 
@@ -919,7 +1011,9 @@ TOPE_MULTIPLICADOR = Decimal("1.5")
 # parametro_service (clave USURA_MULTIPLICADOR).
 
 
-def validar_tasa_usura(tasa_pactada: Decimal, ibc_vigente: Decimal, etiqueta: str, fecha: date) -> None:
+def validar_tasa_usura(
+    tasa_pactada: Decimal, ibc_vigente: Decimal, etiqueta: str, fecha: date
+) -> None:
     """Lanza TasaUsurariaError si tasa_pactada supera el multiplicador de usura
     vigente en `fecha` (parametro USURA_MULTIPLICADOR, Ley 45/1990 art. 72) x
     ibc_vigente."""
@@ -945,14 +1039,18 @@ In `app/services/area_strategy.py`, replace lines 215-216:
 with:
 
 ```python
-        validar_tasa_usura(
-            obligacion.tasa_efectiva_anual, obligacion.ibc_vigente_anual, "remuneratoria",
-            obligacion.fecha_origen,
-        )
-        validar_tasa_usura(
-            obligacion.tasa_moratoria_anual, obligacion.ibc_vigente_anual, "moratoria",
-            obligacion.fecha_origen,
-        )
+validar_tasa_usura(
+    obligacion.tasa_efectiva_anual,
+    obligacion.ibc_vigente_anual,
+    "remuneratoria",
+    obligacion.fecha_origen,
+)
+validar_tasa_usura(
+    obligacion.tasa_moratoria_anual,
+    obligacion.ibc_vigente_anual,
+    "moratoria",
+    obligacion.fecha_origen,
+)
 ```
 
 - [ ] **Step 5: Run to verify it passes**
@@ -998,16 +1096,32 @@ from database.models import Base, ParametroLegal
 def _parametros_honorarios_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="CUOTA_LITIS_INDIVIDUAL_PCT", valor=Decimal("30"), vigente_desde=date(2007, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
-    session.add(ParametroLegal(
-        clave="HONORARIOS_TOTAL_PCT", valor=Decimal("50"), vigente_desde=date(1900, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="CUOTA_LITIS_INDIVIDUAL_PCT",
+            valor=Decimal("30"),
+            vigente_desde=date(2007, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
+    session.add(
+        ParametroLegal(
+            clave="HONORARIOS_TOTAL_PCT",
+            valor=Decimal("50"),
+            vigente_desde=date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
     session.commit()
     session.close()
 ```
@@ -1037,7 +1151,9 @@ from app.services.parametro_service import get_parametro
 Replace the two usages inside `_validar_obligacion_honorarios`:
 
 ```python
-        tope_individual = obligacion.beneficio_obtenido * self.TOPE_CUOTA_LITIS_INDIVIDUAL_PCT / Decimal("100")
+tope_individual = (
+    obligacion.beneficio_obtenido * self.TOPE_CUOTA_LITIS_INDIVIDUAL_PCT / Decimal("100")
+)
 ```
 
 with:
@@ -1117,13 +1233,22 @@ _PLAZOS_MESES = {
 def _parametros_prescripcion_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     session = session_module.get_session()
     for clave, meses in _PLAZOS_MESES.items():
-        session.add(ParametroLegal(
-            clave=clave, valor=Decimal(meses), vigente_desde=date(1900, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
+        session.add(
+            ParametroLegal(
+                clave=clave,
+                valor=Decimal(meses),
+                vigente_desde=date(1900, 1, 1),
+                vigente_hasta=None,
+                usuario="test",
+                motivo=None,
+                creado_en=_dt.now(),
+            )
+        )
     session.commit()
     session.close()
 ```
@@ -1264,12 +1389,21 @@ from database.models import Base, ParametroLegal
 def _parametro_et635_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="ET635_PUNTOS_DESCUENTO", valor=Decimal("2"), vigente_desde=date(1900, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="ET635_PUNTOS_DESCUENTO",
+            valor=Decimal("2"),
+            vigente_desde=date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
     session.commit()
     session.close()
 ```
@@ -1345,12 +1479,21 @@ from database.models import Base, ParametroLegal
 def _db_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="CIVIL_ANNUAL_RATE", valor=Decimal("0.06"), vigente_desde=date(1900, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=datetime.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="CIVIL_ANNUAL_RATE",
+            valor=Decimal("0.06"),
+            vigente_desde=date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=datetime.now(),
+        )
+    )
     session.commit()
     session.close()
 
@@ -1386,6 +1529,7 @@ class LegalRates:
     Catalogo centralizado de tasas por ministerio de la ley.
     El motor consulta aqui, nunca al usuario.
     """
+
     # Articulo 1617 Codigo Civil: 6% anual -- constante conservada como
     # referencia congelada y fuente de siembra de
     # scripts/migrate_parametros_legales.py; get_civil_daily_rate ya no la lee
@@ -1452,8 +1596,11 @@ import database.session as session_module
 def _parametros_legales_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     monkeypatch.setattr(database_module, "engine", engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     from scripts.migrate_parametros_legales import migrar
+
     migrar()
 ```
 
@@ -1498,9 +1645,7 @@ def get_smlmv_for_year(anio: int) -> Decimal:
     try:
         return get_parametro("SMLMV", date(anio, 1, 1))
     except ParametroNoDisponibleError as error:
-        raise ValueError(
-            f"No hay SMLMV configurado para el año {anio}."
-        ) from error
+        raise ValueError(f"No hay SMLMV configurado para el año {anio}.") from error
 ```
 
 Replace:
@@ -1532,9 +1677,7 @@ def get_ipc_for_date(fecha: date) -> Decimal:
     try:
         return get_parametro("IPC_INDICE_ACUMULADO", date(fecha.year, 1, 1))
     except ParametroNoDisponibleError as error:
-        raise ValueError(
-            f"No hay indice IPC configurado para el año {fecha.year}."
-        ) from error
+        raise ValueError(f"No hay indice IPC configurado para el año {fecha.year}.") from error
 ```
 
 Replace the body of `get_ipc_interpolado_for_date` (keep its docstring):
@@ -1697,7 +1840,9 @@ def get_tramos_ibc_usura_between(inicio: date, fin: date) -> List[TramoIBCUsura]
     tramos = []
     for fila in filas:
         ibc_anual, usura_anual = get_ibc_usura_for_date(fila.vigente_desde)
-        tramos.append(TramoIBCUsura(fila.vigente_desde, fila.vigente_hasta, ibc_anual, usura_anual))
+        tramos.append(
+            TramoIBCUsura(fila.vigente_desde, fila.vigente_hasta, ibc_anual, usura_anual)
+        )
     return tramos
 ```
 
@@ -1824,7 +1969,8 @@ class ParametrosView(QWidget):
                 fila_idx, 2, QTableWidgetItem(str(vigente.valor) if vigente else "(sin dato)")
             )
             self.tabla.setItem(
-                fila_idx, 3,
+                fila_idx,
+                3,
                 QTableWidgetItem(vigente.vigente_desde.isoformat() if vigente else ""),
             )
             self._claves_por_fila.append(clave)
@@ -1866,9 +2012,7 @@ from app.views.configuracion import ParametroFormDialog
 
 def test_parametro_form_dialog_guarda_un_valor_abierto():
     dialogo = ParametroFormDialog()
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("1.5")
     dialogo.campo_usuario.setText("abogado1")
     dialogo.guardar()
@@ -1881,9 +2025,7 @@ def test_parametro_form_dialog_guarda_un_valor_abierto():
 
 def test_parametro_form_dialog_valor_invalido_lanza_value_error():
     dialogo = ParametroFormDialog()
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("no-es-un-numero")
     dialogo.campo_usuario.setText("abogado1")
     try:
@@ -1895,9 +2037,7 @@ def test_parametro_form_dialog_valor_invalido_lanza_value_error():
 
 def test_parametro_form_dialog_usuario_vacio_lanza_value_error():
     dialogo = ParametroFormDialog()
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("1.5")
     try:
         dialogo.guardar()
@@ -2095,9 +2235,16 @@ def test_parametros_view_abrir_dialogo_agregar_refresca_la_tabla(monkeypatch):
 
     vista = ParametrosView()
     monkeypatch.setattr(ParametroFormDialog, "exec", lambda self: QDialog.DialogCode.Accepted)
-    monkeypatch.setattr(ParametroFormDialog, "guardar", lambda self: agregar_valor(
-        "USURA_MULTIPLICADOR", Decimal("1.5"), date(1900, 1, 1), "abogado1",
-    ))
+    monkeypatch.setattr(
+        ParametroFormDialog,
+        "guardar",
+        lambda self: agregar_valor(
+            "USURA_MULTIPLICADOR",
+            Decimal("1.5"),
+            date(1900, 1, 1),
+            "abogado1",
+        ),
+    )
 
     vista._abrir_dialogo_agregar()
 
@@ -2146,7 +2293,8 @@ class HistorialParametroDialog(QDialog):
             self.tabla.setItem(fila_idx, 0, QTableWidgetItem(str(fila.valor)))
             self.tabla.setItem(fila_idx, 1, QTableWidgetItem(fila.vigente_desde.isoformat()))
             self.tabla.setItem(
-                fila_idx, 2,
+                fila_idx,
+                2,
                 QTableWidgetItem(fila.vigente_hasta.isoformat() if fila.vigente_hasta else ""),
             )
             self.tabla.setItem(fila_idx, 3, QTableWidgetItem(fila.usuario))
@@ -2173,14 +2321,15 @@ Replace the `_abrir_dialogo_agregar` placeholder:
 with:
 
 ```python
-    def _abrir_dialogo_agregar(self) -> None:
-        dialogo = ParametroFormDialog(self)
-        if dialogo.exec():
-            self.refrescar()
+def _abrir_dialogo_agregar(self) -> None:
+    dialogo = ParametroFormDialog(self)
+    if dialogo.exec():
+        self.refrescar()
 
-    def _abrir_historial(self, fila: int, _columna: int) -> None:
-        clave = self._claves_por_fila[fila]
-        HistorialParametroDialog(clave, self).exec()
+
+def _abrir_historial(self, fila: int, _columna: int) -> None:
+    clave = self._claves_por_fila[fila]
+    HistorialParametroDialog(clave, self).exec()
 ```
 
 - [ ] **Step 4: Run to verify it passes**

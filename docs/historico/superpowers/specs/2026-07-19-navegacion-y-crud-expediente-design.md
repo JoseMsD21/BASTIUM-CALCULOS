@@ -110,8 +110,7 @@ Python, p. ej. con un default arg `fila=fila` en el lambda o
 
 ```python
 class ExpedienteFormDialog(QDialog):
-    def __init__(self, parent=None, expediente: Expediente | None = None):
-        ...
+    def __init__(self, parent=None, expediente: Expediente | None = None): ...
 ```
 
 - Si `expediente` es `None`: comportamiento actual sin cambios (título

@@ -292,9 +292,7 @@ class ObligacionFormDialog(FormDialogBase):
             "fecha de fin para estos casos, requieren evaluacion caso a caso."
         )
         self.campo_nombre_beneficiario = QLineEdit()
-        self.campo_nombre_beneficiario.setToolTip(
-            "Nombre completo de quien recibe los alimentos."
-        )
+        self.campo_nombre_beneficiario.setToolTip("Nombre completo de quien recibe los alimentos.")
         self.campo_fecha_nacimiento_beneficiario = crear_campo_fecha()
         self.campo_fecha_nacimiento_beneficiario.setCalendarPopup(True)
         self.campo_fecha_nacimiento_beneficiario.setToolTip(
@@ -656,9 +654,7 @@ class ObligacionFormDialog(FormDialogBase):
         self.campo_salario_diario.setToolTip("Valor pactado por cada dia trabajado.")
         self.campo_dias_laborados_semana = QSpinBox()
         self.campo_dias_laborados_semana.setRange(1, 7)
-        self.campo_dias_laborados_semana.setToolTip(
-            "Numero de dias laborados por semana (1 a 7)."
-        )
+        self.campo_dias_laborados_semana.setToolTip("Numero de dias laborados por semana (1 a 7).")
         self.check_pagada = QCheckBox("Prestaciones pagadas")
         self.check_pagada.setToolTip(
             "Marca si el empleador ya pago las prestaciones sociales liquidadas; "
@@ -1075,8 +1071,7 @@ class ObligacionFormDialog(FormDialogBase):
         # (ligado al trigger de mora del Art. 867-1 E.T.), no una eleccion manual del
         # abogado -- ver TributarioStrategy.
         self.check_aplica_indexacion_ipc.setVisible(
-            self._area
-            in ("CIVIL_FAMILIA", "COMERCIAL", "LABORAL", "SANCIONATORIO", "HONORARIOS")
+            self._area in ("CIVIL_FAMILIA", "COMERCIAL", "LABORAL", "SANCIONATORIO", "HONORARIOS")
         )
         self.check_interes_sobre_capital_indexado.setVisible(self._area == "CIVIL_FAMILIA")
         pagos_anticipados = self._area in ("CIVIL_FAMILIA", "COMERCIAL")
@@ -1327,9 +1322,7 @@ class ObligacionFormDialog(FormDialogBase):
                     self.campo_trm_fecha_referencia.setDate(
                         _qdate(obligacion.trm_fecha_referencia)
                     )
-                self.check_pacto_expreso_indexacion.setChecked(
-                    obligacion.pacto_expreso_indexacion
-                )
+                self.check_pacto_expreso_indexacion.setChecked(obligacion.pacto_expreso_indexacion)
 
             elif self._area == "SANCIONATORIO":
                 if obligacion.cantidad_smlmv_uvt is not None:
@@ -1759,8 +1752,7 @@ class ObligacionFormDialog(FormDialogBase):
                     self.campo_fechas_anuales_fijas: False,
                     self.campo_fecha_pago_total: self.check_pagada.isChecked(),
                     self.combo_nivel_riesgo_arl: (
-                        not es_salarios_dejados
-                        and self.check_incluir_seguridad_social.isChecked()
+                        not es_salarios_dejados and self.check_incluir_seguridad_social.isChecked()
                     ),
                     self.combo_tipo_contrato_laboral: not es_salarios_dejados,
                     # fecha_fin_pactada (Sprint 92) solo aplica a termino fijo/obra-labor
@@ -1817,8 +1809,7 @@ class ObligacionFormDialog(FormDialogBase):
                 # Dia de pago no aplica cuando la recurrencia es de fechas anuales
                 # fijas: las fechas de cada cuota vienen de la lista MM-DD, no de un
                 # dia fijo del mes.
-                self.campo_dia_pago: es_recurrente
-                and not (es_civil_familia and es_fechas_fijas),
+                self.campo_dia_pago: es_recurrente and not (es_civil_familia and es_fechas_fijas),
                 # Reajuste anual (Sprint 41): solo Civil/Familia -- Comercial tambien
                 # admite RECURRENTE pero el reajuste SMMLV/IPC es exclusivo de cuotas
                 # alimentarias (ver plan del Sprint 41, alcance excluido: Laboral queda
@@ -1923,8 +1914,7 @@ class ObligacionFormDialog(FormDialogBase):
             fecha_fin = self._qdate_a_date(self.campo_fecha_fin.date())
             if fecha_fin < fecha_origen:
                 raise ValueError(
-                    "La fecha final del periodo de privación no puede ser anterior a la "
-                    "inicial."
+                    "La fecha final del periodo de privación no puede ser anterior a la inicial."
                 )
             campos_area["fecha_referencia_canon"] = self._qdate_a_date(
                 self.campo_fecha_referencia_canon.date()
@@ -2222,9 +2212,7 @@ class ObligacionFormDialog(FormDialogBase):
             return {}
         tipo_recurrencia = TipoRecurrencia(self.combo_tipo_recurrencia.currentData())
         campos = {
-            "tipo_reajuste_anual": TipoReajusteAnual(
-                self.combo_tipo_reajuste_anual.currentData()
-            ),
+            "tipo_reajuste_anual": TipoReajusteAnual(self.combo_tipo_reajuste_anual.currentData()),
             "tipo_recurrencia": tipo_recurrencia,
             "fechas_anuales_fijas": None,
         }

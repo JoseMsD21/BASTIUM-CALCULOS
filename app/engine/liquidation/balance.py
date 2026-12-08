@@ -35,6 +35,4 @@ class BalanceEngine:
     @staticmethod
     def capitalize_interest(debt: PendingDebt) -> PendingDebt:
         """Anatocismo: capitaliza solo los intereses; las costas siguen aparte."""
-        return replace(
-            debt, principal=debt.principal + debt.interest, interest=Decimal("0.00")
-        )
+        return replace(debt, principal=debt.principal + debt.interest, interest=Decimal("0.00"))

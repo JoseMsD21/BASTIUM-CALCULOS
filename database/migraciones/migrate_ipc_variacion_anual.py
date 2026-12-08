@@ -79,8 +79,7 @@ def migrar(db_path: Path | None = None) -> int:
 def _sembrar(session) -> int:
     try:
         ya_sembrada = (
-            session.query(ParametroLegal).filter(ParametroLegal.clave == CLAVE).first()
-            is not None
+            session.query(ParametroLegal).filter(ParametroLegal.clave == CLAVE).first() is not None
         )
         if ya_sembrada:
             return 0

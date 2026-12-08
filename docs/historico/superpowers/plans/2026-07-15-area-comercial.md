@@ -259,7 +259,11 @@ class TestComercialStrategy:
         strategy = ComercialStrategy()
         obligacion = _obligacion_comercial()
         abono = Abono(
-            id=1, obligacion_id=1, fecha=date(2025, 2, 15), monto=Decimal("200000.00"), referencia="ref-1"
+            id=1,
+            obligacion_id=1,
+            fecha=date(2025, 2, 15),
+            monto=Decimal("200000.00"),
+            referencia="ref-1",
         )
 
         resultado = strategy.liquidar(
@@ -269,7 +273,9 @@ class TestComercialStrategy:
         assert resultado.total_payments_applied() == Decimal("200000.00")
         assert resultado.final_balance().total() < obligacion.valor
 
-    def test_usa_tasa_moratoria_tras_el_vencimiento_acumula_mas_interes_que_solo_remuneratoria(self):
+    def test_usa_tasa_moratoria_tras_el_vencimiento_acumula_mas_interes_que_solo_remuneratoria(
+        self,
+    ):
         fecha_corte = date(2025, 3, 1)
         obligacion_comercial = _obligacion_comercial()
         resultado_comercial = ComercialStrategy().liquidar(
@@ -287,7 +293,10 @@ class TestComercialStrategy:
         # remuneratoria (6%), asi que el interes acumulado en Comercial (que aplica la
         # moratoria desde el vencimiento) debe ser mayor que si se hubiera usado la
         # remuneratoria durante todo el periodo.
-        assert resultado_comercial.final_balance().interest > resultado_solo_remuneratoria.final_balance().interest
+        assert (
+            resultado_comercial.final_balance().interest
+            > resultado_solo_remuneratoria.final_balance().interest
+        )
 
     def test_sin_mora_usa_solo_tasa_remuneratoria(self):
         fecha_corte = date(2025, 1, 20)  # antes del vencimiento (2025-02-01)
@@ -302,29 +311,41 @@ class TestComercialStrategy:
             obligaciones=[obligacion_civil], abonos=[], fecha_corte=fecha_corte
         )
 
-        assert resultado_comercial.final_balance().interest == resultado_civil.final_balance().interest
+        assert (
+            resultado_comercial.final_balance().interest
+            == resultado_civil.final_balance().interest
+        )
 
     def test_tasa_moratoria_excede_tope_de_usura_lanza_error(self):
         obligacion = _obligacion_comercial(tasa_moratoria=Decimal("35.00"), ibc=Decimal("20.00"))
 
         with pytest.raises(TasaUsurariaError):
-            ComercialStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1))
+            ComercialStrategy().liquidar(
+                obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1)
+            )
 
     def test_tasa_remuneratoria_excede_tope_de_usura_lanza_error(self):
-        obligacion = _obligacion_comercial(tasa_remuneratoria=Decimal("35.00"), ibc=Decimal("20.00"))
+        obligacion = _obligacion_comercial(
+            tasa_remuneratoria=Decimal("35.00"), ibc=Decimal("20.00")
+        )
 
         with pytest.raises(TasaUsurariaError):
-            ComercialStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1))
+            ComercialStrategy().liquidar(
+                obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1)
+            )
 
     @pytest.mark.parametrize(
-        "campo", ["tasa_moratoria_anual", "fecha_vencimiento", "ibc_vigente_anual", "tasa_efectiva_anual"]
+        "campo",
+        ["tasa_moratoria_anual", "fecha_vencimiento", "ibc_vigente_anual", "tasa_efectiva_anual"],
     )
     def test_falta_un_campo_comercial_obligatorio_lanza_value_error(self, campo):
         obligacion = _obligacion_comercial()
         setattr(obligacion, campo, None)
 
         with pytest.raises(ValueError):
-            ComercialStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1))
+            ComercialStrategy().liquidar(
+                obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1)
+            )
 
     def test_recurrente_no_hace_split_usa_tasa_moratoria_unica(self):
         obligacion = Obligacion(
@@ -446,8 +467,12 @@ class ComercialStrategy(AreaStrategy):
                     f"'{nombre_campo}' para liquidar."
                 )
 
-        validar_tasa_usura(obligacion.tasa_efectiva_anual, obligacion.ibc_vigente_anual, "remuneratoria")
-        validar_tasa_usura(obligacion.tasa_moratoria_anual, obligacion.ibc_vigente_anual, "moratoria")
+        validar_tasa_usura(
+            obligacion.tasa_efectiva_anual, obligacion.ibc_vigente_anual, "remuneratoria"
+        )
+        validar_tasa_usura(
+            obligacion.tasa_moratoria_anual, obligacion.ibc_vigente_anual, "moratoria"
+        )
 
     def _eventos_de_obligacion(self, obligacion, fecha_corte: date) -> List[Event]:
         if obligacion.tipo.value == "PUNTUAL":
@@ -470,18 +495,26 @@ class ComercialStrategy(AreaStrategy):
         fin = obligacion.fecha_fin or fecha_corte
         return scheduler.generate(start=obligacion.fecha_inicio, end=fin)
 
-    def _construir_rate_provider(self, obligaciones: List, fecha_corte: date) -> MemoryRateProvider:
+    def _construir_rate_provider(
+        self, obligaciones: List, fecha_corte: date
+    ) -> MemoryRateProvider:
         provider = MemoryRateProvider()
 
         for obligacion in obligaciones:
-            tasa_moratoria_diaria = EffectiveRateConverter.annual_to_daily(obligacion.tasa_moratoria_anual)
+            tasa_moratoria_diaria = EffectiveRateConverter.annual_to_daily(
+                obligacion.tasa_moratoria_anual
+            )
 
             if obligacion.tipo.value == "PUNTUAL":
-                tasa_remuneratoria_diaria = EffectiveRateConverter.annual_to_daily(obligacion.tasa_efectiva_anual)
+                tasa_remuneratoria_diaria = EffectiveRateConverter.annual_to_daily(
+                    obligacion.tasa_efectiva_anual
+                )
                 inicio_remuneratorio = obligacion.fecha_origen - timedelta(days=1)
                 fin_remuneratorio = min(obligacion.fecha_vencimiento, fecha_corte)
                 provider.add_rate_period(
-                    start=inicio_remuneratorio, end=fin_remuneratorio, rate=tasa_remuneratoria_diaria
+                    start=inicio_remuneratorio,
+                    end=fin_remuneratorio,
+                    rate=tasa_remuneratoria_diaria,
                 )
                 if obligacion.fecha_vencimiento < fecha_corte:
                     inicio_moratorio = obligacion.fecha_vencimiento + timedelta(days=1)
@@ -551,22 +584,44 @@ Expected: FAIL — `AssertionError` (codes not in the set yet)
 In `app/engine/liquidation/engine.py`, change the `_capital_concepts` set (line 28-32) from:
 
 ```python
-        self._capital_concepts = {
-            "INSTALLMENT", "CHILD_SUPPORT", "CLOTHING", "MULTA",
-            "CESANTIAS", "INTERESES_CESANTIAS", "PRIMA_JUNIO", "PRIMA_DICIEMBRE", "SANCION_MORATORIA",
-            "DANO_EMERGENTE", "LUCRO_CESANTE_CONSOLIDADO", "DANOS_MORALES", "CAPITAL_PAGARE"
-        }
+self._capital_concepts = {
+    "INSTALLMENT",
+    "CHILD_SUPPORT",
+    "CLOTHING",
+    "MULTA",
+    "CESANTIAS",
+    "INTERESES_CESANTIAS",
+    "PRIMA_JUNIO",
+    "PRIMA_DICIEMBRE",
+    "SANCION_MORATORIA",
+    "DANO_EMERGENTE",
+    "LUCRO_CESANTE_CONSOLIDADO",
+    "DANOS_MORALES",
+    "CAPITAL_PAGARE",
+}
 ```
 
 to:
 
 ```python
-        self._capital_concepts = {
-            "INSTALLMENT", "CHILD_SUPPORT", "CLOTHING", "MULTA",
-            "CESANTIAS", "INTERESES_CESANTIAS", "PRIMA_JUNIO", "PRIMA_DICIEMBRE", "SANCION_MORATORIA",
-            "DANO_EMERGENTE", "LUCRO_CESANTE_CONSOLIDADO", "DANOS_MORALES", "CAPITAL_PAGARE",
-            "CAPITAL_LETRA_CAMBIO", "CAPITAL_CHEQUE", "CAPITAL_FACTURA"
-        }
+self._capital_concepts = {
+    "INSTALLMENT",
+    "CHILD_SUPPORT",
+    "CLOTHING",
+    "MULTA",
+    "CESANTIAS",
+    "INTERESES_CESANTIAS",
+    "PRIMA_JUNIO",
+    "PRIMA_DICIEMBRE",
+    "SANCION_MORATORIA",
+    "DANO_EMERGENTE",
+    "LUCRO_CESANTE_CONSOLIDADO",
+    "DANOS_MORALES",
+    "CAPITAL_PAGARE",
+    "CAPITAL_LETRA_CAMBIO",
+    "CAPITAL_CHEQUE",
+    "CAPITAL_FACTURA",
+}
 ```
 
 - [ ] **Step 4: Run test to verify it passes**
@@ -640,7 +695,9 @@ from app.views.obligaciones import ObligacionFormDialog
 def _expediente_de_prueba(monkeypatch, area=AreaDerecho.CIVIL_FAMILIA) -> int:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 
     session = session_module.get_session()
     expediente = Expediente(
@@ -738,7 +795,9 @@ class ObligacionFormDialog(QDialog):
         self.combo_tipo.currentIndexChanged.connect(self._actualizar_campos_visibles)
 
         self.combo_categoria = QComboBox()
-        categorias = CATEGORIAS_COMERCIAL if self._area == "COMERCIAL" else CATEGORIAS_CIVIL_FAMILIA
+        categorias = (
+            CATEGORIAS_COMERCIAL if self._area == "COMERCIAL" else CATEGORIAS_CIVIL_FAMILIA
+        )
         for codigo, etiqueta in categorias:
             self.combo_categoria.addItem(etiqueta, userData=codigo)
 
@@ -809,7 +868,9 @@ class ObligacionFormDialog(QDialog):
                 tasa_moratoria = Decimal(self.campo_tasa_moratoria.text())
                 ibc_vigente = Decimal(self.campo_ibc_vigente.text())
             except InvalidOperation as error:
-                raise ValueError("Tasa moratoria e IBC vigente deben ser numeros validos.") from error
+                raise ValueError(
+                    "Tasa moratoria e IBC vigente deben ser numeros validos."
+                ) from error
             qdate_vencimiento = self.campo_fecha_vencimiento.date()
             fecha_vencimiento = date(
                 qdate_vencimiento.year(), qdate_vencimiento.month(), qdate_vencimiento.day()
@@ -887,7 +948,9 @@ from app.core.exceptions import TasaUsurariaError
 def _expediente_comercial_con_obligacion_usuraria(monkeypatch) -> int:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 
     session = session_module.get_session()
     expediente = Expediente(
@@ -1003,30 +1066,32 @@ Replace `_abrir_dialogo_obligacion` (lines 92-95) with:
 Replace `_liquidar` (lines 108-129) with:
 
 ```python
-    def _liquidar(self) -> None:
-        session = session_module.get_session()
-        expediente = session.get(Expediente, self._expediente_id)
-        obligaciones = list(expediente.obligaciones)
-        abonos = [abono for obligacion in obligaciones for abono in obligacion.abonos]
-        fecha_corte = expediente.fecha_corte_default
-        area = expediente.area_derecho.value
-        session.close()
+def _liquidar(self) -> None:
+    session = session_module.get_session()
+    expediente = session.get(Expediente, self._expediente_id)
+    obligaciones = list(expediente.obligaciones)
+    abonos = [abono for obligacion in obligaciones for abono in obligacion.abonos]
+    fecha_corte = expediente.fecha_corte_default
+    area = expediente.area_derecho.value
+    session.close()
 
-        try:
-            estrategia = AreaRegistry.get_strategy(area)
-            resultado = estrategia.liquidar(obligaciones=obligaciones, abonos=abonos, fecha_corte=fecha_corte)
-        except AreaNoImplementadaError as error:
-            QMessageBox.warning(self, "Area no implementada", str(error))
-            return
-        except TasaUsurariaError as error:
-            QMessageBox.warning(self, "Tasa usuraria", str(error))
-            return
-        except ValueError as error:
-            QMessageBox.warning(self, "No se pudo liquidar", str(error))
-            return
+    try:
+        estrategia = AreaRegistry.get_strategy(area)
+        resultado = estrategia.liquidar(
+            obligaciones=obligaciones, abonos=abonos, fecha_corte=fecha_corte
+        )
+    except AreaNoImplementadaError as error:
+        QMessageBox.warning(self, "Area no implementada", str(error))
+        return
+    except TasaUsurariaError as error:
+        QMessageBox.warning(self, "Tasa usuraria", str(error))
+        return
+    except ValueError as error:
+        QMessageBox.warning(self, "No se pudo liquidar", str(error))
+        return
 
-        if self._on_liquidado:
-            self._on_liquidado(resultado, self._expediente_id)
+    if self._on_liquidado:
+        self._on_liquidado(resultado, self._expediente_id)
 ```
 
 - [ ] **Step 4: Run tests to verify they pass**

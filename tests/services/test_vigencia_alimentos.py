@@ -212,9 +212,9 @@ def test_fecha_fin_efectiva_sin_beneficiario_devuelve_solo_la_manual():
 def test_fecha_fin_efectiva_conyuge_no_aporta_ninguna_fecha():
     beneficiario = _beneficiario(fecha_nacimiento=date(1990, 1, 1), tipo=TipoBeneficiario.CONYUGE)
     assert fecha_fin_efectiva_recurrente(None, beneficiario, date(2026, 1, 1)) is None
-    assert fecha_fin_efectiva_recurrente(
-        date(2030, 1, 1), beneficiario, date(2026, 1, 1)
-    ) == date(2030, 1, 1)
+    assert fecha_fin_efectiva_recurrente(date(2030, 1, 1), beneficiario, date(2026, 1, 1)) == date(
+        2030, 1, 1
+    )
 
 
 def test_fecha_fin_efectiva_nino_discapacidad_permanente_no_aporta_fecha():
@@ -274,6 +274,4 @@ def test_fecha_corte_obligatoria_nino_discapacidad_no_permanente_sin_fecha_lanza
 )
 def test_fecha_corte_obligatoria_tipos_no_determinables_con_fecha_no_lanza(tipo):
     beneficiario = _beneficiario(fecha_nacimiento=date(1990, 1, 1), tipo=tipo)
-    validar_fecha_corte_beneficiario_obligatoria(
-        beneficiario, date(2030, 1, 1), date(2026, 1, 1)
-    )
+    validar_fecha_corte_beneficiario_obligatoria(beneficiario, date(2030, 1, 1), date(2026, 1, 1))

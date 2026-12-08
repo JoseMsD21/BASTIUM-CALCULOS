@@ -31,9 +31,7 @@ def test_un_dia_dentro_del_tramo_dtf():
     fecha_ejecutoria = date(1985, 12, 20)
     fecha_corte = date(1985, 12, 21)  # 1 dia transcurrido
 
-    resultado = calcular_interes_dtf_condena_administrativa(
-        capital, fecha_ejecutoria, fecha_corte
-    )
+    resultado = calcular_interes_dtf_condena_administrativa(capital, fecha_ejecutoria, fecha_corte)
 
     dtf_anual = get_dtf_for_date(fecha_ejecutoria)
     tasa_diaria = EffectiveRateConverter.annual_to_daily(dtf_anual)
@@ -54,9 +52,7 @@ def test_periodo_completo_dentro_del_tramo_dtf_coincide_con_la_composicion():
     fecha_ejecutoria = date(2020, 1, 1)
     fecha_corte = fecha_ejecutoria + timedelta(days=30)  # bien dentro de los 304 dias
 
-    resultado = calcular_interes_dtf_condena_administrativa(
-        capital, fecha_ejecutoria, fecha_corte
-    )
+    resultado = calcular_interes_dtf_condena_administrativa(capital, fecha_ejecutoria, fecha_corte)
 
     esperado = Decimal("0.00")
     dia = fecha_ejecutoria
@@ -74,9 +70,7 @@ def test_periodo_cruza_al_tramo_comercial_1_5x_ibc():
     # 306 dias transcurridos: 1-304 tramo DTF, 305-306 tramo comercial.
     fecha_corte = fecha_ejecutoria + timedelta(days=306)
 
-    resultado = calcular_interes_dtf_condena_administrativa(
-        capital, fecha_ejecutoria, fecha_corte
-    )
+    resultado = calcular_interes_dtf_condena_administrativa(capital, fecha_ejecutoria, fecha_corte)
 
     esperado = Decimal("0.00")
     dia = fecha_ejecutoria
@@ -103,9 +97,7 @@ def test_periodo_cruza_al_tramo_comercial_1_5x_ibc():
     tasa_dtf_esos_dias = EffectiveRateConverter.annual_to_daily(
         get_dtf_for_date(fecha_ejecutoria + timedelta(days=305))
     )
-    tasa_comercial_esos_dias = EffectiveRateConverter.annual_to_daily(
-        Decimal("1.5") * ibc_anual
-    )
+    tasa_comercial_esos_dias = EffectiveRateConverter.annual_to_daily(Decimal("1.5") * ibc_anual)
     assert tasa_comercial_esos_dias.decimal() != tasa_dtf_esos_dias.decimal()
     assert interes_ultimos_2_dias > Decimal("0.00")
 

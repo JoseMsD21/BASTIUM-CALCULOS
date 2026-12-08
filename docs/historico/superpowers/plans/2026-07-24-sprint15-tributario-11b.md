@@ -58,46 +58,89 @@ from database.models import Base, ParametroLegal
 def _parametros_sanciones_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="EXTEMPORANEIDAD_PCT_MENSUAL", valor=Decimal("5"), vigente_desde=date(1900, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
-    session.add(ParametroLegal(
-        clave="INEXACTITUD_PCT", valor=Decimal("160"), vigente_desde=date(1900, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
-    session.add(ParametroLegal(
-        clave="INEXACTITUD_AGRAVADA_PCT", valor=Decimal("200"), vigente_desde=date(1900, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
-    session.add(ParametroLegal(
-        clave="ERROR_ARITMETICO_PCT", valor=Decimal("30"), vigente_desde=date(1900, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="EXTEMPORANEIDAD_PCT_MENSUAL",
+            valor=Decimal("5"),
+            vigente_desde=date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
+    session.add(
+        ParametroLegal(
+            clave="INEXACTITUD_PCT",
+            valor=Decimal("160"),
+            vigente_desde=date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
+    session.add(
+        ParametroLegal(
+            clave="INEXACTITUD_AGRAVADA_PCT",
+            valor=Decimal("200"),
+            vigente_desde=date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
+    session.add(
+        ParametroLegal(
+            clave="ERROR_ARITMETICO_PCT",
+            valor=Decimal("30"),
+            vigente_desde=date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
     for anio, valor in _UVT_POR_ANIO.items():
-        session.add(ParametroLegal(
-            clave="UVT", valor=valor, vigente_desde=date(anio, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
+        session.add(
+            ParametroLegal(
+                clave="UVT",
+                valor=valor,
+                vigente_desde=date(anio, 1, 1),
+                vigente_hasta=None,
+                usuario="test",
+                motivo=None,
+                creado_en=_dt.now(),
+            )
+        )
     session.commit()
     session.close()
 
 
 def test_piso_sancion_minima_no_afecta_montos_por_encima_de_10_uvt():
     # UVT 2024 = 47065.00 (ver historical_index.py) -> piso = 470650.00
-    assert aplicar_piso_sancion_minima(Decimal("1000000.00"), date(2024, 6, 1)) == Decimal("1000000.00")
+    assert aplicar_piso_sancion_minima(Decimal("1000000.00"), date(2024, 6, 1)) == Decimal(
+        "1000000.00"
+    )
 
 
 def test_piso_sancion_minima_eleva_montos_por_debajo_de_10_uvt():
-    assert aplicar_piso_sancion_minima(Decimal("100000.00"), date(2024, 6, 1)) == Decimal("470650.00")
+    assert aplicar_piso_sancion_minima(Decimal("100000.00"), date(2024, 6, 1)) == Decimal(
+        "470650.00"
+    )
 
 
 def test_extemporaneidad_5_pct_mensual_por_cada_mes():
     # Impuesto a cargo 10,000,000, 2 meses de atraso: 5% x 2 = 10% = 1,000,000 (por encima del piso).
     resultado = calcular_sancion_extemporaneidad(
-        impuesto_a_cargo=Decimal("10000000.00"), meses_o_fraccion=2, fecha_referencia=date(2024, 6, 1)
+        impuesto_a_cargo=Decimal("10000000.00"),
+        meses_o_fraccion=2,
+        fecha_referencia=date(2024, 6, 1),
     )
     assert resultado == Decimal("1000000.00")
 
@@ -105,14 +148,18 @@ def test_extemporaneidad_5_pct_mensual_por_cada_mes():
 def test_extemporaneidad_topada_en_100_pct_del_impuesto_a_cargo():
     # 5% x 30 meses = 150%, debe quedar topado en el 100% del impuesto a cargo.
     resultado = calcular_sancion_extemporaneidad(
-        impuesto_a_cargo=Decimal("10000000.00"), meses_o_fraccion=30, fecha_referencia=date(2024, 6, 1)
+        impuesto_a_cargo=Decimal("10000000.00"),
+        meses_o_fraccion=30,
+        fecha_referencia=date(2024, 6, 1),
     )
     assert resultado == Decimal("10000000.00")
 
 
 def test_extemporaneidad_por_debajo_del_piso_queda_en_10_uvt():
     resultado = calcular_sancion_extemporaneidad(
-        impuesto_a_cargo=Decimal("1000000.00"), meses_o_fraccion=1, fecha_referencia=date(2024, 6, 1)
+        impuesto_a_cargo=Decimal("1000000.00"),
+        meses_o_fraccion=1,
+        fecha_referencia=date(2024, 6, 1),
     )
     assert resultado == Decimal("470650.00")
 
@@ -204,7 +251,9 @@ def calcular_sancion_extemporaneidad(
     return Rounding.money(monto)
 
 
-def calcular_sancion_inexactitud(diferencia: Decimal, agravada: bool, fecha_referencia: date) -> Decimal:
+def calcular_sancion_inexactitud(
+    diferencia: Decimal, agravada: bool, fecha_referencia: date
+) -> Decimal:
     """160% (o 200% si agravada -- omision de activos o inclusion de pasivos inexistentes) de la
     diferencia entre el saldo determinado y el declarado."""
     clave = "INEXACTITUD_AGRAVADA_PCT" if agravada else "INEXACTITUD_PCT"
@@ -256,8 +305,14 @@ import pytest
 from scripts.migrate_tributario import migrar
 
 _COLUMNAS_NUEVAS = {
-    "base_sancion_tributaria", "meses_extemporaneidad", "sancion_agravada",
-    "ingresos_brutos", "devoluciones_rebajas_descuentos", "costos", "deducciones", "rentas_exentas",
+    "base_sancion_tributaria",
+    "meses_extemporaneidad",
+    "sancion_agravada",
+    "ingresos_brutos",
+    "devoluciones_rebajas_descuentos",
+    "costos",
+    "deducciones",
+    "rentas_exentas",
 }
 
 
@@ -282,11 +337,15 @@ def test_migrar_agrega_las_ocho_columnas_y_retorna_true(db_sin_columnas):
     assert _COLUMNAS_NUEVAS <= columnas
 
 
-def test_migrar_preserva_las_filas_existentes_con_sancion_agravada_falso_por_defecto(db_sin_columnas):
+def test_migrar_preserva_las_filas_existentes_con_sancion_agravada_falso_por_defecto(
+    db_sin_columnas,
+):
     migrar(db_sin_columnas)
 
     con = sqlite3.connect(db_sin_columnas)
-    fila = con.execute("SELECT concepto, sancion_agravada FROM obligaciones WHERE id = 1").fetchone()
+    fila = con.execute(
+        "SELECT concepto, sancion_agravada FROM obligaciones WHERE id = 1"
+    ).fetchone()
     con.close()
     assert fila == ("Impuesto de renta 2024", 0)
 
@@ -346,14 +405,16 @@ In `database/models.py`, line 106 (justo antes de la línea 108, `expediente: Ma
 relationship(...)`), agregar:
 
 ```python
-    base_sancion_tributaria: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
-    meses_extemporaneidad: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    sancion_agravada: Mapped[bool] = mapped_column(Boolean, default=False)
-    ingresos_brutos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
-    devoluciones_rebajas_descuentos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
-    costos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
-    deducciones: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
-    rentas_exentas: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+base_sancion_tributaria: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+meses_extemporaneidad: Mapped[int | None] = mapped_column(Integer, nullable=True)
+sancion_agravada: Mapped[bool] = mapped_column(Boolean, default=False)
+ingresos_brutos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+devoluciones_rebajas_descuentos: Mapped[Decimal | None] = mapped_column(
+    Numeric(18, 2), nullable=True
+)
+costos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+deducciones: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+rentas_exentas: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
 ```
 
 - [ ] **Step 5: Create `scripts/migrate_tributario.py`**
@@ -453,7 +514,6 @@ CATEGORIAS_TRIBUTARIO = [
 # capital). Las 3 sanciones generan un evento "SANCION_TRIBUTARIA" normalizado (ver
 # TributarioStrategy._evento_de_obligacion, Tarea 5) y "RENTA_LIQUIDA" no genera ningun
 # evento -- se procesa aparte (ver depurar_renta_liquida_gravable).
-
 ```
 
 - [ ] **Step 2: Add `TRIBUTARIO` to `AREAS_DERECHO`**
@@ -554,18 +614,32 @@ def test_deserializar_snapshot_antiguo_sin_clave_renta_liquida_no_lanza_keyerror
     # no tienen la clave "renta_liquida" en el JSON. deserializar_resultado debe seguir
     # funcionando (regresion equivalente a la ya conocida en Sprint 23 con otras claves).
     import json
-    snapshot_antiguo = json.dumps({"items": [
+
+    snapshot_antiguo = json.dumps(
         {
-            "date": "2026-01-01", "concept": "Abono a capital", "capital_base": "1000000.00",
-            "interest_rate": "0.00", "interest_amount": "0.00", "indexation_amount": "0.00",
-            "payment_amount": "0.00", "rate_source": "N/A",
-            "balance": {
-                "date": "2026-01-01",
-                "debt": {"principal": "1000000.00", "interest": "0.00", "indexation": "0.00"},
-                "event_type": "IMPUESTO_A_CARGO",
-            },
+            "items": [
+                {
+                    "date": "2026-01-01",
+                    "concept": "Abono a capital",
+                    "capital_base": "1000000.00",
+                    "interest_rate": "0.00",
+                    "interest_amount": "0.00",
+                    "indexation_amount": "0.00",
+                    "payment_amount": "0.00",
+                    "rate_source": "N/A",
+                    "balance": {
+                        "date": "2026-01-01",
+                        "debt": {
+                            "principal": "1000000.00",
+                            "interest": "0.00",
+                            "indexation": "0.00",
+                        },
+                        "event_type": "IMPUESTO_A_CARGO",
+                    },
+                }
+            ]
         }
-    ]})
+    )
 
     reconstruido = deserializar_resultado(snapshot_antiguo)
 
@@ -625,6 +699,7 @@ from typing import List, Optional
 from app.engine.liquidation.models import LiquidationItem, PendingDebt
 from app.engine.tax.renta_liquida import RentaLiquidaGravableResult
 
+
 @dataclass(frozen=True)
 class LiquidationResult:
     """
@@ -637,6 +712,7 @@ class LiquidationResult:
     informativo, deliberadamente separado (ver design spec, seccion "Renta Liquida
     Gravable no se mezcla con el saldo de deuda").
     """
+
     items: List[LiquidationItem]
     renta_liquida: Optional[RentaLiquidaGravableResult] = None
 
@@ -681,7 +757,9 @@ def _encode(value):
 def serializar_resultado(resultado: LiquidationResult) -> str:
     """Snapshot JSON exacto de un LiquidationResult, para reconstrucción sin recalcular."""
     items = [asdict(item) for item in resultado.items]
-    renta_liquida = asdict(resultado.renta_liquida) if resultado.renta_liquida is not None else None
+    renta_liquida = (
+        asdict(resultado.renta_liquida) if resultado.renta_liquida is not None else None
+    )
     return json.dumps(
         {"items": items, "renta_liquida": renta_liquida}, default=_encode, ensure_ascii=False
     )
@@ -836,7 +914,9 @@ def _obligacion_tributaria(
 
 class TestTributarioStrategy:
     def test_impuesto_a_cargo_sin_sanciones_ni_abonos_liquida_el_valor(self):
-        obligacion = _obligacion_tributaria(categoria="IMPUESTO_A_CARGO", valor=Decimal("10000000.00"))
+        obligacion = _obligacion_tributaria(
+            categoria="IMPUESTO_A_CARGO", valor=Decimal("10000000.00")
+        )
 
         resultado = TributarioStrategy().liquidar(
             obligaciones=[obligacion], abonos=[], fecha_corte=date(2024, 3, 1)
@@ -869,7 +949,9 @@ class TestTributarioStrategy:
 
     def test_falta_base_sancion_en_extemporaneidad_lanza_value_error(self):
         obligacion = _obligacion_tributaria(
-            categoria="SANCION_EXTEMPORANEIDAD", base_sancion_tributaria=None, meses_extemporaneidad=2
+            categoria="SANCION_EXTEMPORANEIDAD",
+            base_sancion_tributaria=None,
+            meses_extemporaneidad=2,
         )
 
         with pytest.raises(ValueError):
@@ -895,14 +977,21 @@ class TestTributarioStrategy:
         # resultado es 100% aritmetica de imputacion, sin depender de tasas historicas de
         # usura para un rango de fechas.
         impuesto = _obligacion_tributaria(
-            categoria="IMPUESTO_A_CARGO", valor=Decimal("1000000.00"), fecha_origen=date(2024, 3, 1)
+            categoria="IMPUESTO_A_CARGO",
+            valor=Decimal("1000000.00"),
+            fecha_origen=date(2024, 3, 1),
         )
         sancion = _obligacion_tributaria(
-            categoria="SANCION_EXTEMPORANEIDAD", base_sancion_tributaria=Decimal("1000000.00"),
-            meses_extemporaneidad=1, fecha_origen=date(2024, 3, 1),
+            categoria="SANCION_EXTEMPORANEIDAD",
+            base_sancion_tributaria=Decimal("1000000.00"),
+            meses_extemporaneidad=1,
+            fecha_origen=date(2024, 3, 1),
         )
         abono = Abono(
-            id=1, obligacion_id=1, fecha=date(2024, 3, 1), monto=Decimal("500000.00"),
+            id=1,
+            obligacion_id=1,
+            fecha=date(2024, 3, 1),
+            monto=Decimal("500000.00"),
             referencia="Abono parcial",
         )
 
@@ -940,14 +1029,20 @@ class TestTributarioStrategy:
 
     def test_dos_obligaciones_renta_liquida_en_el_mismo_expediente_lanza_value_error(self):
         renta_1 = _obligacion_tributaria(
-            categoria="RENTA_LIQUIDA", ingresos_brutos=Decimal("1.00"),
-            devoluciones_rebajas_descuentos=Decimal("0.00"), costos=Decimal("0.00"),
-            deducciones=Decimal("0.00"), rentas_exentas=Decimal("0.00"),
+            categoria="RENTA_LIQUIDA",
+            ingresos_brutos=Decimal("1.00"),
+            devoluciones_rebajas_descuentos=Decimal("0.00"),
+            costos=Decimal("0.00"),
+            deducciones=Decimal("0.00"),
+            rentas_exentas=Decimal("0.00"),
         )
         renta_2 = _obligacion_tributaria(
-            categoria="RENTA_LIQUIDA", ingresos_brutos=Decimal("2.00"),
-            devoluciones_rebajas_descuentos=Decimal("0.00"), costos=Decimal("0.00"),
-            deducciones=Decimal("0.00"), rentas_exentas=Decimal("0.00"),
+            categoria="RENTA_LIQUIDA",
+            ingresos_brutos=Decimal("2.00"),
+            devoluciones_rebajas_descuentos=Decimal("0.00"),
+            costos=Decimal("0.00"),
+            deducciones=Decimal("0.00"),
+            rentas_exentas=Decimal("0.00"),
         )
 
         with pytest.raises(ValueError):
@@ -965,16 +1060,23 @@ inmediatamente después de ese bloque (después de la línea 83, antes del loop 
 `_IPC_INDICE_ACUMULADO` en la línea 84):
 
 ```python
-    for clave, valor in {
-        "EXTEMPORANEIDAD_PCT_MENSUAL": Decimal("5"),
-        "INEXACTITUD_PCT": Decimal("160"),
-        "INEXACTITUD_AGRAVADA_PCT": Decimal("200"),
-        "ERROR_ARITMETICO_PCT": Decimal("30"),
-    }.items():
-        session.add(ParametroLegal(
-            clave=clave, valor=valor, vigente_desde=_date(1900, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
+for clave, valor in {
+    "EXTEMPORANEIDAD_PCT_MENSUAL": Decimal("5"),
+    "INEXACTITUD_PCT": Decimal("160"),
+    "INEXACTITUD_AGRAVADA_PCT": Decimal("200"),
+    "ERROR_ARITMETICO_PCT": Decimal("30"),
+}.items():
+    session.add(
+        ParametroLegal(
+            clave=clave,
+            valor=valor,
+            vigente_desde=_date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
 ```
 
 - [ ] **Step 2: Run tests to verify they fail**
@@ -1003,8 +1105,6 @@ from app.engine.tax.sanciones import (
 Al final del archivo (después de la línea 600, cierre de `HonorariosStrategy`), agregar:
 
 ```python
-
-
 class TributarioStrategy(AreaStrategy):
     """
     Area Tributario (cierre del Sprint 11b): impuesto a cargo, 3 sanciones (extemporaneidad,
@@ -1090,7 +1190,10 @@ class TributarioStrategy(AreaStrategy):
             return
 
         if obligacion.categoria == "SANCION_EXTEMPORANEIDAD":
-            if obligacion.base_sancion_tributaria is None or obligacion.meses_extemporaneidad is None:
+            if (
+                obligacion.base_sancion_tributaria is None
+                or obligacion.meses_extemporaneidad is None
+            ):
                 raise ValueError(
                     f"La sancion por extemporaneidad '{obligacion.concepto}' necesita "
                     f"'base_sancion_tributaria' y 'meses_extemporaneidad'."
@@ -1113,9 +1216,7 @@ class TributarioStrategy(AreaStrategy):
                 )
             return
 
-        raise ValueError(
-            f"Categoria tributaria desconocida: '{obligacion.categoria}'."
-        )
+        raise ValueError(f"Categoria tributaria desconocida: '{obligacion.categoria}'.")
 
     def _evento_de_obligacion(self, obligacion) -> Event:
         if obligacion.categoria == "IMPUESTO_A_CARGO":
@@ -1151,7 +1252,9 @@ class TributarioStrategy(AreaStrategy):
             fecha_referencia=obligacion.fecha_origen,
         )
 
-    def _construir_rate_provider(self, obligaciones: List, fecha_corte: date) -> MemoryRateProvider:
+    def _construir_rate_provider(
+        self, obligaciones: List, fecha_corte: date
+    ) -> MemoryRateProvider:
         if not obligaciones:
             return MemoryRateProvider()
         fecha_mas_antigua = min(o.fecha_origen for o in obligaciones)
@@ -1223,7 +1326,9 @@ En `tests/views/test_liquidaciones.py`, modifica `_resultado_de_prueba()` para q
 
 ```python
 def _resultado_de_prueba() -> LiquidationResult:
-    debt = PendingDebt(principal=Decimal("427900.00"), interest=Decimal("1200.50"), indexation=Decimal("300.00"))
+    debt = PendingDebt(
+        principal=Decimal("427900.00"), interest=Decimal("1200.50"), indexation=Decimal("300.00")
+    )
     balance = RunningBalance(date=date(2026, 1, 1), debt=debt, event_type="LIQUIDATION_CUTOFF")
     item = LiquidationItem(
         date=date(2026, 1, 1),
@@ -1272,10 +1377,19 @@ In `app/views/liquidaciones.py`, cambiar (líneas 37-39):
 ```
 a:
 ```python
-        self.tabla = QTableWidget(0, 8)
-        self.tabla.setHorizontalHeaderLabels(
-            ["Fecha", "Concepto", "Capital base", "Tasa %", "Interes", "Indexacion/Sanciones", "Pago", "Saldo"]
-        )
+self.tabla = QTableWidget(0, 8)
+self.tabla.setHorizontalHeaderLabels(
+    [
+        "Fecha",
+        "Concepto",
+        "Capital base",
+        "Tasa %",
+        "Interes",
+        "Indexacion/Sanciones",
+        "Pago",
+        "Saldo",
+    ]
+)
 ```
 
 Y cambiar el bucle de población de filas (líneas 67-75):
@@ -1335,42 +1449,65 @@ a:
 
 Y cambiar la tabla de cronología (líneas 128-143):
 ```python
-        datos_cronologia = [[
-            "Fecha", "Concepto", "Base Capital", "Tasa", "Interés", "Pago",
-            "Saldo Capital", "Saldo Interés", "Saldo Total",
-        ]]
-        for fila in table_data:
-            datos_cronologia.append([
-                fila["fecha"],
-                fila["concepto"],
-                fila["base_capital"],
-                fila["tasa"],
-                fila["interes"],
-                fila["pago"],
-                fila["saldo_capital"],
-                fila["saldo_interes"],
-                fila["saldo_total"],
-            ])
+datos_cronologia = [
+    [
+        "Fecha",
+        "Concepto",
+        "Base Capital",
+        "Tasa",
+        "Interés",
+        "Pago",
+        "Saldo Capital",
+        "Saldo Interés",
+        "Saldo Total",
+    ]
+]
+for fila in table_data:
+    datos_cronologia.append(
+        [
+            fila["fecha"],
+            fila["concepto"],
+            fila["base_capital"],
+            fila["tasa"],
+            fila["interes"],
+            fila["pago"],
+            fila["saldo_capital"],
+            fila["saldo_interes"],
+            fila["saldo_total"],
+        ]
+    )
 ```
 a:
 ```python
-        datos_cronologia = [[
-            "Fecha", "Concepto", "Base Capital", "Tasa", "Interés", "Indexación/Sanciones", "Pago",
-            "Saldo Capital", "Saldo Interés", "Saldo Total",
-        ]]
-        for fila in table_data:
-            datos_cronologia.append([
-                fila["fecha"],
-                fila["concepto"],
-                fila["base_capital"],
-                fila["tasa"],
-                fila["interes"],
-                fila["indexacion"],
-                fila["pago"],
-                fila["saldo_capital"],
-                fila["saldo_interes"],
-                fila["saldo_total"],
-            ])
+datos_cronologia = [
+    [
+        "Fecha",
+        "Concepto",
+        "Base Capital",
+        "Tasa",
+        "Interés",
+        "Indexación/Sanciones",
+        "Pago",
+        "Saldo Capital",
+        "Saldo Interés",
+        "Saldo Total",
+    ]
+]
+for fila in table_data:
+    datos_cronologia.append(
+        [
+            fila["fecha"],
+            fila["concepto"],
+            fila["base_capital"],
+            fila["tasa"],
+            fila["interes"],
+            fila["indexacion"],
+            fila["pago"],
+            fila["saldo_capital"],
+            fila["saldo_interes"],
+            fila["saldo_total"],
+        ]
+    )
 ```
 
 - [ ] **Step 6: Update `word.py` — fila de resumen y columna de cronología**
@@ -1399,48 +1536,63 @@ a:
 
 Y cambiar la tabla de cronología (líneas 54-72):
 ```python
-        columnas_cronologia = [
-            "Fecha", "Concepto", "Base Capital", "Tasa", "Interés", "Pago",
-            "Saldo Capital", "Saldo Interés", "Saldo Total",
-        ]
-        tabla_cronologia = documento.add_table(rows=1, cols=len(columnas_cronologia))
-        tabla_cronologia.style = "Table Grid"
-        for celda, texto in zip(tabla_cronologia.rows[0].cells, columnas_cronologia):
-            celda.text = texto
-        for fila_datos in table_data:
-            celdas_fila = tabla_cronologia.add_row().cells
-            celdas_fila[0].text = fila_datos["fecha"]
-            celdas_fila[1].text = fila_datos["concepto"]
-            celdas_fila[2].text = fila_datos["base_capital"]
-            celdas_fila[3].text = fila_datos["tasa"]
-            celdas_fila[4].text = fila_datos["interes"]
-            celdas_fila[5].text = fila_datos["pago"]
-            celdas_fila[6].text = fila_datos["saldo_capital"]
-            celdas_fila[7].text = fila_datos["saldo_interes"]
-            celdas_fila[8].text = fila_datos["saldo_total"]
+columnas_cronologia = [
+    "Fecha",
+    "Concepto",
+    "Base Capital",
+    "Tasa",
+    "Interés",
+    "Pago",
+    "Saldo Capital",
+    "Saldo Interés",
+    "Saldo Total",
+]
+tabla_cronologia = documento.add_table(rows=1, cols=len(columnas_cronologia))
+tabla_cronologia.style = "Table Grid"
+for celda, texto in zip(tabla_cronologia.rows[0].cells, columnas_cronologia):
+    celda.text = texto
+for fila_datos in table_data:
+    celdas_fila = tabla_cronologia.add_row().cells
+    celdas_fila[0].text = fila_datos["fecha"]
+    celdas_fila[1].text = fila_datos["concepto"]
+    celdas_fila[2].text = fila_datos["base_capital"]
+    celdas_fila[3].text = fila_datos["tasa"]
+    celdas_fila[4].text = fila_datos["interes"]
+    celdas_fila[5].text = fila_datos["pago"]
+    celdas_fila[6].text = fila_datos["saldo_capital"]
+    celdas_fila[7].text = fila_datos["saldo_interes"]
+    celdas_fila[8].text = fila_datos["saldo_total"]
 ```
 a:
 ```python
-        columnas_cronologia = [
-            "Fecha", "Concepto", "Base Capital", "Tasa", "Interés", "Indexación/Sanciones", "Pago",
-            "Saldo Capital", "Saldo Interés", "Saldo Total",
-        ]
-        tabla_cronologia = documento.add_table(rows=1, cols=len(columnas_cronologia))
-        tabla_cronologia.style = "Table Grid"
-        for celda, texto in zip(tabla_cronologia.rows[0].cells, columnas_cronologia):
-            celda.text = texto
-        for fila_datos in table_data:
-            celdas_fila = tabla_cronologia.add_row().cells
-            celdas_fila[0].text = fila_datos["fecha"]
-            celdas_fila[1].text = fila_datos["concepto"]
-            celdas_fila[2].text = fila_datos["base_capital"]
-            celdas_fila[3].text = fila_datos["tasa"]
-            celdas_fila[4].text = fila_datos["interes"]
-            celdas_fila[5].text = fila_datos["indexacion"]
-            celdas_fila[6].text = fila_datos["pago"]
-            celdas_fila[7].text = fila_datos["saldo_capital"]
-            celdas_fila[8].text = fila_datos["saldo_interes"]
-            celdas_fila[9].text = fila_datos["saldo_total"]
+columnas_cronologia = [
+    "Fecha",
+    "Concepto",
+    "Base Capital",
+    "Tasa",
+    "Interés",
+    "Indexación/Sanciones",
+    "Pago",
+    "Saldo Capital",
+    "Saldo Interés",
+    "Saldo Total",
+]
+tabla_cronologia = documento.add_table(rows=1, cols=len(columnas_cronologia))
+tabla_cronologia.style = "Table Grid"
+for celda, texto in zip(tabla_cronologia.rows[0].cells, columnas_cronologia):
+    celda.text = texto
+for fila_datos in table_data:
+    celdas_fila = tabla_cronologia.add_row().cells
+    celdas_fila[0].text = fila_datos["fecha"]
+    celdas_fila[1].text = fila_datos["concepto"]
+    celdas_fila[2].text = fila_datos["base_capital"]
+    celdas_fila[3].text = fila_datos["tasa"]
+    celdas_fila[4].text = fila_datos["interes"]
+    celdas_fila[5].text = fila_datos["indexacion"]
+    celdas_fila[6].text = fila_datos["pago"]
+    celdas_fila[7].text = fila_datos["saldo_capital"]
+    celdas_fila[8].text = fila_datos["saldo_interes"]
+    celdas_fila[9].text = fila_datos["saldo_total"]
 ```
 
 - [ ] **Step 7: Add a content-verification test for Word (python-docx can read its own output)**
@@ -1676,14 +1828,20 @@ Después de la línea `self.layout_formulario.addRow(self.check_aplica_indexacio
 agregar:
 
 ```python
-        self.layout_formulario.addRow("Base de la sancion (impuesto a cargo o diferencia)", self.campo_base_sancion)
-        self.layout_formulario.addRow("Meses o fraccion de atraso (extemporaneidad)", self.campo_meses_extemporaneidad)
-        self.layout_formulario.addRow(self.check_sancion_agravada)
-        self.layout_formulario.addRow("Ingresos brutos (Renta liquida)", self.campo_ingresos_brutos)
-        self.layout_formulario.addRow("Devoluciones/rebajas/descuentos (Renta liquida)", self.campo_devoluciones)
-        self.layout_formulario.addRow("Costos (Renta liquida)", self.campo_costos)
-        self.layout_formulario.addRow("Deducciones (Renta liquida)", self.campo_deducciones)
-        self.layout_formulario.addRow("Rentas exentas (Renta liquida)", self.campo_rentas_exentas)
+self.layout_formulario.addRow(
+    "Base de la sancion (impuesto a cargo o diferencia)", self.campo_base_sancion
+)
+self.layout_formulario.addRow(
+    "Meses o fraccion de atraso (extemporaneidad)", self.campo_meses_extemporaneidad
+)
+self.layout_formulario.addRow(self.check_sancion_agravada)
+self.layout_formulario.addRow("Ingresos brutos (Renta liquida)", self.campo_ingresos_brutos)
+self.layout_formulario.addRow(
+    "Devoluciones/rebajas/descuentos (Renta liquida)", self.campo_devoluciones
+)
+self.layout_formulario.addRow("Costos (Renta liquida)", self.campo_costos)
+self.layout_formulario.addRow("Deducciones (Renta liquida)", self.campo_deducciones)
+self.layout_formulario.addRow("Rentas exentas (Renta liquida)", self.campo_rentas_exentas)
 ```
 
 - [ ] **Step 5: Add the `es_tributario` visibility rules**

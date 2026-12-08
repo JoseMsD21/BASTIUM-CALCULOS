@@ -382,9 +382,7 @@ def test_exportar_pdf_incluye_las_alertas_de_la_liquidacion(qtbot, monkeypatch, 
 
     view = ResultadoLiquidacionView()
     qtbot.addWidget(view)
-    view.mostrar(
-        _resultado_de_prueba_con_alertas(["Techo de usura alcanzado"]), expediente_id
-    )
+    view.mostrar(_resultado_de_prueba_con_alertas(["Techo de usura alcanzado"]), expediente_id)
 
     with qtbot.waitSignal(view.exportacion_finalizada, timeout=5000):
         view._exportar_pdf()
@@ -403,9 +401,7 @@ def test_exportar_word_incluye_las_alertas_de_la_liquidacion(qtbot, monkeypatch,
 
     view = ResultadoLiquidacionView()
     qtbot.addWidget(view)
-    view.mostrar(
-        _resultado_de_prueba_con_alertas(["Techo de usura alcanzado"]), expediente_id
-    )
+    view.mostrar(_resultado_de_prueba_con_alertas(["Techo de usura alcanzado"]), expediente_id)
 
     with qtbot.waitSignal(view.exportacion_finalizada, timeout=5000):
         view._exportar_word()
@@ -693,9 +689,7 @@ def test_interruptor_sensibilidad_recalcula_sin_indexacion_y_vuelve_a_la_oficial
     assert _banderas_y_auditoria(expediente_id) == ((True, True), 0)
 
 
-def test_interruptor_sensibilidad_con_indexacion_sobre_obligacion_sin_indexar(
-    qtbot, monkeypatch
-):
+def test_interruptor_sensibilidad_con_indexacion_sobre_obligacion_sin_indexar(qtbot, monkeypatch):
     from app.services.vista_sensibilidad_indexacion import liquidar_vista_sensibilidad
 
     expediente_id = _expediente_sprint107(

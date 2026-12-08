@@ -101,9 +101,7 @@ class TestSalariosDejadosDePercibirLaboralStrategy:
         # Mismo caso sintetico IPC de
         # test_salarios_dejados_de_percibir.py::test_l5_ipc_tres_anios_completos...
         # (3 años calendario completos, IPC +10%/+10%): GRAN TOTAL = 58.070.640,00.
-        _sembrar_ipc(
-            {2022: Decimal("100.00"), 2023: Decimal("110.00"), 2024: Decimal("121.00")}
-        )
+        _sembrar_ipc({2022: Decimal("100.00"), 2023: Decimal("110.00"), 2024: Decimal("121.00")})
         # SMLMV(2022) != 1.200.000,00 (el salario base) -- confirma que IPC
         # sigue siendo el indice correcto bajo la regla del despacho.
         _sembrar_smlmv({2022: Decimal("1000000.00")})
@@ -116,9 +114,7 @@ class TestSalariosDejadosDePercibirLaboralStrategy:
         assert resultado.final_balance().principal == Decimal("58070640.00")
 
     def test_un_abono_reduce_el_gran_total(self):
-        _sembrar_ipc(
-            {2022: Decimal("100.00"), 2023: Decimal("110.00"), 2024: Decimal("121.00")}
-        )
+        _sembrar_ipc({2022: Decimal("100.00"), 2023: Decimal("110.00"), 2024: Decimal("121.00")})
         _sembrar_smlmv({2022: Decimal("1000000.00")})
         obligacion = _obligacion_salarios_dejados_de_percibir()
         abono = Abono(
