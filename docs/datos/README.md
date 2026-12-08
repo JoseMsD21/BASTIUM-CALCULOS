@@ -42,6 +42,20 @@ celda. Fecha de extracción: 2026-08-20.
 - **`dtf_semanal_banrep_1984_2026.csv`** — `fecha, dtf_90_dias_pct, cdt_180_dias_pct,
   cdt_360_dias_pct`. 2198 filas, 1984-01-20 a 2026-02-27. Fuente: Banco de la República.
 
+- **`mortalidad_invalidos_res0585_1994.csv`** — `sexo, edad, lx, dx, qx_por_mil`. 222 filas: hombres (`M`) y
+  mujeres (`F`), edades 0 a 110, con los valores tal como vienen. Fuente: tablas de mortalidad de inválidos de la
+  Resolución 0585 del 11 de abril de 1994 (Superintendencia Bancaria), tomadas del **Anexo 7 del Título IV de la
+  Parte II de la Circular Básica Jurídica de la Superintendencia Financiera**. Se extrajo el 08/12/2026 con un
+  programa que lee el texto del PDF, no se digitó a mano. Comprobación aritmética de cada fila (`lx − dx = lx` de la
+  edad siguiente y `qx = dx / lx × 1000`):
+  - **Hombres, edad 5:** el anexo trae `dx = 13814.006`, pero `lx` de los 5 y de los 6 años (928048.9182 y
+    914234.2176) y `qx = 14.886` dan `dx = 13814.7006`. Parece que al anexo le falta un dígito. Se dejó el valor tal
+    como viene y queda **por confirmar contra la resolución original** antes de usarlo.
+  - Desde los 106 años, `qx` difiere de `dx / lx` en milésimas porque `lx` es muy pequeño y solo tiene 4
+    decimales. Es redondeo, no un error.
+  - El despacho pidió doble digitación (Sprint 131, bloque K). Falta decidir si esta extracción, verificada fila
+    por fila, la reemplaza (tarjeta #29).
+
 ## Para quien trabaje los Sprints 80/81/82
 
 Usar estos CSV en vez de `docs/Archivos de referencia abogado/` como fuente de datos — son
