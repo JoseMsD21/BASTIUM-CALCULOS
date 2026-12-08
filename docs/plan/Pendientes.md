@@ -430,7 +430,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   El Excel del despacho para el Radicado 2224 da $7.999.230,14; la diferencia restante viene de que el Excel aproxima
   el interés mes a mes con un 0,50 % fijo y redondea el reajuste del SMMLV (ver Sprint 76).
 - Pruebas: `tests/engine/liquidation/test_politica_causacion.py` (el valor por defecto es la política exacta en el núcleo y
-  en el motor universal) y valores de oro actualizados en `tests/services`, `tests/family` y `tests/views`, cada uno
+  en el motor universal) y valores de oro actualizados en `tests/services`, `tests/family` (hoy `tests/casos`) y `tests/views`, cada uno
   con el valor anterior en comentario; suite completa en verde (2145), CI en verde en 3.13, 3.14 y 3.15 y `ruff`
   limpio. Reproducido en la revisión: 10.000.000 al 6 % durante 366 días con el motor por defecto da 601.643,84
   (`10.000.000 × 0,06 × 366 / 365`).

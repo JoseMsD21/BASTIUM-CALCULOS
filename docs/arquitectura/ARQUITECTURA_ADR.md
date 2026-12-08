@@ -36,13 +36,13 @@ migración.
 
 **Decisión:** `main.py` corre `aplicar_migraciones_pendientes()` en cada arranque: compara el esquema real
 contra el modelo actual y agrega solo lo que falte (columnas, índices, siembra de
-`parametros_legales`), sin tocar datos existentes. Reemplaza los scripts `database/migraciones/migrate_*.py` manuales
-que existían antes (Sprint 51) — su número sube con cada sprint que toca el esquema (ver README, sección
-de instalación), así que no se fija aquí una cifra que quedaría desactualizada.
+`parametros_legales`), sin tocar datos existentes. Reemplaza el paso manual de correr cada migración
+(`migrate_*.py`) que existía antes (Sprint 51) — su número sube con cada sprint que toca el esquema, así que no se
+fija aquí una cifra que quedaría desactualizada.
 
 **Alternativas consideradas:** Alembic (herramienta estándar de migraciones versionadas para SQLAlchemy) —
-descartada por requerir que el usuario corra comandos a mano; los scripts `migrate_*.py` individuales se
-conservan en `scripts/` por si hace falta auditar o correr uno de forma aislada.
+descartada por requerir que el usuario corra comandos a mano; las migraciones `migrate_*.py` individuales viven en
+`database/migraciones/` (desde el 2026-12-08; antes en `scripts/`) y se pueden auditar o correr una de forma aislada.
 
 **Consecuencias:** Actualizar BASTIUM es tan simple como `git pull` + `pip install` + abrir la app.
 Contrapartida: la lógica de "qué migrar" vive en código propio (`database/database.py`), no en un

@@ -17,7 +17,7 @@ docs/
 ├── despacho/        preguntas al despacho y sus respuestas
 ├── plan/            qué falta (Pendientes) y qué ya se hizo (Sprints-Terminados)
 ├── identidad/       marca, estilo, mockups y mapa de flujo
-├── datos/           series públicas de referencia (IPC, DTF, tasas certificadas)
+├── datos/           series públicas de referencia (IPC, DTF, tasas certificadas, mortalidad de inválidos)
 ├── historico/       documentos que ya cumplieron su función (no se editan)
 └── SECURITY.md      aviso legal y reporte de vulnerabilidades
 ```
@@ -55,7 +55,7 @@ docs/
 | Documento | Para qué sirve |
 |---|---|
 | [README.md](../README.md) | Presentación, instalación en tres pasos y estado actual |
-| [CONTRIBUTING.md](../CONTRIBUTING.md) | Entorno de desarrollo, comandos, ramas y PR, permisos de `main`, commits y versiones |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Entorno de desarrollo, comandos, ramas y PR, permisos de `main`, commits y versiones, y [dónde va cada archivo](../CONTRIBUTING.md#dónde-va-cada-archivo) del repositorio |
 | [CHANGELOG.md](../CHANGELOG.md) | Registro de cambios por versión |
 | `LICENSE` | Apache License 2.0 |
 | [Tablero Kanban](https://github.com/users/JoseMsD21/projects/1) | Trabajo vivo; lo terminado está archivado ("Archived items") |
