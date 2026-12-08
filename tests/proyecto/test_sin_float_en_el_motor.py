@@ -10,6 +10,9 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 DIRECTORIOS = ("app/engine", "app/domain", "app/gestor", "bastium_api")
+# La temperatura de los modelos de IA es lo único decimal binario admitido: no es dinero, tasa
+# ni plazo, y el orquestador nunca calcula (ADR-010).
+EXCEPTUADOS = ("app/gestor/agentes",)
 
 
 def _nombres_en_guardas_isinstance(arbol: ast.AST) -> set[int]:
@@ -56,6 +59,8 @@ def test_no_hay_float_en_motor_dominio_ni_api():
         base = RAIZ / directorio
         if base.exists():
             for archivo in sorted(base.rglob("*.py")):
+                if archivo.relative_to(RAIZ).as_posix().startswith(EXCEPTUADOS):
+                    continue
                 violaciones += hallazgos_de_float(
                     archivo.read_text(encoding="utf-8"), str(archivo.relative_to(RAIZ))
                 )

@@ -7,6 +7,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Gestor de casos: casos, clientes, conocimiento y extracción (2026-12-08)
+
+- Segunda fase de la suite del despacho en `app/gestor/` (ADR-010): puente al motor de cálculo (`motor.py`), casos
+  con su catálogo de 21 procesos, clientes, conocimiento (corpus local y citas) y extracción de datos del relato.
+- La IA queda solo en modo local: aunque haya llaves configuradas en el equipo, no se crea ningún proveedor y cada
+  tarea sigue sin IA (prueba en `tests/gestor/agentes/`).
+- Una sola pieza por función: los plazos usan el calendario de `app/engine/temporal/` (se compararon unos 23.000
+  plazos de 2024 a 2028 contra el de la suite). Los plazos de tutela quedan bloqueados hasta que el despacho
+  responda cómo se cuentan (pregunta nueva del Sprint 132).
+- Todavía sin pantalla ni interfaz: no cambia nada de lo que el despacho usa hoy.
+
 ### Gestor de casos: fundación (2026-12-08)
 
 - Primera fase de la suite de gestión del despacho (PR #93), ahora en `app/gestor/` (ADR-010): núcleo (huella de
