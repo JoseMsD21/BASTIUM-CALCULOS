@@ -24,7 +24,7 @@ import database.session as session_module
 from app.engine.indexation.historical_index import get_ipc_for_date, get_smlmv_for_year
 from app.engine.indexation.ipc import IPCIndexation
 from app.engine.math.rounding import Rounding
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 from app.services.parametro_service import cache_de_liquidacion, precargar_parametro
 from app.services.vigencia_alimentos import fecha_fin_efectiva_recurrente
 from database.models import Beneficiario, Obligacion, TipoObligacion, TipoReajusteAnual

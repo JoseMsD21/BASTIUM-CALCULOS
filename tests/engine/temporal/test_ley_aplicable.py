@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.engine.time.ley_aplicable import (
+from app.engine.temporal.ley_aplicable import (
     FECHA_VIGENCIA_CPT,
     LeyProcesalLaboral,
     ley_aplicable,

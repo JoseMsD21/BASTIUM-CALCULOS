@@ -37,9 +37,9 @@ from datetime import date, timedelta
 from decimal import Decimal
 from enum import StrEnum
 
-from app.engine.financial.rate import Rate
 from app.engine.interest.provider import RateProvider
-from app.engine.time.calendar import CalendarUtils, PerfilCalendario
+from app.engine.interest.rate import Rate
+from app.engine.temporal.calendar import CalendarUtils, PerfilCalendario
 
 MESES_TOPE_SUSPENSIVO = 24
 # Termino de apelacion de la sentencia (CPACA art. 247 num. 1; CGP art. 302): 10

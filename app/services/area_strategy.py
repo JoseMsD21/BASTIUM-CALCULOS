@@ -16,7 +16,6 @@ from app.engine.costs.agencias_en_derecho import (
 )
 from app.engine.currency.converter import convertir_a_pesos
 from app.engine.currency.trm_provider import ManualTRMProvider, SFCTRMProvider, TRMProvider
-from app.engine.financial.rate import Rate
 from app.engine.indexation.historical_index import (
     get_auxilio_transporte_for_year,
     get_ipc_interpolado_for_date,
@@ -28,6 +27,7 @@ from app.engine.indexation.ipc import IPCIndexation
 from app.engine.indexation.smlmv_to_uvt import resolver_base_sancion
 from app.engine.indexation.suma_unica_con_abonos import CausacionTramoATramo
 from app.engine.interest.provider import MemoryRateProvider, RateProvider
+from app.engine.interest.rate import Rate
 from app.engine.interest.rate_conversion import EffectiveRateConverter
 from app.engine.interest.usury_validator import calcular_tope_usura
 from app.engine.labor.dismissal_indemnity import DismissalIndemnityCalculator
@@ -71,10 +71,10 @@ from app.engine.tax.tope_suspensivo import (
     calcular_fecha_tope_24m,
     estimar_fecha_ejecutoria,
 )
+from app.engine.temporal.calendar import CalendarUtils
 from app.engine.temporal.schedulers.base import Event
 from app.engine.temporal.schedulers.family import FamilyScheduler
 from app.engine.temporal.schedulers.labor import LaborScheduler
-from app.engine.time.calendar import CalendarUtils
 from app.services.motor_universal import UniversalLiquidationService
 from app.services.parametro_service import cache_de_liquidacion, get_parametro
 from app.services.recurrencia_fechas_fijas import deserializar_fechas_anuales

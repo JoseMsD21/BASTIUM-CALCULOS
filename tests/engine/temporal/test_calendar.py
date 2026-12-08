@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 
 
 def test_es_dia_habil_fin_de_semana():
@@ -220,7 +220,7 @@ def test_plazo_que_vence_en_vacancia_pasa_al_11_de_enero():
 
 
 def test_perfil_por_defecto_es_judicial_ordinario():
-    from app.engine.time.calendar import PerfilCalendario
+    from app.engine.temporal.calendar import PerfilCalendario
 
     f = date(2024, 1, 3)  # miércoles dentro de la vacancia
     assert CalendarUtils.es_dia_habil(f) is False
@@ -228,7 +228,7 @@ def test_perfil_por_defecto_es_judicial_ordinario():
 
 
 def test_perfil_administrativo_sin_vacancia_ni_semana_santa_pero_con_festivos():
-    from app.engine.time.calendar import PerfilCalendario
+    from app.engine.temporal.calendar import PerfilCalendario
 
     adm = PerfilCalendario.ADMINISTRATIVO
     assert CalendarUtils.es_dia_habil(date(2024, 1, 3), adm) is True  # vacancia no aplica
@@ -239,7 +239,7 @@ def test_perfil_administrativo_sin_vacancia_ni_semana_santa_pero_con_festivos():
 
 
 def test_perfiles_tutela_y_habeas_corpus_todos_los_dias_son_habiles():
-    from app.engine.time.calendar import PerfilCalendario
+    from app.engine.temporal.calendar import PerfilCalendario
 
     for perfil in (PerfilCalendario.TUTELA, PerfilCalendario.HABEAS_CORPUS):
         assert CalendarUtils.es_dia_habil(date(2026, 1, 3), perfil) is True  # sábado
@@ -249,7 +249,7 @@ def test_perfiles_tutela_y_habeas_corpus_todos_los_dias_son_habiles():
 
 
 def test_sumar_y_contar_dias_habiles_respetan_el_perfil():
-    from app.engine.time.calendar import PerfilCalendario
+    from app.engine.temporal.calendar import PerfilCalendario
 
     adm = PerfilCalendario.ADMINISTRATIVO
     # Sin vacancia: 5 hábiles desde el 28/12/2027 (martes) -> 29, 30, 31, 3/1, 4/1.
@@ -262,8 +262,8 @@ def test_sumar_y_contar_dias_habiles_respetan_el_perfil():
 
 
 def test_mercantil_convencional_cuenta_dias_comunes_pero_cierra_en_habil():
-    from app.engine.time.calendar import PerfilCalendario as P
-    from app.engine.time.calendar import UnidadPlazo
+    from app.engine.temporal.calendar import PerfilCalendario as P
+    from app.engine.temporal.calendar import UnidadPlazo
 
     # Plazo convencional de 5 días: cuenta todos los días (sáb. y dom. incluidos).
     # Desde lun 02/03/2026 el día 5 es sáb 07/03; el cierre pasa al lunes hábil 09/03.
@@ -276,14 +276,14 @@ def test_mercantil_convencional_cuenta_dias_comunes_pero_cierra_en_habil():
 
 
 def test_mercantil_convencional_no_aplica_vacancia_judicial():
-    from app.engine.time.calendar import PerfilCalendario as P
+    from app.engine.temporal.calendar import PerfilCalendario as P
 
     assert CalendarUtils.es_dia_habil(date(2027, 12, 28), P.MERCANTIL_CONVENCIONAL) is True
     assert CalendarUtils.es_dia_habil(date(2027, 12, 28)) is False
 
 
 def test_calcular_vencimiento_dias_habiles_registra_dias_saltados_con_motivo():
-    from app.engine.time.calendar import UnidadPlazo
+    from app.engine.temporal.calendar import UnidadPlazo
 
     # 5 días hábiles desde 05/01/2028 (oro del despacho): vence 17/01/2028.
     r = CalendarUtils.calcular_vencimiento(date(2028, 1, 5), 5, UnidadPlazo.DIAS_HABILES)
@@ -294,7 +294,7 @@ def test_calcular_vencimiento_dias_habiles_registra_dias_saltados_con_motivo():
 
 
 def test_calcular_vencimiento_meses_en_vacancia_pasa_al_primer_habil():
-    from app.engine.time.calendar import UnidadPlazo
+    from app.engine.temporal.calendar import UnidadPlazo
 
     r = CalendarUtils.calcular_vencimiento(date(2027, 12, 3), 1, UnidadPlazo.MESES)
     assert r.fecha == date(2028, 1, 11)
@@ -303,7 +303,7 @@ def test_calcular_vencimiento_meses_en_vacancia_pasa_al_primer_habil():
 
 
 def test_calcular_vencimiento_anios_y_dias_calendario_en_dia_inhabil():
-    from app.engine.time.calendar import UnidadPlazo
+    from app.engine.temporal.calendar import UnidadPlazo
 
     # 1 año desde 15/03/2025 cae en domingo 15/03/2026: pasa al lunes hábil 16/03.
     r = CalendarUtils.calcular_vencimiento(date(2025, 3, 15), 1, UnidadPlazo.ANIOS)
@@ -317,7 +317,7 @@ def test_calcular_vencimiento_anios_y_dias_calendario_en_dia_inhabil():
 def test_calcular_vencimiento_rechaza_cantidad_no_positiva():
     import pytest
 
-    from app.engine.time.calendar import UnidadPlazo
+    from app.engine.temporal.calendar import UnidadPlazo
 
     with pytest.raises(ValueError):
         CalendarUtils.calcular_vencimiento(date(2026, 3, 2), 0, UnidadPlazo.DIAS_HABILES)
@@ -326,7 +326,7 @@ def test_calcular_vencimiento_rechaza_cantidad_no_positiva():
 def test_perfil_penal_no_se_calcula_automaticamente():
     import pytest
 
-    from app.engine.time.calendar import PerfilCalendario, PerfilPorDespachoError, UnidadPlazo
+    from app.engine.temporal.calendar import PerfilCalendario, PerfilPorDespachoError, UnidadPlazo
 
     perfil = PerfilCalendario.PENAL
     with pytest.raises(PerfilPorDespachoError, match="por despacho"):
@@ -342,7 +342,7 @@ def test_perfil_penal_no_se_calcula_automaticamente():
 
 
 def test_perfil_penal_es_error_de_valor_y_cita_la_norma():
-    from app.engine.time.calendar import (
+    from app.engine.temporal.calendar import (
         REGLAS_POR_PERFIL,
         PerfilCalendario,
         PerfilPorDespachoError,
@@ -354,7 +354,7 @@ def test_perfil_penal_es_error_de_valor_y_cita_la_norma():
 
 
 def test_los_demas_perfiles_siguen_calculando():
-    from app.engine.time.calendar import REGLAS_POR_PERFIL, PerfilCalendario
+    from app.engine.temporal.calendar import REGLAS_POR_PERFIL, PerfilCalendario
 
     for perfil, reglas in REGLAS_POR_PERFIL.items():
         if perfil is not PerfilCalendario.PENAL:

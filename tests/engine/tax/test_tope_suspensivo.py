@@ -8,8 +8,8 @@ from decimal import Decimal
 
 import pytest
 
-from app.engine.financial.rate import Rate
 from app.engine.interest.provider import MemoryRateProvider
+from app.engine.interest.rate import Rate
 from app.engine.tax.tope_suspensivo import (
     FUENTE_TOPE_SUSPENSIVO,
     BordeSuspension,

@@ -24,7 +24,7 @@ pedido en este sprint."""
 
 from datetime import date
 
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 from database.models import TipoTituloEjecutivo
 
 ETIQUETAS_TIPO_TITULO = {

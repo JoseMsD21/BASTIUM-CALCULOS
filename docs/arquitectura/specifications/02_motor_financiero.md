@@ -6,7 +6,7 @@ usura, y mantiene el estado inmutable de una deuda (capital + interes + indexaci
 tiempo.
 
 ## Componentes
-- `app/engine/financial/rate.py`: `Rate(value)` envuelve una **fraccion** (0.06 = 6%), no un numero de
+- `app/engine/interest/rate.py`: `Rate(value)` envuelve una **fraccion** (0.06 = 6%), no un numero de
   porcentaje. `Rate.from_percent(x)` construye una `Rate` dividiendo `x` entre 100.
 - `app/engine/interest/daily_interest.py`: `DailyInterest.calculate(capital, daily_rate, days)` aplica
   `I = C * i * t` con redondeo monetario (`Rounding.money`).

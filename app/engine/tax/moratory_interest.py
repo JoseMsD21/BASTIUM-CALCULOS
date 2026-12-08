@@ -37,7 +37,6 @@ import calendar
 from datetime import date, timedelta
 from decimal import Decimal
 
-from app.engine.financial.rate import Rate
 from app.engine.indexation.historical_index import (
     PENDIENTE_CERTIFICACION_OFICIAL,
     get_tramos_ibc_usura_between,
@@ -45,6 +44,7 @@ from app.engine.indexation.historical_index import (
 )
 from app.engine.interest.daily_interest import DailyInterest
 from app.engine.interest.provider import MemoryRateProvider
+from app.engine.interest.rate import Rate
 from app.services.parametro_service import get_parametro
 
 PUNTOS_DESCUENTO_ET_635 = Decimal("2")

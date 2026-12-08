@@ -13,8 +13,8 @@ docs/historico/superpowers/specs/2026-07-19-sprint7-prescripcion-caducidad-desig
 from datetime import date
 from enum import Enum
 
+from app.engine.temporal.calendar import CalendarUtils
 from app.engine.temporal.schedulers.base import Event
-from app.engine.time.calendar import CalendarUtils
 from app.services.parametro_service import get_parametro
 
 

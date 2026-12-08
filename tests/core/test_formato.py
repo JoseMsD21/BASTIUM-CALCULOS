@@ -43,6 +43,6 @@ def test_los_reportes_usan_el_mismo_formato_que_la_pantalla():
 
 
 def test_str_de_tasa_usa_el_formato_colombiano():
-    from app.engine.financial.rate import Rate
+    from app.engine.interest.rate import Rate
 
     assert str(Rate(Decimal("0.06"))) == f"6,00{NBSP}%"

@@ -19,7 +19,7 @@ from app.engine.indexation.historical_index import (
     get_ultima_fecha_certificada_ibc_usura,
     get_uvt_for_year,
 )
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 
 
 @pytest.fixture(autouse=True)

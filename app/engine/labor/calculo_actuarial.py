@@ -56,7 +56,7 @@ from app.engine.labor.tablas_actuariales import (
     SALARIO_MEDIO_NACIONAL_POR_EDAD,
 )
 from app.engine.math.rounding import Rounding
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 
 TASA_REAL = Decimal("1.03")
 COMISION_ADMINISTRACION = Decimal("0.005")

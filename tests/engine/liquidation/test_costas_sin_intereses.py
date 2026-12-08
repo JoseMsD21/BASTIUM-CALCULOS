@@ -18,7 +18,7 @@ from decimal import Decimal
 import pytest
 
 from app.engine.audit.serialization import deserializar_resultado, serializar_resultado
-from app.engine.financial.rate import Rate
+from app.engine.interest.rate import Rate
 from app.engine.liquidation.allocation import AllocationEngine
 from app.engine.liquidation.balance import BalanceEngine
 from app.engine.liquidation.engine import LiquidationCore

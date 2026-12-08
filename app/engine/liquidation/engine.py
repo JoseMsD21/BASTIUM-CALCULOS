@@ -6,9 +6,9 @@ from datetime import date, timedelta
 from decimal import Decimal, localcontext
 from typing import TYPE_CHECKING
 
-from app.engine.financial.rate import Rate
 from app.engine.interest.daily_interest import DailyInterest
 from app.engine.interest.provider import RateProvider
+from app.engine.interest.rate import Rate
 from app.engine.liquidation.allocation import AllocationEngine
 from app.engine.liquidation.balance import BalanceEngine
 from app.engine.liquidation.models import (

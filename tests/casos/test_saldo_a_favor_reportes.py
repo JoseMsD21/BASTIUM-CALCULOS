@@ -4,7 +4,7 @@ from decimal import Decimal
 from docx import Document
 from reportlab.platypus import Table
 
-from app.engine.financial.rate import Rate
+from app.engine.interest.rate import Rate
 from app.engine.liquidation.engine import LiquidationCore
 from app.engine.reports.summary import ReportSummaryBuilder
 from app.engine.reports.table_builder import ReportTableBuilder
