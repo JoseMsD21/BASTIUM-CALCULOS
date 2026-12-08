@@ -541,6 +541,16 @@ el 1° de marzo y el 1° de abril → la cuota de marzo queda en $700. Si no hay
 queda como saldo a favor del deudor. En cambio, si el abono llega cuando ya había deuda vencida y la cubre de
 más, el excedente sigue quedando como **saldo a favor** y no rebaja las cuotas futuras (igual que antes).
 
+**Cómo elegirlo en la obligación (desde el 08/12/2026):** en Civil/Familia y Comercial, el formulario de la
+obligación trae en "Tasas e intereses" la lista **"Pago anticipado"**:
+- *Imputar a la cuota más próxima* (por defecto): lo que se explica arriba.
+- *Saldo a favor, aplicado en la fecha de vencimiento*: el abono queda como saldo a favor y se aplica cuando la
+  cuota vence. El capital neto final es el mismo; cambia la alerta.
+
+Y la casilla **"Mutuo con intereses pactados"**: márcala si es un préstamo con intereses remuneratorios. Un pago
+anticipado puede perjudicar al acreedor (Art. 1554 y 2229 C.C.), así que el resultado agrega esa alerta y usted
+decide. Las obligaciones creadas antes de esta fecha quedan con *Imputar* y la casilla sin marcar.
+
 #### 5.5.1. Pagar varias cuotas de una vez (selección por rango)
 
 **Desde el Sprint 75**, si un expediente de Civil/Familia o Comercial tiene una obligación Recurrente con

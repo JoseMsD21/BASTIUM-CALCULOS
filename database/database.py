@@ -79,6 +79,7 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     )
     from scripts.migrate_ipc_variacion_anual import migrar as migrar_ipc_variacion_anual
     from scripts.migrate_moneda_trm import migrar as migrar_moneda_trm
+    from scripts.migrate_pago_anticipado_obligaciones import migrar as migrar_pago_anticipado
     from scripts.migrate_parametros_area_unidad import migrar as migrar_parametros_area_unidad
     from scripts.migrate_parametros_legales import migrar as migrar_parametros_legales
     from scripts.migrate_reajuste_anual_familia import migrar as migrar_reajuste_anual_familia
@@ -112,6 +113,8 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     migrar_fecha_providencia_costas(ruta)
     migrar_interes_capital_indexado(ruta)
     migrar_reajuste_anual_familia(ruta)
+    # Sprint 131, bloque E: pago_anticipado_modo/mutuo_con_intereses_pactados en obligaciones.
+    migrar_pago_anticipado(ruta)
     # Sprint 73: agrega tipo_recurrencia/fechas_anuales_fijas a obligaciones --
     # sin dependencia de orden con migrar_reajuste_anual_familia (columnas
     # nuevas independientes en la misma tabla, ninguna de las dos siembra

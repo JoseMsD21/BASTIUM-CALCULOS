@@ -7,6 +7,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Pago anticipado en el formulario de la obligación (Sprint 131, bloque E; PR #112)
+
+- En Civil/Familia y Comercial, el formulario de la obligación permite elegir qué hacer con un pago anticipado
+  (*imputar a la cuota más próxima*, por defecto, o *saldo a favor en la fecha de vencimiento*) y marcar **mutuo con
+  intereses pactados** (agrega la alerta de posible perjuicio al acreedor, Art. 1554 y 2229 C.C.). Respuesta del
+  despacho del 27/11/2026, Sprint 118 P4.
+- Columnas nuevas `obligaciones.pago_anticipado_modo` y `obligaciones.mutuo_con_intereses_pactados`, con migración
+  automática al arrancar. Sin tocar los campos, ninguna cifra cambia.
+
 ### Suspensión de intereses tributarios por demanda (Sprint 131, bloque G; PR #109)
 
 - **Cambia cifras (Tributario):** con demanda contenciosa, el interés moratorio corre hasta el mes 24 de la admisión

@@ -301,6 +301,15 @@ class Obligacion(Base):
     fecha_providencia_costas: Mapped[date | None] = mapped_column(Date, nullable=True)
     aplica_indexacion_ipc: Mapped[bool] = mapped_column(Boolean, default=False)
     interes_sobre_capital_indexado: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Sprint 131, bloque E: que hacer con un abono anticipado (IMPUTAR por defecto o
+    # SALDO_A_FAVOR) y si la obligacion es un mutuo con intereses pactados (alerta del
+    # Art. 1554/2229 C.C.).
+    pago_anticipado_modo: Mapped[str] = mapped_column(
+        String(20), default="IMPUTAR", server_default="IMPUTAR"
+    )
+    mutuo_con_intereses_pactados: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="0"
+    )
     moneda: Mapped[str] = mapped_column(String(3), default="COP")
     trm_aplicable: Mapped[Decimal | None] = mapped_column(Numeric(9, 4), nullable=True)
     trm_fecha_referencia: Mapped[date | None] = mapped_column(Date, nullable=True)
