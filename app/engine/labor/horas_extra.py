@@ -23,6 +23,17 @@ _TRAMOS_RECARGO_DOMINICAL_FESTIVO = (
 )
 _PORCENTAJE_RECARGO_DOMINICAL_FESTIVO_FINAL = Decimal("100")
 
+# Horas mensuales para el valor de la hora ordinaria (Ley 2101 de 2021, reduccion
+# gradual de la jornada; respuesta del despacho del 27/11/2026, Sprint 122): cada
+# tramo rige desde su fecha. Antes del 15/07/2023 se usa el divisor de 240.
+HORAS_MENSUALES_ANTES_LEY_2101 = Decimal("240")
+_TRAMOS_HORAS_MENSUALES_LEY_2101 = (
+    (date(2026, 7, 15), Decimal("210")),
+    (date(2025, 7, 15), Decimal("220")),
+    (date(2024, 7, 15), Decimal("230")),
+    (date(2023, 7, 15), Decimal("235")),
+)
+
 
 class ConceptoHoraExtra(StrEnum):
     """Los 4 conceptos "Horas Extras..." de la plantilla del despacho
@@ -63,6 +74,27 @@ def hora_inicio_jornada_nocturna(fecha_hecho: date) -> int:
     if fecha_hecho >= FECHA_CORTE_JORNADA_NOCTURNA_LEY_2466:
         return 19
     return 21
+
+
+def horas_mensuales_ley_2101(fecha_hecho: date) -> Decimal:
+    """Horas mensuales que dividen el salario para obtener el valor de la hora
+    ordinaria en `fecha_hecho`, segun la reduccion gradual de la jornada de la
+    Ley 2101 de 2021: 235 desde 15/07/2023, 230 desde 15/07/2024, 220 desde
+    15/07/2025 y 210 desde 15/07/2026 (240 antes del 15/07/2023)."""
+    for fecha_inicio, horas in _TRAMOS_HORAS_MENSUALES_LEY_2101:
+        if fecha_hecho >= fecha_inicio:
+            return horas
+    return HORAS_MENSUALES_ANTES_LEY_2101
+
+
+def valor_hora_ordinaria(salario_mensual, fecha_hecho: date) -> Decimal:
+    """Valor de la hora ordinaria: `salario_mensual / horas_mensuales_ley_2101`.
+    No redondea: el despacho pide mostrar la cifra redondeada pero guardar los
+    decimales hasta el final del calculo (27/11/2026)."""
+    salario_mensual = Decimal(str(salario_mensual))
+    if salario_mensual < 0:
+        raise ValueError("El salario mensual no puede ser negativo.")
+    return salario_mensual / horas_mensuales_ley_2101(fecha_hecho)
 
 
 def porcentaje_recargo_dominical_festivo(fecha_hecho: date) -> Decimal:
