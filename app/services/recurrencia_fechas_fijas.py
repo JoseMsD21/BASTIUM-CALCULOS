@@ -23,7 +23,7 @@ duplica) es lo que es genuinamente compartido:
   vez de duplicar), y el manejo de sesion (abre/cierra la propia, lee todos
   los campos del padre a Python ANTES de abrir su sesion) -- exactamente el
   mismo contrato que generar_cuotas_mensuales, para que
-  CivilFamiliaStrategy._eventos_de_obligacion (app/services/area_strategy.py)
+  CivilFamiliaStrategy._eventos_de_obligacion (app/services/area_strategy/)
   y el boton "Generar cuotas" de ExpedienteDetallePage puedan tratar el
   resultado de cualquiera de los dos generadores exactamente igual (cuotas
   hijas reales, sistema de abonos por cuota del Sprint 41 sin cambios).

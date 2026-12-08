@@ -400,7 +400,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Solo presentación: ninguna cifra cambia. Pruebas: `tests/core/test_formato.py` ampliada y aserciones de texto
   ajustadas al nuevo formato; suite completa en verde (2117) y `ruff` limpio.
 - **Queda pendiente (menor):** cablear `formatear_tasa_tecnica` cuando el anexo de parámetros muestre tasas técnicas;
-  tres textos aún con el formato anterior: la fuente de tasa del ajuste de usura (`area_strategy.py`, "Tope de usura
+  tres textos aún con el formato anterior: la fuente de tasa del ajuste de usura (`area_strategy/`, "Tope de usura
   vigente: …%", hoy no se muestra en pantalla ni en los documentos), ~~la etiqueta de las gráficas (`charts.py`,
   `(40%)` sin espacio duro)~~ (módulo eliminado el 08/12/2026: las gráficas nuevas usan `formatear_porcentaje`) y el signo del recálculo histórico (`recalculo_historico.py`, guion `-` en vez de `−`).
 
@@ -550,7 +550,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   (art. 192 num. 1 CST): cuando hay horas extra, la liquidación muestra la alerta "Vacaciones liquidadas sin horas
   extra (CST, art. 192, num. 1)". Sin indicador de habitualidad: si hay horas extra registradas, entran. Las
   etiquetas de cesantías y prima muestran la base ("salario + promedio de horas extra"); el rubro de horas extra
-  sigue apareciendo aparte en su fecha de causación. Cambios en `app/services/area_strategy.py` y
+  sigue apareciendo aparte en su fecha de causación. Cambios en `app/services/area_strategy/` y
   `app/engine/temporal/schedulers/labor.py`. Fuente: respuesta del despacho del 27/11/2026, Sprint 121 P1.
 - Cifras (`cambia-cifras`), solo contratos laborales con horas extra (contrato 01/01–31/12/2020, salario
   $3.000.000): sin horas extra, prestaciones $7.860.000,00; con HED 10 h × $10.000 (promedio $10.416,67),

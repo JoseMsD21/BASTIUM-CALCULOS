@@ -1219,7 +1219,7 @@ else:
 **Estado en el código (actualizado 2026-08-23):** implementado como
 `determinar_tipo_reajuste_salarios_dejados_de_percibir` (`app/services/salarios_dejados_de_percibir.py`),
 wireado como validación obligatoria en `LaboralStrategy._validar_obligacion_laboral`
-(`app/services/area_strategy.py`): si el `tipo_reajuste_anual` elegido no coincide con lo que exige la
+(`app/services/area_strategy/`): si el `tipo_reajuste_anual` elegido no coincide con lo que exige la
 regla (comparando el salario base contra el SMLMV del año de `fecha_inicio`), la liquidación lanza
 `ValueError` explícito. Ver `Pendientes.md`, Sprint 93.
 
@@ -1357,7 +1357,7 @@ Agregar la validación: IBC_Seguridad_Social = max(Salario_Proporcional, 1_SMMLV
 
 **Fecha:** 22/08/2026
 
-**Estado en el código (actualizado 2026-08-23):** implementado en `app/services/area_strategy.py`
+**Estado en el código (actualizado 2026-08-23):** implementado en `app/services/area_strategy/`
 (`LaboralStrategy.liquidar`) y `app/engine/labor/salario_domestico.py`: la conversión salario_diario→mensual
 se aplica antes de reutilizar `LaborScheduler` sin cambios, y el piso de IBC (`max(salario_proporcional,
 1_SMMLV)`) se aplica solo a la base de `SeguridadSocialCalculator`. Columnas nuevas

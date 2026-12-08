@@ -134,7 +134,7 @@ class ObligacionFormDialog(FormDialogBase):
         if self._area not in ("SANCIONATORIO", "HONORARIOS", "LABORAL", "TRIBUTARIO"):
             # Una multa, un cobro de honorarios o una liquidacion de contrato laboral
             # es siempre un hecho puntual (ver SancionatorioStrategy/HonorariosStrategy/
-            # LaboralStrategy en area_strategy.py, que rechazan RECURRENTE con ValueError)
+            # LaboralStrategy en area_strategy/, que rechazan RECURRENTE con ValueError)
             # -- no se ofrece la opcion en estas areas.
             self.combo_tipo.addItem("Recurrente", userData="RECURRENTE")
 
@@ -1255,7 +1255,7 @@ class ObligacionFormDialog(FormDialogBase):
                 # (guardar() siempre lee el valor actual del combo, ver
                 # _parse_campos_civil_familia). obligacion.tipo_reajuste_anual
                 # puede venir None en filas legacy (mismo criterio tolerante que
-                # area_strategy.py) -- se trata igual que NINGUNO.
+                # area_strategy/) -- se trata igual que NINGUNO.
                 valor_reajuste = (
                     obligacion.tipo_reajuste_anual.value
                     if obligacion.tipo_reajuste_anual is not None
@@ -1727,7 +1727,7 @@ class ObligacionFormDialog(FormDialogBase):
             # salario + prestaciones para un periodo SIN contrato vigente
             # (reintegro/salarios caidos), con reajuste anual IPC/SMMLV -- ver
             # LaboralStrategy._liquidar_salarios_dejados_de_percibir
-            # (area_strategy.py). Muestra el reajuste anual (unico campo que
+            # (area_strategy/). Muestra el reajuste anual (unico campo que
             # esta categoria necesita y LIQUIDACION_CONTRATO_LABORAL no usa) y
             # oculta despido injustificado/seguridad social (LaboralStrategy
             # los rechaza con ValueError para esta categoria, fuera de alcance
@@ -2324,7 +2324,7 @@ class ObligacionFormDialog(FormDialogBase):
         # SALARIOS_DEJADOS_DE_PERCIBIR (Sprint 93): unica categoria de Laboral
         # que es RECURRENTE (representa un periodo entero DESDE/HASTA sin
         # contrato vigente, no un hecho puntual) -- ver LaboralStrategy.
-        # _validar_obligacion_laboral (area_strategy.py), que exige
+        # _validar_obligacion_laboral (area_strategy/), que exige
         # exactamente esta combinacion (RECURRENTE solo para esta categoria,
         # PUNTUAL para el resto). El usuario nunca elige "Tipo" directamente
         # en Laboral (combo_tipo permanece oculto, igual que antes de este

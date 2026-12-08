@@ -39,7 +39,7 @@ seccion "Historial de auditoria":
 
 `LiquidationItem.rate_source` (`app/engine/liquidation/models.py`) se
 completa por tramo desde `RateProvider.get_rate_source()` y las
-estrategias de area (`app/services/area_strategy.py`), y queda incluido en
+estrategias de area (`app/services/area_strategy/`), y queda incluido en
 el snapshot serializado — asi que la reconstruccion de una liquidacion
 historica tambien preserva que tasa/fuente se uso en cada tramo.
 

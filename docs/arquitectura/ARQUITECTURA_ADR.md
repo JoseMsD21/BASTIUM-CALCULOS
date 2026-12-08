@@ -108,7 +108,7 @@ reportados manualmente por el usuario; el reporte de bugs depende de que el usua
 ### ADR-006: Validación de forma en la vista, validación de dominio en services
 
 **Contexto:** Los formularios de `app/views/` (`ObligacionFormDialog`, `AbonoFormDialog`, etc.) y las
-strategies de `app/services/area_strategy.py` (`LaboralStrategy`, `TributarioStrategy`, etc.) validan datos
+strategies de `app/services/area_strategy/` (`LaboralStrategy`, `TributarioStrategy`, etc.) validan datos
 en dos momentos distintos de la vida de una obligación: al capturarla en el formulario, y al liquidarla.
 Sin una regla explícita, cada sprint nuevo corre el riesgo de duplicar la misma validación en ambas capas
 (o de agregarla solo en una, dejando la otra sin cubrir según la vía de entrada de los datos).

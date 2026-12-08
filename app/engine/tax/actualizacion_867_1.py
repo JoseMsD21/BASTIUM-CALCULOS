@@ -17,7 +17,7 @@ Regimen (mora > 3 anios desde la fecha de exigibilidad hasta fecha_corte):
 - Rubros "Sancion" (SANCION_*): NO se liquida interes moratorio -- se
   reemplaza integramente por la indexacion IPC.
 - Mora <= 3 anios: sin cambios para ningun rubro (solo interes E.T. 635, sin
-  indexacion) -- ver ComercialStrategy/TributarioStrategy en area_strategy.py
+  indexacion) -- ver ComercialStrategy/TributarioStrategy en area_strategy/
   para el wiring real.
 
 Division lineal 365/366 dias (Sprint 84, respuesta del despacho 22/08/2026):

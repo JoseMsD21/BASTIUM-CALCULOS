@@ -7,6 +7,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Reglas por área en un archivo por área (2026-12-08)
+
+- `app/services/area_strategy.py` (2.896 líneas) pasa a ser la carpeta `app/services/area_strategy/`: `comun.py`
+  (constantes, auxiliares y la clase base) y un archivo por área (`civil_familia.py`, `comercial.py`, `laboral.py`,
+  `sancionatorio.py`, `honorarios.py`, `tributario.py`), igual que sus pruebas. El código de cada clase es idéntico
+  al anterior y los imports `from app.services.area_strategy import ...` siguen funcionando.
+
 ### `app/` ordenada (2026-12-08)
 
 - Las fechas del motor quedan en una sola carpeta: `app/engine/time/` (calendario judicial, ley aplicable y

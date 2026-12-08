@@ -5,7 +5,7 @@ diferencia del interes moratorio comercial (que puede pactarse), esta tasa
 nunca se pacta -- se deriva mecanicamente de la serie historica de usura de
 la SFC. Por eso este motor resuelve la tasa automaticamente por tramos
 historicos en vez de recibir una tasa manual (comparar con
-ComercialStrategy._construir_rate_provider en app/services/area_strategy.py,
+ComercialStrategy._construir_rate_provider en app/services/area_strategy/,
 que sí usa una tasa pactada).
 
 Ver

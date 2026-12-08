@@ -89,7 +89,7 @@ def _log_pre_sprint30(
 
 def _obligacion_laboral_invalida(expediente_id) -> Obligacion:
     # fecha_fin <= fecha_inicio -- LaboralStrategy._validar_obligacion_laboral
-    # (app/services/area_strategy.py) rechaza esto con ValueError. Sirve para
+    # (app/services/area_strategy/) rechaza esto con ValueError. Sirve para
     # simular, con un problema real de datos (no un mock/monkeypatch), el
     # tipo de fallo a mitad de lote que el despacho advirtio como riesgo real
     # ("un parametro legal faltante, un area no registrada, cualquier
