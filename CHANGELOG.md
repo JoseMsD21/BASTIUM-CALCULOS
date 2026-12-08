@@ -7,6 +7,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Pruebas que vigilan el orden del repositorio (2026-12-08)
+
+- Nuevas pruebas en `tests/proyecto/` que fallan si se rompe la estructura: carpetas de `tests/` sin su par en el
+  código, archivos sueltos o `__init__.py` en `tests/`, archivos nuevos en la raíz o en `docs/` fuera de su lista,
+  enlaces rotos en la documentación y módulos que ni la aplicación ni los scripts usan. Las reglas están en
+  [CONTRIBUTING.md](CONTRIBUTING.md#dónde-va-cada-archivo).
+- 18 módulos que hoy no se alcanzan desde la aplicación quedan anotados en `SIN_CONECTAR` para revisarlos en la
+  reorganización de `app/`; la lista solo puede achicarse.
+
 ### Prescripción laboral de la Ley 2452 (Sprint 131, bloque F; PR #116)
 
 - Nuevo cálculo de la prescripción de las acciones laborales con el nuevo Código Procesal del Trabajo: acción
