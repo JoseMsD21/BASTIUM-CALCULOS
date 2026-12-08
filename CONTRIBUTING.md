@@ -71,6 +71,21 @@ Además:
 - Toda prueba corre sobre una base SQLite en memoria (fixture de `tests/conftest.py`), nunca sobre `bastium.db`. Una
   conexión que quede abierta es un **error** (`pytest.ini`).
 
+### Dónde va cada archivo
+
+El orden del repositorio lo vigilan pruebas en `tests/proyecto/`; si una falla, el mensaje dice qué mover:
+
+| Regla | Prueba |
+|---|---|
+| Cada carpeta de `tests/` tiene su par en el código (salvo `casos/` y `proyecto/`); en `tests/` solo van `test_*.py`, `conftest.py` y `ayudas.py`, y ninguna prueba suelta en su raíz | `test_estructura.py` |
+| En la raíz del repositorio y en `docs/` solo están las carpetas y archivos de su lista. Un documento nuevo va en la carpeta temática que corresponda (índice en [docs/README.md](docs/README.md)) | `test_estructura.py` |
+| Ningún enlace entre documentos queda roto (archivo ni título) | `test_enlaces_docs.py` |
+| Todo módulo del código se alcanza desde la aplicación o un script; uno que solo usan las pruebas cuenta como sin usar | `test_codigo_alcanzable.py` |
+
+Si un cambio de estructura es intencional (una carpeta nueva, un archivo nuevo en la raíz), se actualiza la lista de
+la prueba **y** esta sección en el mismo PR. Un cálculo del motor cuya pantalla llega en otra tarjeta se anota en
+`SIN_CONECTAR` (`test_codigo_alcanzable.py`) con el número de esa tarjeta; esa lista solo puede achicarse.
+
 ## Lint
 
 El repositorio usa [ruff](https://docs.astral.sh/ruff/) como linter/formatter (configurado en
