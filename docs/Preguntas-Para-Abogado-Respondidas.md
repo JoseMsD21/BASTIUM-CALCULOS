@@ -3463,6 +3463,10 @@ curso"; `fecha_ejecutoria` queda vacía y es opcional.
 05/08/2026 → suspendidos del 11/03/2026 al 05/08/2026; vuelven a correr el 06/08/2026. Alerta: "Intereses suspendidos
 por el art. 634, par. 2 del E.T. desde (fecha) hasta (fecha)".
 
+*Aplicada el 2026-12-08 (Pendientes, Sprint 131, bloque G; PR #109), junto con la aclaración de la P4 del Sprint 121
+sobre los "11 días". El borde alternativo existe en el motor, sin interruptor en pantalla; el calendario usado para la
+ejecutoria estimada quedó por confirmar en Preguntas Abiertas, Sprint 131, bloque G.*
+
 Término de apelación y ejecutoria según el estatuto procesal:
 
 | Estatuto | Providencia | Días | Momento de ejecutoria | Norma |

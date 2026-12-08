@@ -7,6 +7,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Suspensión de intereses tributarios por demanda (Sprint 131, bloque G; PR #109)
+
+- **Cambia cifras (Tributario):** con demanda contenciosa, el interés moratorio corre hasta el mes 24 de la admisión
+  inclusive y queda suspendido hasta la **ejecutoria** inclusive (art. 634 par. 2 E.T.); se quitó el "+ 11 días" de
+  la notificación, que la norma no tiene. Campo nuevo **Fecha de ejecutoria** (constancia secretarial, opcional;
+  columna `obligaciones.fecha_ejecutoria` con su migración); sin ella se estima con 10 días hábiles de apelación más
+  uno ("ejecutoria estimada"), y sin sentencia queda "suspensión en curso". Ejemplo: notificación 10/03/2024 sin
+  constancia → el interés vuelve el 27/03/2024 (antes el 21/03). Respuesta del despacho del 27/11/2026, Sprint 120 P1
+  y 121 P4.
+
 ### Fruto civil (Sprint 131, bloque J; respuesta del despacho del 27/11/2026)
 
 - El motor del fruto civil distingue al poseedor de buena fe (frutos desde la contestación de la demanda) y de mala fe
