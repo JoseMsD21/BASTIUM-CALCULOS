@@ -1541,6 +1541,73 @@ def test_guarda_obligacion_comercial_con_anatocismo_acuerdo_posterior(qtbot, mon
     session.close()
 
 
+def test_pago_anticipado_visible_en_civil_y_comercial_no_en_laboral(qtbot, monkeypatch):
+    for area, enum_area, visible in (
+        ("CIVIL_FAMILIA", AreaDerecho.CIVIL_FAMILIA, True),
+        ("COMERCIAL", AreaDerecho.COMERCIAL, True),
+        ("LABORAL", AreaDerecho.LABORAL, False),
+    ):
+        expediente_id = _expediente_de_prueba(monkeypatch, area=enum_area)
+        dialog = ObligacionFormDialog(expediente_id=expediente_id, area=area)
+        qtbot.addWidget(dialog)
+        dialog.show()
+        assert dialog.combo_pago_anticipado_modo.isVisible() is visible
+        assert dialog.check_mutuo_con_intereses_pactados.isVisible() is visible
+
+
+def test_guarda_pago_anticipado_por_defecto_imputar_y_sin_mutuo(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.CIVIL_FAMILIA)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="CIVIL_FAMILIA")
+    qtbot.addWidget(dialog)
+    dialog.combo_tipo.setCurrentIndex(0)  # PUNTUAL
+    dialog.campo_concepto.setText("Cuota")
+    dialog.campo_valor.setText("1000000.00")
+    dialog.campo_tasa.setText("6.00")
+    dialog.campo_fecha_origen.setDate(date(2024, 7, 1))
+
+    dialog.guardar()
+
+    session = session_module.get_session()
+    guardada = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    assert guardada.pago_anticipado_modo == "IMPUTAR"
+    assert guardada.mutuo_con_intereses_pactados is False
+    session.close()
+
+
+def test_guarda_y_recarga_pago_anticipado_saldo_a_favor_y_mutuo(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.COMERCIAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="COMERCIAL")
+    qtbot.addWidget(dialog)
+    dialog.combo_tipo.setCurrentIndex(0)  # PUNTUAL
+    dialog.campo_concepto.setText("Mutuo")
+    dialog.campo_valor.setText("1000000.00")
+    dialog.campo_tasa.setText("6.00")
+    dialog.campo_fecha_origen.setDate(date(2025, 1, 1))
+    dialog.campo_tasa_moratoria.setText("24.00")
+    dialog.campo_ibc_vigente.setText("20.00")
+    dialog.campo_fecha_vencimiento.setDate(date(2025, 2, 1))
+    dialog.combo_pago_anticipado_modo.setCurrentIndex(
+        dialog.combo_pago_anticipado_modo.findData("SALDO_A_FAVOR")
+    )
+    dialog.check_mutuo_con_intereses_pactados.setChecked(True)
+
+    dialog.guardar()
+
+    session = session_module.get_session()
+    guardada = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    assert guardada.pago_anticipado_modo == "SALDO_A_FAVOR"
+    assert guardada.mutuo_con_intereses_pactados is True
+    obligacion_id = guardada.id
+    session.close()
+
+    reabierto = ObligacionFormDialog(
+        expediente_id=expediente_id, area="COMERCIAL", obligacion_id=obligacion_id
+    )
+    qtbot.addWidget(reabierto)
+    assert reabierto.combo_pago_anticipado_modo.currentData() == "SALDO_A_FAVOR"
+    assert reabierto.check_mutuo_con_intereses_pactados.isChecked() is True
+
+
 def test_check_interes_sobre_capital_indexado_visible_solo_en_civil_familia(qtbot, monkeypatch):
     expediente_id_civil = _expediente_de_prueba(monkeypatch, area=AreaDerecho.CIVIL_FAMILIA)
     dialog_civil = ObligacionFormDialog(expediente_id=expediente_id_civil, area="CIVIL_FAMILIA")
@@ -2151,6 +2218,8 @@ def test_orden_de_tabulacion_sigue_el_orden_visual_para_civil_familia(qtbot, mon
         dialog.campo_tasa,
         dialog.check_aplica_indexacion_ipc,
         dialog.check_interes_sobre_capital_indexado,
+        dialog.combo_pago_anticipado_modo,
+        dialog.check_mutuo_con_intereses_pactados,
         dialog.boton_guardar,
     ]
 

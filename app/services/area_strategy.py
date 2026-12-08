@@ -44,6 +44,7 @@ from app.engine.labor.salario_domestico import (
 from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 from app.engine.liquidation.allocation import AllocationEngine
 from app.engine.liquidation.models import LiquidationItem, PendingDebt, RunningBalance
+from app.engine.liquidation.politica import PagoAnticipadoModo
 from app.engine.liquidation.result import LiquidationResult
 from app.engine.tax.actualizacion_867_1 import (
     aplica_actualizacion_867_1,
@@ -210,6 +211,13 @@ def _liquidar_por_obligacion(
                 usar_suma_unica=usar_suma_unica_fn(obligacion),
                 estrategia_imputacion=estrategia_imputacion_fn(obligacion),
                 causacion_tramo_a_tramo=causacion_tramo_fn(obligacion),
+                pago_anticipado_modo=PagoAnticipadoModo(
+                    getattr(obligacion, "pago_anticipado_modo", None)
+                    or PagoAnticipadoModo.IMPUTAR.value
+                ),
+                mutuo_con_intereses_pactados=bool(
+                    getattr(obligacion, "mutuo_con_intereses_pactados", False)
+                ),
             )
         )
 

@@ -467,6 +467,26 @@ class ObligacionFormDialog(FormDialogBase):
             "Calcula el interes sobre el capital ya indexado, en vez de sobre el capital "
             "historico (algoritmo de Suma Unica, Ley 80 de 1993)."
         )
+        # Sprint 131, bloque E: pagos anticipados (respuesta del despacho del 27/11/2026,
+        # Sprint 118 P4, Art. 1552 C.C.). Por defecto el abono anticipado se imputa a la
+        # cuota mas proxima; el abogado puede dejarlo como saldo a favor.
+        self.combo_pago_anticipado_modo = QComboBox()
+        self.combo_pago_anticipado_modo.addItem(
+            "Imputar a la cuota más próxima (por defecto)", "IMPUTAR"
+        )
+        self.combo_pago_anticipado_modo.addItem(
+            "Saldo a favor, aplicado en la fecha de vencimiento", "SALDO_A_FAVOR"
+        )
+        self.combo_pago_anticipado_modo.setToolTip(
+            "Qué hacer con un abono hecho antes de que haya algo exigible (Art. 1552 C.C.)."
+        )
+        self.check_mutuo_con_intereses_pactados = QCheckBox(
+            "Mutuo con intereses pactados (alerta de pago anticipado)"
+        )
+        self.check_mutuo_con_intereses_pactados.setToolTip(
+            "Si es un mutuo con intereses remuneratorios, un pago anticipado puede perjudicar "
+            "al acreedor (Art. 1554 y 2229 C.C.): se agrega una alerta y usted decide."
+        )
         # pacto_expreso_indexacion (Sprint 43, solo Comercial): habilita el modo (b) de
         # la regla XOR del despacho -- capital indexado por IPC + interes civil puro 6%
         # anual, EN VEZ DE la tasa comercial (que ya incorpora inflacion). Sin este
@@ -855,6 +875,8 @@ class ObligacionFormDialog(FormDialogBase):
         )
         self.layout_tasas_intereses.addRow(self.check_aplica_indexacion_ipc)
         self.layout_tasas_intereses.addRow(self.check_interes_sobre_capital_indexado)
+        self.layout_tasas_intereses.addRow("Pago anticipado", self.combo_pago_anticipado_modo)
+        self.layout_tasas_intereses.addRow(self.check_mutuo_con_intereses_pactados)
         self.layout_tasas_intereses.addRow(self.check_pacto_expreso_indexacion)
         # check_protegida_inflacion_uvr va en "Datos basicos", no en "Tasas e
         # intereses": ese grupo completo queda oculto para TRIBUTARIO (ver
@@ -1018,6 +1040,7 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_vencimiento: es_comercial,
                 self.campo_ibc_vigente: es_comercial,
                 self.combo_moneda: es_comercial,
+                self.combo_pago_anticipado_modo: self._area in ("CIVIL_FAMILIA", "COMERCIAL"),
                 self._contenedor_campo_tasa: not es_laboral and not es_tributario,
             },
         )
@@ -1047,6 +1070,8 @@ class ObligacionFormDialog(FormDialogBase):
             in ("CIVIL_FAMILIA", "COMERCIAL", "LABORAL", "SANCIONATORIO", "HONORARIOS")
         )
         self.check_interes_sobre_capital_indexado.setVisible(self._area == "CIVIL_FAMILIA")
+        pagos_anticipados = self._area in ("CIVIL_FAMILIA", "COMERCIAL")
+        self.check_mutuo_con_intereses_pactados.setVisible(pagos_anticipados)
         self.check_pacto_expreso_indexacion.setVisible(es_comercial)
         self.check_protegida_inflacion_uvr.setVisible(es_tributario)
         self.check_demanda_contenciosa.setVisible(es_tributario)
@@ -1255,6 +1280,13 @@ class ObligacionFormDialog(FormDialogBase):
             self.check_aplica_indexacion_ipc.setChecked(obligacion.aplica_indexacion_ipc)
             self.check_interes_sobre_capital_indexado.setChecked(
                 obligacion.interes_sobre_capital_indexado
+            )
+            indice_modo = self.combo_pago_anticipado_modo.findData(
+                obligacion.pago_anticipado_modo or "IMPUTAR"
+            )
+            self.combo_pago_anticipado_modo.setCurrentIndex(max(indice_modo, 0))
+            self.check_mutuo_con_intereses_pactados.setChecked(
+                bool(obligacion.mutuo_con_intereses_pactados)
             )
 
             if self._area == "COMERCIAL":
@@ -1472,6 +1504,8 @@ class ObligacionFormDialog(FormDialogBase):
             self.campo_trm_fecha_referencia,
             self.check_aplica_indexacion_ipc,
             self.check_interes_sobre_capital_indexado,
+            self.combo_pago_anticipado_modo,
+            self.check_mutuo_con_intereses_pactados,
             self.check_pacto_expreso_indexacion,
             self.check_protegida_inflacion_uvr,
             self.check_demanda_contenciosa,
@@ -1886,6 +1920,8 @@ class ObligacionFormDialog(FormDialogBase):
             and not es_fruto_civil,
             interes_sobre_capital_indexado=self.check_interes_sobre_capital_indexado.isChecked()
             and not es_fruto_civil,
+            pago_anticipado_modo=self.combo_pago_anticipado_modo.currentData() or "IMPUTAR",
+            mutuo_con_intereses_pactados=self.check_mutuo_con_intereses_pactados.isChecked(),
             dia_pago=self.campo_dia_pago.value() if tipo == TipoObligacion.RECURRENTE else None,
             fecha_inicio=fecha_inicio if tipo == TipoObligacion.RECURRENTE else None,
             fecha_fin=fecha_fin,
