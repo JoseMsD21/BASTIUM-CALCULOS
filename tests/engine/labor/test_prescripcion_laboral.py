@@ -9,7 +9,7 @@ from app.engine.labor.prescripcion_laboral import (
     AccionLaboral,
     calcular_prescripcion_laboral,
 )
-from app.engine.time.ley_aplicable import LeyProcesalLaboral
+from app.engine.temporal.ley_aplicable import LeyProcesalLaboral
 
 NUEVA = date(2026, 6, 1)  # radicación con el nuevo CPT (vigente desde 06/04/2026)
 VIEJA = date(2026, 3, 1)

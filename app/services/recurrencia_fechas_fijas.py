@@ -23,7 +23,7 @@ duplica) es lo que es genuinamente compartido:
   vez de duplicar), y el manejo de sesion (abre/cierra la propia, lee todos
   los campos del padre a Python ANTES de abrir su sesion) -- exactamente el
   mismo contrato que generar_cuotas_mensuales, para que
-  CivilFamiliaStrategy._eventos_de_obligacion (app/services/area_strategy.py)
+  CivilFamiliaStrategy._eventos_de_obligacion (app/services/area_strategy/)
   y el boton "Generar cuotas" de ExpedienteDetallePage puedan tratar el
   resultado de cualquiera de los dos generadores exactamente igual (cuotas
   hijas reales, sistema de abonos por cuota del Sprint 41 sin cambios).
@@ -48,7 +48,7 @@ import re
 from datetime import date
 
 import database.session as session_module
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 from app.services.parametro_service import cache_de_liquidacion, precargar_parametro
 from app.services.reajuste_anual import reajustar_capital_anual
 from app.services.vigencia_alimentos import fecha_fin_efectiva_recurrente

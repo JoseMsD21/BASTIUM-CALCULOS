@@ -9,12 +9,15 @@ INSTALADOR = RAIZ / "instalador" / "instalar-bastium.ps1"
 
 
 def _paquetes(archivo: str) -> set[str]:
-    lineas = (RAIZ / archivo).read_text(encoding="utf-8").splitlines()
-    return {
-        linea.split("#")[0].strip().lower()
-        for linea in lineas
-        if linea.split("#")[0].strip()
-    }
+    """Paquetes del archivo, siguiendo las inclusiones `-r otro.txt`."""
+    paquetes = set()
+    for linea in (RAIZ / archivo).read_text(encoding="utf-8").splitlines():
+        linea = linea.split("#")[0].strip()
+        if linea.startswith("-r "):
+            paquetes |= _paquetes(linea[3:].strip())
+        elif linea:
+            paquetes.add(linea.lower())
+    return paquetes
 
 
 def test_componentes_de_la_aplicacion_estan_en_los_de_desarrollo():

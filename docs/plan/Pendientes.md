@@ -59,7 +59,7 @@ Terminados: [índice de Sprints-Terminados.md](Sprints-Terminados.md#índice-de-
 **Prioridad sugerida:** Baja — DTF no se usa hoy en ningún cálculo de BASTIUM; el único caso de uso identificado (`i10`, condenas administrativas) no tiene un área clara dentro de las 6 áreas actuales. Se propone cargar el dato de todas formas (bajo costo, fuente ya lista) pero sin construir el calculador hasta resolver la pregunta de área.
 **Depende de:** Nada para la carga de datos; el uso real depende de la respuesta a la pregunta nueva de este sprint.
 
-**Contexto:** **`docs/datos/dtf_semanal_banrep_1984_2026.csv`** (extraído programáticamente el 2026-08-20 desde el archivo original gitignoreado — ver README de esa carpeta) trae la serie semanal real "Tasa de Depósitos a Término Fijo (DTF) a 90 días" desde 1984-01-20 hasta 2026-02-27, 2198 filas (`fecha, dtf_90_dias_pct, cdt_180_dias_pct, cdt_360_dias_pct`; ej. fila `1984-01-20, 36.45`), con fuente "Banco de la República con información de la Superintendencia Financiera de Colombia". Grep confirma que "DTF" no aparece en ningún archivo bajo `app/` salvo un comentario de lista en `app/engine/financial/rate.py:15` — es decir, no hay ningún motor de DTF hoy, ni placeholder. El calculador `i10.INTERESES-TASADOS-A-LA-DTF-CONDENAS-ADMINISTRATIVAS.md` usa esta serie para liquidar intereses de mora en condenas contra el Estado bajo el Art. 195 núm. 4 de la Ley 1437 de 2011 (CPACA) — un escenario de "litigio contra una entidad pública" que no encaja claramente en ninguna de las 6 áreas de BASTIUM (`CIVIL_FAMILIA, COMERCIAL, LABORAL, SANCIONATORIO, HONORARIOS, TRIBUTARIO`).
+**Contexto:** **`docs/datos/dtf_semanal_banrep_1984_2026.csv`** (extraído programáticamente el 2026-08-20 desde el archivo original gitignoreado — ver README de esa carpeta) trae la serie semanal real "Tasa de Depósitos a Término Fijo (DTF) a 90 días" desde 1984-01-20 hasta 2026-02-27, 2198 filas (`fecha, dtf_90_dias_pct, cdt_180_dias_pct, cdt_360_dias_pct`; ej. fila `1984-01-20, 36.45`), con fuente "Banco de la República con información de la Superintendencia Financiera de Colombia". Grep confirma que "DTF" no aparece en ningún archivo bajo `app/` salvo un comentario de lista en `app/engine/interest/rate.py:15` — es decir, no hay ningún motor de DTF hoy, ni placeholder. El calculador `i10.INTERESES-TASADOS-A-LA-DTF-CONDENAS-ADMINISTRATIVAS.md` usa esta serie para liquidar intereses de mora en condenas contra el Estado bajo el Art. 195 núm. 4 de la Ley 1437 de 2011 (CPACA) — un escenario de "litigio contra una entidad pública" que no encaja claramente en ninguna de las 6 áreas de BASTIUM (`CIVIL_FAMILIA, COMERCIAL, LABORAL, SANCIONATORIO, HONORARIOS, TRIBUTARIO`).
 
 **Código existente a reutilizar:**
 - `app/engine/interest/provider.py` (`MemoryRateProvider`/`RatePeriod`) — mismo patrón que ya usa `historical_index.py` para tramos con vigencia; DTF es semanal, no mensual, así que la resolución por fecha necesitaría redondear al viernes/semana vigente, no reutilizar tal cual `get_ibc_usura_for_date`.
@@ -400,7 +400,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Solo presentación: ninguna cifra cambia. Pruebas: `tests/core/test_formato.py` ampliada y aserciones de texto
   ajustadas al nuevo formato; suite completa en verde (2117) y `ruff` limpio.
 - **Queda pendiente (menor):** cablear `formatear_tasa_tecnica` cuando el anexo de parámetros muestre tasas técnicas;
-  tres textos aún con el formato anterior: la fuente de tasa del ajuste de usura (`area_strategy.py`, "Tope de usura
+  tres textos aún con el formato anterior: la fuente de tasa del ajuste de usura (`area_strategy/`, "Tope de usura
   vigente: …%", hoy no se muestra en pantalla ni en los documentos), ~~la etiqueta de las gráficas (`charts.py`,
   `(40%)` sin espacio duro)~~ (módulo eliminado el 08/12/2026: las gráficas nuevas usan `formatear_porcentaje`) y el signo del recálculo histórico (`recalculo_historico.py`, guion `-` en vez de `−`).
 
@@ -441,7 +441,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Vacancia judicial de fin de año: del 20 de diciembre al **10 de enero** inclusive (antes hasta el 11). El 11 de
   enero es hábil salvo fin de semana o festivo. Fuente: Ley 31 de 1971 art. 1 lit. b; respuesta del despacho del
   27/11/2026 (Sprint 118 P1), que corrige la del Sprint 6.
-- Nuevo `PerfilCalendario` en `app/engine/time/calendar.py` con sus reglas como datos (`REGLAS_POR_PERFIL`):
+- Nuevo `PerfilCalendario` en `app/engine/temporal/calendar.py` con sus reglas como datos (`REGLAS_POR_PERFIL`):
   `JUDICIAL_ORDINARIO` (por defecto: excluye fines de semana, festivos, vacancia y Semana Santa), `TUTELA` y
   `HABEAS_CORPUS` (todos los días son hábiles, Decreto 2591/1991 art. 1) y `ADMINISTRATIVO` (sin vacancia judicial
   ni Semana Santa). Se pasa opcionalmente a `es_dia_habil`, `sumar_dias_habiles`, `dias_habiles_entre` y
@@ -449,7 +449,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Cifras (`cambia-cifras`, solo plazos, ningún monto): 5 días hábiles desde el 05/01/2028 vencen el 17/01/2028 (antes
   18/01); un mes desde el 03/12/2027 vence el 11/01/2028 (antes 12/01); el 11/01/2024 pasa a ser hábil. Solo cambian
   los años en que el 11 de enero cae entre semana y no es festivo.
-- Pruebas: `tests/engine/time/test_calendar.py` ampliada (vacancia y perfiles); suite completa en verde (2124) y `ruff`
+- Pruebas: `tests/engine/temporal/test_calendar.py` ampliada (vacancia y perfiles); suite completa en verde (2124) y `ruff`
   limpio.
 - Lo que faltaba de esta parte se completó en la parte 2 (abajo).
 
@@ -466,12 +466,12 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   reproducidos en la revisión: 5 días hábiles desde el 05/01/2028 vencen el 17/01/2028 (saltos: 06-07/01 vacancia,
   08-09/01 fin de semana, 10/01 festivo, 15-16/01 fin de semana); 5 días convencionales mercantiles desde el
   02/03/2026 vencen el 09/03/2026 (el 07/03 es sábado).
-- Pruebas: `tests/engine/time/test_calendar.py` (6 nuevas: perfil mercantil, trazabilidad, meses en vacancia, años y
+- Pruebas: `tests/engine/temporal/test_calendar.py` (6 nuevas: perfil mercantil, trazabilidad, meses en vacancia, años y
   días calendario, cantidad no positiva); CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
 - Lo que faltaba de esta parte sigue en la parte 3 (abajo).
 
 **Bloque D, parte 3 — ✅ Hecho (2026-11-30, PR #95, tarjeta #8 sigue abierta):**
-- Nuevo `app/engine/time/ley_aplicable.py` con `ley_aplicable(fecha_inicio_termino, fecha_vigencia_cpt)`: fija la
+- Nuevo `app/engine/temporal/ley_aplicable.py` con `ley_aplicable(fecha_inicio_termino, fecha_vigencia_cpt)`: fija la
   ley procesal laboral de un término en la fecha en que empezó a correr (`LeyProcesalLaboral.CPT_ANTERIOR` o
   `NUEVO_CPT`). Parámetro `FECHA_VIGENCIA_CPT = 06/04/2026` (anuncio de la Rama Judicial; otras fuentes citan el 2 de
   abril, a cotejar con el Diario Oficial). Si el término empezó antes, devuelve la alerta "Término iniciado antes de la
@@ -480,12 +480,12 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   P3.
 - Ninguna cifra cambia: la función es nueva y todavía no la usan los cálculos ni las pantallas. Ejemplo reproducido
   en la revisión: el 05/04/2026 da `CPT_ANTERIOR` con la alerta; el 06/04/2026 da `NUEVO_CPT` sin alerta.
-- Pruebas: `tests/engine/time/test_ley_aplicable.py` (4 nuevas); suite completa en verde (2134), CI en verde en 3.13,
+- Pruebas: `tests/engine/temporal/test_ley_aplicable.py` (4 nuevas); suite completa en verde (2134), CI en verde en 3.13,
   3.14 y 3.15 y `ruff` limpio.
 - Lo que faltaba de esta parte sigue en la parte 4 (abajo).
 
 **Bloque D, parte 4 — ✅ Hecho (2026-11-30, PR #96, tarjetas #8 y #12 siguen abiertas):**
-- Nuevo `app/engine/time/notificacion.py` con `notificar_por_mensaje_de_datos(fecha_envio, fecha_acuse, perfil)`:
+- Nuevo `app/engine/temporal/notificacion.py` con `notificar_por_mensaje_de_datos(fecha_envio, fecha_acuse, perfil)`:
   fecha en que se entiende notificado un mensaje de datos y fecha en que empieza el término (art. 8 inc. 3 de la Ley
   2213 de 2022; C-420 de 2020; respuesta del despacho del 27/11/2026, Sprint 118 P5). El día del envío no cuenta;
   `notificada = envío + 2 días hábiles` (si el envío es inhábil, desde el siguiente hábil). Sin acuse,
@@ -496,7 +496,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Ninguna cifra cambia: la función es nueva y todavía no la usan los cálculos ni las pantallas. Ejemplo reproducido
   en la revisión: envío el 02/03/2026 sin acuse → notificada el 04/03 y el término empieza el 05/03, con las dos
   alertas; con acuse el 09/03/2026 → el término empieza el 10/03, sin alertas.
-- Pruebas: `tests/engine/time/test_notificacion_mensaje_datos.py` (7 nuevas); suite completa en verde (2141), CI en
+- Pruebas: `tests/engine/temporal/test_notificacion_mensaje_datos.py` (7 nuevas); suite completa en verde (2141), CI en
   verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
 - Lo que faltaba de esta parte sigue en la parte 5 (abajo).
 
@@ -513,7 +513,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Ninguna cifra cambia: el perfil es nuevo y no lo usa ningún cálculo ni pantalla; los demás perfiles se comportan
   igual. Ejemplo reproducido en la revisión: `sumar_dias_habiles(02/03/2026, 5, PENAL)` lanza el error que pide elegir
   el perfil por despacho; con el perfil ordinario sigue dando el 09/03/2026.
-- Pruebas: `tests/engine/time/test_calendar.py` (3 nuevas); suite completa en verde (2144), CI en verde en 3.13, 3.14 y
+- Pruebas: `tests/engine/temporal/test_calendar.py` (3 nuevas); suite completa en verde (2144), CI en verde en 3.13, 3.14 y
   3.15 y `ruff` limpio.
 - **Falta del bloque D:** `modo_cierre_plazo` (hay que definir sus valores y el valor por defecto);
   `borde_suspension` (va con el bloque G, #81); cablear la notificación por mensaje de datos a las pantallas (#12);
@@ -550,7 +550,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   (art. 192 num. 1 CST): cuando hay horas extra, la liquidación muestra la alerta "Vacaciones liquidadas sin horas
   extra (CST, art. 192, num. 1)". Sin indicador de habitualidad: si hay horas extra registradas, entran. Las
   etiquetas de cesantías y prima muestran la base ("salario + promedio de horas extra"); el rubro de horas extra
-  sigue apareciendo aparte en su fecha de causación. Cambios en `app/services/area_strategy.py` y
+  sigue apareciendo aparte en su fecha de causación. Cambios en `app/services/area_strategy/` y
   `app/engine/temporal/schedulers/labor.py`. Fuente: respuesta del despacho del 27/11/2026, Sprint 121 P1.
 - Cifras (`cambia-cifras`), solo contratos laborales con horas extra (contrato 01/01–31/12/2020, salario
   $3.000.000): sin horas extra, prestaciones $7.860.000,00; con HED 10 h × $10.000 (promedio $10.416,67),

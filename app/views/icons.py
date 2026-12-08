@@ -9,7 +9,7 @@ ICONOS_DISPONIBLES = frozenset(
     {"home", "back", "settings", "save", "cancel", "delete", "export", "info", "warning"}
 )
 
-_ICONS_DIR = Path(__file__).resolve().parents[2] / "resources" / "icons"
+_ICONS_DIR = Path(__file__).resolve().parents[1] / "assets" / "iconos"
 
 
 def icon(nombre: str) -> QIcon:
@@ -21,7 +21,7 @@ def icon(nombre: str) -> QIcon:
     los 7 del set minimo del Sprint 31 -- mas "info" (icono informativo junto a
     un valor por defecto) y "warning" (icono de advertencia de validacion en
     tiempo real), agregados en el Sprint 34. Los SVG viven en
-    `resources/icons/<nombre>.svg`.
+    `app/assets/iconos/<nombre>.svg`.
     """
     if nombre not in ICONOS_DISPONIBLES:
         raise ValueError(

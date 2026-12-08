@@ -24,7 +24,7 @@ import database.session as session_module
 from app.engine.indexation.historical_index import get_ipc_for_date, get_smlmv_for_year
 from app.engine.indexation.ipc import IPCIndexation
 from app.engine.math.rounding import Rounding
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 from app.services.parametro_service import cache_de_liquidacion, precargar_parametro
 from app.services.vigencia_alimentos import fecha_fin_efectiva_recurrente
 from database.models import Beneficiario, Obligacion, TipoObligacion, TipoReajusteAnual
@@ -126,7 +126,7 @@ def generar_cuotas_mensuales(
     # Sprint 75 (hallazgo de revision de codigo): tasa_moratoria_anual e
     # ibc_vigente_anual son parametros de contrato, no dependen de la fecha de
     # cada cuota -- se copian verbatim del padre, igual que tasa_efectiva_anual.
-    # ComercialStrategy._validar_obligacion_comercial (app/services/area_strategy.py)
+    # ComercialStrategy._validar_obligacion_comercial (app/services/area_strategy/)
     # los exige en TODA obligacion comercial, incluidas las cuotas hijas PUNTUAL.
     tasa_moratoria_anual = obligacion_recurrente.tasa_moratoria_anual
     ibc_vigente_anual = obligacion_recurrente.ibc_vigente_anual

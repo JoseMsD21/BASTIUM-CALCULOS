@@ -19,10 +19,10 @@ cobro/actuacion) que el modelo de datos actual no captura."""
 from datetime import date, timedelta
 from decimal import Decimal
 
-from app.engine.financial.rate import Rate
 from app.engine.indexation.historical_dtf import get_dtf_for_date
 from app.engine.indexation.historical_index import get_ibc_usura_for_date
 from app.engine.interest.daily_interest import DailyInterest
+from app.engine.interest.rate import Rate
 from app.engine.interest.rate_conversion import EffectiveRateConverter
 from app.engine.math.rounding import Rounding
 

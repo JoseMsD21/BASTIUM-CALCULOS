@@ -81,7 +81,7 @@ def test_liquidar_usar_suma_unica_default_es_false():
 #
 # UniversalLiquidationService.liquidar() es el unico punto por el que pasan
 # las 6 AreaStrategy para invocar LiquidationCore (directo o via
-# _liquidar_por_obligacion en app/services/area_strategy.py) -- centralizar
+# _liquidar_por_obligacion en app/services/area_strategy/) -- centralizar
 # aqui el wiring evita repetirlo 6 veces. Decision del despacho: la
 # obligacion prescrita se sigue liquidando igual (el total NO cambia), solo
 # se marca informativamente (LiquidationItem.prescrita).

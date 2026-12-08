@@ -1,8 +1,8 @@
 from datetime import date
 from decimal import Decimal
 
-from app.engine.financial.rate import Rate
 from app.engine.interest.provider import MemoryRateProvider
+from app.engine.interest.rate import Rate
 from app.engine.liquidation.allocation import AllocationEngine
 from app.engine.liquidation.engine import LiquidationCore
 from app.engine.temporal.schedulers.base import Event

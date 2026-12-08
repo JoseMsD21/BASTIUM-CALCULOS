@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 
 from app.engine.math.rounding import Rounding
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 from database.models import TipoContratoLaboral
 
 DIAS_ANIO_COMERCIAL = Decimal("360")

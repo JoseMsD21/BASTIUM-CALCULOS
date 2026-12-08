@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from app.engine.time.notificacion import (
+from app.engine.temporal.notificacion import (
     ALERTA_NOTIFICACION_NO_ACREDITADA,
     ALERTA_SIN_ACUSE,
     notificar_por_mensaje_de_datos,

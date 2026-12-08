@@ -5,8 +5,8 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import pytest
 
-from app.engine.financial.rate import Rate
 from app.engine.interest.provider import MemoryRateProvider
+from app.engine.interest.rate import Rate
 from app.engine.liquidation.engine import LiquidationCore
 from app.engine.liquidation.politica import PoliticaCausacion
 from app.engine.temporal.schedulers.base import Event

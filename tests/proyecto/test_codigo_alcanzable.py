@@ -1,8 +1,8 @@
 """Todo módulo del código debe poder alcanzarse desde la aplicación o desde un script.
 
-Se recorren los imports desde los puntos de entrada (`main.py`, `BASTIUM.pyw`, `scripts/` y
-`exports/scripts/`). Un módulo que solo importan las pruebas no cuenta como usado: así se
-encontró el código muerto que se borró en la reorganización de `tests/` (2026-12-08).
+Se recorren los imports desde los puntos de entrada (`main.py`, `BASTIUM.pyw` y `scripts/`). Un
+módulo que solo importan las pruebas no cuenta como usado: así se encontró el código muerto que se
+borró en la reorganización de `tests/` (2026-12-08).
 
 `SIN_CONECTAR` congela los módulos que hoy no se alcanzan. Muchos son cálculos del motor ya listos
 cuya pantalla todavía no existe. La lista solo puede achicarse:
@@ -17,26 +17,22 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 
 SIN_CONECTAR = {
-    # Revisar uno por uno en la reorganización de app/ (etapa 2): conectar, documentar o borrar.
-    "app.domain.radicado",
-    "app.engine.civil.lucro_cesante_actuarial",
-    "app.engine.indexation.historical_dtf",
-    "app.engine.interest.condena_administrativa_dtf",
-    "app.engine.labor.calculo_actuarial",
-    "app.engine.labor.contrato_realidad",
-    "app.engine.labor.ibl",
+    # Cálculos del motor listos, con su tarjeta (la que les pondrá pantalla o los conectará).
+    "app.domain.radicado",  # #64: plataforma (radicado de 23 dígitos, parche del 17-nov)
+    "app.engine.civil.lucro_cesante_actuarial",  # #29: lucro cesante actuarial
+    "app.engine.indexation.historical_dtf",  # #16: serie DTF del Banco de la República
+    "app.engine.interest.condena_administrativa_dtf",  # #16: interés DTF en condenas al Estado
+    "app.engine.labor.calculo_actuarial",  # #21: cálculo actuarial (Decreto 1296 de 2022)
+    "app.engine.labor.contrato_realidad",  # #25: contrato realidad
+    "app.engine.labor.ibl",  # #19: IBL indexado para el retroactivo pensional
     "app.engine.labor.prescripcion_laboral",  # #80: falta su pantalla (Sprint 131-F)
-    "app.engine.labor.retroactivo_pensional",
-    "app.engine.labor.tablas_actuariales",
-    "app.engine.labor.vigencia_pensional",
-    "app.engine.math.parsers",
-    "app.engine.payments",
-    "app.engine.temporal.schedulers.civil",
-    "app.engine.temporal.terminos",
-    "app.engine.time.ley_aplicable",
-    "app.engine.time.notificacion",
-    "app.views.about",
-    "app.views.reportes",
+    "app.engine.labor.retroactivo_pensional",  # #19: retroactivo y reliquidación pensional
+    "app.engine.labor.tablas_actuariales",  # #21: tablas del Decreto 1296 de 2022
+    "app.engine.labor.vigencia_pensional",  # #13: vigencia de leyes pensionales por año
+    "app.engine.temporal.ley_aplicable",  # #12: ley procesal aplicable a un término
+    "app.engine.temporal.notificacion",  # #12: notificación por mensaje de datos
+    "app.engine.temporal.schedulers.civil",  # #28: responsabilidad civil extracontractual
+    "app.engine.temporal.terminos",  # #8: reloj de términos procesales (calendario propio)
 }
 
 
@@ -76,7 +72,7 @@ def _importados(archivo: Path, modulos: dict[str, Path]) -> set[str]:
 def modulos_sin_alcanzar() -> set[str]:
     modulos = _modulos()
     entradas = [RAIZ / "main.py", RAIZ / "BASTIUM.pyw"]
-    entradas += sorted(RAIZ.glob("scripts/*.py")) + sorted(RAIZ.glob("exports/scripts/*.py"))
+    entradas += sorted(RAIZ.glob("scripts/*.py"))
     pendientes = [m for e in entradas for m in _importados(e, modulos)]
     vistos = set()
     while pendientes:

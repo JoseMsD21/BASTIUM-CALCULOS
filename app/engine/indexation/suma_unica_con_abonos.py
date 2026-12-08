@@ -52,7 +52,7 @@ from decimal import Decimal, localcontext
 
 from app.engine.indexation.historical_index import get_ipc_interpolado_for_date
 from app.engine.math.rounding import Rounding
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 from config.decimal_config import CONTEXTO_FORENSE
 
 DIAS_MES_COMERCIAL = Decimal("30")

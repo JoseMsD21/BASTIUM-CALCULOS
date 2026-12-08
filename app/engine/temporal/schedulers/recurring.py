@@ -2,8 +2,8 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
+from app.engine.temporal.calendar import CalendarUtils
 from app.engine.temporal.schedulers.base import Event, Scheduler
-from app.engine.time.calendar import CalendarUtils
 
 
 @dataclass

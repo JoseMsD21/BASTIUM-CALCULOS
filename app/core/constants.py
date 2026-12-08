@@ -32,7 +32,7 @@ CATEGORIAS_LABORAL = [
     # SALARIOS_DEJADOS_DE_PERCIBIR (Sprint 93): reabre, SOLO para esta
     # categoria, la exclusion de TipoObligacion.RECURRENTE que el Sprint 75
     # dejo explicita para toda el area Laboral -- ver
-    # LaboralStrategy._validar_obligacion_laboral (area_strategy.py) y
+    # LaboralStrategy._validar_obligacion_laboral (area_strategy/) y
     # app/services/salarios_dejados_de_percibir.py para el porque: a
     # diferencia de LIQUIDACION_CONTRATO_LABORAL (finiquito de UN contrato
     # vigente-hasta-fecha_fin), esta categoria reconstruye salario +
@@ -51,7 +51,7 @@ CATEGORIAS_LABORAL = [
 # HORAS_EXTRA -- Sprint 95, desde la tabla horas_extra_laborales, no una categoria)
 # lo define LaborScheduler/MoratoryIndemnityCalculator/DismissalIndemnityCalculator/
 # generar_eventos_salarios_dejados_de_percibir internamente en
-# app/services/area_strategy.py y app/services/salarios_dejados_de_percibir.py,
+# app/services/area_strategy/ y app/services/salarios_dejados_de_percibir.py,
 # no este codigo.
 
 CATEGORIAS_SANCIONATORIO = [

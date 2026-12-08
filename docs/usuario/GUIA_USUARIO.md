@@ -1408,7 +1408,7 @@ Lo que sigue documenta además dónde vive cada valor por dentro, para quien pro
   Superfinanciera para la fecha del caso, no hay un valor por defecto.
 - **Dónde vive la lógica en el código**: `app/engine/interest/usury_validator.py`, función
   `calcular_tope_usura`, más `ComercialStrategy._calcular_sancion_usura`/`_aplicar_sanciones_usura` en
-  `app/services/area_strategy.py`. Se evalúa automáticamente al liquidar, tanto para la tasa
+  `app/services/area_strategy/`. Se evalúa automáticamente al liquidar, tanto para la tasa
   remuneratoria como para la moratoria.
 - **Qué pasa si se excede el tope**: el programa **no** rechaza la liquidación ni recorta la tasa. Calcula
   cuánto interés se cobró de más frente al tope legal, dobla ese exceso (sanción del Art. 72 Ley 45/1990)
@@ -1447,7 +1447,7 @@ Lo que sigue documenta además dónde vive cada valor por dentro, para quien pro
   propia cantidad de salarios mínimos o UVT.
 - **Dónde vive la lógica en el código**: `app/engine/indexation/smlmv_to_uvt.py`, función
   `resolver_base_sancion`. Se invoca automáticamente al liquidar (`SancionatorioStrategy.liquidar()` en
-  `app/services/area_strategy.py`). Los valores de SMLMV y de UVT por año están en
+  `app/services/area_strategy/`). Los valores de SMLMV y de UVT por año están en
   `app/engine/indexation/historical_index.py` (funciones `get_smlmv_for_year` y `get_uvt_for_year`), y
   también se pueden consultar o corregir desde la sección "Parámetros" de "⚙ Configuraciones" (claves
   `SMLMV` y `UVT`, ver [sección 5.14](#514-editar-tasas-y-topes-legales-configuraciones--parámetros)).
@@ -1462,7 +1462,7 @@ Lo que sigue documenta además dónde vive cada valor por dentro, para quien pro
 - **Dónde se ve/edita en la app**: en el formulario de "Agregar obligación" de un expediente de
   Honorarios, los campos **"% Cuota litis pactada"** y **"Beneficio obtenido por el cliente"** — ver
   [sección 5.10](#510-agregar-una-obligación-de-honorarios--litigio). No hay valores por defecto.
-- **Dónde vive la lógica en el código**: `app/services/area_strategy.py`, clase `HonorariosStrategy`,
+- **Dónde vive la lógica en el código**: `app/services/area_strategy/`, clase `HonorariosStrategy`,
   método `_validar_obligacion_honorarios`. El tope ya no es una constante fija en el código — desde el
   Sprint 13 se lee como parámetro legal versionado (`get_parametro("HONORARIOS_TOTAL_PCT", ...)`),
   consultable y editable desde la sección "Parámetros" de "⚙ Configuraciones" (ver
@@ -1516,7 +1516,7 @@ distintas, con propósitos y momentos diferentes.
 - **Dónde vive la lógica en el código**: `app/engine/indexation/ipc.py` (`IPCIndexation.calculate`) y
   `app/engine/indexation/historical_index.py` (`get_ipc_interpolado_mensual_for_date`, con fallback a
   `get_ipc_interpolado_for_date`), invocados desde `CivilFamiliaStrategy._evento_indexacion` en
-  `app/services/area_strategy.py`.
+  `app/services/area_strategy/`.
 - **Cómo se calcula**: `Va = Vh × (IPC_final / IPC_inicial)`. Para una obligación **Puntual**, se indexa
   una sola vez desde la fecha de origen hasta la fecha de corte del expediente. Para una obligación
   **Recurrente** (cuotas mensuales), cada cuota se indexa individualmente desde su propia fecha de
@@ -1587,7 +1587,7 @@ hace falta volver a abrir la app para dejar constancia escrita de una advertenci
 - **Dónde vive la lógica en el código**: `app/engine/currency/converter.py` (`convertir_a_pesos`) y
   `app/engine/currency/trm_provider.py` (`SFCTRMProvider`, el proveedor en vivo; `ManualTRMProvider`, la
   anulación manual), invocados desde `ComercialStrategy._valor_en_pesos_en_fecha` en
-  `app/services/area_strategy.py`.
+  `app/services/area_strategy/`.
 - **Corregido en el Sprint 12 (2026-08-01)** tras respuesta del despacho: antes, el capital se convertía a
   pesos **una sola vez** con una TRM digitada por el abogado, y esa misma cifra en pesos se usaba durante
   toda la liquidación sin volver a considerar el tipo de cambio — el despacho calificó esto de "TRM
@@ -1662,7 +1662,7 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
   programa asume **proceso ejecutivo** (5 años, art. 2536 C.C.), igual que antes.
 - 🚧 **Calendario de días hábiles y términos procesales** — el motor ya existe y está probado
   (`CalendarUtils.es_dia_habil/sumar_dias_habiles/dias_habiles_entre/notificacion_surtida_el/
-  vencimiento_calendario` en `app/engine/time/calendar.py`, y el modelador de términos con
+  vencimiento_calendario` en `app/engine/temporal/calendar.py`, y el modelador de términos con
   interrupción/suspensión/reanudación en `app/engine/temporal/terminos.py`), pero todavía no está
   conectado a ninguna pantalla — hoy sirve como base interna para el motor de prescripción y caducidad
   del Sprint 7 (`Pendientes.md`, Sprint 6). La vacancia judicial de fin de año va del 20 de diciembre al

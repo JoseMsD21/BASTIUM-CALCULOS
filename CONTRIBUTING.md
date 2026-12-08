@@ -55,7 +55,7 @@ correr `pytest`.
 | Código | Prueba |
 |---|---|
 | `app/engine/liquidation/engine.py` | `tests/engine/liquidation/test_engine.py` |
-| `app/engine/time/calendar.py` | `tests/engine/time/test_calendar.py` |
+| `app/engine/temporal/calendar.py` | `tests/engine/temporal/test_calendar.py` |
 | `app/services/reajuste_anual.py` | `tests/services/test_reajuste_anual.py` |
 | `app/views/abonos.py` | `tests/views/test_abonos.py` |
 | `database/…`, `scripts/…`, `config/…` | `tests/database/`, `tests/scripts/`, `tests/config/` |
@@ -69,9 +69,38 @@ Además:
   `tests/services/area_strategy/`, `tests/views/obligaciones/` y `tests/views/expediente_detalle/`.
 - No hace falta `__init__.py` (pytest usa `--import-mode=importlib`).
 - Toda prueba corre sobre una base SQLite en memoria (fixture de `tests/conftest.py`), nunca sobre `bastium.db`. Una
-  conexión que quede abierta es un **error** (`pytest.ini`).
+  conexión que quede abierta es un **error** (`pyproject.toml`).
 
 ### Dónde va cada archivo
+
+Qué hay en la raíz del repositorio:
+
+| Carpeta o archivo | Qué es |
+|---|---|
+| `app/` | La aplicación: motor de cálculo (`engine/`), pantallas (`views/`), servicios, reportes y recursos visuales (`assets/`: fuentes, logos, íconos y temas) |
+| `database/` | Modelos y sesión de la base SQLite |
+| `config/` | Política global de redondeo `Decimal` |
+| `scripts/` | Migraciones de la base, sincronización del tablero y el ejemplo de liquidación (`generar_liquidacion_demo.py`, que deja su PDF en `salidas/`, ignorada por git) |
+| `tests/` | Pruebas (espejo de `app/`, ver arriba) |
+| `docs/` | Documentación, por carpetas temáticas (índice en [docs/README.md](docs/README.md)) |
+| `instalador/` | Instalador de Windows (lo abre `Instalar BASTIUM.bat`) |
+| `.github/` | CI, plantillas de issues y PR, flujo del tablero |
+| `main.py`, `BASTIUM.pyw` | Arranque de la aplicación (`BASTIUM.pyw` es el del acceso directo, sin consola, y guarda los errores en `%LOCALAPPDATA%\BASTIUM\bastium.log`) |
+| `Iniciar BASTIUM.bat`, `Instalar BASTIUM.bat` | Abrir la aplicación e instalarla en el equipo del despacho |
+| `requirements-app.txt`, `requirements.txt` | Componentes de la aplicación; los de desarrollo incluyen los de la aplicación más pruebas y ruff |
+| `pyproject.toml` | Configuración de ruff y de pytest |
+
+Dentro de `app/`:
+
+| Carpeta | Qué va ahí |
+|---|---|
+| `engine/` | El motor de cálculo puro (sin base de datos ni pantallas, ADR-008), por tema: `temporal/` (fechas, calendario judicial, términos, prescripción y generadores de cuotas), `interest/` (tasas e intereses), `indexation/`, `liquidation/`, `labor/`, `civil/`, `tax/`, `costs/`, `currency/`, `audit/`, `math/` (redondeo) y `reports/` (los datos de los reportes: tablas y resúmenes, sin formato) |
+| `reports/` | Los documentos que se entregan: PDF, Word, gráficas y textos explicativos, armados con los datos de `engine/reports/` |
+| `services/` | Lo que une el motor con la base de datos: reglas por área, parámetros legales, recálculos |
+| `views/` | Las pantallas (PySide6) |
+| `domain/` | Tipos del dominio jurídico compartidos (radicado, abonos) |
+| `core/` | Piezas transversales: formato de cifras, montos en letras, apariencia, constantes |
+| `assets/` | Fuentes, logos, íconos y temas |
 
 El orden del repositorio lo vigilan pruebas en `tests/proyecto/`; si una falla, el mensaje dice qué mover:
 

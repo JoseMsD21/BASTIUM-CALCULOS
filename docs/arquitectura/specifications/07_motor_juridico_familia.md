@@ -9,7 +9,7 @@ C.C.), Comercial, Sancionatorio, Honorarios/Litigio, Laboral y Tributario.
 - `app/engine/liquidation/registry.py`: `AreaRegistry` — registra las 6 areas del derecho
   (`CIVIL_FAMILIA`, `COMERCIAL`, `LABORAL`, `SANCIONATORIO`, `HONORARIOS`, `TRIBUTARIO`) y su estrategia de
   calculo correspondiente. `AreaRegistry.get_strategy(area_name)` instancia la estrategia.
-- `app/services/area_strategy.py`:
+- `app/services/area_strategy/`:
   - `AreaStrategy` (interfaz abstracta): `liquidar(obligaciones, abonos, fecha_corte) -> LiquidationResult`.
   - `CivilFamiliaStrategy`: mapea cada `Obligacion` Puntual a un unico `Event` de capital; cada
     `Obligacion` Recurrente se expande con `FamilyScheduler` en eventos mensuales; cada `Abono` se convierte

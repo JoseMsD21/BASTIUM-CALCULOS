@@ -8,9 +8,9 @@ from app.core import theme_colors as colores_claro
 from app.core import theme_colors_dark as colores_oscuro
 from app.core.settings import crear_settings
 
-_RESOURCES_DIR = Path(__file__).resolve().parents[2] / "resources"
-_THEME_QSS_PATH = _RESOURCES_DIR / "theme.qss"
-_THEME_DARK_QSS_PATH = _RESOURCES_DIR / "theme_dark.qss"
+_TEMAS_DIR = Path(__file__).resolve().parents[1] / "assets" / "temas"
+_THEME_QSS_PATH = _TEMAS_DIR / "theme.qss"
+_THEME_DARK_QSS_PATH = _TEMAS_DIR / "theme_dark.qss"
 
 # Modos de tema soportados (Sprint 50). "claro" es el tema original del Sprint 31,
 # sin cambios visuales, y sigue siendo el default en toda la API de este modulo.
@@ -33,8 +33,8 @@ def construir_paleta(modo: str = MODO_CLARO) -> QPalette:
     """QPalette base de BASTIUM (Sprint 31, parametrizada por `modo` en el Sprint
     50): fija los colores nativos de Qt (fondo de ventana, texto, campos de
     entrada, seleccion) a partir de `app.core.theme_colors` (modo "claro") o
-    `app.core.theme_colors_dark` (modo "oscuro"). `resources/theme.qss` o
-    `resources/theme_dark.qss` se aplica encima para spacing/bordes/estados
+    `app.core.theme_colors_dark` (modo "oscuro"). `app/assets/temas/theme.qss` o
+    `app/assets/temas/theme_dark.qss` se aplica encima para spacing/bordes/estados
     hover-pressed-disabled que QPalette no cubre.
     """
     colores = _colores_para(modo)

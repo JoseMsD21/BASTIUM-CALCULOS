@@ -9,7 +9,7 @@ despacho del 27/11/2026, Sprint 118 P5 (docs/despacho/Preguntas-Para-Abogado-Res
 from dataclasses import dataclass
 from datetime import date
 
-from app.engine.time.calendar import CalendarUtils, PerfilCalendario
+from app.engine.temporal.calendar import CalendarUtils, PerfilCalendario
 
 ALERTA_SIN_ACUSE = (
     "Sin constancia de acuse o acceso: el término podría computarse desde una fecha posterior"

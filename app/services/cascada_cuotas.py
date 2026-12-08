@@ -64,7 +64,7 @@ def deuda_pendiente_cuota(
     juicio legal del abogado independiente de tipo_reajuste_anual --
     generar_cuotas_mensuales (app/services/reajuste_anual.py) lo copia del
     padre RECURRENTE a cada cuota-hija, y CivilFamiliaStrategy
-    ._eventos_de_obligacion (rama PUNTUAL, app/services/area_strategy.py)
+    ._eventos_de_obligacion (rama PUNTUAL, app/services/area_strategy/)
     agrega un segundo evento INDEXATION cuando esta activo. Reutiliza
     CivilFamiliaStrategy._evento_indexacion tal cual (en vez de reimplementar
     el calculo) para que esta proyeccion y la liquidacion real de produccion

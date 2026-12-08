@@ -42,7 +42,7 @@ interpolacion anual solo para fechas anteriores a 2003-01 (ver "Estado" y "Limit
   laborados en el mes (`dias_laborados_semana / 7 × 30`), solo si el salario mensual equivalente ≤ 2
   SMMLV, sumado a la base de cesantías y prima (no de vacaciones) en `LaborScheduler`. Si falta el año,
   alerta no bloqueante y se liquida sin auxilio.
-- `app/services/area_strategy.py`, `CivilFamiliaStrategy._evento_indexacion` (Sprint 8; implementación
+- `app/services/area_strategy/`, `CivilFamiliaStrategy._evento_indexacion` (Sprint 8; implementación
   propia desde el Sprint 80): genera un evento `INDEXATION` por cada evento de capital cuando
   `Obligacion.aplica_indexacion_ipc` es `True` -- uno para obligaciones PUNTUAL, uno por cuota para
   RECURRENTE (tracto sucesivo). Desde el Sprint 80, este método ya NO es un alias del helper genérico
@@ -59,7 +59,7 @@ interpolacion anual solo para fechas anteriores a 2003-01 (ver "Estado" y "Limit
   constructor; cuando es `True`, `_accrue_time_passage` calcula el interes diario sobre
   `principal + indexation` en vez de solo `principal` (y `LiquidationItem.capital_base` refleja esa misma
   base, para que el rubro auditado no diverja del interes reportado). `CivilFamiliaStrategy._resolver_suma_unica`
-  (`app/services/area_strategy.py`) deriva el flag desde `Obligacion.interes_sobre_capital_indexado`, por
+  (`app/services/area_strategy/`) deriva el flag desde `Obligacion.interes_sobre_capital_indexado`, por
   obligacion -- desde el Sprint 21 cada obligacion corre en su propio `LiquidationCore`
   (`_liquidar_por_obligacion`), asi que el criterio puede variar libremente entre obligaciones del mismo
   expediente sin ambiguedad.

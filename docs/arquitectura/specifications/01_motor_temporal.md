@@ -18,7 +18,7 @@ prescripcion/caducidad.
 - `app/engine/temporal/schedulers/labor.py`: `LaborScheduler`, genera las 5 prestaciones sociales
   estatutarias de una liquidacion final de contrato (cesantias, intereses a cesantias, prima junio/
   diciembre, vacaciones), todas exigibles en la fecha de terminacion (Art. 65 CST).
-- `app/engine/time/calendar.py`: `CalendarUtils` — calendario de dias habiles judiciales con festivos
+- `app/engine/temporal/calendar.py`: `CalendarUtils` — calendario de dias habiles judiciales con festivos
   colombianos (`es_dia_habil`, `sumar_dias_habiles`, `dias_habiles_entre`, `notificacion_surtida_el`,
   `vencimiento_calendario`), ademas de `safe_create_date` para desbordes de mes. Un dia es habil si no es
   fin de semana, no es festivo (libreria `holidays`), no cae en la vacancia judicial de fin de ano
@@ -60,7 +60,7 @@ prescripcion/caducidad.
   `formatear_fecha` (dia/mes/año).
 
 ## Como se usa en el MVP
-`CivilFamiliaStrategy` (`app/services/area_strategy.py`) usa `FamilyScheduler` para expandir obligaciones
+`CivilFamiliaStrategy` (`app/services/area_strategy/`) usa `FamilyScheduler` para expandir obligaciones
 de tipo `RECURRENTE` en eventos mensuales antes de pasarlos al motor de liquidacion. `LaboralStrategy` usa
 `LaborScheduler` para el finiquito de un contrato terminado.
 

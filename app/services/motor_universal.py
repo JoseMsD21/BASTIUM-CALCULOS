@@ -5,9 +5,9 @@ from decimal import Decimal
 
 from app.core.exceptions import ParametroNoDisponibleError
 from app.domain.obligation.payment import Payment
-from app.engine.financial.rate import Rate
 from app.engine.indexation.suma_unica_con_abonos import CausacionTramoATramo
 from app.engine.interest.provider import RateProvider
+from app.engine.interest.rate import Rate
 from app.engine.liquidation.allocation import AllocationEngine
 from app.engine.liquidation.engine import LiquidationCore
 from app.engine.liquidation.models import PaymentAllocation, PendingDebt

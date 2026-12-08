@@ -8,8 +8,8 @@ despues, por orden de vencimiento (Art. 1552 C.C.), y reduce el capital futuro. 
 from datetime import date
 from decimal import Decimal
 
-from app.engine.financial.rate import Rate
 from app.engine.interest.provider import MemoryRateProvider
+from app.engine.interest.rate import Rate
 from app.engine.liquidation.engine import LiquidationCore
 from app.engine.liquidation.politica import PagoAnticipadoModo
 from app.engine.temporal.schedulers.base import Event

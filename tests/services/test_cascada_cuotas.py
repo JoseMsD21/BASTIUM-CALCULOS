@@ -120,7 +120,7 @@ def test_deuda_pendiente_cuota_refleja_capital_e_interes_reales():
 
 
 def _sembrar_ipc_indice_acumulado() -> None:
-    """CivilFamiliaStrategy._evento_indexacion (app/services/area_strategy.py) lee
+    """CivilFamiliaStrategy._evento_indexacion (app/services/area_strategy/) lee
     IPC_INDICE_ACUMULADO via parametro_service en cada liquidar() -- se siembra desde
     el mismo diccionario congelado que consume scripts/migrate_parametros_legales.py,
     mismo patron que tests/services/area_strategy/conftest.py::_parametros_legales_en_memoria."""
@@ -171,7 +171,7 @@ def test_deuda_pendiente_cuota_incluye_indexacion_ipc_cuando_aplica():
 
     # La misma cuota, liquidada de verdad por la estrategia de produccion (la
     # unica obligacion en la lista -> _fusionar_resultados colapsa a identidad,
-    # ver app/services/area_strategy.py::_fusionar_resultados) debe llegar
+    # ver app/services/area_strategy/::_fusionar_resultados) debe llegar
     # exactamente al mismo PendingDebt que proyecto deuda_pendiente_cuota.
     resultado_real = CivilFamiliaStrategy().liquidar(
         obligaciones=[cuota_enero], abonos=[], fecha_corte=date(2024, 3, 1)

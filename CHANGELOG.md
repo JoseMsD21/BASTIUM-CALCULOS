@@ -7,6 +7,36 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Reglas por área en un archivo por área (2026-12-08)
+
+- `app/services/area_strategy.py` (2.896 líneas) pasa a ser la carpeta `app/services/area_strategy/`: `comun.py`
+  (constantes, auxiliares y la clase base) y un archivo por área (`civil_familia.py`, `comercial.py`, `laboral.py`,
+  `sancionatorio.py`, `honorarios.py`, `tributario.py`), igual que sus pruebas. El código de cada clase es idéntico
+  al anterior y los imports `from app.services.area_strategy import ...` siguen funcionando.
+
+### `app/` ordenada (2026-12-08)
+
+- Las fechas del motor quedan en una sola carpeta: `app/engine/time/` (calendario judicial, ley aplicable y
+  notificación por mensaje de datos) se une a `app/engine/temporal/`.
+- La clase de tasas pasa de `app/engine/financial/rate.py` a `app/engine/interest/rate.py`; `financial/` desaparece.
+- Se quita código que nada usaba: `app/engine/payments/` (vacío), `app/engine/math/parsers.py` y las pantallas de
+  marcador "Acerca de" y "Reportes", que nunca se implementaron ni estaban en el menú.
+- Cada cálculo del motor que todavía no tiene pantalla queda anotado con su tarjeta en
+  `tests/proyecto/test_codigo_alcanzable.py`.
+- Mapa de lo que va en cada carpeta de `app/` en [CONTRIBUTING.md](CONTRIBUTING.md#dónde-va-cada-archivo).
+
+### Raíz del repositorio ordenada (2026-12-08)
+
+- Los íconos y los temas claro y oscuro pasan de `resources/` a `app/assets/iconos/` y `app/assets/temas/`: todo lo
+  visual queda en `app/assets/`.
+- El ejemplo de liquidación pasa de `exports/scripts/` a `scripts/generar_liquidacion_demo.py`; su PDF sale en
+  `salidas/` (ignorada por git).
+- Se quitan `resources/`, `exports/` y `logs/` (esta última estaba vacía: el registro de errores siempre se guardó en
+  `%LOCALAPPDATA%\BASTIUM\bastium.log`, y así lo dicen ahora el ADR-005 y el plan de mantenimiento).
+- La configuración de pytest pasa de `pytest.ini` a `pyproject.toml`, y `requirements.txt` incluye
+  `requirements-app.txt` en vez de repetir su lista.
+- Mapa de la raíz en [CONTRIBUTING.md](CONTRIBUTING.md#dónde-va-cada-archivo).
+
 ### Pruebas que vigilan el orden del repositorio (2026-12-08)
 
 - Nuevas pruebas en `tests/proyecto/` que fallan si se rompe la estructura: carpetas de `tests/` sin su par en el

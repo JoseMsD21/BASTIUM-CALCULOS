@@ -1,10 +1,7 @@
-sqlalchemy
-python-docx
-reportlab
-matplotlib
-PySide6
+# Todo lo de desarrollo: lo que necesita la aplicación (requirements-app.txt) más las
+# herramientas de pruebas y de análisis de código.
+-r requirements-app.txt
 pytest
 pytest-qt
 pytest-cov
-holidays
 ruff

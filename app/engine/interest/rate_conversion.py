@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from app.engine.financial.rate import Rate
+from app.engine.interest.rate import Rate
 
 
 class EffectiveRateConverter:
@@ -22,7 +22,7 @@ class EffectiveRateConverter:
            i_diario = i_anual / 365
        Para el interes civil legal del 6 % (Art. 1617/2232 C.C.) y las tasas
        pactadas sin capitalizacion en obligaciones de dinero puro ("credito
-       ordinario simple"). Mapeo por area (`app/services/area_strategy.py`):
+       ordinario simple"). Mapeo por area (`app/services/area_strategy/`):
          - Civil/Familia: tasa pactada de la obligacion y fallback
            CIVIL_ANNUAL_RATE.
          - Honorarios: tasa pactada y modo IPC + interes civil 6 %.
