@@ -45,6 +45,7 @@ from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 from app.engine.liquidation.allocation import AllocationEngine
 from app.engine.liquidation.models import LiquidationItem, PendingDebt, RunningBalance
 from app.engine.liquidation.result import LiquidationResult
+from app.engine.math.rounding import Rounding
 from app.engine.tax.actualizacion_867_1 import (
     aplica_actualizacion_867_1,
     calcular_indexacion_867_1,
@@ -1468,8 +1469,10 @@ class LaboralStrategy(AreaStrategy):
     una sola obligacion por expediente. Cada fila genera un evento de capital
     HORAS_EXTRA (rubro propio en resultados y PDF/Word) con el factor del
     motor `app/engine/labor/horas_extra.py` vigente en su fecha de causacion
-    (ver `_eventos_horas_extra`). No entran en la base de prestaciones,
-    moratoria, IPC ni costas. Solo en `LIQUIDACION_CONTRATO_LABORAL`.
+    (ver `_eventos_horas_extra`). Su promedio mensual entra en la base de
+    cesantias, intereses, prima e indemnizaciones (Arts. 64 y 65 CST) y no en
+    vacaciones (respuesta del despacho del 27/11/2026, Sprint 121 P1; ver
+    `_promedio_mensual_horas_extra`). Solo en `LIQUIDACION_CONTRATO_LABORAL`.
     """
 
     soporta_indexacion_ipc = True
@@ -1506,8 +1509,9 @@ class LaboralStrategy(AreaStrategy):
         # este sprint).
         dias_trabajados = (obligacion.fecha_fin - obligacion.fecha_inicio).days
         auxilio_transporte, alerta_auxilio = self._auxilio_transporte_domestico(obligacion)
+        promedio_horas_extra = self._promedio_mensual_horas_extra(obligacion)
         eventos, monto_prestaciones = self._eventos_prestaciones_sociales(
-            obligacion, auxilio_transporte
+            obligacion, auxilio_transporte, promedio_horas_extra
         )
 
         if obligacion.incluir_seguridad_social:
@@ -1518,7 +1522,7 @@ class LaboralStrategy(AreaStrategy):
         # reporte -- si el pago real fue despues del corte elegido, la mora
         # se calcula solo hasta el corte (foto historica), no hasta el pago.
         hay_mora, alerta_mora_no_calculada = self._eventos_mora_articulo_65(
-            obligacion, fecha_corte, monto_prestaciones, eventos
+            obligacion, fecha_corte, monto_prestaciones, eventos, promedio_horas_extra
         )
 
         # Indemnizacion por despido injustificado, Art. 64 CST (Sprint 92) --
@@ -1530,13 +1534,12 @@ class LaboralStrategy(AreaStrategy):
         # (ver docs/Preguntas-Para-Abogado-Abiertas.md, Sprint 92), asi que el
         # evento se agrega solo si `despido_injustificado` esta marcado, sin
         # depender de `hay_mora`.
-        self._eventos_despido_injustificado(obligacion, eventos)
+        self._eventos_despido_injustificado(obligacion, eventos, promedio_horas_extra)
 
         # Horas extra HED/HEN/HEFD/HEFN (Sprint 95, conexion a la UI): rubro
-        # propio (evento HORAS_EXTRA) que se agrega DESPUES de calcular
-        # `monto_prestaciones` y la mora de arriba -- no entra en la base de
-        # las prestaciones, de la moratoria del Art. 65, de la indexacion IPC
-        # ni de las costas (no se cambia como se calculan los demas rubros).
+        # propio (evento HORAS_EXTRA). Desde el Sprint 131 (bloque F) su
+        # promedio mensual ya entro arriba en la base de cesantias, prima y
+        # indemnizaciones; no entra en vacaciones, indexacion IPC ni costas.
         self._eventos_horas_extra(obligacion, eventos)
 
         # Indexacion IPC (Sprint 43): ver docstring de la clase. Solo se agrega el
@@ -1594,6 +1597,10 @@ class LaboralStrategy(AreaStrategy):
             resultado = self._agregar_alerta(resultado, alerta_mora_no_calculada)
         if alerta_auxilio is not None:
             resultado = self._agregar_alerta(resultado, alerta_auxilio)
+        if promedio_horas_extra > Decimal("0.00"):
+            resultado = self._agregar_alerta(
+                resultado, "Vacaciones liquidadas sin horas extra (CST, art. 192, num. 1)."
+            )
         return resultado
 
     def _resolver_valor_pactado(self, obligacion) -> None:
@@ -1659,8 +1666,40 @@ class LaboralStrategy(AreaStrategy):
         )
         return auxilio, None
 
+    def _promedio_mensual_horas_extra(self, obligacion) -> Decimal:
+        """Promedio mensual de horas extra y recargos del contrato (Sprint 131,
+        bloque F). Respuesta del despacho (27/11/2026, Sprint 121 P1): entra en
+        la base de cesantias, prima e indemnizaciones, sin indicador de
+        habitualidad (si el valor existe en el periodo, entra); no entra en
+        vacaciones. Como todas las prestaciones se liquidan en el finiquito, el
+        periodo es el del contrato: total de las horas extra dividido entre los
+        meses comerciales (dias de prestaciones / 30). 0 si no hay horas extra
+        o el contrato no tiene dias."""
+        if not obligacion.horas_extra_laborales:
+            return Decimal("0.00")
+        dias = CalendarUtils.dias_comerciales_360(obligacion.fecha_inicio, obligacion.fecha_fin)
+        if dias <= 0:
+            return Decimal("0.00")
+        total = sum(
+            (
+                liquidar_hora_extra_con_porcentaje_manual(
+                    h.concepto,
+                    h.numero_horas,
+                    h.valor_hora,
+                    h.fecha_causacion,
+                    h.porcentaje_manual,
+                )[0]
+                for h in obligacion.horas_extra_laborales
+            ),
+            Decimal("0.00"),
+        )
+        return Rounding.money(total * Decimal("30") / Decimal(dias))
+
     def _eventos_prestaciones_sociales(
-        self, obligacion, auxilio_transporte: Decimal = Decimal("0.00")
+        self,
+        obligacion,
+        auxilio_transporte: Decimal = Decimal("0.00"),
+        horas_extra_promedio: Decimal = Decimal("0.00"),
     ) -> tuple[list, Decimal]:
         """Genera los eventos de capital de las 4 prestaciones estatutarias
         (cesantias/intereses/prima/vacaciones) via LaborScheduler mas costas
@@ -1682,6 +1721,7 @@ class LaboralStrategy(AreaStrategy):
             dias_trabajados=dias_trabajados_prestaciones,
             fecha_liquidacion=obligacion.fecha_fin,
             auxilio_transporte=auxilio_transporte,
+            horas_extra_promedio=horas_extra_promedio,
         ).generate()
 
         monto_prestaciones = sum((e.payload["amount"] for e in eventos), Decimal("0.00"))
@@ -1802,7 +1842,12 @@ class LaboralStrategy(AreaStrategy):
                     )
 
     def _eventos_mora_articulo_65(
-        self, obligacion, fecha_corte: date, monto_prestaciones: Decimal, eventos: list
+        self,
+        obligacion,
+        fecha_corte: date,
+        monto_prestaciones: Decimal,
+        eventos: list,
+        horas_extra_promedio: Decimal = Decimal("0.00"),
     ) -> tuple[bool, str | None]:
         """Indemnizacion moratoria Art. 65 CST -- muta `eventos` y retorna
         `(hay_mora, alerta_mora_no_calculada)`. `hay_mora` es lo que el resto
@@ -1836,7 +1881,7 @@ class LaboralStrategy(AreaStrategy):
             # completa (mismo patron de app/views/concurrency.py, Sprint 26).
             try:
                 mora = MoratoryIndemnityCalculator.calcular(
-                    salario_mensual=obligacion.valor,
+                    salario_mensual=obligacion.valor + horas_extra_promedio,
                     monto_adeudado=monto_adeudado,
                     fecha_terminacion=obligacion.fecha_fin,
                     fecha_pago_o_corte=fecha_referencia_mora,
@@ -1870,7 +1915,9 @@ class LaboralStrategy(AreaStrategy):
                     )
         return hay_mora, alerta_mora_no_calculada
 
-    def _eventos_despido_injustificado(self, obligacion, eventos: list) -> None:
+    def _eventos_despido_injustificado(
+        self, obligacion, eventos: list, horas_extra_promedio: Decimal = Decimal("0.00")
+    ) -> None:
         """Indemnizacion por despido injustificado, Art. 64 CST (Sprint 92).
         Muta `eventos` directamente; no-op si `despido_injustificado` no esta
         marcado.
@@ -1878,7 +1925,7 @@ class LaboralStrategy(AreaStrategy):
         if obligacion.despido_injustificado:
             indemnizacion_despido = DismissalIndemnityCalculator.calcular(
                 tipo_contrato=obligacion.tipo_contrato_laboral,
-                salario_mensual=obligacion.valor,
+                salario_mensual=obligacion.valor + horas_extra_promedio,
                 fecha_ingreso=obligacion.fecha_inicio,
                 fecha_terminacion=obligacion.fecha_fin,
                 despido_injustificado=True,

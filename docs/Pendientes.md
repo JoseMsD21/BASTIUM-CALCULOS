@@ -9126,7 +9126,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | — (respondida el 29/11/2026: costas primero **por defecto**) | #15 |
 | D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 a 5 hechas (PR #92, #94, #95, #96 y #97); lo que falta, 🔵 bloqueado a la espera del despacho (repregunta 131 P6, PR #98) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P6 (`modo_cierre_plazo`); la P3 se respondió el 29/11/2026: Chiquinquirá se mantiene | #8, #12 |
 | E | **Pagos anticipados** (118 P4) — 🟡 motor hecho (PR #100); falta la captura en pantalla | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
-| F | **Laboral** (118, 119, 121, 122) — 🟡 parte 1 hecha (PR #102) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | — (respondida el 29/11/2026: Decreto 1573 de 2024 para 2025 y Decreto 1470 de 2025 para 2026) | #80 |
+| F | **Laboral** (118, 119, 121, 122) — 🟡 partes 1 y 2 hechas (PR #102 y #108) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | — (respondida el 29/11/2026: Decreto 1573 de 2024 para 2025 y Decreto 1470 de 2025 para 2026) | #80 |
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
 | H | **Retroactivo pensional** (118, 120 P2) — 🟡 motor hecho (PR #110); falta en pantalla | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
 | I | **Agencias en derecho** (18) | Override manual con alerta no bloqueante; rango [mín, máx] (nunca un punto) sin porcentaje del juez; numeral 11 del PCSJA25-12355 con tope de 6 SMMLV; ejecutivos según sentido de la sentencia; disparadores por oposición; transcribir el art. 5 del PSAA16-10554 a `tarifas.csv` con prueba por fila (hasta entonces esas filas bloquean); `fecha_corte_tarifa` | **Sí** (sugerencias de agencias) | Transcripción por una persona | #49 |
@@ -9295,9 +9295,31 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Pruebas: `tests/engine/labor/test_horas_extra.py`, `tests/services/test_laboral_horas_extra.py` y
   `tests/views/test_horas_extra_laborales.py` ajustadas; suite completa en verde (2135), CI en verde en 3.13, 3.14 y
   3.15 y `ruff` limpio.
-- **Falta del bloque F:** horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones); auxilio
-  doméstico (`tope_auxilio_base`, salario mensual, fuera de vacaciones); horas mensuales de la Ley 2101; jornada
-  nocturna desde las 7 p. m. (25/12/2025); aportes pensión/salud por período; prescripción laboral de la Ley 2452.
+- Lo que faltaba de esta parte sigue en la parte 2 (abajo).
+
+**Bloque F, parte 2 — ✅ Hecho (2026-12-08, PR #108, tarjeta #80 sigue abierta):**
+- Horas extra en la base de las prestaciones: su **promedio mensual** (total de horas extra del contrato ÷ meses
+  comerciales, días de prestaciones ÷ 30) se suma al salario en la base de cesantías, intereses a las cesantías,
+  prima de servicios (junio y diciembre) e indemnizaciones de los arts. 64 y 65 CST. **No** entra en vacaciones
+  (art. 192 num. 1 CST): cuando hay horas extra, la liquidación muestra la alerta "Vacaciones liquidadas sin horas
+  extra (CST, art. 192, num. 1)". Sin indicador de habitualidad: si hay horas extra registradas, entran. Las
+  etiquetas de cesantías y prima muestran la base ("salario + promedio de horas extra"); el rubro de horas extra
+  sigue apareciendo aparte en su fecha de causación. Cambios en `app/services/area_strategy.py` y
+  `app/engine/temporal/schedulers/labor.py`. Fuente: respuesta del despacho del 27/11/2026, Sprint 121 P1.
+- Cifras (`cambia-cifras`), solo contratos laborales con horas extra (contrato 01/01–31/12/2020, salario
+  $3.000.000): sin horas extra, prestaciones $7.860.000,00; con HED 10 h × $10.000 (promedio $10.416,67),
+  $7.882.083,35; con HED 10 h + HEN 4 h (promedio $16.250,00), $7.894.450,00; con HEFD 2 h (promedio $3.333,33),
+  $7.867.066,67; moratoria a 30 días con HED 10 h, $3.010.416,67 (antes $3.000.000,00). Ningún valor de referencia
+  existente cambió. Reproducido en la revisión: con HED 10 h, cesantías $3.010.416,67 + intereses $361.250,00 +
+  prima $3.010.416,68 (dos semestres de $1.505.208,34) + vacaciones $1.500.000,00 = $7.882.083,35.
+- Pruebas: `tests/services/test_laboral_horas_extra.py`, `tests/services/test_area_strategy.py` y
+  `tests/views/test_expediente_detalle.py`; suite completa en verde (2226, con `main` al día) y `ruff` limpio.
+- **Supuesto por confirmar** (Preguntas Abiertas, Sprint 131, bloque F): la respuesta dice que "el promedio se toma
+  del período de cada prestación"; como en el finiquito todo se liquida al terminar el contrato, se usa el período
+  completo del contrato para todas (la prima usa la misma base, como ya hacía con el auxilio de transporte).
+- **Falta del bloque F:** auxilio doméstico (`tope_auxilio_base`, salario mensual, fuera de vacaciones); horas
+  mensuales de la Ley 2101; jornada nocturna desde las 7 p. m. (25/12/2025); aportes pensión/salud por período;
+  prescripción laboral de la Ley 2452.
 
 **Bloque E, parte del motor — ✅ Hecho (2026-12-02, PR #100, tarjeta #11 sigue abierta):**
 - Un abono que llega cuando no hay nada exigible queda pendiente y se imputa a la(s) cuota(s) siguientes por orden de
