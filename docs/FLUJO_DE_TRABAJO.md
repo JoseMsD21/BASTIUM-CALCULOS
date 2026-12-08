@@ -133,6 +133,9 @@ Cuando llega la respuesta, la tarjeta vuelve a "Listo" y la respuesta pasa a
 | El issue recibe una etiqueta `estado:*` | Esa columna |
 | Se integra el PR o se cierra el issue | Hecho |
 
+Cada issue o PR tiene su propio turno de ejecución (grupo de concurrencia `sincronizar-tablero-<número>`, y uno
+aparte para el espejo programado): varios cambios seguidos en tarjetas distintas ya no se cancelan entre sí.
+
 Además, cada 30 minutos copia la columna de cada tarjeta abierta a su etiqueta `estado:*`, así que si alguien mueve
 una tarjeta a mano en el tablero, el issue también lo refleja. Las reglas están probadas en
 `tests/scripts/test_sincronizar_tablero.py`.
