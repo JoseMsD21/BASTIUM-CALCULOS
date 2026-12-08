@@ -1,8 +1,8 @@
 """Todo módulo del código debe poder alcanzarse desde la aplicación o desde un script.
 
-Se recorren los imports desde los puntos de entrada (`main.py`, `BASTIUM.pyw`, `scripts/` y
-`exports/scripts/`). Un módulo que solo importan las pruebas no cuenta como usado: así se
-encontró el código muerto que se borró en la reorganización de `tests/` (2026-12-08).
+Se recorren los imports desde los puntos de entrada (`main.py`, `BASTIUM.pyw` y `scripts/`). Un
+módulo que solo importan las pruebas no cuenta como usado: así se encontró el código muerto que se
+borró en la reorganización de `tests/` (2026-12-08).
 
 `SIN_CONECTAR` congela los módulos que hoy no se alcanzan. Muchos son cálculos del motor ya listos
 cuya pantalla todavía no existe. La lista solo puede achicarse:
@@ -76,7 +76,7 @@ def _importados(archivo: Path, modulos: dict[str, Path]) -> set[str]:
 def modulos_sin_alcanzar() -> set[str]:
     modulos = _modulos()
     entradas = [RAIZ / "main.py", RAIZ / "BASTIUM.pyw"]
-    entradas += sorted(RAIZ.glob("scripts/*.py")) + sorted(RAIZ.glob("exports/scripts/*.py"))
+    entradas += sorted(RAIZ.glob("scripts/*.py"))
     pendientes = [m for e in entradas for m in _importados(e, modulos)]
     vistos = set()
     while pendientes:

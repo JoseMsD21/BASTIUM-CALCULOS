@@ -8,7 +8,7 @@ un QLabel hijo de la vista activa (no una ventana top-level aparte), superpuesto
 sobre ella y con auto-ocultado via `QTimer.singleShot`.
 
 `QMessageBox` se mantiene para errores y para confirmaciones de acciones
-destructivas/irreversibles (ver `resources/theme.qss` y la convencion de clase de
+destructivas/irreversibles (ver `app/assets/temas/theme.qss` y la convencion de clase de
 boton "primary"/"secondary"/"destructive" del mismo sprint) -- ese feedback SI debe
 bloquear hasta que el usuario lo reconozca.
 """

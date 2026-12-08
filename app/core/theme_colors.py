@@ -1,7 +1,7 @@
 """Paleta de color de marca BASTIUM (Sprint 31).
 
 Fuente unica de verdad para los colores en codigo Python (ej. series de un
-grafico de matplotlib en el dashboard del Sprint 33). `resources/theme.qss`
+grafico de matplotlib en el dashboard del Sprint 33). `app/assets/temas/theme.qss`
 usa estos mismos valores hardcodeados en el stylesheet -- Qt QSS no soporta
 variables ni importar constantes de Python, asi que si un valor cambia aqui
 hay que actualizar tambien el .qss a mano (ver el comentario al inicio de ese

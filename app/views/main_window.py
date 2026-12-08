@@ -221,7 +221,7 @@ class MainWindow(QMainWindow):
         # fija a la que el usuario puede "estar": Volver es una accion sin pantalla propia
         # (depende del historial) e Inicio se oculta justo cuando el usuario ya esta en
         # "expedientes" (nunca tendria sentido marcarlo "activo"). Se reutiliza la
-        # convencion class="primary" del Sprint 31 (resources/theme.qss) para el estado
+        # convencion class="primary" del Sprint 31 (app/assets/temas/theme.qss) para el estado
         # activo; fuera de "configuraciones" vuelve a "secondary" (su estilo neutral de
         # reposo, ver Sprint 36). A diferencia del Sprint 31 (que fijaba la propiedad
         # una sola vez en __init__, antes del primer show), aca el cambio ocurre en

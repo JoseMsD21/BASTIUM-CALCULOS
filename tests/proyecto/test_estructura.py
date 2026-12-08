@@ -24,11 +24,10 @@ ARCHIVOS_DE_APOYO = {"conftest.py", "ayudas.py"}
 
 RAIZ_PERMITIDA = {
     # carpetas
-    ".github", ".vscode", "app", "config", "database", "docs", "exports", "instalador", "logs",
-    "resources", "scripts", "tests",
+    ".github", ".vscode", "app", "config", "database", "docs", "instalador", "scripts", "tests",
     # archivos
     ".gitignore", "BASTIUM.pyw", "CHANGELOG.md", "CONTRIBUTING.md", "Iniciar BASTIUM.bat",
-    "Instalar BASTIUM.bat", "LICENSE", "README.md", "main.py", "pyproject.toml", "pytest.ini",
+    "Instalar BASTIUM.bat", "LICENSE", "README.md", "main.py", "pyproject.toml",
     "requirements-app.txt", "requirements.txt",
 }  # fmt: skip
 

@@ -11,8 +11,8 @@ if sys.platform == "win32":
             stream.reconfigure(encoding="utf-8", errors="replace")
 
 # Garantizar resolución de rutas desde la raíz del proyecto
-# (este script vive en exports/scripts/, dos niveles bajo la raíz)
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+# (este script vive en scripts/, un nivel bajo la raíz)
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.engine.financial.rate import Rate
 from app.engine.liquidation.engine import LiquidationCore
@@ -55,8 +55,9 @@ def ejecutar_prueba_maestra():
     tabla = ReportTableBuilder().build_matrix(resultado)
 
     # 6. Materialización Física (PDF)
-    # __file__ ya está dentro de exports/scripts/, así que subir un nivel basta
-    export_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # El PDF de ejemplo sale en salidas/ (en la raíz, ignorada por git)
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    export_dir = os.path.join(raiz, "salidas")
     os.makedirs(export_dir, exist_ok=True)
     pdf_path = os.path.join(export_dir, "Dictamen_Liquidacion_001.pdf")
     

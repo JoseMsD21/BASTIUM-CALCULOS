@@ -6,8 +6,8 @@ burdeos ajustada para contraste sobre fondo oscuro (no se reinventa la identidad
 de marca, solo se aclara el burdeos/rojo/verde/naranja lo suficiente para que
 sigan siendo legibles sobre `FONDO`/`SUPERFICIE` oscuros).
 
-`resources/theme_dark.qss` usa estos mismos valores hardcodeados en el
-stylesheet -- igual que con `theme_colors.py`/`resources/theme.qss`, Qt QSS no
+`app/assets/temas/theme_dark.qss` usa estos mismos valores hardcodeados en el
+stylesheet -- igual que con `theme_colors.py`/`app/assets/temas/theme.qss`, Qt QSS no
 soporta variables ni importar constantes de Python, asi que si un valor cambia
 aqui hay que actualizar tambien `theme_dark.qss` a mano.
 """

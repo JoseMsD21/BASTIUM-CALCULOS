@@ -7,6 +7,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Raíz del repositorio ordenada (2026-12-08)
+
+- Los íconos y los temas claro y oscuro pasan de `resources/` a `app/assets/iconos/` y `app/assets/temas/`: todo lo
+  visual queda en `app/assets/`.
+- El ejemplo de liquidación pasa de `exports/scripts/` a `scripts/generar_liquidacion_demo.py`; su PDF sale en
+  `salidas/` (ignorada por git).
+- Se quitan `resources/`, `exports/` y `logs/` (esta última estaba vacía: el registro de errores siempre se guardó en
+  `%LOCALAPPDATA%\BASTIUM\bastium.log`, y así lo dicen ahora el ADR-005 y el plan de mantenimiento).
+- La configuración de pytest pasa de `pytest.ini` a `pyproject.toml`, y `requirements.txt` incluye
+  `requirements-app.txt` en vez de repetir su lista.
+- Mapa de la raíz en [CONTRIBUTING.md](CONTRIBUTING.md#dónde-va-cada-archivo).
+
 ### Pruebas que vigilan el orden del repositorio (2026-12-08)
 
 - Nuevas pruebas en `tests/proyecto/` que fallan si se rompe la estructura: carpetas de `tests/` sin su par en el
