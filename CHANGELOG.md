@@ -16,8 +16,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
   `tests/views/obligaciones/` y `tests/views/expediente_detalle/`.
 - Conexiones SQLite: la suite ya no deja ninguna abierta (de ~660 avisos a 0 en la corrida con cobertura) y una
   conexión sin cerrar ahora hace fallar las pruebas (seguimiento de la tarjeta #68).
-- Se quitó código de la versión de consola que ya nada usaba: `FamilyLawCalculator`, `TimelineEngine`,
-  `AlimentosLiquidationService`, `ObligationStatus`, el PDF legado de alimentos y su gráfica. Ninguna cifra cambia.
+- Se quitó código que ya nada usaba: el de la versión de consola (`FamilyLawCalculator`, `TimelineEngine`,
+  `AlimentosLiquidationService`, `ObligationStatus`, el PDF legado de alimentos y su gráfica, el extractor de texto
+  `LegalTextExtractor` con su `DatoFaltanteError`) y utilidades que duplicaban lo que el motor ya hace (`Money`,
+  `Percentage` y `Calculator` frente a `Decimal`, `Rate` y `Rounding`; `FinancialEntry`/`Ledger`; `MonthlyInterest` y
+  `CompoundInterest`). La librería `rich`, que solo usaba el extractor, sale de las dependencias: el instalador descarga
+  un paquete menos. Ninguna cifra cambia.
 
 ### Documentación reorganizada y tablero sin columna "Hecho" (2026-12-08)
 

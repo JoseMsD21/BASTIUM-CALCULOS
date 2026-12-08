@@ -28,7 +28,7 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 rem --- 2. Dependencias: se instalan si falta alguna de las criticas ---
-".venv\Scripts\python.exe" -c "import PySide6, sqlalchemy, docx, reportlab, rich, matplotlib, holidays" >nul 2>nul
+".venv\Scripts\python.exe" -c "import PySide6, sqlalchemy, docx, reportlab, matplotlib, holidays" >nul 2>nul
 if errorlevel 1 (
     echo Instalando dependencias ^(puede tardar unos minutos^)...
     ".venv\Scripts\python.exe" -m pip install --upgrade pip

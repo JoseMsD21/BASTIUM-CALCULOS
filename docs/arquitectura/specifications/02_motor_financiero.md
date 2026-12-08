@@ -72,8 +72,8 @@ tiempo.
   en `LiquidationItem`.
 - Anatocismo comercial condicionado (Art. 886 C.Co., Sprint 19): `LiquidationCore`/`BalanceEngine` ganaron
   el evento `CAPITALIZACION_INTERESES_ANATOCISMO`, que traslada el interes simple ya devengado al capital
-  en cada aniversario desde la fecha de capitalizacion (en vez de usar `CompoundInterest.calculate()`,
-  que sigue huerfano). `ComercialStrategy` lo activa solo si se cumple una de las dos condiciones (demanda
+  en cada aniversario desde la fecha de capitalizacion (no con una formula cerrada de interes compuesto).
+  `ComercialStrategy` lo activa solo si se cumple una de las dos condiciones (demanda
   judicial o acuerdo posterior de capitalizacion) con al menos un año de intereses vencidos; el resto de
   la liquidacion sigue en interes simple.
 - Multiples tasas de interes simultaneas por expediente (Sprint 21): cada `Obligacion` corre su propio
@@ -89,8 +89,7 @@ recibe `lineal_simple=True` para el interes civil/pactado simple), y delega en
 `UniversalLiquidationService.liquidar(...)`.
 
 ## Pendiente (no implementado aun)
-- `CompoundInterest.calculate()` (`app/engine/interest/compound_interest.py`) sigue huerfano: el
-  anatocismo comercial (arriba) se resolvio con eventos de capitalizacion periodica en vez de esta
-  formula cerrada de una sola pasada.
+- Tasa pactada `SIMPLE_MENSUAL` (Sprint 131, bloque O, tarjeta #86): se causara dia por dia dentro del motor, con
+  dias reales (respuesta del despacho del 29/11/2026, P5), como las demas tasas.
 
 Ver `docs/plan/Pendientes.md`.
