@@ -1,0 +1,80 @@
+"""Reglas de arquitectura del gestor (`app/gestor/`) que ninguna contribución puede romper."""
+
+import ast
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[2]
+PAQUETE = RAIZ / "app" / "gestor"
+
+PROHIBIDOS = {
+    "PySide6", "sqlalchemy", "holidays", "requests", "pandas", "numpy", "docxtpl",
+    "matplotlib", "langchain", "torch", "transformers",
+}  # fmt: skip
+# Sin ninguna salida hacia afuera hasta el Sprint 131, bloque P (cifrado y roles): ni red, ni
+# correo, ni IA externa. Cuando se integren esos módulos, esta lista cambia en su propio PR.
+RED = {"socket", "ssl", "http", "urllib", "smtplib", "imaplib", "poplib", "ftplib", "telnetlib"}
+# Capas: quién puede importar a quién (el núcleo no depende de nada del gestor).
+NO_PUEDE_IMPORTAR = {
+    "nucleo": ("app.gestor.plataforma",),
+}
+# Lo único de la aplicación que el gestor usa directamente (una sola pieza por función). El
+# cálculo entrará solo por el puente al motor, en su propio PR.
+IMPORTS_APP_PERMITIDOS = {"app.core.formato", "app.core.letras", "app.domain.radicado"}
+
+
+def _modulos(archivo: Path) -> set[str]:
+    nombres = set()
+    for nodo in ast.walk(ast.parse(archivo.read_text(encoding="utf-8"))):
+        if isinstance(nodo, ast.Import):
+            nombres.update(a.name for a in nodo.names)
+        elif isinstance(nodo, ast.ImportFrom) and nodo.module:
+            nombres.add(nodo.module)
+    return nombres
+
+
+def _archivos() -> list[Path]:
+    return sorted(p for p in PAQUETE.rglob("*.py") if "__pycache__" not in p.parts)
+
+
+def test_sin_dependencias_pesadas_ni_prohibidas():
+    violaciones = [
+        f"{a.relative_to(RAIZ)}: {m}"
+        for a in _archivos()
+        for m in _modulos(a)
+        if m.split(".")[0] in PROHIBIDOS
+    ]
+    assert violaciones == []
+
+
+def test_sin_salidas_hacia_afuera():
+    violaciones = [
+        f"{a.relative_to(RAIZ)}: {m}"
+        for a in _archivos()
+        for m in _modulos(a)
+        if m.split(".")[0] in RED
+    ]
+    assert violaciones == []
+
+
+def test_capas_respetadas():
+    violaciones = []
+    for capa, prohibidos in NO_PUEDE_IMPORTAR.items():
+        for archivo in (PAQUETE / capa).rglob("*.py"):
+            violaciones += [
+                f"{archivo.relative_to(RAIZ)} importa {m}"
+                for m in _modulos(archivo)
+                if m.startswith(prohibidos)
+            ]
+    assert violaciones == []
+
+
+def test_solo_usa_piezas_permitidas_de_la_aplicacion():
+    violaciones = [
+        f"{a.relative_to(RAIZ)} importa {m}"
+        for a in _archivos()
+        for m in _modulos(a)
+        if m.startswith("app.")
+        and not m.startswith("app.gestor")
+        and m not in IMPORTS_APP_PERMITIDOS
+    ]
+    assert violaciones == []

@@ -9,7 +9,7 @@ import ast
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-DIRECTORIOS = ("app/engine", "app/domain", "bastium_api")
+DIRECTORIOS = ("app/engine", "app/domain", "app/gestor", "bastium_api")
 
 
 def _nombres_en_guardas_isinstance(arbol: ast.AST) -> set[int]:

@@ -208,3 +208,38 @@ respete la independencia de terceros.
 **Consecuencias:** la integración sigue por fases (Sprint 123 / 131, bloque P), sin aplicar el parche tal cual
 (R13). El gestor exige desde el diseño: cifrado en reposo, roles (administrador, abogado responsable, auxiliar,
 consulta), bitácora inmodificable, respaldos diarios cifrados con prueba de restauración trimestral y Ley 1581 de 2012.
+
+---
+
+### ADR-010: El gestor de casos vive en `app/gestor/` y entra por fases, sin salidas hacia afuera
+
+**Contexto:** el despacho entregó una suite completa (`bastium/`: casos, clientes, conocimiento, documentos,
+verificador, vigilancia, interfaz web e IA multi-proveedor; PR #93, unas 17.000 líneas). La revisión del
+01/12/2026 pidió partirla en PR pequeños, sin datos que salgan hacia IA, correo o Telegram mientras no estén el
+cifrado y los roles (Sprint 131, bloque P), y con el CI y las dependencias en un PR aparte.
+
+**Decisión** (José, 08/12/2026):
+1. El gestor vive en **`app/gestor/<módulo>/`**, con pruebas espejo en `tests/gestor/`, no en un paquete
+   `bastium/` en la raíz.
+2. **Una sola pieza por función:** lo que la aplicación ya tiene (números y montos en letras, formato de cifras,
+   calendario judicial) se usa desde `app.core` y `app.engine`; lo que la suite traiga de más se suma a esa pieza
+   en su propio PR, con pruebas que comparen ambos resultados.
+3. **Por fases:** (1) núcleo y plataforma (base propia SQLite, bitácora encadenada, usuarios y roles, licencias,
+   respaldos, eventos con bandeja de salida transaccional); (2) puente al motor, casos, clientes, conocimiento y
+   extracción, con la IA solo en modo local; (3) documentos y verificador; (4) vigilancia con el envío hacia
+   afuera apagado; (5) interfaz web, con sus dependencias y el cambio del CI en su propio PR; (6) proveedores de IA
+   externos, solo cuando estén el cifrado y los roles.
+4. Mientras tanto, **ninguna salida hacia afuera**: `tests/gestor/test_arquitectura.py` falla si el gestor importa
+   un módulo de red (`socket`, `http`, `urllib`, `smtplib`, `imaplib`…), y la configuración no trae secciones de
+   IA, correo ni buzón.
+
+**Alternativas consideradas:** integrar la suite tal cual en un solo PR — descartada (revisión del 01/12/2026);
+mantenerla como paquete `bastium/` aparte en la raíz — descartada para tener una sola aplicación y un solo espejo
+de pruebas.
+
+**Consecuencias:** la base del gestor es su propio archivo SQLite (`bastium_gestor.db`) en la carpeta de datos
+del despacho (`%LOCALAPPDATA%\Bastium`), separado de `bastium.db`. Los respaldos de la suite todavía no van
+cifrados: debe resolverse en el bloque P antes de que el gestor guarde datos reales. Hasta que el gestor tenga
+punto de entrada, sus módulos figuran como `app.gestor.*` en la lista de pendientes de conectar
+(`tests/proyecto/test_codigo_alcanzable.py`, tarjeta #64).
+

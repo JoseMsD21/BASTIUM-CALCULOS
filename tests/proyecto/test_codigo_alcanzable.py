@@ -33,6 +33,8 @@ SIN_CONECTAR = {
     "app.engine.temporal.notificacion",  # #12: notificación por mensaje de datos
     "app.engine.temporal.schedulers.civil",  # #28: responsabilidad civil extracontractual
     "app.engine.temporal.terminos",  # #8: reloj de términos procesales (calendario propio)
+    # Un paquete entero que todavía no tiene punto de entrada se anota con ".*" y su tarjeta.
+    "app.gestor.*",  # #64: gestor de casos del despacho, se integra por fases (ADR-010)
 }
 
 
@@ -83,8 +85,16 @@ def modulos_sin_alcanzar() -> set[str]:
     return set(modulos) - vistos
 
 
+def _cubierto(modulo: str) -> bool:
+    if modulo in SIN_CONECTAR:
+        return True
+    return any(
+        p.endswith(".*") and (modulo == p[:-2] or modulo.startswith(p[:-1])) for p in SIN_CONECTAR
+    )
+
+
 def test_no_aparecen_modulos_nuevos_sin_usar():
-    nuevos = sorted(modulos_sin_alcanzar() - SIN_CONECTAR)
+    nuevos = sorted(m for m in modulos_sin_alcanzar() if not _cubierto(m))
     assert not nuevos, (
         "Módulos que ni la aplicación ni los scripts importan (solo las pruebas, o nadie). "
         "Conéctalos, bórralos, o si su pantalla llega en otra tarjeta agrégalos a SIN_CONECTAR "
@@ -93,7 +103,16 @@ def test_no_aparecen_modulos_nuevos_sin_usar():
 
 
 def test_la_lista_de_modulos_sin_conectar_esta_al_dia():
-    sobrantes = sorted(SIN_CONECTAR - modulos_sin_alcanzar())
+    sin_alcanzar = modulos_sin_alcanzar()
+    sobrantes = sorted(
+        p
+        for p in SIN_CONECTAR
+        if (
+            not any(m == p[:-2] or m.startswith(p[:-1]) for m in sin_alcanzar)
+            if p.endswith(".*")
+            else p not in sin_alcanzar
+        )
+    )
     assert not sobrantes, (
         "Estos módulos ya se usan o ya no existen: sácalos de SIN_CONECTAR para que la lista "
         f"solo tenga pendientes reales: {sobrantes}"
