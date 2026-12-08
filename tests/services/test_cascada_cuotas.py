@@ -122,7 +122,7 @@ def test_deuda_pendiente_cuota_refleja_capital_e_interes_reales():
 def _sembrar_ipc_indice_acumulado() -> None:
     """CivilFamiliaStrategy._evento_indexacion (app/services/area_strategy/) lee
     IPC_INDICE_ACUMULADO via parametro_service en cada liquidar() -- se siembra desde
-    el mismo diccionario congelado que consume scripts/migrate_parametros_legales.py,
+    el mismo diccionario congelado que consume database/migraciones/migrate_parametros_legales.py,
     mismo patron que tests/services/area_strategy/conftest.py::_parametros_legales_en_memoria."""
     session = session_module.get_session()
     for anio, valor in _IPC_INDICE_ACUMULADO.items():

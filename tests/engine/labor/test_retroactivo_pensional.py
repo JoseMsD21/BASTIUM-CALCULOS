@@ -28,7 +28,7 @@ from app.engine.labor.retroactivo_pensional import (
     mesadas_por_anio_aplicables,
     vencimiento_plazo_reconocimiento,
 )
-from scripts.migrate_parametros_legales import migrar
+from database.migraciones.migrate_parametros_legales import migrar
 
 
 @pytest.fixture(autouse=True)

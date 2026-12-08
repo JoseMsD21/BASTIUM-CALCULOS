@@ -58,7 +58,7 @@ correr `pytest`.
 | `app/engine/temporal/calendar.py` | `tests/engine/temporal/test_calendar.py` |
 | `app/services/reajuste_anual.py` | `tests/services/test_reajuste_anual.py` |
 | `app/views/abonos.py` | `tests/views/test_abonos.py` |
-| `database/…`, `scripts/…`, `config/…` | `tests/database/`, `tests/scripts/`, `tests/config/` |
+| `database/…` (y `database/migraciones/…`), `scripts/…`, `config/…` | `tests/database/` (y `tests/database/migraciones/`), `tests/scripts/`, `tests/config/` |
 
 Además:
 - `tests/casos/`: casos completos que cruzan varios módulos (un expediente de punta a punta, un caso real del
@@ -78,9 +78,9 @@ Qué hay en la raíz del repositorio:
 | Carpeta o archivo | Qué es |
 |---|---|
 | `app/` | La aplicación: motor de cálculo (`engine/`), pantallas (`views/`), servicios, reportes y recursos visuales (`assets/`: fuentes, logos, íconos y temas) |
-| `database/` | Modelos y sesión de la base SQLite |
+| `database/` | Modelos y sesión de la base SQLite, y sus migraciones (`database/migraciones/`, que la app aplica sola al arrancar) |
 | `config/` | Política global de redondeo `Decimal` |
-| `scripts/` | Migraciones de la base, sincronización del tablero y el ejemplo de liquidación (`generar_liquidacion_demo.py`, que deja su PDF en `salidas/`, ignorada por git) |
+| `scripts/` | Herramientas que se corren a mano o desde GitHub: sincronización del tablero (`sincronizar_tablero.py`), recálculo de liquidaciones históricas, medición de velocidad del motor (`benchmark_motor_rendimiento.py`) y el ejemplo de liquidación (`generar_liquidacion_demo.py`, que deja su PDF en `salidas/`, ignorada por git) |
 | `tests/` | Pruebas (espejo de `app/`, ver arriba) |
 | `docs/` | Documentación, por carpetas temáticas (índice en [docs/README.md](docs/README.md)) |
 | `instalador/` | Instalador de Windows (lo abre `Instalar BASTIUM.bat`) |

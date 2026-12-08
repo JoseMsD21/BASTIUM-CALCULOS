@@ -515,13 +515,13 @@ class Beneficiario(Base):
 
     Tabla enteramente nueva -- NO necesita script de migracion ALTER TABLE (mismo
     criterio que `EventoLaboral`/`DescuentoLaboral`, Sprint 16/44: ninguna de esas
-    2 tablas nuevas tiene tampoco un scripts/migrate_*.py propio).
+    2 tablas nuevas tiene tampoco un database/migraciones/migrate_*.py propio).
     `Base.metadata.create_all()` (`init_db()`, llamada en cada arranque de la app
     ANTES de `aplicar_migraciones_pendientes()`, ver database/database.py) ya crea
     cualquier tabla del modelo actual que todavia no exista en una bastium.db real
-    -- un ALTER TABLE en scripts/migrate_*.py solo hace falta para una columna
+    -- un ALTER TABLE en database/migraciones/migrate_*.py solo hace falta para una columna
     nueva en una tabla que YA existia con un esquema mas viejo (ver
-    scripts/migrate_fechas_anuales_fijas.py para ese caso, que SI lo necesita)."""
+    database/migraciones/migrate_fechas_anuales_fijas.py para ese caso, que SI lo necesita)."""
 
     __tablename__ = "beneficiarios"
 
@@ -630,7 +630,7 @@ class HoraExtraLaboral(Base):
 
     Tabla nueva: `Base.metadata.create_all()` (database.init_db()) la crea en
     cualquier bastium.db, nueva o existente -- no necesita ALTER TABLE (mismo
-    criterio que `descuentos_laborales`, ver scripts/migrate_es_smmlv_laboral.py).
+    criterio que `descuentos_laborales`, ver database/migraciones/migrate_es_smmlv_laboral.py).
     """
 
     __tablename__ = "horas_extra_laborales"
@@ -659,7 +659,7 @@ class AuditLog(Base):
     # Sprint 47 (recalculo historico post-Sprint-30) -- las 3 columnas de abajo
     # son append-only/aditivas, no cambian el significado de ninguna fila
     # existente (todas nacen en False/NULL para filas legadas via el script de
-    # migracion, ver scripts/migrate_sprint47_recalculo_historico.py).
+    # migracion, ver database/migraciones/migrate_sprint47_recalculo_historico.py).
     #
     # obsoleto_requiere_recalculo: flag literal "OBSOLETO - REQUIERE RECALCULO"
     # exigido por el despacho -- True cuando esta fila se genero antes del
@@ -709,7 +709,7 @@ class ParametroLegal(Base):
     # unidad de medida (ej. "COP"/"%"/"meses"), obligatorias para toda fila
     # nueva creada desde agregar_valor()/la GUI (validado ahi, no aqui) pero
     # nullable a nivel de columna SQLite -- las 683 filas legadas quedan NULL
-    # hasta que scripts/migrate_parametros_area_unidad.py las completa (mismo
+    # hasta que database/migraciones/migrate_parametros_area_unidad.py las completa (mismo
     # patron que otras columnas agregadas por ALTER TABLE sin DEFAULT viable,
     # ver docstring de ese script), y decenas de tests/scripts no relacionados
     # con este sprint siguen construyendo ParametroLegal directamente sin
@@ -723,8 +723,8 @@ class ParametroLegal(Base):
     areas_derecho: Mapped[str | None] = mapped_column(String(200), nullable=True)
     unidad: Mapped[str | None] = mapped_column(String(30), nullable=True)
     # creado_por_sistema (Sprint "Parametros: editar/eliminar de usuario"):
-    # True para las filas sembradas por scripts/migrate_parametros_legales.py
-    # y scripts/migrate_ipc_variacion_anual.py, False para cualquier fila
+    # True para las filas sembradas por database/migraciones/migrate_parametros_legales.py
+    # y database/migraciones/migrate_ipc_variacion_anual.py, False para cualquier fila
     # creada desde ParametroFormDialog (la UI). Determina si la fila puede
     # editarse/eliminarse (ver editar_valor/eliminar_valor en
     # parametro_service.py) -- a diferencia de `usuario` (texto libre, solo

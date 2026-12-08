@@ -14,7 +14,7 @@ from app.engine.tax.moratory_interest import calcular_interes_moratorio_tributar
 
 @pytest.fixture(autouse=True)
 def _parametros_legales_reales_en_memoria():
-    # Usa la siembra real (scripts/migrate_parametros_legales.migrar()) en vez
+    # Usa la siembra real (database/migraciones/migrate_parametros_legales.migrar()) en vez
     # de una fixture con datos de prueba: el caso de ejemplo del despacho
     # (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 15) cae dentro del rango
     # historico
@@ -23,7 +23,7 @@ def _parametros_legales_reales_en_memoria():
     # engine en memoria y los parches de database_module.engine /
     # session_module.SessionLocal ya los deja listos el conftest.py raiz
     # (Sprint 28) antes de que esta fixture arranque.
-    from scripts.migrate_parametros_legales import migrar
+    from database.migraciones.migrate_parametros_legales import migrar
 
     migrar()
 

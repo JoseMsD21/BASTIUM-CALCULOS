@@ -35,13 +35,13 @@ def _parametros_legales_en_memoria(monkeypatch):
     # que cualquier test de este archivo puede necesitar. Valores/fechas de
     # USURA_MULTIPLICADOR calcados de tests/engine/interest/test_usury_validator.py
     # (la fixture equivalente de la Tarea 7) para no divergir del valor real
-    # sembrado en bastium.db por scripts/migrate_parametros_legales.py.
+    # sembrado en bastium.db por database/migraciones/migrate_parametros_legales.py.
     #
     # SMLMV/IPC_INDICE_ACUMULADO (Tarea 12): SancionatorioStrategy (via
     # resolver_base_sancion -> get_smlmv_for_year) y CivilFamiliaStrategy (via
     # get_ipc_interpolado_for_date) ahora leen ambas claves de
     # parametro_service en cada liquidar(). Se siembran desde los mismos
-    # diccionarios congelados que consume scripts/migrate_parametros_legales.py
+    # diccionarios congelados que consume database/migraciones/migrate_parametros_legales.py
     # (no se re-transcriben a mano) para no divergir del dato real y para no
     # tener que enumerar a mano que anios especificos necesita cada test.
     #
@@ -49,13 +49,13 @@ def _parametros_legales_en_memoria(monkeypatch):
     # (via MoratoryIndemnityCalculator.calcular -> get_ibc_usura_for_date) ahora
     # lee ambas claves de parametro_service por dia de mora. Se siembran desde
     # la misma tabla congelada _TRAMOS_IBC_USURA que consume
-    # scripts/migrate_parametros_legales.py, mismo criterio que SMLMV/IPC arriba.
+    # database/migraciones/migrate_parametros_legales.py, mismo criterio que SMLMV/IPC arriba.
     #
     # UVT (Tarea 14): SancionatorioStrategy (via resolver_base_sancion ->
     # get_uvt_for_year) ahora resuelve hechos posteriores a 2020-01-01 contra
     # la tabla historica de UVT en vez de lanzar UVTNoDisponibleError siempre.
     # Se siembra igual que SMLMV/IPC/IBC arriba, desde el mismo diccionario
-    # congelado _UVT_POR_ANIO que consume scripts/migrate_parametros_legales.py.
+    # congelado _UVT_POR_ANIO que consume database/migraciones/migrate_parametros_legales.py.
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
     monkeypatch.setattr(
@@ -136,7 +136,7 @@ def _parametros_legales_en_memoria(monkeypatch):
         # CIVIL_ANNUAL_RATE (Sprint 43): HonorariosStrategy (segundo termino de su
         # formula IPC) y ComercialStrategy (modo b, capital indexado + interes civil
         # puro) ahora leen esta clave via AreaStrategy._tasa_civil_anual_pct. Valor
-        # identico al que siembra scripts/migrate_parametros_legales.py
+        # identico al que siembra database/migraciones/migrate_parametros_legales.py
         # (LegalRates.CIVIL_ANNUAL_RATE, fraccion 0.06 = 6% anual).
         "CIVIL_ANNUAL_RATE": Decimal("0.06"),
     }.items():

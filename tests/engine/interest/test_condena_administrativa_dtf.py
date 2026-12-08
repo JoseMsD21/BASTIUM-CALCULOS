@@ -21,7 +21,7 @@ from app.engine.interest.rate_conversion import EffectiveRateConverter
 
 @pytest.fixture(autouse=True)
 def _parametros_legales_en_memoria():
-    from scripts.migrate_parametros_legales import migrar
+    from database.migraciones.migrate_parametros_legales import migrar
 
     migrar()
 
