@@ -22,7 +22,6 @@ Provee metricas listas para presentar (interes acumulado, pagos aplicados, saldo
   barras "Composicion del saldo final", en PNG en memoria; mismo color por rubro en las dos.
 - `app/core/letras.py` (Sprint 134): `monto_en_letras(Decimal)`, determinista, escala larga (mil millones =
   10^9, billon = 10^12), centavos con ROUND_HALF_UP.
-- `app/reports/charts.py` (`BastiumChartGenerator`): modulo antiguo, sin uso.
 
 ## Estado en el MVP
 La pantalla "Resultado de Liquidacion" (`app/views/liquidaciones.py`) muestra la tabla y los totales en

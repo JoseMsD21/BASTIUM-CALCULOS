@@ -132,7 +132,8 @@ def test_muestra_los_totales(qtbot):
 
 def _resultado_con_sobrepago() -> LiquidationResult:
     # Sprint 46: mismo escenario del bug real usado en
-    # tests/liquidation/test_engine.py::test_engine_sobrepago_expone_remanente_como_saldo_a_favor
+    # tests/engine/liquidation/test_engine.py,
+    # test_engine_sobrepago_expone_remanente_como_saldo_a_favor
     debt = PendingDebt(
         principal=Decimal("0.00"), interest=Decimal("0.00"), indexation=Decimal("0.00")
     )

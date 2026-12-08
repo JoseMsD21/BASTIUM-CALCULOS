@@ -56,7 +56,7 @@ el eje Y, sin superponerse), eje de conteo en enteros y el valor al final de cad
 compacta (sin desplazamiento ni numeración de filas). Se evaluó moverla a otra página y se decidió dejarla en el
 Inicio, que es donde un resumen por área es útil.
 
-Las gráficas del proyecto hoy son todas de barras (`app/reports/charts.py`, `app/views/dashboard.py`), con
+Las gráficas del proyecto hoy son de barras (`app/reports/graficas_liquidacion.py`, `app/views/dashboard.py`), con
 ejes en negro puro y la barra principal en borgoña de marca — mismo criterio que reutilizan sus propias
 constantes locales (`color_black`/`color_burgundy`/`color_cream`), independientes de
 `app/core/theme_colors.py`/`theme_colors_dark.py`: son colores de documento/exportación (una imagen

@@ -36,8 +36,8 @@ from database.models import (
 
 @pytest.fixture
 def session():
-    # Mismo patron que tests/temporal/test_prescripcion.py y
-    # tests/services/test_area_strategy.py-style de integracion: usar
+    # Mismo patron que tests/engine/temporal/test_prescripcion.py y
+    # tests/services/area_strategy/-style de integracion: usar
     # session_module.get_session() (no un engine aparte) para que quede
     # atado al mismo motor SQLite en memoria que la fixture autouse
     # _db_en_memoria_por_defecto de tests/conftest.py -- necesario porque
@@ -109,7 +109,7 @@ def _obligacion_laboral(
     fecha_fin=date(2020, 12, 31),
 ) -> Obligacion:
     # Mismo fixture (fecha_inicio/fecha_fin/salario) que
-    # tests/services/test_area_strategy.py::_obligacion_laboral -- contrato
+    # tests/services/area_strategy/ayudas.py::_obligacion_laboral -- contrato
     # de un año comercial completo (dias_comerciales_360 = 360), sin
     # seguridad social/mora/costas para no depender de mas parametros de los
     # necesarios. fecha_corte == fecha_fin evita la rama de mora.
@@ -281,7 +281,7 @@ def test_recalcular_liquidacion_crea_fila_nueva_vinculada_sin_sobrescribir_la_an
     assert nuevo_log.area_derecho == "LABORAL"
 
     # Recalculado con la logica ACTUAL (post-Sprint-30): mismo valor que
-    # tests/services/test_area_strategy.py::TestLaboralStrategy para este
+    # tests/services/area_strategy/test_laboral.py::TestLaboralStrategy para este
     # mismo contrato (cesantias 3000000 + intereses 360000 + prima x2
     # 3000000 + vacaciones 1500000 = 7860000.00).
     assert diferencia.monto_recalculado == Decimal("7860000.00")

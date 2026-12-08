@@ -97,6 +97,6 @@ Supuestos de las convenciones 6 a 9 por confirmar: Preguntas Abiertas, Sprint 13
 
 ## Pruebas
 `tests/engine/civil/test_fruto_civil.py` (valores calculados a mano con la serie IPC mensual real);
-`tests/services/test_civil_fruto_civil.py` (liquidacion Civil/Familia), `tests/views/test_obligaciones.py`,
+`tests/services/test_civil_fruto_civil.py` (liquidacion Civil/Familia), `tests/views/obligaciones/`,
 `tests/views/test_liquidaciones.py`, `tests/reports/test_pdf.py`, `tests/reports/test_word.py`,
 `tests/database/test_migrations.py`.

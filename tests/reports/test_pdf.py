@@ -36,7 +36,7 @@ def _capturar_tablas(monkeypatch):
 def _capturar_estilos(monkeypatch):
     # Mismo patron que test_generate_resalta_en_rojo_las_filas_prescritas:
     # interceptar TableStyle para inspeccionar los comandos crudos que
-    # generate()/generar_documento() les pasa a cada tabla, en orden.
+    # generate() les pasa a cada tabla, en orden.
     estilo_real = TableStyle
     llamadas = []
 
@@ -136,7 +136,7 @@ def test_generate_sin_renta_liquida_no_falla(tmp_path):
 
 def test_generate_resalta_en_rojo_las_filas_prescritas(tmp_path, monkeypatch):
     # Sprint 42: ReportTableBuilder.build_matrix ya expone "prescrita" por fila
-    # (ver tests/reports/test_table_builder.py) -- generate() debe resaltarla en
+    # (ver tests/engine/reports/test_table_builder.py) -- generate() debe resaltarla en
     # el PDF (indicador visual, aqui: texto en rojo) sin excluirla de la tabla ni
     # tocar ningun monto.
     estilo_real = TableStyle
@@ -438,45 +438,6 @@ def test_generate_pinta_de_borgona_la_fila_de_totales(tmp_path, monkeypatch):
             and comando[3] == generador.c_burgundy
             for comando in comandos
         )
-
-
-def test_generar_documento_usa_bordes_negros_y_totales_en_borgona(tmp_path, monkeypatch):
-    # generar_documento() es el metodo legado (LIQUIDACIÓN PROVISIONAL DE
-    # ALIMENTOS) -- tiene su propia tabla con fila "TOTALES", separada de
-    # generate().
-    llamadas_estilo = _capturar_estilos(monkeypatch)
-    ruta = tmp_path / "provisional_alimentos.pdf"
-    generador = JudicialPDFGenerator(str(ruta))
-
-    generador.generar_documento(
-        [
-            {
-                "concepto": "Cuota alimentaria",
-                "capital": 100,
-                "dias_mora": 10,
-                "intereses": 5,
-                "total_rubro": 105,
-            }
-        ],
-        ruta_grafica="",
-    )
-
-    assert len(llamadas_estilo) == 1
-    comandos = llamadas_estilo[0]
-    comandos_grid = [c for c in comandos if c[0] == "GRID"]
-    assert comandos_grid
-    assert all(comando[-1] == generador.c_black for comando in comandos_grid)
-    assert any(
-        comando[0] == "TEXTCOLOR"
-        and comando[1] == (0, -1)
-        and comando[2] == (-1, -1)
-        and comando[3] == generador.c_burgundy
-        for comando in comandos
-    )
-    comandos_fuente_encabezado = [
-        c for c in comandos if c[0] == "FONTNAME" and c[1] == (0, 0) and c[2] == (-1, 0)
-    ]
-    assert comandos_fuente_encabezado[0][3] == FONT_HEADER
 
 
 def test_generate_incluye_cuerpo_legal_cuando_se_provee(tmp_path):

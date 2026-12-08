@@ -52,7 +52,7 @@ def _obligacion_civil_familia_recurrente_helper(
     tests/services/test_cascada_cuotas.py::_obligacion_civil_familia_recurrente_persistida,
     pero con un Expediente real (en vez de un expediente_id=1 sin fila) para
     calzar con el patron que ya usan tests/views/test_abonos.py y
-    tests/views/test_expediente_detalle.py."""
+    tests/views/expediente_detalle/."""
     session = session_module.get_session()
     expediente = Expediente(
         radicado="2026-100",

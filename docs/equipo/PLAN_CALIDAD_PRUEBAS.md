@@ -16,6 +16,17 @@
 | Auditoría transversal | Revisión manual dirigida | Barridos periódicos de calidad de código y documentación (ej. Sprints 23-30) y QA real con casos de usuario sobre un módulo recién cerrado (ej. Sprints 39-45) — no automatizados, se agendan como sprints propios. |
 | Verificación cruzada contra el despacho | Revisión manual | Comparar la implementación real (no solo el texto del sprint) contra la respuesta jurídica del despacho en `Preguntas-Para-Abogado-Respondidas.md`, caso por caso — ver ejemplo en "Auditoría cruzada" dentro de [Pendientes.md](../plan/Pendientes.md). |
 
+## Estructura de la suite
+
+`tests/` es un espejo de `app/` (la prueba de `app/engine/time/calendar.py` está en
+`tests/engine/time/test_calendar.py`), más `tests/casos/` para casos completos y `tests/proyecto/` para reglas del
+proyecto. La convención completa, con ejemplos, está en [CONTRIBUTING.md](../../CONTRIBUTING.md#dónde-va-cada-prueba).
+
+Reglas que la suite hace cumplir sola:
+- Ninguna prueba toca `bastium.db`: cada prueba usa una base SQLite en memoria (`tests/conftest.py`).
+- Una conexión SQLite que una prueba deja abierta hace fallar la suite (`pytest.ini`, `error::ResourceWarning`).
+- Cobertura mínima del 90 % en la CI (hoy ~97 %).
+
 ## Entornos
 
 - Local: `python -m pytest` (Windows, Python 3.15 — verificado 3.15.2 el 2026-11-23 —, con display para las pruebas de GUI — es la única

@@ -6,7 +6,7 @@ bloque de comentarios que precede a _TRAMOS_IBC_USURA en historical_index.py
 y en el docstring de scripts/migrate_ibc_usura_1971_1997.py).
 
 Los tests de continuidad genericos (sin_vacios_ni_solapes, usura ==
-1.5x ibc en TODOS los tramos) ya viven en tests/engine/test_historical_index.py
+1.5x ibc en TODOS los tramos) ya viven en tests/engine/indexation/test_historical_index.py
 y cubren automaticamente estos tramos nuevos por ser generales sobre toda
 _TRAMOS_IBC_USURA -- este archivo se enfoca en verificar valores puntuales
 contra la fuente (al menos 3 tramos, en distintas decadas) y los limites del
@@ -25,7 +25,7 @@ from app.engine.indexation.historical_index import (
 
 @pytest.fixture(autouse=True)
 def _parametros_legales_en_memoria():
-    # Mismo patron que tests/engine/test_historical_index.py: en una base en
+    # Mismo patron que tests/engine/indexation/test_historical_index.py: en una base en
     # memoria completamente nueva, migrate_parametros_legales.migrar() siembra
     # la clave entera desde cero -- incluye los tramos pre-1997 porque ya
     # estan en _TRAMOS_IBC_USURA al momento de la migracion.
