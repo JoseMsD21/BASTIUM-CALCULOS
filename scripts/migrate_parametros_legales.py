@@ -47,7 +47,7 @@ from pathlib import Path
 # Garantiza resolucion de 'database.*' y 'app.*' al invocar este archivo
 # directamente (python scripts/migrate_parametros_legales.py) desde la raiz
 # del proyecto, sin depender de que el caller use 'python -m'. Mismo patron
-# que exports/scripts/generar_liquidacion_demo.py.
+# que scripts/generar_liquidacion_demo.py.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from datetime import date, datetime

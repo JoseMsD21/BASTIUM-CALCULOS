@@ -40,7 +40,7 @@ BASTIUM no envía telemetría, analítica de uso ni reportes de error a ningún 
 deliberada de arquitectura por la sensibilidad de los datos jurídicos que procesa, ver
 [ADR-005](../arquitectura/ARQUITECTURA_ADR.md#adr-005-sin-telemetría-ni-analítica-remota).
 
-El único mecanismo de diagnóstico disponible hoy es el log local en `logs/`, generado en la máquina del
+El único mecanismo de diagnóstico disponible hoy es el registro local `%LOCALAPPDATA%\BASTIUM\bastium.log` (lo escribe `BASTIUM.pyw`, el acceso directo), generado en la máquina del
 propio usuario y nunca transmitido. No existen dashboards, alertas ni KPIs de producción — esto es
 apropiado para una app offline de un solo usuario y no se considera una brecha a cerrar, salvo que el
 proyecto evolucione hacia un modelo con más de un despacho o instancia (fuera del alcance actual, ver

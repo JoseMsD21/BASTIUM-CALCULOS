@@ -1,6 +1,6 @@
 from pathlib import Path
 
-_RESOURCES_DIR = Path(__file__).resolve().parents[2] / "resources"
+_RESOURCES_DIR = Path(__file__).resolve().parents[2] / "app" / "assets" / "temas"
 THEME_QSS = _RESOURCES_DIR / "theme.qss"
 THEME_DARK_QSS = _RESOURCES_DIR / "theme_dark.qss"
 

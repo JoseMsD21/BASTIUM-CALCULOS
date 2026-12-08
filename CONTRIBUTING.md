@@ -69,9 +69,26 @@ Además:
   `tests/services/area_strategy/`, `tests/views/obligaciones/` y `tests/views/expediente_detalle/`.
 - No hace falta `__init__.py` (pytest usa `--import-mode=importlib`).
 - Toda prueba corre sobre una base SQLite en memoria (fixture de `tests/conftest.py`), nunca sobre `bastium.db`. Una
-  conexión que quede abierta es un **error** (`pytest.ini`).
+  conexión que quede abierta es un **error** (`pyproject.toml`).
 
 ### Dónde va cada archivo
+
+Qué hay en la raíz del repositorio:
+
+| Carpeta o archivo | Qué es |
+|---|---|
+| `app/` | La aplicación: motor de cálculo (`engine/`), pantallas (`views/`), servicios, reportes y recursos visuales (`assets/`: fuentes, logos, íconos y temas) |
+| `database/` | Modelos y sesión de la base SQLite |
+| `config/` | Política global de redondeo `Decimal` |
+| `scripts/` | Migraciones de la base, sincronización del tablero y el ejemplo de liquidación (`generar_liquidacion_demo.py`, que deja su PDF en `salidas/`, ignorada por git) |
+| `tests/` | Pruebas (espejo de `app/`, ver arriba) |
+| `docs/` | Documentación, por carpetas temáticas (índice en [docs/README.md](docs/README.md)) |
+| `instalador/` | Instalador de Windows (lo abre `Instalar BASTIUM.bat`) |
+| `.github/` | CI, plantillas de issues y PR, flujo del tablero |
+| `main.py`, `BASTIUM.pyw` | Arranque de la aplicación (`BASTIUM.pyw` es el del acceso directo, sin consola, y guarda los errores en `%LOCALAPPDATA%\BASTIUM\bastium.log`) |
+| `Iniciar BASTIUM.bat`, `Instalar BASTIUM.bat` | Abrir la aplicación e instalarla en el equipo del despacho |
+| `requirements-app.txt`, `requirements.txt` | Componentes de la aplicación; los de desarrollo incluyen los de la aplicación más pruebas y ruff |
+| `pyproject.toml` | Configuración de ruff y de pytest |
 
 El orden del repositorio lo vigilan pruebas en `tests/proyecto/`; si una falla, el mensaje dice qué mover:
 

@@ -17,7 +17,7 @@ backups/
 # Salidas generadas por corridas de ejemplo (main.py)
 /Liquidacion_Bastium.pdf
 /distribucion.png
-exports/*.pdf
+/salidas/
 
 # Worktrees aislados para desarrollo (superpowers)
 .worktrees/

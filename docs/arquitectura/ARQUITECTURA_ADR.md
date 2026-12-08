@@ -93,7 +93,7 @@ actual" — ver `docs/arquitectura/specifications/02_motor_financiero.md`.
 datos de las partes de un proceso).
 
 **Decisión:** La aplicación no envía datos de uso, errores ni analítica a ningún servicio externo. El único
-mecanismo de diagnóstico es el log local en `logs/` — ver
+mecanismo de diagnóstico es el registro local `%LOCALAPPDATA%\BASTIUM\bastium.log` (lo escribe `BASTIUM.pyw`, el acceso directo) — ver
 [Plan de mantenimiento y soporte](../equipo/PLAN_MANTENIMIENTO_SOPORTE.md#métricas-y-monitoreo).
 
 **Alternativas consideradas:** Telemetría de errores tipo Sentry — descartada por el riesgo de que un

@@ -24,7 +24,7 @@ proyecto. La convención completa, con ejemplos, está en [CONTRIBUTING.md](../.
 
 Reglas que la suite hace cumplir sola:
 - Ninguna prueba toca `bastium.db`: cada prueba usa una base SQLite en memoria (`tests/conftest.py`).
-- Una conexión SQLite que una prueba deja abierta hace fallar la suite (`pytest.ini`, `error::ResourceWarning`).
+- Una conexión SQLite que una prueba deja abierta hace fallar la suite (`pyproject.toml`, `error::ResourceWarning`).
 - Cobertura mínima del 90 % en la CI (hoy ~97 %).
 - El orden del repositorio (espejo de `tests/`, raíz y `docs/` con su lista, enlaces sin romper, ningún módulo sin
   usar) lo vigilan las pruebas de `tests/proyecto/`; ver

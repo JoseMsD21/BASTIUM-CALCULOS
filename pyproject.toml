@@ -7,3 +7,15 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app", "config", "database"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+consider_namespace_packages = true
+# Una conexion SQLite que una prueba deja abierta es un error, no un aviso que nadie lee
+# (seguimiento de #68, 2026-12-08). tests/conftest.py las cierra al final de cada prueba.
+filterwarnings = [
+    "error::ResourceWarning",
+    "error::pytest.PytestUnraisableExceptionWarning",
+]

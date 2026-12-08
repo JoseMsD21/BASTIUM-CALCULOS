@@ -40,7 +40,7 @@
  * se quitaron.)
  *
  * Modo oscuro (Sprint 50): este archivo es el tema "claro" -- ver
- * resources/theme_dark.qss para el equivalente oscuro. La referencia cruzada
+ * app/assets/temas/theme_dark.qss para el equivalente oscuro. La referencia cruzada
  * del Sprint 31 que apuntaba al Sprint 37 para "otras mejoras de
  * personalizacion" (incluido un eventual modo oscuro) estaba rota -- el
  * Sprint 37 nunca cubrio tema visual, solo geometria de ventana y teclado. El
