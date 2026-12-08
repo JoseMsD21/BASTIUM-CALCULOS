@@ -54,6 +54,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 - 18 módulos que hoy no se alcanzan desde la aplicación quedan anotados en `SIN_CONECTAR` para revisarlos en la
   reorganización de `app/`; la lista solo puede achicarse.
 
+### Valor de la hora con las horas de la Ley 2101 (Sprint 131, bloque F; PR #126)
+
+- Nuevo cálculo del valor de la hora ordinaria: salario mensual entre 235 (desde el 15/07/2023), 230 (desde el
+  15/07/2024), 220 (desde el 15/07/2025) o 210 (desde el 15/07/2026) horas; antes, 240. Guarda los decimales hasta el
+  final. Respuesta del despacho del 27/11/2026.
+- El motor aún no está en ninguna pantalla (el valor de la hora se sigue digitando); ninguna cifra cambia.
+
 ### Auxilio de transporte con salario mensual (Sprint 131, bloque F; PR #121)
 
 - El auxilio de transporte ahora también se suma en contratos laborales con **salario mensual** de hasta 2 SMMLV

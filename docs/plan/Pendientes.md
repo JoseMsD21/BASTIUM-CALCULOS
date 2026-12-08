@@ -603,9 +603,23 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Pruebas: `tests/engine/labor/test_salario_domestico.py`, `tests/services/area_strategy/test_laboral.py` y
   `tests/views/expediente_detalle/`; suite completa en verde (2254) y `ruff` limpio.
 - La serie anual del auxilio 2010–2024 (punto d) no se toca: sigue pendiente de cargar y probar contra cada decreto.
-- **Falta del bloque F:** horas mensuales de la Ley 2101; jornada nocturna desde las 7 p. m. (25/12/2025); aportes
-  pensión/salud por período; pantalla del parámetro `tope_auxilio_base`; conectar la prescripción laboral a la
-  pantalla.
+- Lo que faltaba del bloque F sigue en la parte 5 (abajo).
+
+**Bloque F, parte 5 — ✅ Hecho (2026-12-08, PR #126, tarjeta #80 sigue abierta):**
+- Horas mensuales de la **Ley 2101 de 2021** para el valor de la hora ordinaria (`app/engine/labor/horas_extra.py`):
+  `horas_mensuales_ley_2101(fecha)` devuelve 235 desde el 15/07/2023, 230 desde el 15/07/2024, 220 desde el
+  15/07/2025 y 210 desde el 15/07/2026; `valor_hora_ordinaria(salario_mensual, fecha)` divide sin redondear (el
+  despacho pide mostrar la cifra redondeada y guardar los decimales hasta el final del tramo). Fuente: respuesta del
+  despacho del 27/11/2026, Sprint 122.
+- Cifras: SMMLV 2026 $1.750.905 → $7.958,66 por hora hasta el 14/07/2026 (÷ 220) y $8.337,64 desde el 15/07/2026
+  (÷ 210), igual al ejemplo del despacho ($7.959 y $8.338). Reproducido en la revisión. Ningún valor existente cambia:
+  el motor aún no está en pantalla y el valor de la hora se sigue digitando en el formulario de horas extra.
+- **Supuesto por confirmar** (Preguntas Abiertas, Sprint 131, bloque F, divisor antes de la Ley 2101): antes del
+  15/07/2023 se usa 240 horas; la respuesta no lo dice expresamente.
+- La jornada nocturna desde las 7 p. m. (25/12/2025) ya estaba en `hora_inicio_jornada_nocturna` (Sprint 95).
+- Pruebas: `tests/engine/labor/test_horas_extra.py` (11 nuevas); suite completa en verde (2264) y `ruff` limpio.
+- **Falta del bloque F:** aportes pensión/salud por período; pantalla del parámetro `tope_auxilio_base`; conectar el
+  valor de la hora de la Ley 2101 y la prescripción laboral a la pantalla.
 
 **Bloque E, parte del motor — ✅ Hecho (2026-12-02, PR #100, tarjeta #11 sigue abierta):**
 - Un abono que llega cuando no hay nada exigible queda pendiente y se imputa a la(s) cuota(s) siguientes por orden de

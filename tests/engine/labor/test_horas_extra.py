@@ -11,11 +11,14 @@ from app.engine.labor.horas_extra import (
     calcular_recargo,
     factor_hora_extra,
     hora_inicio_jornada_nocturna,
+    horas_mensuales_ley_2101,
     liquidar_hora_extra,
     liquidar_hora_extra_con_porcentaje_manual,
     porcentaje_recargo_dominical_festivo,
     validar_limite_horas_extra_ley_2466,
+    valor_hora_ordinaria,
 )
+from app.engine.math.rounding import Rounding
 
 
 def test_hora_extra_aplica_valor_hora_mas_porcentaje():
@@ -354,3 +357,33 @@ def test_hefn_antes_del_tramo_1_usa_2_50_sin_porcentaje_digitado():
     )
     assert monto == Decimal("50000.00")
     assert factor == Decimal("2.5")
+
+
+@pytest.mark.parametrize(
+    ("fecha", "horas"),
+    [
+        (date(2023, 7, 14), 240),
+        (date(2023, 7, 15), 235),
+        (date(2024, 7, 14), 235),
+        (date(2024, 7, 15), 230),
+        (date(2025, 7, 14), 230),
+        (date(2025, 7, 15), 220),
+        (date(2026, 7, 14), 220),
+        (date(2026, 7, 15), 210),
+        (date(2030, 1, 1), 210),
+    ],
+)
+def test_horas_mensuales_ley_2101_por_fecha(fecha, horas):
+    assert horas_mensuales_ley_2101(fecha) == Decimal(horas)
+
+
+def test_valor_hora_ordinaria_smmlv_2026_antes_y_despues_del_15_de_julio():
+    # Ejemplo del despacho (27/11/2026): $1.750.905 / 220 y / 210.
+    smmlv = Decimal("1750905")
+    antes = valor_hora_ordinaria(smmlv, date(2026, 7, 14))
+    despues = valor_hora_ordinaria(smmlv, date(2026, 7, 15))
+    assert Rounding.money(antes) == Decimal("7958.66")
+    assert Rounding.money(despues) == Decimal("8337.64")
+    # Se conservan los decimales: sin redondeo intermedio.
+    assert antes == smmlv / Decimal(220)
+    assert despues == smmlv / Decimal(210)
