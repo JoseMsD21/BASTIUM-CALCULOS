@@ -15,7 +15,7 @@
 Las dos primeras están **siempre sincronizadas**: cada tarjeta enlaza su sprint, cada sprint cita su tarjeta y el
 estado es el mismo en los dos lados.
 
-## Los 6 estados
+## Los 5 estados (y qué pasa al terminar)
 
 Son los mismos en el tablero (columna) y en `Pendientes.md` (al final del título del sprint):
 
@@ -26,10 +26,20 @@ Son los mismos en el tablero (columna) y en `Pendientes.md` (al final del títul
 | En progreso | 🟡 En progreso | Alguien la tomó y tiene rama abierta | Quien la toma |
 | En revisión | 🔍 En revisión | Tiene PR abierto: CI y revisión | Quien abre el PR |
 | Bloqueado | 🔵 Bloqueado | Espera algo externo; dice qué falta y de quién | Quien detecta el bloqueo |
-| Hecho | ✅ Hecho | Integrado a `main` | Quien integra el PR |
 
-Recorrido normal: Backlog → Listo → En progreso → En revisión → Hecho. Una tarea puede ir a **Bloqueado** desde
-cualquier punto y vuelve a **Listo** cuando se resuelve lo que faltaba.
+Recorrido normal: Backlog → Listo → En progreso → En revisión → **terminado**. Una tarea puede ir a **Bloqueado**
+desde cualquier punto y vuelve a **Listo** cuando se resuelve lo que faltaba.
+
+**Al terminar (desde el 2026-12-08 no hay columna "Hecho"):** cuando se integra el PR que cierra el issue, o se
+cierra el issue:
+- la tarjeta se **archiva** sola en el tablero (sigue consultable en *Archived items* del proyecto, y el issue y el
+  PR siguen en GitHub);
+- el sprint se marca ✅ Hecho y se **mueve completo** de [Pendientes.md](../plan/Pendientes.md) a
+  [Sprints-Terminados.md](../plan/Sprints-Terminados.md), con el mismo título (su enlace sigue funcionando) y su
+  línea en el índice. Lo hace quien integra, en el mismo PR.
+
+Si un issue terminado se reabre, su tarjeta se desarchiva y vuelve a **Listo**, y el sprint regresa a
+`Pendientes.md`.
 
 ## Etiquetas
 
@@ -131,7 +141,8 @@ Cuando llega la respuesta, la tarjeta vuelve a "Listo" y la respuesta pasa a
 | El PR recibe `cambios-solicitados` / se la quitan | En progreso / En revisión |
 | El issue o su PR recibe `bloqueado-abogado`, `decision-jose`, `decision-equipo` o `dato-externo` | Bloqueado |
 | El issue recibe una etiqueta `estado:*` | Esa columna |
-| Se integra el PR o se cierra el issue | Hecho |
+| Se integra el PR que lo cierra o se cierra el issue | Se archiva |
+| Se reabre el issue | Se desarchiva y pasa a Listo |
 
 Cada issue o PR tiene su propio turno de ejecución (grupo de concurrencia `sincronizar-tablero-<número>`, y uno
 aparte para el espejo programado): varios cambios seguidos en tarjetas distintas ya no se cancelan entre sí.
@@ -143,5 +154,6 @@ una tarjeta a mano en el tablero, el issue también lo refleja. Las reglas está
 **Tablero ↔ `Pendientes.md`:**
 - Cada cambio de estado se hace **en los dos lugares en el mismo paso** (normalmente en el mismo PR).
 - Cada sprint de `Pendientes.md` cita su tarjeta (`Tarjeta: #N`) y cada tarjeta enlaza su sprint.
-- La prueba `tests/docs/test_estados_pendientes.py` exige que todo sprint tenga uno de los 6 estados; la revisión
+- La prueba `tests/docs/test_estados_pendientes.py` exige que todo sprint de `Pendientes.md` tenga uno de los 5
+  estados, que todo sprint de `Sprints-Terminados.md` esté ✅ Hecho y que ninguno esté en los dos; la revisión
   verifica que coincida con su tarjeta.

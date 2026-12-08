@@ -135,8 +135,9 @@ colaboradores tienen rol **Write** para mover tarjetas). **Estados, etiquetas, a
 en [docs/equipo/FLUJO_DE_TRABAJO.md](docs/equipo/FLUJO_DE_TRABAJO.md)**: léelo antes de tomar tu primera tarea. Lo esencial:
 
 - **Una tarjeta = un issue = una rama = un PR**, con `Closes #N` en la descripción del PR.
-- Estados: Backlog → Listo (máx. 5) → En progreso → En revisión → Hecho, más Bloqueado. Son los mismos que usa
-  `docs/plan/Pendientes.md` en el título de cada sprint, y los dos se mantienen sincronizados.
+- Estados: Backlog → Listo (máx. 5) → En progreso → En revisión, más Bloqueado. Son los mismos que usa
+  `docs/plan/Pendientes.md` en el título de cada sprint, y los dos se mantienen sincronizados. Al integrar, la
+  tarjeta se archiva y el sprint pasa a `docs/plan/Sprints-Terminados.md`.
 - Para tomar una tarea: asígnatela y muévela a "En progreso" a la vez. Una tarea a la vez.
 - El PR lleva **notas de entrega** (qué cambió, por qué, qué documentar y cómo probarlo).
 - Las tarjetas **se mueven solas** al asignar, abrir el PR, bloquear o integrar (flujo *Sincronizar tablero*); cada

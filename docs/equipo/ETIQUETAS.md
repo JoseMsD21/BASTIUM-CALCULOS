@@ -84,7 +84,7 @@ Un PR con `decision-jose` no se toca hasta que el responsable ponga `aprobado` o
 - Un issue tiene **como máximo una**; al cambiar de columna se reemplaza sola.
 - **Puedes ponerla a mano para mover la tarjeta** (por ejemplo, `estado:listo` al priorizar). No la quites a mano.
 - Movimientos automáticos más comunes: asignar un issue → En progreso; abrir un PR con `Closes #N` → En revisión;
-  etiqueta de bloqueo → Bloqueado; `cambios-solicitados` → En progreso; integrar el PR → Hecho.
+  etiqueta de bloqueo → Bloqueado; `cambios-solicitados` → En progreso; integrar el PR → la tarjeta se archiva.
 
 ## 6. Origen
 
@@ -96,7 +96,7 @@ Un PR con `decision-jose` no se toca hasta que el responsable ponga `aprobado` o
 
 | Etiqueta | Significa | Cómo usarla |
 |---|---|---|
-| `reabierto` | Estaba Hecho y volvió a abrirse | Al reabrir un issue cerrado; explica en un comentario qué falló. La tarjeta vuelve sola a Listo |
+| `reabierto` | Estaba terminado y volvió a abrirse | Al reabrir un issue cerrado; explica en un comentario qué falló. La tarjeta se desarchiva y vuelve sola a Listo |
 | `duplicado` | Ya existe otro issue o PR igual | Enlaza el original en un comentario y cierra el duplicado |
 | `no-se-hara` | Se decidió no hacerlo | Explica el motivo (y quién lo decidió) en un comentario al cerrar |
 | `para-empezar` | Tarea sencilla y acotada | Para que un colaborador nuevo la tome; debe tener criterio de hecho claro y no depender de preguntas abiertas |

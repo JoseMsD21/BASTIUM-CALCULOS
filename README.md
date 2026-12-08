@@ -96,8 +96,9 @@ python -m ruff check .                              # estilo (la CI lo exige)
   excepción vigente en [Permisos y reglas de `main`](CONTRIBUTING.md#permisos-y-reglas-de-main).
 - **Flujo de trabajo:** estados, asignación, revisión y bloqueos en [docs/equipo/FLUJO_DE_TRABAJO.md](docs/equipo/FLUJO_DE_TRABAJO.md).
 - **Tablero Kanban público:** [BASTIUM - Kanban](https://github.com/users/JoseMsD21/projects/1). Una tarjeta = un
-  issue = una rama = un PR. Columnas Backlog → Listo → En progreso → En revisión → Hecho, más **Bloqueado** para lo
-  que espera respuesta del despacho.
+  issue = una rama = un PR. Columnas Backlog → Listo → En progreso → En revisión, más **Bloqueado** para lo
+  que espera respuesta del despacho. Lo terminado se archiva y su sprint pasa a
+  [Sprints-Terminados](docs/plan/Sprints-Terminados.md).
 - **Google Drive del equipo** (acceso solo para el equipo): actas de reunión y avances en la
   [carpeta de actas](https://drive.google.com/drive/project/1Vf9_sVuHZXNbO3Z8IKPsw2zZyB8jVodV); propuestas,
   mockups y auditorías en la [carpeta de propuestas](https://drive.google.com/drive/folders/1ZYauFW9pEKFfjMCC1RIHtDJ2pwrut78f).
