@@ -28,7 +28,8 @@ Sprint 134):
 - **Las costas procesales nunca generan intereses** y se pagan primero al imputar abonos, en todas las áreas.
 - **Tasa de usura sin extrapolar:** si la fecha de corte supera el último mes certificado, el interés se calcula
   hasta ese día y el resto queda "Pendiente de Certificación Oficial", con alerta.
-- **Laboral:** auxilio de transporte en trabajo doméstico por días; factores de horas extra de la Ley 2466 y
+- **Laboral:** auxilio de transporte con salario por días o mensual de hasta 2 SMMLV (fuera de vacaciones, con
+  alerta de lectura alterna del tope); factores de horas extra de la Ley 2466 y
   vigencia pensional por fecha exacta e invalidez grado 1 en el motor (aún sin pantalla).
 - **Expediente:** tipo de proceso según el catálogo del despacho, datos del título ejecutivo con fecha límite de
   prescripción calculada, y fechas en formato día/mes/año en toda la aplicación.

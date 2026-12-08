@@ -816,7 +816,12 @@ de forma. El primer campo, **Categoría**, elige cuál de las dos formas de liqu
      laborados en el mes) si el salario mensual equivalente no supera 2 SMMLV, y lo incluye en la base de
      cesantías y prima, como indicó el despacho. Usa el valor del año de terminación del contrato (parámetro
      **AUXILIO_TRANSPORTE**, editable en "⚙ Configuraciones" → "Parámetros"). Si falta el valor de ese año,
-     verás una alerta y la liquidación sigue sin auxilio.
+     verás una alerta y la liquidación sigue sin auxilio. **Desde el 2026-12-08** el auxilio también se suma
+     con **salario mensual** de hasta 2 SMMLV (mes completo, auxilio del año de terminación), siempre en
+     cesantías, intereses a las cesantías y prima, nunca en vacaciones. En trabajo por días, el tope de
+     2 SMMLV se compara con el salario devengado en el mes; si con el salario de tiempo completo (diario × 30)
+     el resultado sería otro, verás la alerta "Auxilio calculado con base devengada en el mes. Existe una
+     lectura alternativa por tiempo completo."
    - **Fecha de inicio del contrato**: el día en que empezó el contrato.
    - **Fecha de terminación de contrato**: el día en que el contrato terminó. A partir de esta fecha se
      calculan las prestaciones (todas se vuelven exigibles ese mismo día — es una liquidación final, no
