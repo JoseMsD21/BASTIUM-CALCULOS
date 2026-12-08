@@ -84,7 +84,6 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque G — Ejecutoria estimada: ¿con qué calendario?](#sprint-131-bloque-g--ejecutoria-estimada-con-qué-calendario)
 - [Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar](#sprint-131-bloque-h--retroactivo-pensional-dos-supuestos-por-confirmar)
 - [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
-- [Sprint 131, bloque F — Horas extra en la base de prestaciones: período del promedio](#sprint-131-bloque-f--horas-extra-en-la-base-de-prestaciones-período-del-promedio)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -122,6 +121,17 @@ prestaciones se liquidan al terminar el contrato, hoy el software promedia las h
 esa misma base para cesantías, prima e indemnizaciones. Si cada prestación debe usar su propio período (por ejemplo, el
 semestre para la prima y el último año o el tiempo servido en el año para las cesantías), las cifras cambian cuando las
 horas extra se concentran en una parte del contrato.
+
+Ejemplo: contrato del 01/01/2020 al 31/12/2020 con salario de $3.000.000 y 10 horas extra diurnas de $12.500 cada una
+($125.000), todas en el primer semestre:
+
+| Criterio | Promedio en la prima de junio | Promedio en la prima de diciembre | Promedio en cesantías |
+|---|---|---|---|
+| Todo el contrato (lo que hace hoy el sistema) | $10.416,67 | $10.416,67 | $10.416,67 |
+| Período de cada prestación | $20.833,33 (semestre) | $0,00 (semestre) | $10.416,67 (año) |
+
+En un contrato de varios años, el promedio de las cesantías también cambiaría según se tome del último año o de todo
+el contrato.
 
 **Qué necesito exactamente:** "todo el contrato" o el período de cada prestación (cuál para la prima, cuál para las
 cesantías y sus intereses y cuál para las indemnizaciones de los arts. 64 y 65 CST).
@@ -210,38 +220,6 @@ diferencia.
 **Qué necesito exactamente:** (1) "desde el día de la contestación" o "desde el día siguiente"; (2) si las expensas
 necesarias (o solo prediales, valorizaciones y propiedad horizontal) se indexan, y desde qué fecha; (3) el criterio de
 mejoras por defecto; (4) "mes a mes" o "sobre el total".
-
-**Respuesta del despacho:**
-
-
-**Fecha:**
-
----
-
-## Sprint 131, bloque F — Horas extra en la base de prestaciones: período del promedio
-
-**Contexto:** con la respuesta del 27/11/2026 (Sprint 121 P1) el promedio mensual de las horas extra entra en la base
-de cesantías, intereses de cesantías, prima e indemnizaciones (arts. 64 y 65 CST), y no en vacaciones (PR #108,
-tarjeta #80). La respuesta dice que "el promedio se toma del período de cada prestación". Como en la liquidación final
-todas las prestaciones se liquidan al terminar el contrato, el sistema toma **un solo promedio para todo el contrato**
-(total de horas extra ÷ meses trabajados) y lo usa en todas las prestaciones.
-
-**Pregunta — ¿El promedio de horas extra se toma de todo el contrato, o del período de cada prestación?** *Por qué:*
-cuando las horas extra no se reparten parejo en el tiempo, el resultado cambia. Ejemplo: contrato del 01/01/2020 al
-31/12/2020 con salario de $3.000.000 y 10 horas extra diurnas de $12.500 cada una ($125.000), todas en el primer
-semestre:
-
-| Criterio | Promedio en la prima de junio | Promedio en la prima de diciembre | Promedio en cesantías |
-|---|---|---|---|
-| Todo el contrato (lo que hace hoy el sistema) | $10.416,67 | $10.416,67 | $10.416,67 |
-| Período de cada prestación | $20.833,33 (semestre) | $0,00 (semestre) | $10.416,67 (año) |
-
-En un contrato de varios años, el promedio de las cesantías también cambiaría según se tome del último año o de todo
-el contrato.
-
-**Qué necesito exactamente:** (1) "todo el contrato" o "período de cada prestación"; (2) si es por período: para la
-prima, el semestre de cada pago; para las cesantías, el último año o cada año liquidado por separado; para las
-indemnizaciones de los arts. 64 y 65, el último año o los últimos seis meses.
 
 **Respuesta del despacho:**
 
