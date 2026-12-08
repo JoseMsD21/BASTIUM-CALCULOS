@@ -130,8 +130,8 @@ def migrar(db_path: Path | None = None) -> int:
     global para poder sembrar el engine en memoria que esa fixture parchea en
     cada test) -- confirmado empiricamente: eliminar esta rama rompe 42 tests
     en tests/scripts/test_migrate_parametros_legales.py,
-    tests/engine/test_historical_index.py, tests/engine/tax/
-    test_actualizacion_867_1.py y tests/views/test_expediente_detalle.py, que
+    tests/engine/indexation/test_historical_index.py, tests/engine/tax/
+    test_actualizacion_867_1.py y tests/views/expediente_detalle/, que
     llaman migrar() sin argumentos esperando que siembre el engine en memoria
     ya parcheado por esa fixture."""
     engine_ad_hoc = None

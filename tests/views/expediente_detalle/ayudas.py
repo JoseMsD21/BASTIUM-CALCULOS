@@ -222,7 +222,7 @@ def _expediente_honorarios_con_cuota_litis_excesiva(monkeypatch) -> int:
 def _expediente_sancionatorio_con_hecho_posterior_a_2026(monkeypatch) -> int:
     """
     Siembra la tabla historica UVT real (via scripts.migrate_parametros_legales.migrar(),
-    mismo patron que tests/engine/test_historical_index.py) para que el hecho de 2027
+    mismo patron que tests/engine/indexation/test_historical_index.py) para que el hecho de 2027
     genuinamente quede fuera de rango (la serie historica cubre 2006-2026), en vez de
     que la resolucion falle solo porque la BD en memoria esta vacia.
     """

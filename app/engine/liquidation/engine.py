@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     # (SQLAlchemy + database) y `calendar` (holidays) a cualquiera que importara el
     # motor, aunque no usara Suma Unica. El objeto ya llega creado desde
     # `area_strategy`; el motor solo llama a sus metodos. Ver
-    # tests/architecture/test_motor_sin_base_de_datos.py.
+    # tests/proyecto/test_motor_sin_base_de_datos.py.
     from app.engine.indexation.suma_unica_con_abonos import CausacionTramoATramo
 
 # Singleton de modulo (Sprint 48, B008): evita instanciar Rate(Decimal("0.0")) en cada

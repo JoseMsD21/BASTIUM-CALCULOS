@@ -16,7 +16,8 @@ from app.views.liquidaciones import ResultadoLiquidacionView
 
 def _liquidar_expediente_con_sobrepago():
     # Mismo escenario del bug real (auditoria 2026-07-21, ver
-    # tests/liquidation/test_engine.py::test_engine_sobrepago_expone_remanente_como_saldo_a_favor):
+    # tests/engine/liquidation/test_engine.py,
+    # test_engine_sobrepago_expone_remanente_como_saldo_a_favor):
     # un pago de $10.000.000 contra una deuda de $7.000.000 -- el excedente de
     # $3.000.000 debe quedar registrado como saldo a favor, no desaparecer.
     events = [

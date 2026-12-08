@@ -606,7 +606,7 @@ class CivilFamiliaStrategy(AreaStrategy):
         # la expansion efimera de RecurringScheduler de abajo, otra vez via cada
         # cuota hija real). Ver Architecture punto 5 del plan del Sprint 41 y la
         # verificacion matematica de la Task 3
-        # (tests/family/test_interes_autonomo_por_cuota.py), que confirma que dejar
+        # (tests/casos/test_interes_autonomo_por_cuota.py), que confirma que dejar
         # que el motor consolidado procese las cuotas como obligaciones
         # independientes ya produce el interes de mora correcto por cuota. Si
         # todavia no se han generado cuotas (obligacion.id no aparece en
@@ -650,7 +650,7 @@ class CivilFamiliaStrategy(AreaStrategy):
             # obligacion de fechas anuales fijas (ej. gastos de vestuario en
             # junio/diciembre/cumpleanos) -- reutiliza
             # FamilyScheduler.add_yearly_obligation, ya existente y probado
-            # (tests/temporal/test_schedulers.py), una vez por cada fecha MM-DD
+            # (tests/engine/temporal/test_schedulers.py), una vez por cada fecha MM-DD
             # configurada, en vez de add_monthly_obligation. Sin este branch, una
             # obligacion de este tipo liquidada antes de presionar "Generar
             # cuotas" caeria en el fallback mensual de abajo (12 cuotas en vez de

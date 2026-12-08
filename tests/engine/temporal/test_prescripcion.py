@@ -226,7 +226,7 @@ def test_fecha_interrupcion_efectiva_notifica_el_dia_exacto_del_vencimiento_retr
     # corre al siguiente hábil (CalendarUtils.vencimiento_calendario),
     # 2025-03-03 (lunes) -- verificado ejecutando el código real antes de
     # escribir este plan, y cubierto de forma independiente en
-    # tests/temporal/test_calendar.py. Notificar justo ese día límite
+    # tests/engine/time/test_calendar.py. Notificar justo ese día límite
     # (inclusive) retrotrae.
     assert fecha_interrupcion_efectiva(date(2024, 3, 1), date(2025, 3, 3)) == date(2024, 3, 1)
 

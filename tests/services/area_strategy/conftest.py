@@ -33,7 +33,7 @@ def _parametros_legales_en_memoria(monkeypatch):
     # las claves de Honorarios, todos los tests de Comercial de este archivo
     # fallarian con ParametroNoDisponibleError. Se siembran aqui las claves
     # que cualquier test de este archivo puede necesitar. Valores/fechas de
-    # USURA_MULTIPLICADOR calcados de tests/engine/test_usury_validator.py
+    # USURA_MULTIPLICADOR calcados de tests/engine/interest/test_usury_validator.py
     # (la fixture equivalente de la Tarea 7) para no divergir del valor real
     # sembrado en bastium.db por scripts/migrate_parametros_legales.py.
     #

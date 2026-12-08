@@ -20,7 +20,7 @@ def _parametros_ibc_usura_en_memoria():
     # de este archivo dependerian silenciosamente del bastium.db real en disco
     # (gitignored, estado no garantizado en un checkout limpio o en CI) en vez de
     # una base aislada -- mismo criterio que las fixtures equivalentes de
-    # tests/engine/test_historical_index.py y tests/services/test_area_strategy.py.
+    # tests/engine/indexation/test_historical_index.py y tests/services/area_strategy/.
     session = session_module.get_session()
     for tramo in _TRAMOS_IBC_USURA:
         session.add(ParametroLegal(

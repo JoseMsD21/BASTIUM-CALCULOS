@@ -45,7 +45,7 @@ _TASA_EFECTIVA_ANUAL = Decimal("6.00")
 
 def _interes_aislado_dia_a_dia(capital: Decimal, fecha_origen: date, fecha_fin: date) -> Decimal:
     """Misma reproduccion fiel de LiquidationCore._accrue_time_passage que usa
-    tests/family/test_interes_autonomo_por_cuota.py (Task 3): interes diario
+    tests/casos/test_interes_autonomo_por_cuota.py (Task 3): interes diario
     redondeado a centavos dia por dia, sumado desde el dia siguiente a
     fecha_origen hasta fecha_fin inclusive."""
     # Sprint 76: interes civil 6 % -> formula lineal simple (tasa / 365).
@@ -205,7 +205,7 @@ def test_caso_sintetico_capital_correcto_por_anio_y_mora_independiente_con_abono
     # AllocationEngine.allocate_capital_primero), pero el interes que sigue
     # corriendo DESPUES del abono si corre sobre el capital ya reducido. Este
     # es el mismo principio verificado en la Task 3
-    # (tests/family/test_interes_autonomo_por_cuota.py), aqui extendido a un
+    # (tests/casos/test_interes_autonomo_por_cuota.py), aqui extendido a un
     # escenario con reajuste anual real y un abono parcial de por medio.
     interes_noviembre_antes_del_abono = _interes_aislado_dia_a_dia(
         cuota_noviembre.valor, cuota_noviembre.fecha_origen, fecha_abono

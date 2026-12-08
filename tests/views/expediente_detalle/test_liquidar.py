@@ -71,7 +71,7 @@ def test_liquidar_area_civil_con_indexacion_ipc_incluye_evento_de_indexacion(qtb
     # Sprint 80: CivilFamiliaStrategy usa el indice IPC mensual real (2003-01 a
     # 2026-03) para fechas dentro de ese rango, como esta (2024-07-01 ->
     # 2025-12-31) -- valor previo (formula anual): 77633.53. Ver
-    # tests/services/test_area_strategy.py, funcion
+    # tests/services/area_strategy/, funcion
     # test_civil_familia_puntual_con_indexacion... (mismo capital/fechas,
     # verificado con el motor real).
     assert resultado.final_balance().indexation == Decimal("61933.78")
@@ -260,7 +260,7 @@ def test_liquidar_area_laboral_con_mora_incluye_sancion_moratoria(qtbot, monkeyp
     # Sin mora, las prestaciones (cesantias + intereses + prima x2 + vacaciones)
     # de este contrato liquidan exactamente en 7860000.00 (Sprint 30: conteo
     # inclusivo, base comercial de 360 dias -- ver TestLaboralStrategy en
-    # tests/services/test_area_strategy.py). Si el saldo final supera ese
+    # tests/services/area_strategy/). Si el saldo final supera ese
     # monto, la sancion moratoria realmente sumo un valor distinto de cero.
     assert resultado.final_balance().principal > Decimal("7860000.00")
 

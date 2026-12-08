@@ -35,7 +35,7 @@ def _parametro_et635_en_memoria():
     # parametros_legales en vez de leer _TRAMOS_IBC_USURA en memoria. Se
     # siembran aqui desde la misma tabla congelada que consume
     # scripts/migrate_parametros_legales.py (mismo criterio que la fixture
-    # equivalente de tests/services/test_area_strategy.py).
+    # equivalente de tests/services/area_strategy/).
     for tramo in _TRAMOS_IBC_USURA:
         session.add(
             ParametroLegal(

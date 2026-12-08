@@ -129,7 +129,7 @@ def test_generate_sin_renta_liquida_no_agrega_el_bloque(tmp_path):
 
 def test_generate_resalta_en_rojo_las_filas_prescritas(tmp_path):
     # Sprint 42: ReportTableBuilder.build_matrix ya expone "prescrita" por fila
-    # (ver tests/reports/test_table_builder.py) -- generate() debe resaltarla en
+    # (ver tests/engine/reports/test_table_builder.py) -- generate() debe resaltarla en
     # el Word (indicador visual, aqui: texto en rojo) sin excluirla de la tabla
     # ni tocar ningun monto.
     ruta = tmp_path / "liquidacion_prescrita.docx"

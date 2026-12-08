@@ -234,7 +234,7 @@ def test_generar_memorial_incluye_alertas_de_la_liquidacion_reconstruida(
     # p.ej. "Techo de usura alcanzado") para probar solo el wiring de
     # _construir_datos_memorial -> generate(), sin acoplarse a la logica que
     # decide cuando el motor emite cada alerta (ya cubierta en
-    # tests/services/test_area_strategy.py).
+    # tests/services/area_strategy/).
     expediente, log_viejo, log_nuevo, diferencia = _preparar_recalculo(
         session, EstadoProcesal.EN_TRAMITE, radicado="2026-00907"
     )

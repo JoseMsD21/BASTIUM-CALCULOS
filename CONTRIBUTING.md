@@ -39,13 +39,37 @@ python -m pytest
 Para correr solo un archivo o un test puntual:
 
 ```bash
-python -m pytest tests/engine/test_legal_rates.py -v
+python -m pytest tests/engine/interest/test_legal_rates.py -v
 python -m pytest -k "nombre_del_test"
 ```
 
 Las pruebas de vistas (PySide6) instancian widgets reales y necesitan un display; si corres en un
 entorno sin uno (una terminal remota, WSL sin X, o CI), exporta `QT_QPA_PLATFORM=offscreen` antes de
 correr `pytest`.
+
+### Dónde va cada prueba
+
+`tests/` es un **espejo de `app/`**: la prueba de `app/<ruta>/<modulo>.py` vive en
+`tests/<ruta>/test_<modulo>.py`. Ejemplos:
+
+| Código | Prueba |
+|---|---|
+| `app/engine/liquidation/engine.py` | `tests/engine/liquidation/test_engine.py` |
+| `app/engine/time/calendar.py` | `tests/engine/time/test_calendar.py` |
+| `app/services/reajuste_anual.py` | `tests/services/test_reajuste_anual.py` |
+| `app/views/abonos.py` | `tests/views/test_abonos.py` |
+| `database/…`, `scripts/…`, `config/…` | `tests/database/`, `tests/scripts/`, `tests/config/` |
+
+Además:
+- `tests/casos/`: casos completos que cruzan varios módulos (un expediente de punta a punta, un caso real del
+  despacho).
+- `tests/proyecto/`: reglas del proyecto (arquitectura del motor, documentación, instalador, versión).
+- Si el archivo de pruebas de un módulo crece demasiado (más de ~1.500 líneas), se convierte en carpeta con un archivo
+  por área o tema, un `ayudas.py` con los ayudantes y un `conftest.py` con las fixtures. Así están
+  `tests/services/area_strategy/`, `tests/views/obligaciones/` y `tests/views/expediente_detalle/`.
+- No hace falta `__init__.py` (pytest usa `--import-mode=importlib`).
+- Toda prueba corre sobre una base SQLite en memoria (fixture de `tests/conftest.py`), nunca sobre `bastium.db`. Una
+  conexión que quede abierta es un **error** (`pytest.ini`).
 
 ## Lint
 
@@ -99,7 +123,7 @@ La CI (ruff + pytest con cobertura mínima de 90%) también debe estar en verde.
 4. **Commitea** siguiendo la [convención de commits](#convención-de-commits):
 
    ```bash
-   git add archivo1.py tests/test_archivo1.py
+   git add app/engine/interest/archivo1.py tests/engine/interest/test_archivo1.py
    git commit -m "fix: corregir redondeo de intereses moratorios en liquidacion laboral"
    ```
 
@@ -230,7 +254,7 @@ vive en `app/_version.py` (única fuente) y se sube **a mano, en un PR propio**,
 
 **Cómo se publica una versión:**
 
-1. Rama `release/vX.Y.Z`: subir `__version__` en `app/_version.py` y en `tests/test_version.py`, la insignia de versión
+1. Rama `release/vX.Y.Z`: subir `__version__` en `app/_version.py` y en `tests/proyecto/test_version.py`, la insignia de versión
    del `README.md`, y en `CHANGELOG.md` convertir `[Unreleased]` en `## [X.Y.Z] - AAAA-MM-DD` con un resumen al
    inicio (y los enlaces de comparación al final).
 2. PR normal; al integrarlo, etiquetar el commit de integración: `git tag -a vX.Y.Z -m "BASTIUM vX.Y.Z"` y

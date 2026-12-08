@@ -28,7 +28,7 @@ def _obligacion_civil_familia_recurrente_persistida(
     (fixture autouse `_db_en_memoria_por_defecto` de tests/conftest.py) -- necesario
     porque `generar_cuotas_mensuales` (Sprint 41/75) requiere una obligacion con `id`
     real para poder generar y persistir las cuotas hijas. Mismo patron que
-    tests/services/test_area_strategy.py::_obligacion_civil_familia_recurrente_persistida."""
+    tests/services/area_strategy/ayudas.py::_obligacion_civil_familia_recurrente_persistida."""
     session = session_module.get_session()
     obligacion = Obligacion(
         expediente_id=expediente_id,
@@ -123,7 +123,7 @@ def _sembrar_ipc_indice_acumulado() -> None:
     """CivilFamiliaStrategy._evento_indexacion (app/services/area_strategy.py) lee
     IPC_INDICE_ACUMULADO via parametro_service en cada liquidar() -- se siembra desde
     el mismo diccionario congelado que consume scripts/migrate_parametros_legales.py,
-    mismo patron que tests/services/test_area_strategy.py::_parametros_legales_en_memoria."""
+    mismo patron que tests/services/area_strategy/conftest.py::_parametros_legales_en_memoria."""
     session = session_module.get_session()
     for anio, valor in _IPC_INDICE_ACUMULADO.items():
         session.add(

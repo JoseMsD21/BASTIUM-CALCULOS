@@ -7,6 +7,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Pruebas reorganizadas y código sin uso eliminado (2026-12-08)
+
+- `tests/` organizada como **espejo de `app/`** (`tests/engine/<submódulo>/`, `tests/services/`, `tests/views/`…),
+  más `tests/casos/` (casos completos) y `tests/proyecto/` (arquitectura, documentación, instalador, versión). La
+  convención está en [CONTRIBUTING.md](CONTRIBUTING.md#dónde-va-cada-prueba).
+- Los tres archivos de prueba más grandes se partieron por área o tema: `tests/services/area_strategy/`,
+  `tests/views/obligaciones/` y `tests/views/expediente_detalle/`.
+- Conexiones SQLite: la suite ya no deja ninguna abierta (de ~660 avisos a 0 en la corrida con cobertura) y una
+  conexión sin cerrar ahora hace fallar las pruebas (seguimiento de la tarjeta #68).
+- Se quitó código de la versión de consola que ya nada usaba: `FamilyLawCalculator`, `TimelineEngine`,
+  `AlimentosLiquidationService`, `ObligationStatus`, el PDF legado de alimentos y su gráfica. Ninguna cifra cambia.
+
 ### Documentación reorganizada y tablero sin columna "Hecho" (2026-12-08)
 
 - `docs/` organizada por carpetas según quién la usa: `producto/`, `usuario/`, `equipo/`, `arquitectura/`,

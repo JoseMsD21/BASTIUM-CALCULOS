@@ -156,7 +156,7 @@ liquidaciones sin confirmación jurídica. Dejar la política global sin tocar �
 misma operación dependía del hilo en que corriera.
 
 **Consecuencias:** Ninguna cifra cambia hoy. El cambio futuro de política es un solo parámetro, visible en el
-código y en las pruebas (`tests/liquidation/test_politica_causacion.py`), en vez de una reescritura del motor.
+código y en las pruebas (`tests/engine/liquidation/test_politica_causacion.py`), en vez de una reescritura del motor.
 
 **Actualización (Sprint 131, bloque B, PR #99):** el despacho confirmó el 27/11/2026 el redondeo una vez por tramo
 (Sprint 118 P3). Desde entonces el predeterminado es `EXACTA_POR_PERIODO`; `LEGADA_DIARIA_REDONDEADA` queda solo para
@@ -177,7 +177,7 @@ de datos aunque el cálculo no la usara ([revisión de plataforma](../historico/
 nada de la base de datos, de `holidays` ni de Qt. Las dependencias que sí necesitan datos (como
 `CausacionTramoATramo`, que consulta el IPC) las crea quien llama (`area_strategy`) y se inyectan; en el motor se
 importan solo para el verificador de tipos (`TYPE_CHECKING`). Una prueba de arquitectura lo exige
-(`tests/architecture/test_motor_sin_base_de_datos.py`, en un proceso aparte).
+(`tests/proyecto/test_motor_sin_base_de_datos.py`, en un proceso aparte).
 
 **Alternativas consideradas:** Import perezoso dentro de la función — descartada: el motor no necesita la clase
 en ejecución, basta con la inyección. Mover `historical_index` a un proveedor abstracto de IPC — queda para la
