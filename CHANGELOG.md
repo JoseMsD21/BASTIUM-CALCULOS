@@ -7,6 +7,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Plantillas de GitHub al día (2026-12-08)
+
+- Nueva plantilla de issue **"Tarjeta de sprint"**: hallazgos, qué se va a hacer, definición de hecho, dependencias
+  (preguntas al despacho) y si cambia cifras; la tarjeta entra en Backlog.
+- La plantilla de PR pide `Closes #N` o `Parte de #N`, pruebas en su carpeta espejo, `tests/proyecto/` en verde y la
+  etiqueta `cambia-cifras` cuando cambian resultados; agrega el tipo `refactor`.
+- `CODEOWNERS`, `CONTRIBUTING.md` y el comentario del CI describen la regla de `main` tal como está hoy.
+
 ### Migraciones junto a la base de datos (2026-12-08)
 
 - Las 28 migraciones pasan de `scripts/` a `database/migraciones/` (mismos nombres) y sus pruebas a

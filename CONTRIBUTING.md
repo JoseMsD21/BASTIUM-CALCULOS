@@ -258,8 +258,8 @@ mismo PR.
   abrir tu PR, GitHub muestra el botón **"Update branch"**: púlsalo (o haz `git merge origin/main` en tu rama) y
   espera a que la CI vuelva a pasar. Así la CI prueba exactamente el código que va a quedar en `main` (evita
   errores como el del Sprint 104, cuando una combinación "sin conflicto" dejó código en la función equivocada).
-- **Quién puede saltarse la regla:** solo el rol Admin, y solo al integrar un PR (`gh pr merge --admin`), nunca subiendo
-  directo.
+- **Quién puede saltarse la regla:** solo el rol Admin, y solo al integrar un PR (`gh pr merge --admin`, o en GitHub el
+  botón "Merge without waiting for requirements to be met (bypass rules)"), nunca subiendo directo.
 
 **Excepción vigente — "opción B" para los PR del responsable:** como @JoseMsD21 es el único dueño del código y
 GitHub no deja aprobar el PR propio, sus PR se integran con `--admin` **después de que la CI esté en verde**. Así se
@@ -329,7 +329,8 @@ Ejemplo: `fix: corregir redondeo de intereses moratorios en liquidacion laboral`
 
 El trabajo del proyecto se organiza en "sprints" documentados en [`Pendientes.md`](docs/plan/Pendientes.md).
 Para proponer uno nuevo, agrega una sección al final del archivo siguiendo el mismo formato que los
-sprints existentes:
+sprints existentes, y crea su tarjeta en el tablero con la plantilla **"Tarjeta de sprint"** (*Issues → New issue*),
+que pide las mismas partes:
 
 - Un encabezado `## Sprint N — Título corto`.
 - **Hallazgos:** qué problema o carencia motiva el sprint, con evidencia concreta (archivo, línea,
