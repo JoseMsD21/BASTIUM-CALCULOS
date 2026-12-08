@@ -84,6 +84,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque G — Ejecutoria estimada: ¿con qué calendario?](#sprint-131-bloque-g--ejecutoria-estimada-con-qué-calendario)
 - [Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar](#sprint-131-bloque-h--retroactivo-pensional-dos-supuestos-por-confirmar)
 - [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
+- [Sprint 131, bloque F — Prescripción laboral de la Ley 2452: dos supuestos por confirmar](#sprint-131-bloque-f--prescripción-laboral-de-la-ley-2452-dos-supuestos-por-confirmar)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -220,6 +221,34 @@ diferencia.
 **Qué necesito exactamente:** (1) "desde el día de la contestación" o "desde el día siguiente"; (2) si las expensas
 necesarias (o solo prediales, valorizaciones y propiedad horizontal) se indexan, y desde qué fecha; (3) el criterio de
 mejoras por defecto; (4) "mes a mes" o "sobre el total".
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque F — Prescripción laboral de la Ley 2452: dos supuestos por confirmar
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 122 P3: arts. 274, 298, 300 y 317 a 323 de la Ley 2452 de 2025;
+Sprint 79 P3: art. 330 y STL9085-2026) se programó el cálculo de la prescripción laboral (PR #116, tarjeta #80). La
+respuesta no precisa cómo operan dos figuras; el motor usa un supuesto en cada una, que conviene confirmar antes de
+llevarlo a pantalla.
+
+**Pregunta 1 — Reclamo escrito (art. 319): ¿reinicia un plazo completo?** *Por qué:* hoy el reclamo escrito del
+trabajador, recibido antes de que venza el término, hace correr de nuevo el plazo completo desde su recepción
+(3 años en la acción ordinaria; una sola vez). Ejemplo: exigibilidad 05/02/2024 y reclamo del 03/03/2025 → vence el
+03/03/2028. Si el "lapso igual" se entendiera de otra forma, cambia la fecha de prescripción.
+
+**Pregunta 2 — Suspensión (arts. 321 y 322): ¿se suman los días al vencimiento?** *Por qué:* hoy los días en que el
+término estuvo suspendido (incapacidad o imposibilidad absoluta de actuar) se suman al vencimiento y, si la fecha cae
+en día inhábil, corre al siguiente hábil (30 días sobre un vencimiento del 05/02/2027 → lunes 08/03/2027). Si la
+suspensión tiene otro efecto (por ejemplo, que el término no empiece a correr hasta que cese la causa), la fecha
+cambia.
+
+**Qué necesito exactamente:** (1) si el reclamo escrito reinicia el plazo completo desde su recepción o de otra
+forma; (2) si la suspensión se modela como días que se suman al vencimiento, con la norma o sentencia que lo respalde.
 
 **Respuesta del despacho:**
 
