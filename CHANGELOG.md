@@ -16,6 +16,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 - 18 módulos que hoy no se alcanzan desde la aplicación quedan anotados en `SIN_CONECTAR` para revisarlos en la
   reorganización de `app/`; la lista solo puede achicarse.
 
+### Prescripción laboral de la Ley 2452 (Sprint 131, bloque F; PR #116)
+
+- Nuevo cálculo de la prescripción de las acciones laborales con el nuevo Código Procesal del Trabajo: acción
+  ordinaria y ejecutiva 3 años; fuero sindical 1 año (antes 2 meses); estabilidad reforzada 2 años (antes 3). El
+  régimen se elige por la fecha de radicación de la demanda.
+- Tiene en cuenta el reclamo escrito (una sola vez), el reconocimiento del deudor, los días de suspensión y la
+  interrupción por la demanda, con alerta cuando la notificación al demandado llega después del año del art. 318.
+- El motor aún no está en ninguna pantalla; ninguna cifra cambia.
+
 ### Pruebas reorganizadas y código sin uso eliminado (2026-12-08)
 
 - `tests/` organizada como **espejo de `app/`** (`tests/engine/<submódulo>/`, `tests/services/`, `tests/views/`…),
