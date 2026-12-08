@@ -7,6 +7,63 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Fruto civil (Sprint 131, bloque J; respuesta del despacho del 27/11/2026)
+
+- El motor del fruto civil distingue al poseedor de buena fe (frutos desde la contestación de la demanda) y de mala fe
+  (desde el inicio de la posesión, el valor por defecto y el comportamiento anterior), según los arts. 964 a 966 C.C.
+- Nuevos: descuento de equidad del 15 % cuando no se prueban gastos ordinarios; expensas necesarias (siempre se
+  abonan) y mejoras útiles (solo en buena fe, hechas antes de contestar) con el saldo neto de frutos; base de las
+  costas separada del capital (`base_costas_frutos`: total de frutos, derecho disputado o ambos).
+- Con los valores por defecto ninguna cifra cambia. Las opciones nuevas aún no están en la pantalla.
+
+### Retroactivo pensional (Sprint 131, bloque H; respuesta del despacho del 27/11/2026)
+
+- **Cambia cifras:** los intereses de mora del art. 141 de la Ley 100 se liquidan por defecto con la tasa de usura
+  vigente al pago (la de la fecha de corte) sobre todos los días de mora (`modo_tasa_art141 = VIGENTE_AL_PAGO`). La
+  tasa de cada período (`POR_PERIODO`) queda como alterno y su total viene siempre en el mismo resultado. Si la tasa
+  del corte no está certificada, la mora queda pendiente de certificación.
+- La mora de las mesadas atrasadas corre desde el vencimiento del plazo para reconocer la pensión (4 meses, Ley 797;
+  2 meses, Ley 717) cuando se indica la fecha de la solicitud completa.
+- Nuevo reajuste anual `IPC_CON_PISO_SMMLV` (art. 14 Ley 100) y número de mesadas (13 o 14) deducido del Acto
+  Legislativo 01 de 2005 cuando no se indica.
+- El motor aún no está en ninguna pantalla.
+
+### Cambios pedidos por el despacho el 01/12/2026
+
+- **Documento explicado (PDF y Word):** además del resumen y la cronología, trae los datos de la
+  liquidación, el total adeudado en letras, dos gráficas ("Cómo se llega al total adeudado": capital +
+  intereses + costas − abonos = total; y composición del saldo final), el detalle del cálculo de
+  intereses por tramo (desde, hasta, días, capital, tasa e interés), una sección "Cómo se hizo el
+  cálculo" y la tabla de convenciones. La tasa se imprime con seis decimales
+  (antes un 6 % anual se veía "0,02 %" diario). Ninguna cifra cambia.
+- **Tipo de proceso en vez de tipo de prescripción:** el formulario de la obligación pregunta el proceso
+  o el título (proceso ejecutivo, título valor, cheque, contrato de seguro…) y muestra debajo el término
+  que aplica el sistema, con su norma y la fecha de vencimiento.
+- **Instalador para Windows:** `Instalar BASTIUM.bat` pide autorización, instala Python 3.13 si falta,
+  descarga solo los componentes de la aplicación (`requirements-app.txt`) y crea el ícono que abre
+  BASTIUM sin consola (`BASTIUM.pyw`, con registro de errores en `%LOCALAPPDATA%\BASTIUM`).
+- Nueva función `monto_en_letras` (`app/core/letras.py`).
+
+## [0.2.0] - 2026-12-02
+
+**Resumen:** reúne todo lo construido desde la 0.1.0 (Sprints 29 a 131, este último en curso). Lo principal:
+
+- **Cifras y cálculo:** formato colombiano en pantalla, PDF y Word (`$1.500.000,00`, `6,00 %`); intereses con un
+  solo redondeo por tramo (causación exacta por período, por defecto); interés civil lineal 6 %/365; Suma Única con
+  abonos tramo a tramo; abonos anticipados imputados a las cuotas por vencer.
+- **Calendario y plazos:** vacancia judicial hasta el 10 de enero; perfiles de calendario (judicial ordinario, tutela,
+  hábeas corpus, administrativo, penal, mercantil convencional); vencimientos con trazabilidad; ley aplicable según
+  la fecha de inicio del término; notificación por mensaje de datos con acuse.
+- **Áreas nuevas o ampliadas:** cuotas alimentarias con reajuste anual, horas extra (incluidas las festivas antes del
+  01/07/2025 por recargo), fruto civil, contrato realidad, motores pensionales y actuariales (retroactivo, bono
+  pensional, cotizaciones omisas, tasa de reemplazo), prescripción y caducidad en el flujo de liquidación.
+- **Aplicación:** sistema de diseño, modo claro/oscuro, barra lateral de navegación, Dashboard, migración automática
+  de la base al arrancar, identidad visual oficial (logos y membrete en PDF/Word), licencia Apache 2.0.
+- **Equipo:** flujo de trabajo de 6 estados con tablero Kanban sincronizado, guía de etiquetas y preguntas al despacho
+  con su registro de respuestas.
+
+El detalle sprint por sprint sigue a continuación.
+
 Sprints 31-37: primer sistema de diseño visual de la GUI y mejoras de UX construidas sobre él
 (navegación, pantalla de inicio, formularios, listados, feedback no bloqueante, jerarquía de botones,
 persistencia de ventana y accesibilidad de teclado). Sprints 39-40: dos bugs reales corregidos (etiquetas
@@ -549,6 +606,12 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   se eliminan `sprint-118`, `invalid` y `help wanted`. La plantilla de solicitud de funcionalidad usa `mejora`. Los
   Sprints 88 (espera la tabla oficial de % de cotización, `dato-externo`) y 99 (vuelve a Backlog) ya no esperan al
   despacho.
+- **Respuestas del despacho del 29/11/2026 incorporadas** (repreguntas 1 a 5 del Sprint 131; PR #104): costas
+  primero por defecto (costas aprobadas → intereses → capital); indexación e intereses moratorios no se suman en
+  laboral, pensional y comercial, pero el 6 % civil sí, sobre el capital indexado; el festivo de Chiquinquirá se
+  mantiene (Ley 2578 de 2026, art. 6); auxilio de transporte con el Decreto 1573 de 2024 (2025) y el Decreto 1470 de
+  2025 (2026); tasas efectivas anuales con días reales sobre 365. Solo queda abierta la repregunta 6
+  (`modo_cierre_plazo`). Sin cambios de cifras todavía: cada bloque se programa con su tabla de antes y después.
 - **Pagos anticipados imputados a las cuotas por vencer** (Sprint 131, bloque E; respuesta del despacho del
   27/11/2026, Sprint 118 P4; PR #100): un abono que llega cuando todavía no hay nada exigible ya no queda como saldo a
   favor sin usar: se imputa a la(s) cuota(s) siguientes por orden de vencimiento y reduce su capital (y sus intereses).
@@ -668,4 +731,6 @@ a su publicación pública en GitHub.
   (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`).
 - Badges de CI, versión y licencia, y aviso legal corto, en `README.md`.
 
+[Unreleased]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.2.0
 [0.1.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.1.0

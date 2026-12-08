@@ -8,8 +8,8 @@ tiene un pyproject.toml de paquete instalable (solo el de configuracion de
 ruff), asi que la version se actualiza a mano en este archivo y se etiqueta
 con un tag de git ("git tag vX.Y.Z") en el mismo commit que la cambia.
 
-0.1.0 es la primera version etiquetada del proyecto (Sprint 28): software
-pre-1.0, en desarrollo activo, sin LICENSE definida todavia (ver Sprint 38).
+0.1.0 es la primera version etiquetada del proyecto (Sprint 28). 0.2.0 (2026-12-02) reune
+los Sprints 29 a 131 parcial. Cuando sube la version: ver CONTRIBUTING.md, "Versiones".
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -80,6 +80,7 @@ def _generar_pdf_en_hilo_de_fondo(
         encabezado,
         renta_liquida=renta_liquida,
         alertas=resultado.alertas,
+        resultado=resultado,
     )
     return ruta
 
@@ -98,6 +99,7 @@ def _generar_word_en_hilo_de_fondo(
         encabezado,
         renta_liquida=renta_liquida,
         alertas=resultado.alertas,
+        resultado=resultado,
     )
     return ruta
 

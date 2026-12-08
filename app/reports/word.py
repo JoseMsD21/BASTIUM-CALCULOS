@@ -1,3 +1,7 @@
+from datetime import date
+from decimal import Decimal
+from io import BytesIO
+
 from docx import Document
 from docx.enum.section import WD_ORIENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -5,7 +9,22 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
+from app._version import __version__
 from app.assets.logos import LOGO_HORIZONTAL
+from app.core.formato import formatear_moneda, formatear_tasa_periodo
+from app.core.letras import monto_en_letras
+from app.engine.liquidation.result import LiquidationResult
+from app.reports.explicacion import (
+    CONVENCIONES,
+    METODO,
+    fecha_de_corte,
+    fuentes_de_tasa,
+    tramos_de_calculo,
+)
+from app.reports.graficas_liquidacion import (
+    grafica_composicion_saldo,
+    grafica_evolucion_saldo,
+)
 
 ALTO_MEMBRETE_WORD = Cm(1.1)
 
@@ -55,9 +74,9 @@ def _escribir_celda(
 # con texto largo.
 _PESO_COLUMNA_CRONOLOGIA = {
     "Fecha": 0.7,
-    "Concepto": 2.0,
+    "Concepto": 1.7,
     "Base Capital": 0.95,
-    "Tasa": 0.55,
+    "Tasa": 0.85,
     "Interés": 0.85,
     "Indexación/Sanciones": 1.05,
     "Pago": 0.85,
@@ -93,6 +112,94 @@ class WordReportGenerator:
         for fila in tabla.rows:
             fila.cells[indice].width = ancho
 
+    def _subtitulo(self, documento, texto: str) -> None:
+        documento.add_paragraph()
+        run = documento.add_paragraph().add_run(texto)
+        run.bold = True
+        run.font.color.rgb = self.c_burgundy
+
+    def _tabla_simple(self, documento, filas: list[list[str]], resaltar_ultima=False):
+        tabla = documento.add_table(rows=1, cols=len(filas[0]))
+        tabla.style = "Table Grid"
+        for celda, texto in zip(tabla.rows[0].cells, filas[0], strict=True):
+            _escribir_celda(
+                celda, texto, color=self.c_cream, bold=True, font_name=_NOMBRE_FUENTE_EXTRABOLD
+            )
+            _sombrear_celda(celda, self.c_black_hex)
+        for indice, fila in enumerate(filas[1:], start=1):
+            es_ultima = resaltar_ultima and indice == len(filas) - 1
+            for celda, texto in zip(tabla.add_row().cells, fila, strict=True):
+                _escribir_celda(
+                    celda, texto, color=self.c_burgundy if es_ultima else None, bold=es_ultima
+                )
+                _sombrear_celda(celda, self.c_cream_hex)
+        return tabla
+
+    def _datos_de_la_liquidacion(self, documento, resultado: LiquidationResult) -> None:
+        corte = fecha_de_corte(resultado)
+        abonos = sum(1 for item in resultado.items if item.payment_amount > 0)
+        self._subtitulo(documento, "Datos de la liquidación")
+        if resultado.is_empty():
+            run = documento.add_paragraph().add_run(
+                "⚠ La liquidación no tiene movimientos: revise que el expediente tenga "
+                "obligaciones con fecha y valor, y que la fecha de corte sea posterior a ellas."
+            )
+            run.font.color.rgb = self.c_advertencia
+        self._tabla_simple(
+            documento,
+            [
+                ["Dato", "Valor"],
+                ["Fecha de corte", corte.strftime("%d/%m/%Y") if corte else "—"],
+                ["Fecha de elaboración", date.today().strftime("%d/%m/%Y")],
+                ["Movimientos liquidados", str(len(resultado.items))],
+                ["Abonos aplicados", str(abonos)],
+                ["Versión de BASTIUM", __version__],
+            ],
+        )
+        documento.add_paragraph()
+
+    def _detalle_por_tramo(self, documento, resultado: LiquidationResult) -> None:
+        tramos = tramos_de_calculo(resultado)
+        if not tramos:
+            return
+        self._subtitulo(documento, "Detalle del cálculo de intereses por tramo")
+        documento.add_paragraph(
+            "Cada fila es un período sin movimientos. El interés del tramo es la suma, día "
+            "por día, del capital base por la tasa diaria vigente, redondeada una sola vez "
+            "al centavo. Con tasa fija coincide con capital base × tasa × días."
+        )
+        filas = [["Desde", "Hasta", "Días", "Capital base", "Tasa del período", "Interés"]]
+        for tramo in tramos:
+            filas.append(
+                [
+                    tramo.desde.strftime("%d/%m/%Y"),
+                    tramo.hasta.strftime("%d/%m/%Y"),
+                    str(tramo.dias),
+                    formatear_moneda(tramo.capital_base),
+                    formatear_tasa_periodo(tramo.tasa),
+                    formatear_moneda(tramo.interes),
+                ]
+            )
+        total = sum((tramo.interes for tramo in tramos), Decimal("0.00"))
+        filas.append(["", "", "", "", "Total intereses", formatear_moneda(total)])
+        self._tabla_simple(documento, filas, resaltar_ultima=True)
+
+    def _metodo_y_convenciones(self, documento, resultado: LiquidationResult) -> None:
+        self._subtitulo(documento, "Cómo se hizo el cálculo")
+        for titulo, texto in METODO:
+            parrafo = documento.add_paragraph()
+            parrafo.add_run(f"{titulo}. ").bold = True
+            parrafo.add_run(texto)
+        fuentes = fuentes_de_tasa(resultado)
+        if fuentes:
+            self._subtitulo(documento, "Fuentes de las tasas usadas")
+            for fuente in fuentes:
+                documento.add_paragraph(f"• {fuente}")
+        self._subtitulo(documento, "Convenciones")
+        self._tabla_simple(
+            documento, [["Término", "Qué significa"], *[list(par) for par in CONVENCIONES]]
+        )
+
     def generate(
         self,
         title: str,
@@ -103,7 +210,11 @@ class WordReportGenerator:
         diferencia_recalculo: dict | None = None,
         cuerpo_legal: str | None = None,
         alertas: list[str] | None = None,
+        resultado: LiquidationResult | None = None,
     ) -> None:
+        """`resultado` (hallazgo del despacho, 01/12/2026): agrega los datos de la
+        liquidación, el total en letras, las gráficas, el detalle por tramo, el método
+        y las convenciones, igual que el PDF. Sin él, el documento sale como antes."""
         documento = Document()
 
         # Horizontal (Sprint 50, hallazgo de la prueba practica Civil/Familia): la
@@ -151,6 +262,9 @@ class WordReportGenerator:
                 documento.add_paragraph(f"Juzgado: {encabezado['juzgado']}")
 
         documento.add_paragraph()
+
+        if resultado is not None:
+            self._datos_de_la_liquidacion(documento, resultado)
 
         # Sprint 47: parrafo de fundamento legal para los memoriales de
         # recalculo historico (Art. 53 C.P. / Art. 151 CPACA) -- mismo patron
@@ -229,6 +343,16 @@ class WordReportGenerator:
                 )
                 _sombrear_celda(celda, self.c_cream_hex)
 
+        if resultado is not None and not resultado.is_empty():
+            parrafo_letras = documento.add_paragraph()
+            parrafo_letras.add_run("Total adeudado en letras: ").bold = True
+            parrafo_letras.add_run(
+                monto_en_letras(max(resultado.final_balance().total(), Decimal("0")))
+            )
+            for png in (grafica_evolucion_saldo(resultado), grafica_composicion_saldo(resultado)):
+                if png is not None:
+                    documento.add_picture(BytesIO(png), width=Cm(20))
+
         documento.add_paragraph()
         parrafo_subtitulo = documento.add_paragraph()
         run_subtitulo = parrafo_subtitulo.add_run("Cronología Detallada de Imputaciones y Saldos")
@@ -268,7 +392,7 @@ class WordReportGenerator:
                 fila_datos["fecha"],
                 fila_datos["concepto"],
                 fila_datos["base_capital"],
-                fila_datos["tasa"],
+                fila_datos.get("tasa_periodo", fila_datos["tasa"]),
                 fila_datos["interes"],
                 fila_datos["indexacion"],
                 fila_datos["pago"],
@@ -303,6 +427,10 @@ class WordReportGenerator:
         )
         for indice, ancho in enumerate(anchos_cronologia):
             self._fijar_ancho_columna(tabla_cronologia, indice, ancho)
+
+        if resultado is not None:
+            self._detalle_por_tramo(documento, resultado)
+            self._metodo_y_convenciones(documento, resultado)
 
         if renta_liquida is not None:
             documento.add_paragraph()

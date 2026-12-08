@@ -5,6 +5,19 @@
 > historia técnica sprint por sprint. Este texto se movió del README el 2026-11-23 (Sprint 122) sin cambios de
 > contenido, para que el README sea corto y fácil de leer.
 
+## Novedades de diciembre de 2026
+
+Pedido del despacho del 01/12/2026 (detalle en [CHANGELOG](../CHANGELOG.md) y en [Pendientes.md](Pendientes.md),
+Sprint 134):
+
+- **PDF y Word explicados:** datos de la liquidación, total en letras, gráfica "Cómo se llega al total adeudado",
+  composición del saldo final, detalle del interés por tramo, método del cálculo y convenciones. La tasa se imprime
+  con seis decimales (es diaria). Ninguna cifra cambia.
+- **Tipo de proceso en vez de tipo de prescripción:** el abogado elige el proceso o el título y el programa muestra
+  el término, su norma y la fecha de vencimiento.
+- **Instalador para Windows** (`Instalar BASTIUM.bat`): pide autorización, instala Python 3.13 si falta, descarga
+  solo lo necesario y crea el ícono que abre BASTIUM sin consola.
+
 ## Novedades de noviembre de 2026
 
 **Novedades de noviembre de 2026** (detalle en [CHANGELOG](../CHANGELOG.md) y en
@@ -31,7 +44,8 @@
 - **Precisión:** redondeo `ROUND_HALF_UP` garantizado en todos los hilos y `Decimal` en vez de `float` en PDF.
 - **Interés redondeado una vez por tramo** (Sprint 131, bloque B): reproducible a mano; puede variar centavos frente
   a liquidaciones anteriores (respuesta del despacho del 27/11/2026).
-- **Instalación:** `Iniciar BASTIUM.bat` crea el entorno e instala las dependencias solo.
+- **Instalación:** `Iniciar BASTIUM.bat` crea el entorno e instala las dependencias solo (desde diciembre, el
+  instalador `Instalar BASTIUM.bat` hace además la instalación de Python y el ícono del Escritorio).
 - **Equipo:** tablero [Kanban](https://github.com/users/JoseMsD21/projects/1) y
   [plan de integración](PLAN_INTEGRACION_NOVIEMBRE.md). Preguntas pendientes al despacho en
   [Preguntas Abiertas](Preguntas-Para-Abogado-Abiertas.md).

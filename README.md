@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/JoseMsD21/BASTIUM-CALCULOS/actions/workflows/ci.yml"><img src="https://github.com/JoseMsD21/BASTIUM-CALCULOS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/versi%C3%B3n-0.1.0-blue" alt="Versión 0.1.0">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-0.2.0-blue" alt="Versión 0.2.0">
   <img src="https://img.shields.io/badge/Python-3.15-blue" alt="Python 3.15">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-Apache%202.0-blue" alt="Licencia Apache 2.0"></a>
 </p>
@@ -63,11 +63,15 @@ en la [Guía de usuario, sección 8](docs/GUIA_USUARIO.md#8-funciones-pendientes
 
 **En Windows (recomendado):**
 
-1. Instala [Python 3.15](https://www.python.org/downloads/) (marca "Add Python to PATH"). También sirven 3.12,
-   3.13 y 3.14.
-2. Descarga el proyecto (botón verde **Code → Download ZIP**, o `git clone`).
-3. Haz doble clic en **`Iniciar BASTIUM.bat`**. La primera vez crea el entorno e instala todo solo (tarda unos
-   minutos); las siguientes abre directo.
+1. Descarga el proyecto (botón verde **Code → Download ZIP**, o `git clone`) y descomprímelo en una carpeta
+   que no se sincronice con la nube. El paquete es liviano: solo trae el código.
+2. Haz doble clic en **`Instalar BASTIUM.bat`**. Explica qué va a descargar y **pide tu autorización**; luego
+   instala Python 3.13 si el equipo no lo tiene, descarga los componentes (unos 400 MB, entre 5 y 15 minutos)
+   y crea el ícono **BASTIUM** en el Escritorio y en el menú Inicio. No pide permisos de administrador.
+3. Desde ahí, abre BASTIUM con ese ícono: abre sin ventana de consola. Si algo falla al abrir, el detalle
+   queda en `%LOCALAPPDATA%\BASTIUM\bastium.log`.
+
+Quien ya tenga Python 3.13 o superior también puede abrir directo con **`Iniciar BASTIUM.bat`**.
 
 La base de datos se actualiza sola al abrir: no hay que correr scripts ni borrar `bastium.db`. Para actualizar a una
 versión nueva, descarga la nueva versión (o `git pull`) y vuelve a abrir con el mismo `.bat`.
