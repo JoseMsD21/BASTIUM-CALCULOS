@@ -7,6 +7,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Horas extra en la base de prestaciones (Sprint 131, bloque F, parte 2; PR #108)
+
+- **Cambia cifras (Laboral):** el promedio mensual de las horas extra registradas entra en la base de cesantías,
+  intereses a las cesantías, prima e indemnizaciones de los arts. 64 y 65 CST; no entra en vacaciones (art. 192
+  num. 1 CST) y aparece la alerta "Vacaciones liquidadas sin horas extra (CST, art. 192, num. 1)". Sin indicador de
+  habitualidad. Ejemplo: contrato 2020 con salario $3.000.000 y 10 h HED a $10.000: prestaciones de $7.860.000,00 a
+  $7.882.083,35. Solo cambian los contratos con horas extra. Respuesta del despacho del 27/11/2026, Sprint 121 P1.
+
 ### Fruto civil (Sprint 131, bloque J; respuesta del despacho del 27/11/2026)
 
 - El motor del fruto civil distingue al poseedor de buena fe (frutos desde la contestación de la demanda) y de mala fe
