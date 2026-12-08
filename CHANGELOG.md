@@ -7,6 +7,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Cierre de la reorganización del repositorio (2026-12-08)
+
+- Última pasada de rutas en la documentación vigente: el ADR-002 dice dónde viven hoy las migraciones
+  (`database/migraciones/`), una ruta vieja de pruebas en Pendientes apunta a `tests/casos`, y una nota aclara que
+  las fuentes oficiales se guardan en `docs/datos/`.
+- El índice de `docs/` enlaza el mapa de "dónde va cada archivo" de `CONTRIBUTING.md`.
+
 ### Formato de código uniforme (2026-12-08)
 
 - Todo el código Python queda con el formato de ruff (145 archivos reformateados, sin cambios de lógica: el árbol
