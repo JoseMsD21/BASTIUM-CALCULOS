@@ -86,6 +86,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
 - [Sprint 131, bloque F — Prescripción laboral de la Ley 2452: dos supuestos por confirmar](#sprint-131-bloque-f--prescripción-laboral-de-la-ley-2452-dos-supuestos-por-confirmar)
 - [Sprint 88 — Indemnización sustitutiva: qué porcentaje de cotización se usa en cada período](#sprint-88--indemnización-sustitutiva-qué-porcentaje-de-cotización-se-usa-en-cada-período)
+- [Sprint 131, bloque K — Tabla de mortalidad de inválidos: validar la extracción](#sprint-131-bloque-k--tabla-de-mortalidad-de-inválidos-validar-la-extracción)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -302,6 +303,40 @@ enero de 1993?
 
 **Qué necesito exactamente:** (1) "escala del art. 33" o "4,5 % fijo", y si la escala se usa como valor por defecto
 con la otra opción como alterno; (2) las dos fechas de cambio; (3) "total" o "solo vejez".
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque K — Tabla de mortalidad de inválidos: validar la extracción
+
+**Contexto:** el despacho pidió transcribir con **doble digitación** la tabla de mortalidad de inválidos de la
+Resolución 0585 de 1994 (Sprint 131, bloque K; tarjeta #29). En lugar de digitarla, se extrajo con un programa desde
+el **Anexo 7 del Título IV de la Parte II de la Circular Básica Jurídica de la Superintendencia Financiera**, que
+reproduce la resolución. Está en
+[docs/datos/mortalidad_invalidos_res0585_1994.csv](../datos/mortalidad_invalidos_res0585_1994.csv): hombres y
+mujeres, edades 0 a 110, con `lx`, `dx` y `qx` por mil (222 filas).
+
+**Cómo se verificó:** cada fila cumple las dos reglas de la tabla: `lx − dx` es igual al `lx` de la edad siguiente,
+y `qx = dx / lx × 1000`. Como la tabla trae 4 decimales, en 56 filas la primera regla difiere en milésimas (como
+máximo 0,005), lo que es redondeo de la tabla original.
+- Todas cuadran salvo una: **hombres, edad 5**. El anexo trae `dx = 13814.006`, pero las dos reglas dan
+  `13814.7006` (`928048.9182 − 914234.2176`, y `13814.7006 / 928048.9182 × 1000 = 14.886`, el `qx` del anexo). Al
+  anexo le falta un dígito; **el archivo trae el valor corregido**.
+- Desde los 106 años, `qx` y `dx / lx` difieren en milésimas. Es redondeo, porque `lx` es muy pequeño.
+
+**Pregunta 1 — ¿Esta extracción, verificada fila por fila, reemplaza la doble digitación?** *Por qué:* la doble
+digitación busca evitar errores de transcripción; aquí no hubo transcripción a mano y las dos reglas comprueban cada
+fila. Si el despacho prefiere, puede cotejar algunas edades contra su copia de la resolución.
+
+**Pregunta 2 — ¿Están de acuerdo con la corrección de hombres, edad 5 (`13814.7006` en vez de `13814.006`)?**
+*Por qué:* es el único valor que no está tal como viene en el anexo.
+
+**Qué necesito exactamente:** (1) "sí, la extracción basta" o "no, hay que digitarla" (y, si quieren cotejar, qué
+edades revisaron); (2) "de acuerdo con la corrección" o el valor que traiga su copia de la resolución.
 
 **Respuesta del despacho:**
 
