@@ -7,6 +7,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Gestor de casos: fundación (2026-12-08)
+
+- Primera fase de la suite de gestión del despacho (PR #93), ahora en `app/gestor/` (ADR-010): núcleo (huella de
+  verificación, reloj en hora de Colombia, texto, fechas en letras y errores) y plataforma (base SQLite propia con
+  migraciones, bitácora encadenada e inmodificable, usuarios y roles, módulos por licencia, respaldos con
+  manifiesto de huellas y eventos con bandeja de salida).
+- Sin ninguna salida hacia afuera: una prueba de arquitectura impide que el gestor use red, correo o IA externa
+  hasta el Sprint 131, bloque P. Los números en letras salen de `app.core.letras` (una sola pieza por función).
+- Todavía no tiene pantalla ni interfaz: no cambia nada de lo que el despacho usa hoy.
 ### Cierre de la reorganización del repositorio (2026-12-08)
 
 - Última pasada de rutas en la documentación vigente: el ADR-002 dice dónde viven hoy las migraciones
