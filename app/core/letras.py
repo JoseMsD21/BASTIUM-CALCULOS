@@ -130,9 +130,20 @@ def numero_en_letras(numero: int) -> str:
     return " ".join(partes)
 
 
-def monto_en_letras(valor) -> str:
-    """`Decimal("1500000")` ->
-    'Un millón quinientos mil pesos con 00/100 M/CTE ($1.500.000,00)'."""
+ESTILOS = ("liquidacion", "escrito")
+
+
+def monto_en_letras(valor, estilo: str = "liquidacion") -> str:
+    """Monto en letras con la cifra entre paréntesis, en uno de dos estilos:
+
+    - `"liquidacion"` (PDF y Word de la liquidación): `Decimal("2000000.50")` ->
+      'Dos millones de pesos con 50/100 M/CTE ($2.000.000,50)'.
+    - `"escrito"` (demandas y memoriales del gestor, como los escribe el despacho):
+      'DOS MILLONES DE PESOS CON CINCUENTA CENTAVOS M/CTE ($2.000.000,50)'; sin centavos no
+      se nombran ('UN MILLÓN DE PESOS M/CTE ($1.000.000,00)').
+    """
+    if estilo not in ESTILOS:
+        raise ValueError(f"Estilo de monto en letras desconocido: {estilo}")
     monto = (valor if isinstance(valor, Decimal) else Decimal(str(valor))).quantize(
         _CENTAVOS, rounding=ROUND_HALF_UP
     )
@@ -149,5 +160,10 @@ def monto_en_letras(valor) -> str:
         texto = f"{_apocopar(letras)} de pesos"
     else:
         texto = f"{_apocopar(letras)} pesos"
+    if estilo == "escrito":
+        if centavos:
+            nombre = "centavo" if centavos == 1 else "centavos"
+            texto += f" con {_apocopar(numero_en_letras(centavos))} {nombre}"
+        return f"{texto.upper()} M/CTE ({formatear_moneda(monto)})"
     texto = texto[0].upper() + texto[1:]
     return f"{texto} con {centavos:02d}/100 M/CTE ({formatear_moneda(monto)})"
