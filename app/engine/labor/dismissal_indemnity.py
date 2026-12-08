@@ -32,7 +32,7 @@ class DismissalIndemnityCalculator:
     ni asume que uno excluye al otro.
 
     Regimenes soportados (respuesta del despacho, Sprint 92, 22/08/2026 --
-    ver docs/Preguntas-Para-Abogado-Respondidas.md, "Sprint 92"):
+    ver docs/despacho/Preguntas-Para-Abogado-Respondidas.md, "Sprint 92"):
 
     - INDEFINIDO, salario >= 10 SMMLV, ingreso desde el 27/12/2002 (Ley
       789/2002): 20 dias el primer año + 15 dias por cada año subsiguiente

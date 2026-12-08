@@ -6,7 +6,7 @@ Reproduce las formulas de las plantillas del despacho
 `L7.LIQUIDACIONDEPRESTACIONESSOCIALESENCONTRATOREALIDAD` (privado) y
 `L8.LIQUIDACIONDEPRESTACIONESSOCIALESPUBLICOCONTRATOREALIDAD` (sector
 publico), con dos correcciones dadas por el despacho (respuesta del
-16/11/2026, `docs/Preguntas-Para-Abogado-Respondidas.md`, "Sprint 94" y
+16/11/2026, `docs/despacho/Preguntas-Para-Abogado-Respondidas.md`, "Sprint 94" y
 "Sprint 94 (seguimiento)"):
 
 1. Aportes a salud/pension: "el empleador sancionado debe cubrir el 100 % del

@@ -1,13 +1,13 @@
 # Funcionalidades de BASTIUM — detalle por área
 
-> Detalle completo de lo que la aplicación hace hoy, área por área. El [README](../README.md) tiene el resumen; la
-> [Guía de Usuario](GUIA_USUARIO.md) explica cómo usar cada pantalla; [Pendientes.md](Pendientes.md) tiene la
+> Detalle completo de lo que la aplicación hace hoy, área por área. El [README](../../README.md) tiene el resumen; la
+> [Guía de Usuario](../usuario/GUIA_USUARIO.md) explica cómo usar cada pantalla; [Pendientes.md](../plan/Pendientes.md) tiene la
 > historia técnica sprint por sprint. Este texto se movió del README el 2026-11-23 (Sprint 122) sin cambios de
 > contenido, para que el README sea corto y fácil de leer.
 
 ## Novedades de diciembre de 2026
 
-Pedido del despacho del 01/12/2026 (detalle en [CHANGELOG](../CHANGELOG.md) y en [Pendientes.md](Pendientes.md),
+Pedido del despacho del 01/12/2026 (detalle en [CHANGELOG](../../CHANGELOG.md) y en [Pendientes.md](../plan/Pendientes.md),
 Sprint 134):
 
 - **PDF y Word explicados:** datos de la liquidación, total en letras, gráfica "Cómo se llega al total adeudado",
@@ -20,8 +20,8 @@ Sprint 134):
 
 ## Novedades de noviembre de 2026
 
-**Novedades de noviembre de 2026** (detalle en [CHANGELOG](../CHANGELOG.md) y en
-[Pendientes.md](Pendientes.md), Sprints 117-120):
+**Novedades de noviembre de 2026** (detalle en [CHANGELOG](../../CHANGELOG.md) y en
+[Pendientes.md](../plan/Pendientes.md), Sprints 117-120):
 
 - **Interés civil del 6 % con fórmula lineal** (6 % ÷ 365), confirmada por el despacho; el caso real de prueba
   Radicado 2224 reproduce al centavo el valor del Excel del despacho.
@@ -48,8 +48,8 @@ Sprint 134):
 - **Instalación:** `Iniciar BASTIUM.bat` crea el entorno e instala las dependencias solo (desde diciembre, el
   instalador `Instalar BASTIUM.bat` hace además la instalación de Python y el ícono del Escritorio).
 - **Equipo:** tablero [Kanban](https://github.com/users/JoseMsD21/projects/1) y
-  [plan de integración](PLAN_INTEGRACION_NOVIEMBRE.md). Preguntas pendientes al despacho en
-  [Preguntas Abiertas](Preguntas-Para-Abogado-Abiertas.md).
+  [plan de integración](../historico/PLAN_INTEGRACION_NOVIEMBRE.md). Preguntas pendientes al despacho en
+  [Preguntas Abiertas](../despacho/Preguntas-Para-Abogado-Abiertas.md).
 
 ✅ **Funcional hoy:** captura manual de expedientes y liquidación real de las áreas **Civil / Familia**
 (interés del Art. 1617 del Código Civil, 6% anual, sobre obligaciones puntuales y recurrentes, con
@@ -96,7 +96,7 @@ bifásica del Art. 65 CST si hubo retardo en el pago, indemnización por despido
 CST —30 días de salario el primer año + 20 días por cada año subsiguiente para contratos posteriores a la
 Ley 50/1990, o 45 + 15 días para contratos anteriores, con piso de 15 días para término fijo/obra-labor;
 coexiste con la moratoria sin excluirla, y el umbral de salario ≥10 SMMLV queda pendiente de confirmación
-del despacho, ver Sprint 92 en `docs/Pendientes.md`— y, opcionalmente, cotizaciones de seguridad social
+del despacho, ver Sprint 92 en `docs/plan/Pendientes.md`— y, opcionalmente, cotizaciones de seguridad social
 —pensión, salud, ARL, FSP— más incapacidades y suspensiones contractuales, con checkbox de salario =
 SMMLV automático por año, descuentos del empleador propios, y edición de obligaciones/eventos ya
 guardados sin borrar y recrear; además, desde el Sprint 93, una segunda categoría —"Salarios y
@@ -173,7 +173,7 @@ las 6 áreas (Sprint 43), cada una con su propia regla de exclusión/coexistenci
 despacho — Comercial exige pacto expreso y es excluyente con la tasa comercial, Tributario la aplica
 automáticamente vía Art. 867-1 E.T. sin casilla manual, Laboral y Sancionatorio son condicionales. Las
 costas judiciales se ingresan como porcentaje manual (el que fijó el juez); el cálculo automático por tabla
-ya existe en el motor pero aún no tiene campos propios en pantalla — ver [Guía de Usuario](GUIA_USUARIO.md#8-funciones-pendientes-o-en-desarrollo).
+ya existe en el motor pero aún no tiene campos propios en pantalla — ver [Guía de Usuario](../usuario/GUIA_USUARIO.md#8-funciones-pendientes-o-en-desarrollo).
 El recálculo de liquidaciones históricas anteriores a las correcciones del Sprint 30 ya está construido
 (Sprint 47: identificación/marcado, recálculo no destructivo, memoriales, log de diferencias), a la espera
 de correrse contra la base de datos real de producción con supervisión manual. Las
@@ -191,4 +191,4 @@ de cuota alimentaria en Familia (Sprint 41), y UVT ya está
 conectada a la conversión SMLMV→UVT del área Sancionatorio (Sprint 14) y al piso legal de 10 UVT de las
 sanciones tributarias (Sprint 15); SMLMV ya se usa en el reajuste anual de Familia y en el checkbox
 "salario = SMMLV" de Laboral (Sprint 44). El plan completo, sprint por sprint, está en
-**[Pendientes.md](Pendientes.md)**.
+**[Pendientes.md](../plan/Pendientes.md)**.

@@ -75,4 +75,4 @@ cronologicamente con los eventos de causacion antes de procesarse.
   pertenece a una sola obligacion).
 - Compensacion, novacion, remision, confusion.
 
-Ver `docs/Pendientes.md`.
+Ver `docs/plan/Pendientes.md`.

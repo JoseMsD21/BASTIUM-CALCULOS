@@ -1,6 +1,6 @@
 """Servicio de "Restablecer datos de fábrica" (Configuraciones › Restablecer):
 borra expedientes y parametros legales de usuario, dejando la app como recien
-instalada. Ver docs/superpowers/specs/2026-08-13-restablecer-datos-fabrica-design.md.
+instalada. Ver docs/historico/superpowers/specs/2026-08-13-restablecer-datos-fabrica-design.md.
 
 Dos funciones deliberadamente separadas (en vez de una sola que haga todo):
 `crear_backup_de_base_de_datos` es I/O de archivo puro, sin sesion SQLAlchemy

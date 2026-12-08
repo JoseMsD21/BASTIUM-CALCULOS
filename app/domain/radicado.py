@@ -7,7 +7,7 @@ Estructura (12 digitos de ubicacion + 11 del proceso, Circular PCSJC19-7):
 
 Es validacion ESTRUCTURAL: comprueba longitud, digitos, departamento DANE y rangos; no
 verifica que el despacho exista ni mapea los codigos de corporacion/especialidad (catalogo
-pendiente de confirmar con el despacho, ver docs/Preguntas-Para-Abogado-Abiertas.md).
+pendiente de confirmar con el despacho, ver docs/despacho/Preguntas-Para-Abogado-Abiertas.md).
 """
 
 from __future__ import annotations

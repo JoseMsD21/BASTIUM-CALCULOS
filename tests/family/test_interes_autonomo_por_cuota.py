@@ -1,5 +1,5 @@
 """Task 3 del Sprint 41 (bloqueante para la Task 4 / UI, ver el plan
-docs/superpowers/plans/2026-08-07-sprint41-familia-cuotas-reajuste-anual.md,
+docs/historico/superpowers/plans/2026-08-07-sprint41-familia-cuotas-reajuste-anual.md,
 seccion "Architecture" punto 4): verifica que el interes de mora de cada cuota
 generada por app/services/reajuste_anual.py queda calculado correctamente
 "de forma autonoma" (capital propio de esa cuota x sus propios dias de mora)

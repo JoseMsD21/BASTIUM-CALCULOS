@@ -93,4 +93,4 @@ recibe `lineal_simple=True` para el interes civil/pactado simple), y delega en
   anatocismo comercial (arriba) se resolvio con eventos de capitalizacion periodica en vez de esta
   formula cerrada de una sola pasada.
 
-Ver `docs/Pendientes.md`.
+Ver `docs/plan/Pendientes.md`.

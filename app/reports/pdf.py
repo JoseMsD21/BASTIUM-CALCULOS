@@ -79,7 +79,7 @@ def dibujar_membrete(canvas, doc) -> None:
 # por _anchos_columnas_cronologia para repartir el ancho disponible de la pagina
 # proporcionalmente, en vez de dejar que reportlab infiera el ancho de cada
 # columna del contenido sin wrap (causaba que la tabla se saliera de los margenes
-# -- ver docs/Pendientes.md, hallazgo de la prueba practica Civil/Familia).
+# -- ver docs/plan/Pendientes.md, hallazgo de la prueba practica Civil/Familia).
 _PESO_COLUMNA_CRONOLOGIA = {
     "Fecha": 0.7,
     "Concepto": 1.7,

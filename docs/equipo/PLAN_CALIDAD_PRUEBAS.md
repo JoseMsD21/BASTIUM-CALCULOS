@@ -1,6 +1,6 @@
 # Plan de calidad y pruebas (QA) — BASTIUM
 
-> Los comandos exactos para correr pruebas y lint viven en [CONTRIBUTING.md](../CONTRIBUTING.md) y no se
+> Los comandos exactos para correr pruebas y lint viven en [CONTRIBUTING.md](../../CONTRIBUTING.md) y no se
 > repiten aquí. Este documento formaliza la **estrategia**: qué se prueba, cómo, y cuándo un sprint se
 > considera terminado.
 
@@ -11,23 +11,23 @@
 | Unitarias | `pytest` | Motores de cálculo puros (`app/engine/`): interés, indexación, prescripción, pensional, tributario — funciones sin efectos secundarios, verificables contra un cálculo manual con la fórmula legal exacta. |
 | Integración | `pytest` | Estrategias de liquidación por área (`app/services/`), acceso a base de datos (`database/`), migraciones idempotentes. |
 | Interfaz (GUI) | `pytest-qt` | Vistas PySide6 (`app/views/`) — instancian widgets reales; requieren `QT_QPA_PLATFORM=offscreen` en entornos sin display (CI, WSL sin X). |
-| Regresión | `pytest` (suite completa) | Se corre completa antes de cerrar cualquier sprint — ver "Definición de Hecho" de cada sprint en [Pendientes.md](Pendientes.md). |
+| Regresión | `pytest` (suite completa) | Se corre completa antes de cerrar cualquier sprint — ver "Definición de Hecho" de cada sprint en [Pendientes.md](../plan/Pendientes.md). |
 | Estilo / estático | `ruff check .` | Reglas `E`, `F`, `I`, `UP`, `B` (`pyproject.toml`), obligatorio en CI antes de correr pruebas. |
 | Auditoría transversal | Revisión manual dirigida | Barridos periódicos de calidad de código y documentación (ej. Sprints 23-30) y QA real con casos de usuario sobre un módulo recién cerrado (ej. Sprints 39-45) — no automatizados, se agendan como sprints propios. |
-| Verificación cruzada contra el despacho | Revisión manual | Comparar la implementación real (no solo el texto del sprint) contra la respuesta jurídica del despacho en `Preguntas-Para-Abogado-Respondidas.md`, caso por caso — ver ejemplo en "Auditoría cruzada" dentro de [Pendientes.md](Pendientes.md). |
+| Verificación cruzada contra el despacho | Revisión manual | Comparar la implementación real (no solo el texto del sprint) contra la respuesta jurídica del despacho en `Preguntas-Para-Abogado-Respondidas.md`, caso por caso — ver ejemplo en "Auditoría cruzada" dentro de [Pendientes.md](../plan/Pendientes.md). |
 
 ## Entornos
 
 - Local: `python -m pytest` (Windows, Python 3.15 — verificado 3.15.2 el 2026-11-23 —, con display para las pruebas de GUI — es la única
   plataforma en la que el proyecto se desarrolla y se prueba, ver
-  [GUIA_USUARIO.md, sección 2.1](GUIA_USUARIO.md#21-qué-necesitas-tener-instalado-antes-de-empezar)).
+  [GUIA_USUARIO.md, sección 2.1](../usuario/GUIA_USUARIO.md#21-qué-necesitas-tener-instalado-antes-de-empezar)).
 - CI (GitHub Actions, `.github/workflows/ci.yml`): `windows-latest`, corre `ruff check .` y luego
   `pytest -q` con `QT_QPA_PLATFORM=offscreen`, en cada push y pull request a `main`.
 
 ## Trazabilidad requisito → sprint → prueba
 
 Cada sprint de `Pendientes.md` sigue el mismo patrón obligatorio (ver
-[CONTRIBUTING.md](../CONTRIBUTING.md#cómo-proponer-un-sprint-nuevo)):
+[CONTRIBUTING.md](../../CONTRIBUTING.md#cómo-proponer-un-sprint-nuevo)):
 
 1. **Hallazgos** — el problema o requisito, con evidencia concreta (archivo, línea, comportamiento
    observado), no una intuición.
@@ -55,6 +55,6 @@ propio sprint que lo cerró.
 ## Qué no cubre este plan
 
 - Pruebas de carga/rendimiento formales — no se han planteado como necesarias para una app de escritorio de
-  un solo usuario (ver [Requisitos no funcionales](REQUISITOS_NO_FUNCIONALES.md)).
+  un solo usuario (ver [Requisitos no funcionales](../producto/REQUISITOS_NO_FUNCIONALES.md)).
 - Pruebas de penetración/seguridad automatizadas — el canal de reporte de vulnerabilidades es manual, ver
-  [SECURITY.md](SECURITY.md).
+  [SECURITY.md](../SECURITY.md).

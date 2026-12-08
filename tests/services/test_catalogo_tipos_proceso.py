@@ -1,5 +1,5 @@
 """Sprint 105: catalogo de tipos de proceso por rama del derecho, transcrito de
-la respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md,
+la respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md,
 seccion "Sprint 105"). Estas pruebas fijan el arbol EXACTO de esa respuesta
 para que nadie lo altere sin una nueva respuesta del despacho."""
 

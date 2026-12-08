@@ -1,16 +1,16 @@
 # Flujo de trabajo de BASTIUM
 
 > Cómo se organiza el trabajo del equipo: estados, tablero, asignación, revisión y bloqueos. Es la referencia única
-> del proceso; [CONTRIBUTING.md](../CONTRIBUTING.md) explica los comandos de git y
-> [Pendientes.md](Pendientes.md) guarda la historia técnica de cada sprint.
+> del proceso; [CONTRIBUTING.md](../../CONTRIBUTING.md) explica los comandos de git y
+> [Pendientes.md](../plan/Pendientes.md) guarda la historia técnica de cada sprint.
 
 ## Para qué sirve cada cosa
 
 | Herramienta | Responde | Quién la mira |
 |---|---|---|
 | [Tablero Kanban](https://github.com/users/JoseMsD21/projects/1) | **Qué se hace ahora, quién lo hace y en qué va** | Todo el equipo, a diario |
-| [`Pendientes.md`](Pendientes.md) | **Qué se hizo, por qué, qué decidió el despacho y qué falta** de cada sprint | Quien va a trabajar un sprint o necesita su historia |
-| [Preguntas al abogado](Preguntas-Para-Abogado-Abiertas.md) | **Qué dudas jurídicas esperan respuesta** y por qué | Quien bloquea una tarea por una duda legal; el despacho |
+| [`Pendientes.md`](../plan/Pendientes.md) | **Qué se hizo, por qué, qué decidió el despacho y qué falta** de cada sprint | Quien va a trabajar un sprint o necesita su historia |
+| [Preguntas al abogado](../despacho/Preguntas-Para-Abogado-Abiertas.md) | **Qué dudas jurídicas esperan respuesta** y por qué | Quien bloquea una tarea por una duda legal; el despacho |
 
 Las dos primeras están **siempre sincronizadas**: cada tarjeta enlaza su sprint, cada sprint cita su tarjeta y el
 estado es el mismo en los dos lados.
@@ -63,7 +63,7 @@ una tarea bloqueada no cuenta.
 ## Ciclo de una tarea
 
 1. **Rama nueva** desde `main` actualizado (`git pull origin main`), con nombre `tipo/descripcion-corta`.
-2. **Pruebas primero** y luego el código; commits frecuentes. Ver [CONTRIBUTING.md](../CONTRIBUTING.md).
+2. **Pruebas primero** y luego el código; commits frecuentes. Ver [CONTRIBUTING.md](../../CONTRIBUTING.md).
 3. **PR** con `Closes #N` y, en la descripción, unas **notas de entrega**:
    - qué cambió y por qué;
    - decisiones tomadas y su fuente (respuesta del despacho, decisión del responsable, norma);
@@ -76,7 +76,7 @@ una tarea bloqueada no cuenta.
 ## Revisión e integración
 
 Todo PR pasa por revisión antes de entrar a `main` (además de la CI obligatoria en Python 3.13, 3.14 y 3.15 y la rama
-al día; ver [Permisos y reglas de `main`](../CONTRIBUTING.md#permisos-y-reglas-de-main)).
+al día; ver [Permisos y reglas de `main`](../../CONTRIBUTING.md#permisos-y-reglas-de-main)).
 
 **Qué se revisa:** que el código sea correcto y siga las reglas del proyecto (`Decimal` en todo el dinero, nunca
 `float`; pruebas primero), que las pruebas cubran el cambio, que las cifras estén respaldadas, que no contradiga
@@ -113,11 +113,11 @@ Si falta algo para seguir (una respuesta del despacho, una decisión, un dato o 
 1. La tarjeta pasa a **"Bloqueado"** con la etiqueta de quién depende.
 2. En la tarjeta **y** en el sprint de `Pendientes.md` queda escrito: qué falta, por qué hace falta, de quién depende
    y hasta dónde se llegó.
-3. Si es una duda jurídica, se agrega a [Preguntas abiertas](Preguntas-Para-Abogado-Abiertas.md) con su porqué.
+3. Si es una duda jurídica, se agrega a [Preguntas abiertas](../despacho/Preguntas-Para-Abogado-Abiertas.md) con su porqué.
 4. Quien la tenía queda libre para tomar otra tarea.
 
 Cuando llega la respuesta, la tarjeta vuelve a "Listo" y la respuesta pasa a
-[Preguntas respondidas](Preguntas-Para-Abogado-Respondidas.md).
+[Preguntas respondidas](../despacho/Preguntas-Para-Abogado-Respondidas.md).
 
 ## Sincronización
 

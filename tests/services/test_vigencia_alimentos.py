@@ -1,9 +1,9 @@
 """Sprint 74: calcula si una obligacion alimentaria de Civil/Familia sigue vigente
 segun el tipo de beneficiario (arbol de decision pedido por el usuario, reporte
-2026-08-13, ver docs/Pendientes.md Sprint 74).
+2026-08-13, ver docs/plan/Pendientes.md Sprint 74).
 
 Reglas implementadas (confirmadas como hecho conocido -- NO son la pregunta abierta
-del sprint, ver docs/Preguntas-Para-Abogado-Abiertas.md, seccion Sprint 74):
+del sprint, ver docs/despacho/Preguntas-Para-Abogado-Abiertas.md, seccion Sprint 74):
 - NINO sin discapacidad: vigente hasta los 18 anos si no estudia, hasta los 25 si
   estudia una carrera profesional/tecnica/tecnologica.
 - NINO_DISCAPACIDAD con discapacidad_permanente=True: vitalicio.

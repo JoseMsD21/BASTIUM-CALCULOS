@@ -28,7 +28,8 @@ def test_es_dia_habil_ley_emiliani():
 
 
 def test_es_dia_habil_vacancia_judicial_fin_de_anio():
-    # Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 6): vacancia
+    # Respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 6):
+    # vacancia
     # judicial del 20 de diciembre al 10 de enero, inclusive (corregido el 27/11/2026).
     assert CalendarUtils.es_dia_habil(date(2025, 12, 19)) is True  # víspera, aún hábil
     assert CalendarUtils.es_dia_habil(date(2025, 12, 20)) is False  # primer día de vacancia
@@ -76,7 +77,8 @@ def test_sumar_dias_habiles_cruza_fin_de_semana_y_festivo():
     # sin reusar CalendarUtils): 10 días hábiles desde el lunes 2025-12-22 (sin
     # contar ese día) caen en lunes 2026-01-26. Todo el rango 2025-12-23 a
     # 2026-01-11 queda inhábil por la vacancia judicial de fin de año (Sprint 6,
-    # docs/Preguntas-Para-Abogado-Respondidas.md), y 2026-01-12 tambien es inhábil (Reyes Magos
+    # docs/despacho/Preguntas-Para-Abogado-Respondidas.md), y 2026-01-12 tambien es inhábil (Reyes
+    # Magos
     # observado, Ley Emiliani) -- el primer día hábil real es 2026-01-13.
     inicio = date(2025, 12, 22)
     assert CalendarUtils.sumar_dias_habiles(inicio, 10) == date(2026, 1, 26)
@@ -195,7 +197,7 @@ def test_dias_comerciales_360_rechaza_fin_anterior_a_inicio():
 
 # --- Sprint 131, bloque D (parte 1): vacancia hasta el 10 de enero y perfiles ---
 # Respuesta del despacho del 27/11/2026, Sprint 118 P1 y P6
-# (docs/Preguntas-Para-Abogado-Respondidas.md): Ley 31 de 1971 art. 1 lit. b.
+# (docs/despacho/Preguntas-Para-Abogado-Respondidas.md): Ley 31 de 1971 art. 1 lit. b.
 
 
 def test_vacancia_termina_el_10_de_enero_y_el_11_es_habil():

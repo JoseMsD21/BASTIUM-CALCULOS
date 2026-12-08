@@ -1,7 +1,7 @@
 """Sincroniza el tablero Kanban (GitHub Projects #1) con lo que pasa en issues y PR.
 
 Lo ejecuta el flujo .github/workflows/sincronizar-tablero.yml
-(ver docs/FLUJO_DE_TRABAJO.md, "Sincronización").
+(ver docs/equipo/FLUJO_DE_TRABAJO.md, "Sincronización").
 
 - Modo "evento": según el evento de GitHub (issue asignado, PR abierto con `Closes #N`,
   etiqueta de bloqueo, PR integrado...) mueve la tarjeta a su columna y deja en el issue la

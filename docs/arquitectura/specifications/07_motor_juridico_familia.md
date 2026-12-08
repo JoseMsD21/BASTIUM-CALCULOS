@@ -35,7 +35,7 @@ C.C.), Comercial, Sancionatorio, Honorarios/Litigio, Laboral y Tributario.
     forma vitalicia. CONYUGE, PADRES, OTRO, y NINO_DISCAPACIDAD sin marcar permanente quedan declarados
     explicitamente como "no determinable automaticamente" -- el software NUNCA les aplica el limite de edad
     de NINO ni inventa una fecha de fin (pregunta abierta sin responder del despacho sobre el criterio
-    operacional exacto, ver `docs/Preguntas-Para-Abogado-Abiertas.md`, seccion Sprint 74). El calculo topa
+    operacional exacto, ver `docs/despacho/Preguntas-Para-Abogado-Abiertas.md`, seccion Sprint 74). El calculo topa
     tanto la expansion efimera (`CivilFamiliaStrategy._eventos_de_obligacion`) como los 2 generadores de
     cuotas hijas reales (`generar_cuotas_mensuales`, `generar_cuotas_fechas_fijas`) -- una obligacion RECURRENTE
     con beneficiario NINO deja de causar cuotas automaticamente al superar la edad limite, sin necesitar
@@ -87,4 +87,4 @@ desde `ExpedienteFormDialog` (`app/views/expedientes.py`).
     de reemplazo del regimen anterior (lo demas: Ley 100 y A.L. 01/2005). No modelado todavia en el router.
   Todo sigue sin wiring a ninguna estrategia ni pantalla.
 - Costas judiciales con tabla real de rangos (hoy se ingresan como porcentaje manual en Honorarios) — ver
-  `docs/Pendientes.md`, Sprint 18.
+  `docs/plan/Pendientes.md`, Sprint 18.

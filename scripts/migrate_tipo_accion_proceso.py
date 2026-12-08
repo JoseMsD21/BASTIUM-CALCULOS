@@ -3,7 +3,7 @@ la tabla obligaciones. Idempotente -- verifica con PRAGMA table_info antes de
 alterar, mismo patron que scripts/migrate_aplica_indexacion_ipc.py. Columna
 nullable sin DEFAULT: una obligacion sin este campo simplemente no se alerta
 de prescripcion/caducidad no-ejecutiva (comportamiento identico al de hoy),
-no es un caso de error -- ver docs/superpowers/specs/
+no es un caso de error -- ver docs/historico/superpowers/specs/
 2026-08-14-sprint61-wiring-parametros-prescripcion-design.md."""
 
 import sqlite3

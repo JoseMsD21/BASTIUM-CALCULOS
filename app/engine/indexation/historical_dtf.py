@@ -32,7 +32,7 @@ CPACA), pero ese escenario de litigio contra una entidad publica no encaja
 claramente en ninguna de las 6 areas de BASTIUM (CIVIL_FAMILIA, COMERCIAL,
 LABORAL, SANCIONATORIO, HONORARIOS, TRIBUTARIO) -- construir ese calculador
 queda fuera de alcance del Sprint 82 hasta que se resuelva a que area
-pertenece (ver docs/Pendientes.md, Sprint 82).
+pertenece (ver docs/plan/Pendientes.md, Sprint 82).
 
 Deliberadamente separado de historical_index.py: la DTF no pasa por
 parametros_legales/get_parametro como las demas series de ese modulo,

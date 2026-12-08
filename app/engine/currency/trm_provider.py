@@ -26,7 +26,7 @@ class ManualTRMProvider(TRMProvider):
     Proveedor MVP (Sprint 12): la TRM ya viene decidida por el abogado
     (Obligacion.trm_aplicable) -- no se busca en ninguna serie historica,
     porque el PDF fuente de BASTIUM no trae una (a diferencia de SMLMV/IPC/IBC,
-    ver docs/superpowers/specs/2026-07-20-sprint12-trm-moneda-extranjera-design.md).
+    ver docs/historico/superpowers/specs/2026-07-20-sprint12-trm-moneda-extranjera-design.md).
     Reemplazable por un HistoricalTRMProvider el dia que exista una serie real,
     sin tocar ComercialStrategy.
     """
@@ -41,7 +41,8 @@ class ManualTRMProvider(TRMProvider):
 class SFCTRMProvider(TRMProvider):
     """
     Proveedor de TRM en vivo (Sprint 12, correccion 2026-08-01): respuesta del
-    despacho (docs/Preguntas-Para-Abogado-Respondidas.md) exige "consumir la TRM de la API de la
+    despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md) exige "consumir la TRM de la
+    API de la
     Superintendencia Financiera correspondiente a la Fecha_de_Pago" en vez de
     una TRM fija digitada por el abogado -- reemplaza a ManualTRMProvider como
     proveedor por defecto de ComercialStrategy.

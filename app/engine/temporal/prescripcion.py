@@ -6,7 +6,8 @@ CalendarUtils.vencimiento_calendario (Sprint 6) para el computo calendario
 
 Modulo independiente de EstadoTermino (Sprint 6): prescripcion/caducidad no
 necesitan pausar/reanudar un reloj, solo una fecha limite calculada desde una
-fecha de origen (ver docs/superpowers/specs/2026-07-19-sprint7-prescripcion-caducidad-design.md).
+fecha de origen (ver
+docs/historico/superpowers/specs/2026-07-19-sprint7-prescripcion-caducidad-design.md).
 """
 
 from datetime import date
@@ -63,7 +64,7 @@ PLAZOS_CADUCIDAD_MESES_CONOCIDOS = {
     # Los siguientes 6 (Seguro se divide en dos, ordinaria/extraordinaria, mismo
     # criterio que los tres plazos cambiarios) fueron precargados en el Sprint 7
     # (2026-08-01) a partir de la respuesta del despacho
-    # (docs/Preguntas-Para-Abogado-Respondidas.md), no del PDF de requisitos.
+    # (docs/despacho/Preguntas-Para-Abogado-Respondidas.md), no del PDF de requisitos.
     "CHEQUES": 6,
     "ENRIQUECIMIENTO_SIN_CAUSA": 12,
     "TRANSPORTE": 24,
@@ -120,7 +121,7 @@ def fecha_interrupcion_efectiva(fecha_radicacion: date, fecha_notificacion: date
             f"fecha_radicacion ({fecha_radicacion})."
         )
     # Sprint 30 (corregido 2026-08-03): "un año" NO son 365 días matemáticos
-    # -- confirmación del despacho (docs/Preguntas-Para-Abogado-Respondidas.md,
+    # -- confirmación del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md,
     # Sprint 30). Reutiliza CalendarUtils.vencimiento_calendario (Sprint 6/7,
     # ya usado por calcular_prescripcion en este mismo archivo) para el
     # vencimiento fecha-a-fecha real: suma 1 año calendario desde la

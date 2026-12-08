@@ -1,7 +1,7 @@
 """Sprints 86/87: motor de calculo actuarial del Decreto 1296 de 2022.
 
 Datos y formulas de la respuesta del despacho del 16/11/2026
-(docs/Preguntas-Para-Abogado-Respondidas.md, "Sprint 86/87 (seguimiento)").
+(docs/despacho/Preguntas-Para-Abogado-Respondidas.md, "Sprint 86/87 (seguimiento)").
 Los dias entre fechas se contaron a mano (en comentarios); los valores
 esperados se recalculan aqui en una linea con Decimal reproduciendo la
 formula del decreto, nunca copiados de la salida del motor.

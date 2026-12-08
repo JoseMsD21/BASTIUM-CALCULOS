@@ -312,7 +312,7 @@ extender `historical_index.py` para soportar doble base + Factor de Enlace (hoy 
 diccionario plano `{(año, mes): valor}` de una sola base, sin ese campo), (2) decidir si `sys_ipc_indices`
 se modela como tabla nueva en `database/models.py` o como claves versionadas dentro de `parametros_legales`
 (mismo patrón que el resto de series, Sprint 13), y (3) conseguir la tabla real. La página 62 del PDF de
-requisitos (`REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`) solo trae variación **anual**
+requisitos (`REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`) solo trae variación **anual**
 1967-2025 (la misma fuente ya transcrita en `_IPC_VARIACION_ANUAL`) — no resuelve este punto, es
 exactamente el hueco que motivó esta pregunta.
 
@@ -337,7 +337,7 @@ la serie única que el DANE enlazó (ver Sprint 80), y `IPCIndexation.calculate`
 índices de la misma base — cualquier base consistente da el mismo resultado dentro del rango ya cargado
 (2003-2026). **Sigue sin resolver**: los valores mensuales reales anteriores a 2003 que el despacho da por
 existentes en su fuente (base Dic-2008=100, continuidad desde antes de 2003) — esta sesión de trabajo no tiene acceso
-a esos valores en ningún archivo commiteado ni en `docs/datos_publicos_fuente/` (que solo cubre 2003-2026,
+a esos valores en ningún archivo commiteado ni en `docs/datos/` (que solo cubre 2003-2026,
 ver su README). Es un bloqueo de infraestructura (falta el archivo/dato accesible), no una decisión
 pendiente — ver la pregunta de seguimiento 3 en
 [Sprint 8 (seguimiento 3)](#sprint-8-seguimiento-3--tabla-real-de-ipc-mensual-anterior-a-enero-de-2003) (ya respondida, en este mismo archivo)
@@ -445,7 +445,7 @@ Instrucciones de Desarrollo:
 
 **Fecha:** (no especificada por el despacho al copiar la respuesta)
 
-**Estado en el código:** `docs/GUIA_USUARIO.md` ya documenta la pantalla de Parámetros (Sprints 57/58/68),
+**Estado en el código:** `docs/usuario/GUIA_USUARIO.md` ya documenta la pantalla de Parámetros (Sprints 57/58/68),
 pero en tono general de manual de usuario, no dirigido específicamente a un "Abogado Junior / Estudiante de
 Consultorio Jurídico" ni centrado en "campos de hecho" con enfoque pedagógico de traducción del título
 ejecutivo. Pendiente: sección dedicada (o ajuste de tono) en `GUIA_USUARIO.md` — ver `Pendientes.md`,
@@ -1199,7 +1199,7 @@ concreta que determine cuál índice corresponde a cada escenario.
 `L6...(incremento-salario-minimo).md` citados como fuente del sprint no estaban disponibles en el entorno
 cloud donde se desarrolló (carpeta `docs/Archivos de referencia abogado/` excluida de git por copyright del
 despacho). La lógica de bloques anuales + reajuste + divisores 360/720 se implementó siguiendo la estructura
-descrita por escrito en `docs/Pendientes.md` y se verificó con casos sintéticos calculados a mano
+descrita por escrito en `docs/plan/Pendientes.md` y se verificó con casos sintéticos calculados a mano
 (`tests/services/test_salarios_dejados_de_percibir.py`), pero **no** se reconcilió línea por línea contra la
 planilla real de L5/L6. Se recomienda un chequeo cruzado manual del "GRAN TOTAL" contra un caso real antes
 de usar esta categoría en producción.
@@ -1681,7 +1681,7 @@ meses para fechas posteriores al último mes certificado) — ambas ya implement
 respuesta también afirma que la serie bajo la base Diciembre 2008 = 100 "tiene continuidad ininterrumpida
 desde décadas anteriores a 2003" y que "no existe un vacío real en los datos mensuales". Sin embargo, el
 único archivo con datos reales de IPC mensual accesible para el desarrollo (`ipc_mensual_dane_2003_2026.csv`
-en `docs/datos_publicos_fuente/`, extraído programáticamente del Excel que aportó el despacho) solo cubre
+en `docs/datos/`, extraído programáticamente del Excel que aportó el despacho) solo cubre
 enero de 2003 en adelante, base Diciembre 2018 = 100. Para fechas anteriores a 2003 (y, en particular,
 para el tramo 1954-08 a 1966, donde tampoco hay variación anual cargada en `_IPC_VARIACION_ANUAL`), el
 software sigue sin ningún índice mensual real, y la interpolación anual (que cubre 1967-2025) tampoco
@@ -1765,7 +1765,7 @@ legalmente distintas — de hacer esa conversión, y dan números diferentes.
 **Opción A — Lineal (o "nominal"), la fórmula que trae el documento de requisitos:**
 
 Es la división simple: `tasa_diaria = 6% ÷ 365 = 0,016438...%` por día (el documento
-`REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf` la redondea a `0,0164`). La idea detrás de esta
+`REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf` la redondea a `0,0164`). La idea detrás de esta
 fórmula es que el 6% anual se "reparte" en partes iguales entre los 365 días del año — ningún día genera
 más ni menos que los demás, y el interés de cada día se calcula siempre sobre el mismo porcentaje fijo.
 
@@ -2699,7 +2699,7 @@ Auditoría de código (2026-08-25) confirmó que esto ya no es un caso borde: **
 moratoria Laboral (Art. 65 CST) cuya fase 2 cruce esa fecha, y cualquier liquidación Tributaria de un
 `IMPUESTO_A_CARGO` con mora, corridas con la fecha de hoy, lanzaban una excepción sin capturar**. El caso
 Laboral y la actualización IPC del Art. 867-1 Tributario ya quedaron con una alerta no bloqueante en vez de
-tumbar la liquidación (`docs/Pendientes.md`, Sprint 110, cierre parcial 2026-08-27) — pero el interés E.T.
+tumbar la liquidación (`docs/plan/Pendientes.md`, Sprint 110, cierre parcial 2026-08-27) — pero el interés E.T.
 635 **base** de Tributario (`TributarioStrategy._construir_rate_provider_obligacion` →
 `construir_rate_provider_moratorio_tributario`, `app/engine/tax/moratory_interest.py`) sigue rompiéndose:
 ahí no hay un rubro aislado que se pueda omitir, es la construcción del `rate_provider` de toda la
@@ -3606,7 +3606,7 @@ del art. 247 num. 1 CPACA + 1 de ejecutoria, en el contexto tributario; ver Spri
 **Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
 
 **Contexto:** el equipo entregó el documento maestro *ESTILO Y LÓGICA DE BASTIUM* (ver
-[Guía de identidad](identidad/GUIA_DE_IDENTIDAD.md)) y una carpeta de Drive con mockups y una propuesta de "normas
+[Guía de identidad](../identidad/GUIA_DE_IDENTIDAD.md)) y una carpeta de Drive con mockups y una propuesta de "normas
 faltantes" hecha con IA (Z.AI). Ya se aplicó lo que no cambia cifras: logos y membrete en PDF/Word. Estas tres
 decisiones sí dependen del despacho.
 
@@ -3690,7 +3690,7 @@ radicación de la demanda.
 
 **Contexto:** el parche de plataforma del 17/11 trae un gestor de casos (clientes, casos, términos, vigilancia de
 la Rama Judicial, escritos). Todavía **no está integrado** (ver
-[REVISION_PLATAFORMA_2026-11-17.md](REVISION_PLATAFORMA_2026-11-17.md)). Si el equipo decide adoptarlo, el gestor
+[REVISION_PLATAFORMA_2026-11-17.md](../historico/REVISION_PLATAFORMA_2026-11-17.md)). Si el equipo decide adoptarlo, el gestor
 necesita estas respuestas antes de usarse con casos reales. Las preguntas de vacancia, redondeo, pagos anticipados
 y notificación ya están en el Sprint 118.
 
@@ -3768,8 +3768,8 @@ escritos ni el semáforo 10/5/3 del gestor; el semáforo quedó definido en el S
 
 **Movida a Respondidas (2026-11-29):** respondida el 27/11/2026. Las dudas que generó la respuesta están en `Preguntas-Para-Abogado-Abiertas.md`, Sprint 131; el plan de implementación, en `Pendientes.md`, Sprint 131.
 
-**Contexto:** quedaron abiertas al cerrar el Sprint 122 (ver [Pendientes.md](Pendientes.md), Sprints 122 y 123, y
-la [revisión de plataforma](REVISION_PLATAFORMA_2026-11-17.md)). Algunas son del equipo, pero el despacho tiene la
+**Contexto:** quedaron abiertas al cerrar el Sprint 122 (ver [Pendientes.md](../plan/Pendientes.md), Sprints 122 y 123, y
+la [revisión de plataforma](../historico/REVISION_PLATAFORMA_2026-11-17.md)). Algunas son del equipo, pero el despacho tiene la
 última palabra en las que afectan los documentos que van al juzgado. Ninguna cambia cifras mientras no se responda.
 
 **Pregunta 1 — Paleta de colores (tarjeta #65).** *Por qué:* la guía de identidad propone el rojo ladrillo `#C82E2E`

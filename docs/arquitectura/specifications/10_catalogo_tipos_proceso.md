@@ -1,9 +1,9 @@
-# 08 — Catálogo de tipos de proceso (intake del expediente, Sprint 105)
+# 10 — Catálogo de tipos de proceso (intake del expediente, Sprint 105)
 
 ## Propósito
 
 Clasificar cada expediente, en su alta o edición, por **tipo de proceso** según el árbol
-entregado por el despacho (respuesta del 16/11/2026, `docs/Preguntas-Para-Abogado-Respondidas.md`,
+entregado por el despacho (respuesta del 16/11/2026, `docs/despacho/Preguntas-Para-Abogado-Respondidas.md`,
 sección "Sprint 105"). Es un catálogo **informativo**: no altera ningún cálculo, regla ni
 estrategia de liquidación.
 

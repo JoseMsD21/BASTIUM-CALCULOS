@@ -1,12 +1,12 @@
 # Registro de Decisiones de Arquitectura (ADR) — BASTIUM
 
 > Este documento recoge el **por qué** de las decisiones de arquitectura ya tomadas y vigentes en el
-> código. Para el **qué hace cada motor**, ver [docs/specifications/](specifications/); para el detalle de
-> implementación sprint a sprint, ver [Pendientes.md](Pendientes.md). Formato por decisión: Contexto →
+> código. Para el **qué hace cada motor**, ver [docs/arquitectura/specifications/](specifications/); para el detalle de
+> implementación sprint a sprint, ver [Pendientes.md](../plan/Pendientes.md). Formato por decisión: Contexto →
 > Decisión → Alternativas consideradas → Consecuencias.
 
 Cada decisión nueva y relevante para la arquitectura (no un detalle de UI o un bugfix puntual) debe
-agregarse aquí como un ADR nuevo — ver la referencia en [CONTRIBUTING.md](../CONTRIBUTING.md).
+agregarse aquí como un ADR nuevo — ver la referencia en [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ---
 
@@ -83,7 +83,7 @@ este sistema se generalizara; se mantiene solo para el valor de emergencia (`CIV
 
 **Consecuencias:** Ningún cambio de tasa legal requiere una nueva versión de la aplicación, pero el motor
 de cálculo debe resolver siempre "cuál era el valor vigente en la fecha del evento", no "cuál es el valor
-actual" — ver `docs/specifications/02_motor_financiero.md`.
+actual" — ver `docs/arquitectura/specifications/02_motor_financiero.md`.
 
 ---
 
@@ -94,14 +94,14 @@ datos de las partes de un proceso).
 
 **Decisión:** La aplicación no envía datos de uso, errores ni analítica a ningún servicio externo. El único
 mecanismo de diagnóstico es el log local en `logs/` — ver
-[Plan de mantenimiento y soporte](PLAN_MANTENIMIENTO_SOPORTE.md#métricas-y-monitoreo).
+[Plan de mantenimiento y soporte](../equipo/PLAN_MANTENIMIENTO_SOPORTE.md#métricas-y-monitoreo).
 
 **Alternativas consideradas:** Telemetría de errores tipo Sentry — descartada por el riesgo de que un
 reporte de error incluya, sin querer, datos de un expediente real.
 
 **Consecuencias:** No hay visibilidad remota de cómo se usa la app en producción ni de errores no
 reportados manualmente por el usuario; el reporte de bugs depende de que el usuario abra un issue (ver
-[SECURITY.md](SECURITY.md)) o escriba directamente.
+[SECURITY.md](../SECURITY.md)) o escriba directamente.
 
 ---
 
@@ -171,7 +171,7 @@ reproducir documentos viejos.
 liquidación desde programas sin interfaz y sin la base de datos del escritorio. Desde el Sprint 104,
 `app/engine/liquidation/engine.py` importaba la causación tramo a tramo de Suma Única al inicio del archivo, y con
 ella `historical_index` (SQLAlchemy + `database`) y `calendar` (`holidays`): importar el motor cargaba toda la capa
-de datos aunque el cálculo no la usara ([revisión de plataforma](REVISION_PLATAFORMA_2026-11-17.md), §3.1).
+de datos aunque el cálculo no la usara ([revisión de plataforma](../historico/REVISION_PLATAFORMA_2026-11-17.md), §3.1).
 
 **Decisión:** El motor (`app.engine.liquidation.engine`, `politica`, `result`) no importa en tiempo de ejecución
 nada de la base de datos, de `holidays` ni de Qt. Las dependencias que sí necesitan datos (como
@@ -192,7 +192,7 @@ fase 2 si la API lo necesita.
 
 **Contexto:** el parche de plataforma del 17-nov trajo una API (`bastium_api`) y un gestor de casos (`bastium/`). La
 duda era si adoptarlos y si el gestor iba en este repositorio (Python) o como sistema externo (Laravel/Vue + n8n)
-([revisión de plataforma](REVISION_PLATAFORMA_2026-11-17.md)).
+([revisión de plataforma](../historico/REVISION_PLATAFORMA_2026-11-17.md)).
 
 **Decisión** (despacho, 27/11/2026; Preguntas Respondidas, Sprints 123 y 124): (1) **FastAPI** es la frontera entre el
 motor y el gestor, con esquemas Pydantic versionados (`/v1/...`); el motor sigue funcionando sin API como biblioteca

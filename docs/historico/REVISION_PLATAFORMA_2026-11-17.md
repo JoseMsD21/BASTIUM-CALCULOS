@@ -20,7 +20,7 @@ temporales (worktrees) que ya se borraron.
 > del repositorio; el material original sigue en la
 > [carpeta de propuestas de Drive](https://drive.google.com/drive/folders/1ZYauFW9pEKFfjMCC1RIHtDJ2pwrut78f)
 > (*AUDITORIA Y PRESENTACION V2*). Las fases 1 a 5 esperan las decisiones del equipo y del despacho de la
-> sección 6; están en [Pendientes.md](Pendientes.md), Sprint 123, y en la tarjeta #64 del
+> sección 6; están en [Pendientes.md](../plan/Pendientes.md), Sprint 123, y en la tarjeta #64 del
 > [tablero Kanban](https://github.com/users/JoseMsD21/projects/1).
 
 ---
@@ -143,12 +143,12 @@ sobre un `main` viejo y por eso `git apply` falla).
 | `app/engine/liquidation/calculator.py` (`FamilyLawCalculator`) | **(b)** con nota | Cambia la tasa a 6 %/365 lineal y el redondeo a `ROUND_HALF_UP`. La clase **no tiene ningún consumidor** en `app/` y el despacho ya confirmó la fórmula lineal (Sprint 76), así que la tarjeta #10 se puede cerrar con este cambio. No mueve ninguna cifra real. |
 | `app/engine/time/calendar.py` | **(c)** | Reemplaza la librería `holidays` por el calendario propio: vacancia hasta el **10** de enero (el despacho respondió 11) y **sin el festivo de Chiquinquirá** (13/07/2026, 12/07/2027). Cambia vencimientos. Es la fase 4 bloqueada (preguntas 1, 2 y 6 del Sprint 118). **No tomar.** |
 | `tests/temporal/test_calendar.py`, `tests/temporal/test_terminos.py` | **(c)** | Solo cambian comentarios "11 → 10 de enero" para acompañar al calendario propio. |
-| `docs/specifications/01_motor_temporal.md` | **(c) + (d)** | Cambia "11 → 10 de enero" y además **borra** los párrafos de los Sprints 73/106 (título ejecutivo, fechas anuales fijas, formato de fecha). |
+| `docs/arquitectura/specifications/01_motor_temporal.md` | **(c) + (d)** | Cambia "11 → 10 de enero" y además **borra** los párrafos de los Sprints 73/106 (título ejecutivo, fechas anuales fijas, formato de fecha). |
 | `CHANGELOG.md` | **(d)** | Agrega un párrafo del 17/11, pero el archivo base es viejo: **borra** las entradas de los Sprints 76, 79, 84, 95, 96, 100, 104-107, 110, 118-121. Tomar solo el párrafo nuevo, a mano y reescrito. |
 | `README.md` | **(d)** | Agrega un aviso del gestor, pero **devuelve** "Estado actual" al 2026-08-20 (borra las novedades de noviembre) y quita la sección del tablero Kanban. Tomar solo el aviso, y solo si el gestor entra. |
-| `docs/MAPA_DOCUMENTACION.md` | **(d)** + (b) | Agrega una tabla útil de documentos del gestor, pero **borra** las filas del tablero Kanban y del plan de integración de noviembre. Tomar solo la tabla nueva cuando entren esos documentos. |
-| `docs/ARQUITECTURA_ADR.md` | **(d)** | Agrega ADR-007 (API), ADR-008 (sello) y ADR-009 a 013 (gestor). **Choque de numeración**: en `main` el ADR-007 ya es "Política decimal en todos los hilos". Renumerar si se toman. |
-| `docs/Preguntas-Para-Abogado-Abiertas.md` | **(d)** + (c) | Agrega "Sprint 117-B" (5 preguntas de la API) y "Sprint 118" (10 decisiones del gestor). **Choque**: en `main` el "Sprint 118" ya es la integración de noviembre con sus 6 preguntas. Las 5 del 117-B están **casi todas repetidas** en el Sprint 118 de `main` (redondeo, pagos anticipados, vacancia por despacho, notificación). Las 10 del gestor sí son nuevas, pero solo tienen sentido si el gestor entra. |
+| `docs/README.md` | **(d)** + (b) | Agrega una tabla útil de documentos del gestor, pero **borra** las filas del tablero Kanban y del plan de integración de noviembre. Tomar solo la tabla nueva cuando entren esos documentos. |
+| `docs/arquitectura/ARQUITECTURA_ADR.md` | **(d)** | Agrega ADR-007 (API), ADR-008 (sello) y ADR-009 a 013 (gestor). **Choque de numeración**: en `main` el ADR-007 ya es "Política decimal en todos los hilos". Renumerar si se toman. |
+| `docs/despacho/Preguntas-Para-Abogado-Abiertas.md` | **(d)** + (c) | Agrega "Sprint 117-B" (5 preguntas de la API) y "Sprint 118" (10 decisiones del gestor). **Choque**: en `main` el "Sprint 118" ya es la integración de noviembre con sus 6 preguntas. Las 5 del 117-B están **casi todas repetidas** en el Sprint 118 de `main` (redondeo, pagos anticipados, vacancia por despacho, notificación). Las 10 del gestor sí son nuevas, pero solo tienen sentido si el gestor entra. |
 | `requirements.txt` | decisión del equipo | Agrega `-r requirements-gestor.txt`: todo el que instale el escritorio arrastraría starlette, uvicorn, jinja2, python-multipart, pypdf… Mejor dejar `requirements.txt` igual y que el CI del gestor instale lo suyo. |
 | `pyproject.toml` | **(b)** con nota | Agrega `bastium`, `bastium_api` a `known-first-party` (bien) y una excepción `E501` para todo `bastium/` "pendiente de quitar" (mejor no tomarla; ver §4). |
 | `.gitignore` | **(b)** | Agrega `.venv-gestor/`, `almacen_documentos/`, `build/`, `dist/`, `*.sesion`. Inofensivo, se puede tomar ya. |

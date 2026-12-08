@@ -39,7 +39,7 @@ class TarifaPreCGPNoDisponibleError(Exception):
 class CostasFueraDeRangoError(Exception):
     """Se lanza cuando el porcentaje manual de costas procesales (costas_pct_manual)
     esta fuera del rango permitido para la cuantia del proceso (CGP art. 25 / respuesta
-    del despacho, docs/Preguntas-Para-Abogado-Respondidas.md Sprint 18) -- el sistema
+    del despacho, docs/despacho/Preguntas-Para-Abogado-Respondidas.md Sprint 18) -- el sistema
     rechaza el valor, nunca lo trunca al limite mas cercano."""
 
 
@@ -54,7 +54,7 @@ class IPCMensualNoDisponibleError(Exception):
     """Se lanza cuando se necesita el indice IPC mensual real del DANE para un mes que
     no esta cargado en historical_index._IPC_MENSUAL -- tabla deliberadamente vacia
     desde el Sprint 8 (2026-08-01) a la espera de que el despacho aporte la fuente
-    (ver docs/Preguntas-Para-Abogado-Respondidas.md); nunca se aproxima con la serie
+    (ver docs/despacho/Preguntas-Para-Abogado-Respondidas.md); nunca se aproxima con la serie
     anual ni con el ultimo mes disponible."""
 
 

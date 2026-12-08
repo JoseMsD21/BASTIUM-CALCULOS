@@ -34,7 +34,7 @@ interpolacion anual solo para fechas anteriores a 2003-01 (ver "Estado" y "Limit
   último índice real. La UVT, por su parte, ya está cargada
   (`_UVT_POR_ANIO`, tabla histórica 2006-2026) y en producción desde los Sprints 5 y 14, conectada a
   `SancionatorioStrategy` (conversión SMLMV→UVT) y al piso legal de 10 UVT de `TributarioStrategy` — ver
-  `docs/specifications/` de esas áreas. Desde el Sprint 96 (seguimiento) también expone
+  `docs/arquitectura/specifications/` de esas áreas. Desde el Sprint 96 (seguimiento) también expone
   `get_auxilio_transporte_for_year` (clave `AUXILIO_TRANSPORTE` de `parametros_legales`, sembrada desde
   `_AUXILIO_TRANSPORTE_POR_ANIO`, 2010-2026, editable desde la GUI; valores tomados de los decretos
   anuales, pendientes de verificación del despacho). Solo la consume `LaboralStrategy` para trabajo
@@ -116,8 +116,8 @@ Sprint 80, ahora acotado a ese único hueco histórico real.
   usa la razón entre dos índices de la misma base, y la serie ya es la que el DANE enlazó en una única base
   continua — así que no se aplicó. **Sigue sin resolver**: el índice mensual real entre el 01/08/1954 y
   2003-01 (el propio despacho da por hecho que esa serie existe sin huecos, pero esta sesión de trabajo no tiene
-  acceso a esos valores en ningún archivo commiteado ni en `docs/datos_publicos_fuente/` — bloqueo de
-  infraestructura, no de decisión, ver Sprint 8 en `docs/Pendientes.md`); para ese tramo intermedio
+  acceso a esos valores en ningún archivo commiteado ni en `docs/datos/` — bloqueo de
+  infraestructura, no de decisión, ver Sprint 8 en `docs/plan/Pendientes.md`); para ese tramo intermedio
   (1954-08 a 1966, donde tampoco hay variación anual cargada) y para antes de 1967 en general, la
   interpolación anual sigue sin dato y lanza `ValueError` igual que siempre.
 - El interes (Art. 1617 C.C.) se calcula sobre el capital ya indexado ("Suma Única", PDF pag. 21-22) solo
@@ -127,7 +127,7 @@ Sprint 80, ahora acotado a ese único hueco histórico real.
 - Comercial/Honorarios/Sancionatorio/Laboral (via `AreaStrategy._evento_indexacion_ipc`, no tocado en el
   Sprint 80) siguen usando exclusivamente la interpolación anual, incluso para fechas dentro del rango
   mensual cargado -- solo `CivilFamiliaStrategy` tiene la conexión al índice mensual por ahora (alcance
-  acotado del Sprint 80, ver `docs/Pendientes.md`).
+  acotado del Sprint 80, ver `docs/plan/Pendientes.md`).
 - La UVT ya está cargada y conectada en producción (Sprints 5 y 14 — ver arriba, "Componentes"); solo la
   **UVR** sigue sin cargar (fuera de alcance).
 - **Suma Única + abonos: liquidación tramo a tramo (Sprint 104, corregido 2026-11-19).** Respuesta del
@@ -158,4 +158,4 @@ Sprint 80, ahora acotado a ese único hueco histórico real.
   Suma Única, el comportamiento no cambia. `liquidar_obligacion_con_abonos_tramo_por_tramo` queda como
   referencia literal del pseudocódigo del despacho (sin costas, redondeo solo al final).
 
-Ver `docs/Pendientes.md`, Sprints 8, 20, 80 y 104.
+Ver `docs/plan/Pendientes.md`, Sprints 8, 20, 80 y 104.

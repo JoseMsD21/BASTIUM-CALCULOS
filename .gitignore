@@ -42,7 +42,7 @@ docs/Archivos de referencia abogado/
 .coverage
 
 # Salidas de empaquetado (PyInstaller) y datos locales de la plataforma de gestion
-# propuesta el 17-nov (Sprint 122, fase 0 de docs/REVISION_PLATAFORMA_2026-11-17.md).
+# propuesta el 17-nov (Sprint 122, fase 0 de docs/historico/REVISION_PLATAFORMA_2026-11-17.md).
 # NUNCA versionar datos de clientes.
 .venv-gestor/
 almacen_documentos/

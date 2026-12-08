@@ -1,6 +1,6 @@
 """Vista de sensibilidad "Ver con/sin indexación" (Sprint 107).
 
-Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 107):
+Respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 107):
 implementacion hibrida. El checkbox de `ObligacionFormDialog` sigue fijando la
 intencion juridica sustancial en la base de datos, y ADEMAS la pantalla de
 resultados ofrece un interruptor de presentacion que recalcula la vista en tiempo

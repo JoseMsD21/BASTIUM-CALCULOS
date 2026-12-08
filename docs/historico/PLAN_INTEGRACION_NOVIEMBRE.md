@@ -3,9 +3,9 @@
 Última actualización: 2026-11-19 (Sprints 118 y 119).
 
 Este documento explica qué traía el paquete de cambios de noviembre, qué se integró, qué no y por qué, y cómo
-seguimos trabajando en equipo (Kanban + Drive). El detalle técnico está en [`Pendientes.md`](Pendientes.md),
+seguimos trabajando en equipo (Kanban + Drive). El detalle técnico está en [`Pendientes.md`](../plan/Pendientes.md),
 Sprint 118. Las preguntas al despacho están en
-[`Preguntas-Para-Abogado-Abiertas.md`](Preguntas-Para-Abogado-Abiertas.md), Sprint 118.
+[`Preguntas-Para-Abogado-Abiertas.md`](../despacho/Preguntas-Para-Abogado-Abiertas.md), Sprint 118.
 
 ---
 
@@ -75,7 +75,7 @@ validación año por año.
 ## 5. Forma de trabajo: Kanban
 
 > **Actualizado 2026-11-29:** la referencia vigente del flujo (6 estados iguales en tablero y `Pendientes.md`,
-> etiquetas, asignación, revisión y bloqueos) es [FLUJO_DE_TRABAJO.md](FLUJO_DE_TRABAJO.md). Esta sección queda como
+> etiquetas, asignación, revisión y bloqueos) es [FLUJO_DE_TRABAJO.md](../equipo/FLUJO_DE_TRABAJO.md). Esta sección queda como
 > registro de cómo se acordó en noviembre.
 
 Tablero: **[BASTIUM - Kanban](https://github.com/users/JoseMsD21/projects/1)** (GitHub Projects, **público** desde

@@ -44,7 +44,7 @@
 > redimensionado/minimizado/maximizado de los 7 diálogos de formulario del programa, y la
 > edición/eliminación de Obligaciones y Abonos desde el Detalle de un expediente. Cada vez
 > que se complete un sprint nuevo de
-> [`Pendientes.md`](Pendientes.md), esta guía se actualiza para que nunca quede desactualizada
+> [`Pendientes.md`](../plan/Pendientes.md), esta guía se actualiza para que nunca quede desactualizada
 > respecto al programa real.
 
 ## Índice
@@ -851,7 +851,7 @@ el programa calcula:
   subsiguiente si es anterior a esa fecha. **Esta fecha de corte (1991-01-01) es una asunción del
   desarrollo pendiente de confirmación del despacho** — la plantilla original que trae los datos cita una
   fecha inconsistente ("27 de diciembre de 1992") para el mismo corte (ver Sprint 92 en
-  `docs/Pendientes.md` y `docs/Preguntas-Para-Abogado-Abiertas.md`).
+  `docs/plan/Pendientes.md` y `docs/despacho/Preguntas-Para-Abogado-Abiertas.md`).
 - **Contrato a Término fijo u Obra o labor**: el valor de los salarios del tiempo que faltaba para
   cumplir el plazo pactado, con un piso de 15 días de salario cuando ese tiempo restante es menor.
 - **Contrato Indefinido con salario igual o mayor a 10 SMMLV**: el programa **no calcula** la
@@ -930,7 +930,7 @@ cuotas alimentarias de Civil/Familia, aplicado aquí al salario en vez de a una 
    - **Reajuste anual**: "Ninguno" (el salario queda constante todo el período), "SMMLV (Salario
      Mínimo)" o "IPC (Índice de Precios al Consumidor)". El programa no impone cuál usar — el criterio
      de cuál índice aplica a cada tipo de proceso queda a tu juicio profesional (ver
-     `docs/Preguntas-Para-Abogado-Abiertas.md`).
+     `docs/despacho/Preguntas-Para-Abogado-Abiertas.md`).
 4. Haz clic en **"Guardar"** y luego en **"Liquidar"**.
 
 **Cómo se calcula:** el período se parte en un bloque por cada **año calendario** que toca (el primer y
@@ -1616,7 +1616,7 @@ hace falta volver a abrir la app para dejar constancia escrita de una advertenci
 
 Estas funciones están planeadas pero **todavía no existen o no están conectadas**. El detalle técnico
 completo de cada una (qué construir, qué documentos consultar, en qué orden) está en
-[`Pendientes.md`](Pendientes.md), organizado en sprints. Aquí un resumen en lenguaje simple:
+[`Pendientes.md`](../plan/Pendientes.md), organizado en sprints. Aquí un resumen en lenguaje simple:
 
 - ✅ **Seguridad social, incapacidades y suspensiones en el área Laboral** — cotizaciones de pensión,
   salud, ARL y FSP, más incapacidades (común/laboral) y suspensiones contractuales, ya calculan como
@@ -1785,6 +1785,6 @@ No. Todo el cálculo y almacenamiento ocurre en tu computador.
 .venv\Scripts\python.exe -m pytest tests/views/test_expedientes.py -v
 ```
 
-Para entender la arquitectura del código, empezar por `docs/specifications/` (un archivo por motor interno) y
-`docs/superpowers/specs/2026-07-14-mvp-captura-liquidacion-civil-familia-design.md` (diseño del MVP). El
-trabajo futuro está en [`Pendientes.md`](Pendientes.md), organizado en sprints autocontenidos.
+Para entender la arquitectura del código, empezar por `docs/arquitectura/specifications/` (un archivo por motor interno) y
+`docs/historico/superpowers/specs/2026-07-14-mvp-captura-liquidacion-civil-familia-design.md` (diseño del MVP). El
+trabajo futuro está en [`Pendientes.md`](../plan/Pendientes.md), organizado en sprints autocontenidos.

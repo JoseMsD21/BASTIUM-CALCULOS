@@ -90,7 +90,8 @@ def validar_ultraactividad_cgp(fecha_providencia: date) -> None:
     TarifaPreCGPNoDisponibleError en vez de aproximar o bloquear silenciosamente.
 
     NOTA: la gradualidad de entrada en vigencia del CGP por distrito judicial (el
-    despacho la menciono sin dar fechas por distrito, docs/Preguntas-Para-Abogado-Respondidas.md
+    despacho la menciono sin dar fechas por distrito,
+    docs/despacho/Preguntas-Para-Abogado-Respondidas.md
     Sprint 18) NO esta modelada -- se usa unicamente la fecha general de vigencia
     nacional (2016-01-01), una limitacion conocida y documentada, no un descuido."""
     if fecha_providencia < FECHA_VIGENCIA_CGP:
@@ -115,12 +116,12 @@ def resolver_cuantia_tier(
 
 
 # Rango simple de validacion para el porcentaje MANUAL de costas (costas_pct_manual),
-# respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 18,
+# respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 18,
 # 2026-08-01) -- distinto (mas simple, y con numeros propios) de la tabla granular por
 # tipo de proceso de TARIFAS_AGENCIAS_EN_DERECHO arriba. Se usa solo para RECHAZAR un
 # porcentaje manual fuera de rango, nunca para calcular un monto automatico -- si de
 # verdad reemplaza (en vez de complementar) la tabla granular es una pregunta de
-# seguimiento abierta en docs/Preguntas-Para-Abogado-Respondidas.md, sin asumir.
+# seguimiento abierta en docs/despacho/Preguntas-Para-Abogado-Respondidas.md, sin asumir.
 RANGO_COSTAS_MANUAL_POR_TIER: dict[CuantiaTier, RangoTarifa] = {
     CuantiaTier.MINIMA: RangoTarifa(Decimal("0"), Decimal("10"), UnidadTarifa.PORCENTAJE),
     CuantiaTier.MENOR: RangoTarifa(Decimal("3"), Decimal("7"), UnidadTarifa.PORCENTAJE),

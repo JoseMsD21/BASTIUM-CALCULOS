@@ -1,9 +1,9 @@
-"""Cada sprint de docs/Pendientes.md termina con uno de los 6 estados del flujo
-(docs/FLUJO_DE_TRABAJO.md), con los mismos nombres que las columnas del tablero."""
+"""Cada sprint de docs/plan/Pendientes.md termina con uno de los 6 estados del flujo
+(docs/equipo/FLUJO_DE_TRABAJO.md), con los mismos nombres que las columnas del tablero."""
 
 from pathlib import Path
 
-PENDIENTES = Path(__file__).resolve().parents[2] / "docs" / "Pendientes.md"
+PENDIENTES = Path(__file__).resolve().parents[2] / "docs" / "plan" / "Pendientes.md"
 ESTADOS = (
     "📥 Backlog",
     "📋 Listo",

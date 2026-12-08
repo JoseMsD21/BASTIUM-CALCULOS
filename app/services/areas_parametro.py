@@ -9,7 +9,7 @@ CATALOGO_PARAMETROS (Sprint 57). Centraliza en un solo lugar:
 - `AREA_UNIDAD_POR_CLAVE`, el diccionario clave -> (areas, unidad) tal como
   se investigo leyendo el codigo real de que `AreaStrategy` usa cada clave y
   se reviso con el usuario -- ver
-  docs/superpowers/specs/2026-08-11-parametros-ux-dialogos-crud-design.md,
+  docs/historico/superpowers/specs/2026-08-11-parametros-ux-dialogos-crud-design.md,
   seccion "Sprint 57 -> Tabla de area propuesta por clave". NO se vuelve a
   derivar aqui: se copia tal cual esa tabla ya aprobada. Import de un solo
   lugar (no de scripts/, que es un paquete de scripts ejecutables, no una
@@ -20,7 +20,7 @@ Las claves de prescripcion/caducidad no-ejecutiva (mas CIVIL_ANNUAL_RATE) que
 estuvieron "sin wiring a produccion" quedaron conectadas en el Sprint 61 via
 `opciones_tipo_accion_proceso_por_area()` (el combo "Tipo de accion/proceso"
 de `ObligacionFormDialog`) y el fallback automatico de `CivilFamiliaStrategy`
-para CIVIL_ANNUAL_RATE -- ver docs/superpowers/specs/
+para CIVIL_ANNUAL_RATE -- ver docs/historico/superpowers/specs/
 2026-08-14-sprint61-wiring-parametros-prescripcion-design.md.
 CADUCIDAD_ENRIQUECIMIENTO_SIN_CAUSA_MESES recibe deliberadamente 2 areas
 (Civil/Familia y Comercial), por ser doctrina aplicable en las dos sin

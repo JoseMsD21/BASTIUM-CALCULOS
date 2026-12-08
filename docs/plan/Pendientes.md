@@ -10,7 +10,7 @@ releer todo el proyecto desde cero.
 el Sprint 2 de Pendientes.md". Cada sprint dice explícitamente qué leer antes de tocar código.
 
 **Regla obligatoria al cerrar cualquier sprint:** además de la "Definición de Hecho" propia de cada
-sprint, hay que actualizar `README.md` y `docs/GUIA_USUARIO.md` para reflejar el nuevo estado —
+sprint, hay que actualizar `README.md` y `docs/usuario/GUIA_USUARIO.md` para reflejar el nuevo estado —
 sacar el módulo correspondiente de la lista "🚧 en desarrollo"/"🚧 no todavía" y describir cómo usarlo
 igual que se documentó Civil/Familia. Estos dos documentos nunca deben quedar desactualizados respecto
 al código real.
@@ -19,7 +19,7 @@ al código real.
 `## Sprint N`— termina con exactamente uno de estos 6 estados, **los mismos nombres que las columnas del
 [tablero Kanban](https://github.com/users/JoseMsD21/projects/1)**. El estado del sprint y el de su tarjeta siempre
 coinciden; quien cambia uno cambia el otro en el mismo paso. Detalle completo del flujo (etiquetas, asignación,
-revisión, bloqueos) en [`FLUJO_DE_TRABAJO.md`](FLUJO_DE_TRABAJO.md).
+revisión, bloqueos) en [`FLUJO_DE_TRABAJO.md`](../equipo/FLUJO_DE_TRABAJO.md).
 
 - 📥 **Backlog** — hay que hacerlo, pero todavía no es su turno.
 - 📋 **Listo** — priorizado y claro: se puede empezar ya.
@@ -33,12 +33,12 @@ Lo que antes eran estados aparte ahora son **etiquetas** de la tarjeta: `bug` (b
 `reabierto` (algo cerrado que volvió a abrirse) y `cambia-cifras` (la tarea cambia resultados de liquidaciones).
 
 **Contexto ya construido (no repetir):**
-- `docs/superpowers/specs/2026-07-14-mvp-captura-liquidacion-civil-familia-design.md` — diseño del MVP.
-- `docs/superpowers/plans/2026-07-14-mvp-captura-liquidacion-civil-familia.md` — plan TDD tarea por tarea,
+- `docs/historico/superpowers/specs/2026-07-14-mvp-captura-liquidacion-civil-familia-design.md` — diseño del MVP.
+- `docs/historico/superpowers/plans/2026-07-14-mvp-captura-liquidacion-civil-familia.md` — plan TDD tarea por tarea,
   las 17 tareas están marcadas `✅ COMPLETADA` con notas de ejecución real (bugs encontrados y cómo se
   resolvieron).
-- `docs/specifications/01_motor_temporal.md` … `07_motor_juridico_familia.md` — qué hace cada motor hoy.
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf` (en `docs/`) — documento maestro de
+- `docs/arquitectura/specifications/01_motor_temporal.md` … `07_motor_juridico_familia.md` — qué hace cada motor hoy.
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf` (en `docs/`) — documento maestro de
   requisitos de TODO el sistema jurídico previsto (todas las áreas, motor de reglas **EFDJ** —
   **E**specificación **F**uncional del **D**ominio **J**urídico, el nombre que el propio PDF usa en su
   página 63 para el catálogo de reglas versionadas —, datos históricos, tributario, auditoría). El MVP
@@ -129,14 +129,14 @@ propio: Sprint 52 (bug real y reproducido: `aplicar_migraciones_pendientes(db_pa
 Sprint 51 construyó para blindar la app contra un esquema desactualizado — ignora `db_path` al sembrar
 `parametros_legales`, y como efecto colateral la suite de tests toca la `bastium.db` real en cada corrida),
 Sprint 53 (patrón N+1 de consultas, mismo tipo de problema que el Sprint 25 ya corrigió en
-`AreaStrategy`, reintroducido sin protección en el Dashboard del Sprint 33) y Sprint 54 (`docs/GUIA_USUARIO.md`
-y 2 `docs/specifications/*.md` describen comportamiento anterior a los Sprints 41/42/50, incluida una
+`AreaStrategy`, reintroducido sin protección en el Dashboard del Sprint 33) y Sprint 54 (`docs/usuario/GUIA_USUARIO.md`
+y 2 `docs/arquitectura/specifications/*.md` describen comportamiento anterior a los Sprints 41/42/50, incluida una
 afirmación incorrecta sobre prescripción/caducidad que sí le llega al usuario final).
 
 **Sprints 56-61 (nuevos, 2026-08-11): reporte directo del usuario tras probar la app, con brainstorming
 completo de diseño antes de escribir código** (ver
-`docs/superpowers/specs/2026-08-11-parametros-ux-dialogos-crud-design.md` y
-`docs/superpowers/plans/2026-08-11-parametros-ux-dialogos-crud.md`). Sprint 56 (los 7 `QDialog` del
+`docs/historico/superpowers/specs/2026-08-11-parametros-ux-dialogos-crud-design.md` y
+`docs/historico/superpowers/plans/2026-08-11-parametros-ux-dialogos-crud.md`). Sprint 56 (los 7 `QDialog` del
 proyecto ganan minimizar/maximizar/redimensionar). Sprints 57-58 (Parámetros: columnas de Área y Unidad
 por fila, no editables después de creadas, con migración de las 683 filas existentes según una tabla
 área-por-clave derivada del código real y revisada con el usuario; vigencia "inteligente" para
@@ -326,7 +326,7 @@ tramos reales de IBC/usura en vez de una sola tasa vigente, pero puede implement
 igual que hace `CivilFamiliaStrategy` hoy y luego mejorarse.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, sección "OBLIGACIONES EN DERECHO COMERCIAL"
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, sección "OBLIGACIONES EN DERECHO COMERCIAL"
   (páginas 44-46) y "B. Derecho Comercial y Financiero" dentro de "INDICADORES DE CÁLCULO" (páginas 9-10).
 - Mismo PDF, tabla histórica IBC/Tasa de Usura de la Superintendencia Financiera (páginas 58-61) — útil
   para pruebas con datos reales y para el Sprint 5.
@@ -378,8 +378,8 @@ igual que hace `CivilFamiliaStrategy` hoy y luego mejorarse.
 - Los datos de IBC/usura reales desde 1997 hasta 2026 ya están transcritos en el PDF (páginas 58-61) por
   si se necesitan para tests con escenarios históricos reales.
 
-**Estado:** Implementado (2026-07-15) — ver `docs/superpowers/plans/2026-07-15-area-comercial.md` y
-`docs/superpowers/specs/2026-07-15-area-comercial-design.md`. Pendiente explícito que quedó fuera de
+**Estado:** Implementado (2026-07-15) — ver `docs/historico/superpowers/plans/2026-07-15-area-comercial.md` y
+`docs/historico/superpowers/specs/2026-07-15-area-comercial-design.md`. Pendiente explícito que quedó fuera de
 este sprint (decisión tomada con el usuario, no un olvido): el anatocismo condicionado del Art. 886
 C.Co. — `CompoundInterest` (`app/engine/interest/compound_interest.py`) sigue huérfano porque requiere
 modelar si hubo demanda judicial o acuerdo posterior de capitalización, campos que no existen hoy en
@@ -396,7 +396,7 @@ tope, no rechaza nada). `area_strategy.py` (`ComercialStrategy._calcular_sancion
 tasa recortada al tope legal (nunca devuelta al usuario, solo de referencia), calcula
 `Intereses_Cobrados_En_Exceso = Intereses_Cobrados - Intereses_Cobrados_Con_Tasa_Usura`, y resta del saldo
 `Sancion = Intereses_Cobrados_En_Exceso × 2` como un rubro adicional visible en el resultado (puede dejar
-saldo a favor del deudor). `README.md`/`docs/GUIA_USUARIO.md`/`docs/specifications/02_motor_financiero.md`
+saldo a favor del deudor). `README.md`/`docs/usuario/GUIA_USUARIO.md`/`docs/arquitectura/specifications/02_motor_financiero.md`
 actualizados. Suite completa en verde (619 passed, 1 skipped).
 sola obligación comercial, o cuando (con varias) los tramos de fecha de las obligaciones no se solapan
 con tasas distintas — la tasa se busca por fecha calendario, no por obligación.
@@ -418,7 +418,7 @@ con tasas distintas — la tasa se busca por fecha calendario, no por obligació
 anteriores, pero puede arrancar con el SMLMV vigente hardcodeado como parámetro de entrada.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, sección "OBLIGACIONES EN DERECHO LABORAL"
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, sección "OBLIGACIONES EN DERECHO LABORAL"
   (páginas 51-52) y "C. Derecho Laboral" dentro de "INDICADORES DE CÁLCULO" (página 9).
 - Mismo PDF, tabla histórica de Salario Mínimo 1984-2027 (páginas 55-57).
 
@@ -472,8 +472,8 @@ anteriores, pero puede arrancar con el SMLMV vigente hardcodeado como parámetro
   civil 365/366) porque Laboral usa 360 pero Comercial normalmente usa 365. Si el Sprint 2 (Comercial) ya
   se hizo, revisar cómo resolvió esto para no duplicar el mecanismo.
 
-**Estado:** Implementado (2026-07-19) — ver `docs/superpowers/plans/2026-07-19-area-laboral.md` y
-`docs/superpowers/specs/2026-07-18-area-laboral-design.md`. Verificado durante el diseño: la fórmula de
+**Estado:** Implementado (2026-07-19) — ver `docs/historico/superpowers/plans/2026-07-19-area-laboral.md` y
+`docs/historico/superpowers/specs/2026-07-18-area-laboral-design.md`. Verificado durante el diseño: la fórmula de
 `INTERESES_CESANTIAS` que este documento marcaba como sospechosa de bug en realidad coincide exactamente
 con el PDF (pág. 51) — no se modificó. Pendientes explícitos que quedaron fuera de este sprint (decisión
 tomada con el usuario, no un olvido): seguridad social (cotizaciones IBC, pensión, salud, ARL, FSP),
@@ -502,7 +502,7 @@ en el Sprint 30. No queda ningún pendiente de este sprint sin sprint propio ya 
 con los valores vigentes actuales como parámetros.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, "D. Derecho Sancionatorio" y "E. Litigio y
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, "D. Derecho Sancionatorio" y "E. Litigio y
   Cobro de Honorarios" (páginas 10, dentro de "INDICADORES DE CÁLCULO").
 - Mismo PDF, sección "OBLIGACIONES EN DERECHO COMERCIAL" → "Insolvencia de Persona Natural" (página 46)
   para tarifas de Centro de Conciliación en fracciones de SMLMV (no es Sancionatorio/Honorarios estricto
@@ -552,8 +552,8 @@ con los valores vigentes actuales como parámetros.
 - Suite completa en verde.
 
 **Estado:** Implementado (2026-07-19) — ver
-`docs/superpowers/plans/2026-07-17-sprint4-sancionatorio-honorarios.md` y
-`docs/superpowers/specs/2026-07-17-sprint4-sancionatorio-honorarios-design.md`. Decisiones tomadas con el
+`docs/historico/superpowers/plans/2026-07-17-sprint4-sancionatorio-honorarios.md` y
+`docs/historico/superpowers/specs/2026-07-17-sprint4-sancionatorio-honorarios-design.md`. Decisiones tomadas con el
 usuario durante el brainstorming previo (no asumidas unilateralmente):
 - (a) los dos topes de cuota litis (30% individual sobre la cuota litis sola, 50% total sobre honorarios
   fijos + cuota litis) se aplican **simultáneamente**, no como alternativas — el PDF los menciona en
@@ -570,7 +570,7 @@ cuota litis sola (eliminado, junto con el parámetro `CUOTA_LITIS_INDIVIDUAL_PCT
 despacho autorizó explícitamente: "bloquear la liquidación o ajustar el excedente" — se mantuvo el
 bloqueo, coherente con el patrón ya usado para el resto de topes duros del sistema, a diferencia de la
 sanción de usura del Sprint 2 donde el despacho prohibió expresamente bloquear).
-`README.md`/`docs/GUIA_USUARIO.md` actualizados. Suite completa en verde (619 passed, 1 skipped).
+`README.md`/`docs/usuario/GUIA_USUARIO.md` actualizados. Suite completa en verde (619 passed, 1 skipped).
 - (b) las costas judiciales se capturan como un **porcentaje manual** por obligación
   (`costas_pct_manual`), en vez de una tabla estructurada de rangos del Consejo Superior de la
   Judicatura (Acuerdo PCSJA20-11556), porque no se consiguió una fuente confiable con esos rangos
@@ -590,7 +590,7 @@ mucho con datos reales en vez de un solo valor "vigente").
 **Depende de:** Nada.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`:
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`:
   - Página 55-57: Salario Mínimo Legal 1984-2027 (tabla completa año por año).
   - Páginas 58-61: IBC e Interés de Usura de la Superintendencia Financiera, tramos desde 1997-07-01
     hasta 2026-07-31 (por rango de fechas "DESDE"/"HASTA", separado por línea de crédito: comercial,
@@ -646,8 +646,8 @@ y documentarlo):**
 - Tabla UVT histórica completa si no se consigue la fuente (documentar como pendiente).
 
 **Estado:** Implementado (2026-07-15) para SMLMV, IPC e IBC/Tasa de Usura — ver
-`docs/superpowers/plans/2026-07-15-carga-datos-historicos.md` y
-`docs/superpowers/specs/2026-07-15-carga-datos-historicos-design.md`. La serie de IBC/Usura modela
+`docs/historico/superpowers/plans/2026-07-15-carga-datos-historicos.md` y
+`docs/historico/superpowers/specs/2026-07-15-carga-datos-historicos-design.md`. La serie de IBC/Usura modela
 únicamente la línea "Consumo y Ordinario" (sucesora de "Comercial" desde 2007) — Microcrédito y Crédito
 Popular Productivo Rural quedan fuera de alcance, documentado, no omitido por descuido. UVT sigue
 pendiente: el PDF no trae una tabla histórica completa, solo menciones dispersas (confirmado por
@@ -671,7 +671,7 @@ contra 3 fuentes independientes) — no queda ningún pendiente de este sprint s
 **Depende de:** Nada.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, secciones "El Régimen de Términos" (páginas
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, secciones "El Régimen de Términos" (páginas
   5-6), "1. Unidades de Medida Temporal" y "2. Estructuras de Control del Tiempo Procesal" (páginas 23-24),
   y la nota puntual de "Lógica de Notificación Digital: 2 días hábiles tras el envío" (página 4).
 
@@ -731,7 +731,7 @@ fuera de esos rangos especiales (la máquina de estados de interrupción/suspens
 a qué fechas exactas cuentan como hábiles; esas reglas ya se prueban directamente en `test_calendar.py`).
 El modelador de términos (`EstadoTermino` + `iniciar_termino/dias_restantes/
 esta_vencido/interrumpir/suspender/reanudar`) vive en `app/engine/temporal/terminos.py`. Suite completa en
-verde (622 passed, 1 skipped). `docs/specifications/01_motor_temporal.md` actualizado. Code review del
+verde (622 passed, 1 skipped). `docs/arquitectura/specifications/01_motor_temporal.md` actualizado. Code review del
 sprint original encontró y corrigió: `interrumpir`/`reanudar` no validaban que `fecha` fuera posterior al
 `checkpoint` vigente (permitía retroceder el reloj procesal silenciosamente) — las cuatro funciones
 (`dias_restantes`/`interrumpir`/`suspender`/`reanudar`) comparten un guard único que rechaza fechas
@@ -759,7 +759,7 @@ de lo que Sprint 6 pedía, pero relevantes para quien tome el Sprint 7):
 **Depende de:** Sprint 6 (calendario de días hábiles) para cómputo preciso de plazos.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, sección "3. Estados de Extinción de
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, sección "3. Estados de Extinción de
   Derechos" (páginas 24-25, Caducidad y Prescripción) y "II. Módulo de Tiempo y Extinción de la Acción" en
   "EXCEPCIONES A LAS OBLIGACIONES" (páginas 32-33).
 
@@ -796,8 +796,8 @@ de lo que Sprint 6 pedía, pero relevantes para quien tome el Sprint 7):
   aparte una vez el motor exista y esté probado.
 
 **Estado:** Implementado (2026-07-19) — ver
-`docs/superpowers/plans/2026-07-19-sprint7-prescripcion-caducidad.md` y
-`docs/superpowers/specs/2026-07-19-sprint7-prescripcion-caducidad-design.md`. El motor vive en
+`docs/historico/superpowers/plans/2026-07-19-sprint7-prescripcion-caducidad.md` y
+`docs/historico/superpowers/specs/2026-07-19-sprint7-prescripcion-caducidad-design.md`. El motor vive en
 `app/engine/temporal/prescripcion.py`, independiente de `EstadoTermino` (Sprint 6) por decisión tomada
 con el usuario: prescripción/caducidad son plazos calendario (años/meses), no de días hábiles, y no
 necesitan pausar/reanudar un reloj — solo una fecha límite calculada desde
@@ -852,9 +852,9 @@ o caducadas sin advertirlo ni excluirlas. Ese gap de integración (no de cálcul
 automáticamente a partir de una fecha).
 
 **Documentos a consultar:**
-- `docs/specifications/03_motor_indexacion.md` (ya documenta el estado actual: implementado y probado, pero
+- `docs/arquitectura/specifications/03_motor_indexacion.md` (ya documenta el estado actual: implementado y probado, pero
   no conectado).
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, sección "SISTEMA DE CLASIFICACIÓN TÉCNICA DE
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, sección "SISTEMA DE CLASIFICACIÓN TÉCNICA DE
   INDEXACIÓN" completa (páginas 20-22) — trae la fórmula, cuándo procede, cuándo NO procede, y el
   protocolo de interpolación cuando la fecha no coincide con el cierre de un mes certificado.
 
@@ -882,8 +882,8 @@ automáticamente a partir de una fecha).
   validación de exclusión en Sprint 2, no una implementación aquí.
 
 **Estado:** Implementado (2026-07-19) — ver
-`docs/superpowers/plans/2026-07-19-sprint8-indexacion-ipc-civil-familia.md` y
-`docs/superpowers/specs/2026-07-19-sprint8-indexacion-ipc-civil-familia-design.md`. Decisiones tomadas
+`docs/historico/superpowers/plans/2026-07-19-sprint8-indexacion-ipc-civil-familia.md` y
+`docs/historico/superpowers/specs/2026-07-19-sprint8-indexacion-ipc-civil-familia-design.md`. Decisiones tomadas
 con el usuario durante el brainstorming previo: (a) la activación es **opt-in por obligación**
 (`aplica_indexacion_ipc`), no automática por área — es un juicio legal del abogado; (b) la interpolación
 del PDF (entre meses certificados) se aproxima con interpolación entre **índices de cierre de año**,
@@ -916,7 +916,7 @@ indexación IPC existente en la app (bloquearía cualquier liquidación con `apl
 vez de corregirla. Este motor es la base del Sprint 20 ("Suma Única") y de cualquier indexación IPC ya
 calculada en Civil/Familia, así que hereda el mismo defecto en cualquier liquidación real ya generada
 (incluyendo, potencialmente, la que motivó el Sprint 41) hasta que se complete la conexión.
-`docs/specifications/03_motor_indexacion.md` actualizado. Suite completa en verde (633 passed, 1 skipped).
+`docs/arquitectura/specifications/03_motor_indexacion.md` actualizado. Suite completa en verde (633 passed, 1 skipped).
 
 Dos hallazgos de la revisión final de rama, resueltos o documentados antes de cerrar el sprint:
 - **Migración de esquema**: `init_db()` (`database/database.py`) solo crea tablas nuevas, no altera las
@@ -969,7 +969,7 @@ para esos dos detalles.
 
 **Cierre (2026-08-23):** el despacho respondió (22/08/2026, "Sprint 8 (seguimiento 2)")
 con las fórmulas exactas de "Límite de Vacío Absoluto" y "Estimación Futura" — ver
-`docs/Preguntas-Para-Abogado-Respondidas.md`, Sprint 8. Ambas ya implementadas y probadas en
+`docs/despacho/Preguntas-Para-Abogado-Respondidas.md`, Sprint 8. Ambas ya implementadas y probadas en
 `app/engine/indexation/historical_index.py`: `get_ipc_interpolado_for_date` retorna `1.000000` para fechas
 anteriores al 01/08/1954 en vez de lanzar `ValueError`; `get_ipc_mensual_for_month` estima con media
 geométrica compuesta de la variación mensual de los últimos 12 meses conocidos cualquier mes posterior al
@@ -981,12 +981,12 @@ reparametrizar a la base Diciembre-2008=100 no requirió cambio de código: `_IP
 mismo resultado en cualquier base consistente. Tests nuevos en `tests/engine/test_historical_index.py`
 (estimación 1 y 2 meses adelante, interpolación con meses estimados, límite de vacío absoluto) — suite
 completa (excluyendo `tests/views/` y el test de `qtbot`, sin Qt/GUI disponible en este sandbox de la
-nube) en verde. `docs/specifications/03_motor_indexacion.md`, `README.md` y `docs/GUIA_USUARIO.md`
+nube) en verde. `docs/arquitectura/specifications/03_motor_indexacion.md`, `README.md` y `docs/usuario/GUIA_USUARIO.md`
 actualizados (esta última corrigiendo además una descripción de la sección 7.7 que seguía documentando el
 comportamiento anual previo al Sprint 80). **Sigue sin resolver, documentado como bloqueo de
 infraestructura, no de decisión:** los valores mensuales reales anteriores a 2003 (base Dic-2008=100) que
 el despacho da por existentes en su fuente no están disponibles para esta sesión de trabajo en ningún archivo
-commiteado — ver la pregunta de seguimiento 3 en `docs/Preguntas-Para-Abogado-Abiertas.md`.
+commiteado — ver la pregunta de seguimiento 3 en `docs/despacho/Preguntas-Para-Abogado-Abiertas.md`.
 
 ---
 
@@ -998,13 +998,13 @@ un solo abogado, el valor es menor).
 **Depende de:** Nada.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, "Requisitos de auditoría" (página 77) del
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, "Requisitos de auditoría" (página 77) del
   documento EFDJ: toda liquidación debe exponer fórmula, fuente, fecha de consulta, vigencia usada, tramo
   aplicado y soporte documental; toda decisión automática debe guardar "por qué" eligió una regla; todo
   redondeo debe ser parametrizable y registrarse; todo cambio manual debe generar bitácora (usuario,
   fecha, motivo, evidencia); debe existir reconstrucción exacta de una liquidación histórica aunque las
   tasas hayan cambiado desde entonces.
-- `docs/specifications/05_motor_auditoria.md` (documenta el motor completo, actualizado en el Sprint 9).
+- `docs/arquitectura/specifications/05_motor_auditoria.md` (documenta el motor completo, actualizado en el Sprint 9).
 
 **Código existente a reutilizar:**
 - `app/engine/audit/` — hoy solo tiene un `__init__.py` vacío, es el punto de partida.
@@ -1046,8 +1046,8 @@ el wiring a la GUI:
 `ExpedienteDetallePage` registra cada liquidación ejecutada y muestra un
 historial de auditoría con reconstrucción de una liquidación pasada al
 hacer doble clic (ver
-`docs/superpowers/plans/2026-07-19-motor-auditoria-gui-wiring.md` y
-`docs/superpowers/specs/2026-07-19-motor-auditoria-gui-design.md`).
+`docs/historico/superpowers/plans/2026-07-19-motor-auditoria-gui-wiring.md` y
+`docs/historico/superpowers/specs/2026-07-19-motor-auditoria-gui-design.md`).
 
 ---
 
@@ -1058,8 +1058,8 @@ hacer doble clic (ver
 **Depende de:** Nada (usa el `LiquidationResult` que ya existe).
 
 **Documentos a consultar:**
-- `docs/specifications/06_motor_reportes.md`.
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, "7. Presentación ante Autoridades (Protocolo
+- `docs/arquitectura/specifications/06_motor_reportes.md`.
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, "7. Presentación ante Autoridades (Protocolo
   de UI)" (página 22) — requisitos formales para que una indexación sea aceptada por una autoridad:
   citar la fuente (DANE/Banco de la República), listar variables (Vh, fechas), desglosar el índice
   inicial/final, mostrar la operación aritmética completa antes del resultado final, y recordar que los
@@ -1124,7 +1124,7 @@ o si BASTIUM debe seguir enfocado en litigio civil/comercial/laboral/familia.
 **Depende de:** Nada técnicamente, pero es una decisión de alcance de producto antes que técnica.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, "OBLIGACIONES EN DERECHO TRIBUTARIO,
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, "OBLIGACIONES EN DERECHO TRIBUTARIO,
   FINANCIERO, ECONÓMICO" completa (páginas 38-40): elementos del hecho gravable, depuración de Renta
   Líquida Gravable (flujo de 8 pasos: ingresos brutos → devoluciones → costos → renta bruta → deducciones
   → renta líquida → rentas exentas → renta líquida gravable), UVT, sanciones (extemporaneidad 5%
@@ -1149,8 +1149,8 @@ o si BASTIUM debe seguir enfocado en litigio civil/comercial/laboral/familia.
 tiempo de planificación fina, hay que confirmar que entra en el roadmap del producto.
 
 **Estado:** Sprint 11a implementado (2026-07-20) — ver
-`docs/superpowers/plans/2026-07-20-sprint11a-tributario-interes-renta-liquida.md` y
-`docs/superpowers/specs/2026-07-20-sprint11a-tributario-interes-renta-liquida-design.md`. Decisión tomada
+`docs/historico/superpowers/plans/2026-07-20-sprint11a-tributario-interes-renta-liquida.md` y
+`docs/historico/superpowers/specs/2026-07-20-sprint11a-tributario-interes-renta-liquida-design.md`. Decisión tomada
 con el usuario durante el brainstorming previo: de las 5 piezas sugeridas arriba, este sprint construyó
 únicamente las dos sin bloqueo de datos — `app/engine/tax/moratory_interest.py` (interés moratorio
 tributario, E.T. art. 635, resuelto automáticamente por tramos históricos de usura vía
@@ -1172,7 +1172,7 @@ la respuesta del despacho está documentada ahí, no aquí.
 **Depende de:** Nada.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, menciones de TRM dispersas en "INDICADORES
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, menciones de TRM dispersas en "INDICADORES
   DE CÁLCULO" (página 8, tabla de entidades — Banco de la República certifica la TRM diaria) y en
   "SISTEMA DE CLASIFICACIÓN TÉCNICA DE INDEXACIÓN", sección "E. TRM (Tasa Representativa del Mercado)"
   (página 21): funciona como mecanismo de revalorización cuando el pago se hace en el equivalente en
@@ -1195,8 +1195,8 @@ casos específicos de comercio internacional, poco frecuente en la práctica de 
 Confirmar con el usuario si vale la pena antes de planificar en detalle.
 
 **Estado:** Implementado (2026-07-20) — ver
-`docs/superpowers/plans/2026-07-20-sprint12-trm-moneda-extranjera.md` y
-`docs/superpowers/specs/2026-07-20-sprint12-trm-moneda-extranjera-design.md`. Decisiones tomadas con el
+`docs/historico/superpowers/plans/2026-07-20-sprint12-trm-moneda-extranjera.md` y
+`docs/historico/superpowers/specs/2026-07-20-sprint12-trm-moneda-extranjera-design.md`. Decisiones tomadas con el
 usuario durante el brainstorming previo: (a) alcance limitado a **solo el área Comercial y solo USD** —
 el PDF ata la TRM a títulos valores comerciales (Art. 874 C.Co.), y USD cubre los casos reales
 confirmados con el usuario; (b) el PDF **no trae una serie histórica de TRM diaria** (a diferencia de
@@ -1229,7 +1229,7 @@ sobrevive, y es una elección explícita por obligación, no el comportamiento p
 responde, `TRMNoDisponibleError` (nueva) se propaga a la GUI como advertencia "TRM no disponible" — no
 aproxima ni usa un valor viejo.
 
-`README.md`/`docs/GUIA_USUARIO.md` actualizados. Suite completa en verde (637 passed, 1 skipped) — los
+`README.md`/`docs/usuario/GUIA_USUARIO.md` actualizados. Suite completa en verde (637 passed, 1 skipped) — los
 tests de red usan un `TRMProvider` de prueba inyectado (nunca hacen llamadas HTTP reales).
 
 Hallazgo técnico importante detectado durante la planificación (documentado al inicio del plan): los
@@ -1248,7 +1248,7 @@ no romper ninguna obligación Comercial existente en la suite de pruebas.
   base de datos, liquidación vía el mismo `AreaRegistry.get_strategy()` que usa el botón "Liquidar" real de
   la app) confirmó que una obligación de USD 10.000 con TRM 4.150,25 liquida con un capital de
   $41.502.500,00 pesos, sin errores.
-- `README.md` y `docs/GUIA_USUARIO.md` actualizados (sección 5.7 ampliada, nueva sección 7.8, sección 8
+- `README.md` y `docs/usuario/GUIA_USUARIO.md` actualizados (sección 5.7 ampliada, nueva sección 7.8, sección 8
   corregida).
 - Suite completa en verde (314 passed, 1 skipped — el mismo skip preexistente de antes del sprint).
 - Migración de esquema (`scripts/migrate_moneda_trm.py`, mismo patrón idempotente que
@@ -1267,7 +1267,7 @@ planificar nada.
 como referencia de qué reglas existen) antes de decidir si vale la pena migrar a este patrón.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, la sección final completa "REGLAS DE
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, la sección final completa "REGLAS DE
   CÁLCULO" (páginas 70-80): entidades maestras (Obligación, Sujeto, Evento jurídico, Rubro liquidable,
   Regla, Indicador externo, Soporte probatorio), estados funcionales, el catálogo de más de 40 reglas
   propuestas con prefijos `R-CIV-*`, `R-COM-*`, `R-FAM-*`, `R-LAB-*`, `R-TRI-*`, `R-SAN-*`, `R-PAG-*`,
@@ -1316,7 +1316,7 @@ pueda editar tasas/topes/porcentajes desde la GUI, porque esos datos sí cambian
 intermedio descrito arriba (parámetros como datos versionados, no reglas completas como datos), así que
 se retomó como un sprint nuevo, más chico y concreto que el EFDJ original: **"Parámetros legales
 versionados"**, diseño completo en
-`docs/superpowers/specs/2026-07-20-parametros-legales-versionados-design.md`. Cubre tanto los topes
+`docs/historico/superpowers/specs/2026-07-20-parametros-legales-versionados-design.md`. Cubre tanto los topes
 legales sueltos (usura, cuota litis, prescripción/caducidad, E.T. 635, tasa civil legal) como las 3 series
 que ya vivían versionadas en `historical_index.py` (SMLMV, IPC, IBC/usura) pero solo editables por
 Python — todo en una tabla `parametros_legales` append-only con pantalla nueva en
@@ -1324,7 +1324,7 @@ Python — todo en una tabla `parametros_legales` append-only con pantalla nueva
 datos) sigue cerrado sin construir, sin cambios sobre esa parte de la decisión.
 
 **Cierre de implementación (2026-07-20):** Completado — ver
-`docs/superpowers/plans/2026-07-20-parametros-legales-versionados.md`. Tabla `parametros_legales`
+`docs/historico/superpowers/plans/2026-07-20-parametros-legales-versionados.md`. Tabla `parametros_legales`
 (append-only) con tres modos de resolución: `ABIERTO` (topes y plazos legales, aplican desde su fecha de
 vigencia sin fecha de corte), `ANUAL_EXACTO` (SMLMV e IPC, exige que la fecha de vigencia sea exactamente
 el 1 de enero del año — sin coincidencia exacta, no hay error, el valor simplemente no queda disponible
@@ -1337,24 +1337,24 @@ como transcripción congelada y fuente del script de siembra — ver la spec, se
 
 **Nota importante para quien extienda el catálogo:** en modo `ANUAL_EXACTO`, cargar un valor con una
 fecha que no sea el 1 de enero exacto no produce ningún error — el valor se guarda pero nunca queda
-"vigente" para ningún cálculo; esto motivó una advertencia dedicada en `docs/GUIA_USUARIO.md` (sección
+"vigente" para ningún cálculo; esto motivó una advertencia dedicada en `docs/usuario/GUIA_USUARIO.md` (sección
 5.13) y una entrada de FAQ (sección 9).
 
 De paso, se encontró y corrigió un bug de esquema preexistente no relacionado con el catálogo de reglas:
 SQLite truncaba silenciosamente valores `Decimal` de alta precisión al guardarlos como `float64`; se
 corrigió con un `TypeDecorator` `DecimalExacto` a nivel de columna (usado en `parametros_legales.valor`).
 
-`README.md` y `docs/GUIA_USUARIO.md` actualizados. Suite completa en verde (367 passed, 1 skipped).
+`README.md` y `docs/usuario/GUIA_USUARIO.md` actualizados. Suite completa en verde (367 passed, 1 skipped).
 
 **Respuesta recibida sobre la guía de uso de Parámetros (2026-08-13):** el despacho confirmó que SÍ hace
 falta una guía corta, dirigida a un perfil "Abogado Junior / Estudiante de Consultorio Jurídico", en
 lenguaje de "campos de hecho" con enfoque pedagógico para traducir el título ejecutivo al software.
-`docs/GUIA_USUARIO.md` ya documenta la pantalla de Parámetros (Sprints 57/58/68) pero en tono general de
+`docs/usuario/GUIA_USUARIO.md` ya documenta la pantalla de Parámetros (Sprints 57/58/68) pero en tono general de
 manual, no con ese enfoque pedagógico específico — pendiente ajustar o agregar una sección dedicada. Ver
 `Preguntas-Para-Abogado-Respondidas.md`, sección Sprint 13.
 
 **Cierre del ajuste de tono pedagógico (2026-08-14):** Completado — la sección 5.14 de
-`docs/GUIA_USUARIO.md` ahora abre con una nota dirigida explícitamente al Abogado Junior / Estudiante de
+`docs/usuario/GUIA_USUARIO.md` ahora abre con una nota dirigida explícitamente al Abogado Junior / Estudiante de
 Consultorio Jurídico, agrega un bloque "Cómo traducir un 'hecho del caso' a una fila de esta tabla" con
 ejemplos reales de "Topes legales" y "Plazos de prescripción y caducidad" (incluido el ejemplo completo de
 prescripción ejecutiva: hecho del caso → fila "Plazo de prescripción de la acción ejecutiva (meses)") y
@@ -1377,7 +1377,7 @@ completa — solo un ejemplo aislado en la página 69 ("UVT 2023 ≈ $38.004"), 
 histórica real.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`: pág. 8 (ficha del indicador UVT,
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`: pág. 8 (ficha del indicador UVT,
   periodicidad anual nov/dic), pág. 21 ("D. UVT... se incrementa según la cifra del DANE por ingresos
   medios de año a año"), pág. 38 ("se reajusta anualmente cada 1 de enero según la variación del IPC
   oct-oct"), pág. 53 (repite la ficha), pág. 69 (único valor numérico citado, solo ejemplo ilustrativo, no
@@ -1437,8 +1437,8 @@ histórica real.
 - Suite completa en verde.
 
 **Cierre de implementación (2026-07-21):** Completado — ver
-`docs/superpowers/specs/2026-07-21-tabla-historica-uvt-design.md` y
-`docs/superpowers/plans/2026-07-21-sprint14-tabla-historica-uvt.md`. Se agregó la serie UVT 2006-2026 a
+`docs/historico/superpowers/specs/2026-07-21-tabla-historica-uvt-design.md` y
+`docs/historico/superpowers/plans/2026-07-21-sprint14-tabla-historica-uvt.md`. Se agregó la serie UVT 2006-2026 a
 `historical_index.py` (`get_uvt_for_year`), una entrada nueva `"UVT"` en el catálogo de
 `parametro_service.py` (modo `ANUAL_EXACTO`, mismo patrón que SMLMV/IPC), siembra en
 `scripts/migrate_parametros_legales.py`, y `resolver_base_sancion` (`smlmv_to_uvt.py`) ahora convierte vía
@@ -1453,7 +1453,7 @@ ver la spec para el detalle de fuentes y la tabla verificada.
 cargado 2006-2026 (p. ej. un año futuro que la DIAN aún no ha publicado), no de forma incondicional para
 cualquier fecha posterior a 2020 como antes.
 
-`README.md` y `docs/GUIA_USUARIO.md` actualizados. Suite completa en verde (373 passed, 1 skipped).
+`README.md` y `docs/usuario/GUIA_USUARIO.md` actualizados. Suite completa en verde (373 passed, 1 skipped).
 
 ---
 
@@ -1467,7 +1467,7 @@ propio sprint).
 tributarias a UVT no se pueden probar con casos reales sin esa serie.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, "OBLIGACIONES EN DERECHO TRIBUTARIO..."
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, "OBLIGACIONES EN DERECHO TRIBUTARIO..."
   completa (págs. 38-40): elementos del hecho gravable (sujeto activo, sujeto pasivo, hecho gravado, base
   gravable, tarifa — pág. 38), sanciones (pág. 39: extemporaneidad 5% mensual tope 100%, inexactitud
   160%/200%, error aritmético 30%, sanción mínima 10 UVT), imputación tributaria de pagos (pág. 40:
@@ -1479,7 +1479,7 @@ tributarias a UVT no se pueden probar con casos reales sin esa serie.
 - Pág. 74, sección "10) Reglas tributarias y sancionatorias": exige explícitamente "motores específicos
   para sanciones por extemporaneidad, inexactitud, error aritmético y sanción mínima" y que "la
   imputación tributaria debe ser independiente del régimen civil".
-- `docs/superpowers/plans/2026-07-20-sprint11a-tributario-interes-renta-liquida.md` y su spec — documentan
+- `docs/historico/superpowers/plans/2026-07-20-sprint11a-tributario-interes-renta-liquida.md` y su spec — documentan
   lo ya construido (11a) y explícitamente dejan 11b como pendiente.
 
 **Código existente a reutilizar:**
@@ -1550,8 +1550,8 @@ tributarias a UVT no se pueden probar con casos reales sin esa serie.
 - Suite completa en verde.
 
 **Cierre de implementación (2026-07-25):** Completado — ver
-`docs/superpowers/specs/2026-07-24-sprint15-tributario-11b-design.md` y
-`docs/superpowers/plans/2026-07-24-sprint15-tributario-11b.md`. Se agregó el motor de sanciones
+`docs/historico/superpowers/specs/2026-07-24-sprint15-tributario-11b-design.md` y
+`docs/historico/superpowers/plans/2026-07-24-sprint15-tributario-11b.md`. Se agregó el motor de sanciones
 (`app/engine/tax/sanciones.py`) con las tres funciones puras del PDF —
 `calcular_sancion_extemporaneidad` (5% mensual del impuesto a cargo, tope 100%),
 `calcular_sancion_inexactitud` (160%, o 200% si es agravada, de la diferencia determinada) y
@@ -1584,7 +1584,7 @@ pero nunca se mostraba en ningún canal. Tributario es la primera área donde es
 relevantes, así que se agregó la columna/fila faltante en los 3 canales: la tabla de la GUI
 (`app/views/liquidaciones.py`), el PDF (`app/reports/pdf.py`) y el Word (`app/reports/word.py`).
 
-`README.md` y `docs/GUIA_USUARIO.md` actualizados. Suite completa en verde (415 passed, 1 skipped tras la
+`README.md` y `docs/usuario/GUIA_USUARIO.md` actualizados. Suite completa en verde (415 passed, 1 skipped tras la
 revisión final de rama completa y sus correcciones: bloque de Renta Líquida Gravable visible en GUI/PDF/
 Word, siembra de los 4 parámetros de sanciones y manejo amigable de `ParametroNoDisponibleError`, y dos
 ajustes menores de documentación/pruebas).
@@ -1611,7 +1611,7 @@ darle 0% de interés a una sanción mientras el impuesto sigue acumulando la tas
 `LiquidationCore` solo soporta un `PendingDebt`/tasa por instancia. **Efecto secundario documentado**: un
 abono ya no se imputa automáticamente contra el saldo combinado del expediente (sanciones primero,
 impuesto después) — cada abono debe indicar, vía `obligacion_id`, cuál obligación paga, igual que en las
-demás áreas desde el Sprint 21. `README.md`/`docs/GUIA_USUARIO.md` actualizados. Suite completa en verde
+demás áreas desde el Sprint 21. `README.md`/`docs/usuario/GUIA_USUARIO.md` actualizados. Suite completa en verde
 (647 passed, 1 skipped).
 
 ---
@@ -1624,7 +1624,7 @@ de alcance con el usuario.
 **Depende de:** Sprint 3 (Área Laboral, ya completo) — extiende `LaboralStrategy`, no la reemplaza.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, pág. 51-52 ("C. Derecho Laboral" + sección
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, pág. 51-52 ("C. Derecho Laboral" + sección
   de Riesgos Laborales/ARL/Incapacidades): cotizaciones IBC, pensión 16%, salud 12.5%, ARL por nivel de
   riesgo (I: 0.522% a V: 6.960%), FSP si IBC ≥ 4 SMMLV.
 - Pág. 52, "4. Manejo de Eventos y Estados: Suspensiones e Incapacidades" (texto exacto): suspensión
@@ -1692,8 +1692,8 @@ de alcance con el usuario.
 - Suite completa en verde.
 
 **Cierre de implementación (2026-07-25):** Completado — ver
-`docs/superpowers/specs/2026-07-24-seguridad-social-laboral-design.md` y
-`docs/superpowers/plans/2026-07-24-seguridad-social-laboral.md`. Se confirmó con el usuario que esto es
+`docs/historico/superpowers/specs/2026-07-24-seguridad-social-laboral-design.md` y
+`docs/historico/superpowers/plans/2026-07-24-seguridad-social-laboral.md`. Se confirmó con el usuario que esto es
 liquidación judicial de aportes/prestaciones dejados de pagar (no un módulo de nómina corriente),
 cerrando la nota que el Sprint 3 había dejado abierta. Se agregó la tabla `eventos_laborales`
 (polimórfica: suspensión/incapacidad común/incapacidad laboral), 2 columnas nuevas en `obligaciones`
@@ -1712,7 +1712,7 @@ tabla completa de niveles de riesgo ARL II-IV (Decreto 1607/2002 — el PDF solo
 la escala progresiva completa del FSP por tramos de SMMLV (Ley 797/2003 art. 8 — el PDF solo describe
 "desde 1% hasta 2%" sin tramos exactos).
 
-`README.md` y `docs/GUIA_USUARIO.md` actualizados. Suite completa en verde.
+`README.md` y `docs/usuario/GUIA_USUARIO.md` actualizados. Suite completa en verde.
 
 **✅ Corrección menor aplicada (2026-08-01, verificado contra la respuesta del despacho,
 `Preguntas-Para-Abogado-Respondidas.md` Sprint 16):** las tablas de ARL (I=0.522%, II=1.044%, III=2.436%, IV=4.350%,
@@ -1738,7 +1738,7 @@ sprint es en días calendario (~365/año) desde la Sentencia SL138-2024; no reus
 sin adaptarla.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, pág. 52, "5. Liquidaciones Especiales: IBL y
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, pág. 52, "5. Liquidaciones Especiales: IBL y
   Pensiones": IBL (Ingreso Base de Liquidación) = promedio de los salarios sobre los cuales se cotizó en
   los últimos 10 años, actualizados anualmente con el IPC; Tasa de Reemplazo (Fórmula R) = `r = 65.5 −
   0.5·s`, donde `s` es el número de salarios mínimos contenidos en el IBL.
@@ -1785,8 +1785,8 @@ sin adaptarla.
 - Suite completa en verde.
 
 **Estado:** Implementado (2026-07-26) — ver
-`docs/superpowers/plans/2026-07-26-sprint17-modulo-pensional.md` y
-`docs/superpowers/specs/2026-07-26-sprint17-modulo-pensional-design.md`. Se agregaron las 3 funciones puras
+`docs/historico/superpowers/plans/2026-07-26-sprint17-modulo-pensional.md` y
+`docs/historico/superpowers/specs/2026-07-26-sprint17-modulo-pensional-design.md`. Se agregaron las 3 funciones puras
 en `app/engine/labor/ibl.py` (`calcular_ibl`, `calcular_tasa_reemplazo`, `calcular_densidad_semanas`), sin
 `PensionalStrategy` ni wiring de GUI (mismo patrón standalone que `app/engine/tax/*` del Sprint 11a).
 Decisiones tomadas con el usuario durante el brainstorming previo: (a) el IBL recibe historial mensual
@@ -1829,7 +1829,7 @@ conseguir la fuente; este sprint es exclusivamente conseguir y estructurar esa f
 `costas_pct_manual` sin quitarlo (mantenerlo como fallback cuando no haya tabla aplicable).
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, pág. 9-10 y pág. 55: "Costas Judiciales
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, pág. 9-10 y pág. 55: "Costas Judiciales
   (Agencias en Derecho): las fija el juez mediante auto, basadas en los rangos del Consejo Superior de la
   Judicatura (ej. Acuerdo PCSJA20-11556), que establece porcentajes (ej. 3% al 7% de las pretensiones
   reconocidas)" — el PDF cita el acuerdo por nombre pero no transcribe la tabla completa de rangos.
@@ -1879,8 +1879,8 @@ conseguir la fuente; este sprint es exclusivamente conseguir y estructurar esa f
 - Suite completa en verde.
 
 **Estado:** Implementado (2026-07-27/28, ver rango de commits desde `d7faacf` hasta `11c0d60`) — ver
-`docs/superpowers/specs/2026-07-26-sprint18-costas-judiciales-design.md` y
-`docs/superpowers/plans/2026-07-26-sprint18-costas-judiciales.md`. La cita "PCSJA20-11556" del PDF de
+`docs/historico/superpowers/specs/2026-07-26-sprint18-costas-judiciales-design.md` y
+`docs/historico/superpowers/plans/2026-07-26-sprint18-costas-judiciales.md`. La cita "PCSJA20-11556" del PDF de
 requisitos de BASTIUM no corresponde a ningún acuerdo real localizable; el acuerdo vigente que sí regula
 la materia es el **Acuerdo PSAA16-10554** del 5 de agosto de 2016 del Consejo Superior de la Judicatura,
 identificado y verificado directamente contra la fuente oficial (ramajudicial.gov.co) durante este sprint.
@@ -1917,7 +1917,7 @@ Limitaciones conocidas, documentadas en vez de omitidas silenciosamente:
 Preguntas abiertas para el despacho sobre las aproximaciones de implementación (ponderación inversa,
 tramo de mayor cuantía sin techo, `fecha_origen` como aproximación de la fecha de radicación, y la base de
 costas en Laboral frente al Art. 65 CST) quedaron registradas en `Preguntas-Para-Abogado-Abiertas.md`,
-sección Sprint 18. `README.md` y `docs/GUIA_USUARIO.md` actualizados. Suite completa en verde.
+sección Sprint 18. `README.md` y `docs/usuario/GUIA_USUARIO.md` actualizados. Suite completa en verde.
 
 **⚠️ Parcial (2026-08-01, verificado contra la respuesta del despacho,
 `Preguntas-Para-Abogado-Abiertas.md` Sprint 18):** la tabla de 3 rangos simples que aportó el despacho (Mínima ≤40
@@ -1933,7 +1933,7 @@ cuantía (mínima/menor/mayor, mismo `resolver_cuantia_tier` que ya usaba el cá
 (nueva), ahora capturada en la GUI (`expediente_detalle.py`) igual que las demás excepciones de dominio.
 Se agregó una pregunta de seguimiento en `Preguntas-Para-Abogado-Abiertas.md` (sección "Sprint 18 (seguimiento)")
 preguntando explícitamente si la tabla simple reemplaza la granular o solo acota el valor manual — no
-asumir ninguna de las dos sin confirmación. `docs/GUIA_USUARIO.md` actualizado (nueva sección 7.6.1).
+asumir ninguna de las dos sin confirmación. `docs/usuario/GUIA_USUARIO.md` actualizado (nueva sección 7.6.1).
 Suite completa en verde (655 passed, 1 skipped).
 
 **Respuesta de seguimiento recibida (2026-08-13):** el despacho confirmó opción (b) — la tabla simple es un
@@ -1987,7 +1987,7 @@ motor matemático (`CompoundInterest`) ya implementado y huérfano desde antes d
 **Depende de:** Sprint 2 (Área Comercial, ya completo) — extiende `ComercialStrategy`, no la reemplaza.
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, pág. 45, "C. Anatocismo (Intereses sobre
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, pág. 45, "C. Anatocismo (Intereses sobre
   Intereses)": "Solo se permite cobrar intereses sobre intereses si: 1) Hay demanda judicial, o 2) Hay
   acuerdo posterior al vencimiento, siempre que se trate de intereses debidos con al menos un año de
   anterioridad."
@@ -2039,8 +2039,8 @@ motor matemático (`CompoundInterest`) ya implementado y huérfano desde antes d
 - Suite completa en verde.
 
 **Estado:** Implementado (2026-07-26) — ver
-`docs/superpowers/plans/2026-07-26-sprint19-anatocismo-comercial.md` y
-`docs/superpowers/specs/2026-07-26-sprint19-anatocismo-comercial-design.md`. Desviación respecto al plan
+`docs/historico/superpowers/plans/2026-07-26-sprint19-anatocismo-comercial.md` y
+`docs/historico/superpowers/specs/2026-07-26-sprint19-anatocismo-comercial-design.md`. Desviación respecto al plan
 original: en vez de usar `CompoundInterest.calculate()` (fórmula cerrada de una sola pasada), se
 implementaron eventos de capitalización periódica (`CAPITALIZACION_INTERESES_ANATOCISMO`, nuevo en
 `LiquidationCore`/`BalanceEngine`) que trasladan el interés simple ya devengado al capital cada aniversario
@@ -2062,7 +2062,7 @@ transversal, no local a Civil/Familia.
 **Depende de:** Sprint 8 (Indexación IPC conectada, ya completo).
 
 **Documentos a consultar:**
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, pág. 21-22, "Caso de Suma Única (Daño
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, pág. 21-22, "Caso de Suma Única (Daño
   Emergente Consolidado)": Paso 1 (Indexar) → actualizar el desembolso histórico con la fórmula del IPC,
   obtiene `Va`; Paso 2 (Intereses) → sobre ese valor **ya actualizado** (`Va`), aplicar el interés civil
   puro del 6% anual (0.4867% mensual) por el tiempo transcurrido; Resultado: `Dec = Va × (1 + i)^n` — el
@@ -2113,8 +2113,8 @@ transversal, no local a Civil/Familia.
   reproducir el algoritmo que estaba vigente en la fecha de cada liquidación histórica.
 
 **Estado:** Implementado (2026-07-31) — ver
-`docs/superpowers/plans/2026-07-31-sprint20-suma-unica.md` y
-`docs/superpowers/specs/2026-07-31-sprint20-suma-unica-design.md`. Decisiones tomadas con el usuario
+`docs/historico/superpowers/plans/2026-07-31-sprint20-suma-unica.md` y
+`docs/historico/superpowers/specs/2026-07-31-sprint20-suma-unica-design.md`. Decisiones tomadas con el usuario
 durante el brainstorming previo: (a) se migra al algoritmo exacto del PDF, no se deja como simplificación
 del MVP; (b) `reconstruir_liquidacion()` (Sprint 9) deserializa un snapshot congelado y nunca recalcula, así
 que el riesgo de retrocompatibilidad que anticipaba este sprint no aplicaba — no se necesitó ningún guard
@@ -2159,7 +2159,7 @@ backlog técnico desde entonces.
 - Este sprint no depende de una sección nueva del PDF — es una limitación de implementación encontrada
   durante el Sprint 2 (`CivilFamiliaStrategy` toma la tasa de la primera obligación y la usa para todo el
   expediente).
-- `REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, pág. 76, "Algoritmo abstracto de
+- `REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, pág. 76, "Algoritmo abstracto de
   liquidación": "Segmentos = partir(Timeline, cuando cambie tasa/base/vigencia/estado/saldo)" — el
   algoritmo maestro del PDF sí espera que la tasa pueda cambiar por tramo dentro de un mismo caso.
 
@@ -2201,8 +2201,8 @@ backlog técnico desde entonces.
   obligación.
 
 **Estado:** Implementado (2026-07-31, ver rango de commits desde `47ce9cd` hasta `f326e1e`) —
-ver `docs/superpowers/specs/2026-07-31-sprint21-multiples-tasas-design.md` y
-`docs/superpowers/plans/2026-07-31-sprint21-multiples-tasas.md`.
+ver `docs/historico/superpowers/specs/2026-07-31-sprint21-multiples-tasas-design.md` y
+`docs/historico/superpowers/plans/2026-07-31-sprint21-multiples-tasas.md`.
 
 El fix real fue más profundo que "indexar `MemoryRateProvider` por obligación": `LiquidationCore`
 mantiene un solo saldo agregado por instancia, así que dos obligaciones no pueden acumular interés a
@@ -2251,13 +2251,13 @@ nueva.
    depende de `tipo`. Ya se repitió una tercera vez en `LaboralStrategy` (Sprint 3) — subirlo a
    `AreaStrategy` (clase base, línea 26) o extraerlo a función compartida antes de que se repita en
    `TributarioStrategy` (Sprint 15). Detectado en code review del Sprint 2
-   (`docs/superpowers/plans/2026-07-15-area-comercial.md`).
+   (`docs/historico/superpowers/plans/2026-07-15-area-comercial.md`).
 4. **Misma duplicación en `_construir_rate_provider_obligacion`**: `CivilFamiliaStrategy`,
    `SancionatorioStrategy` y `HonorariosStrategy` repiten, casi byte a byte, el patrón de "un solo tramo
    de tasa plana desde la obligación hasta la fecha de corte" (el método ya toma una sola obligación, no
    una lista, desde que el Sprint 21 lo migró — ver su cierre más arriba). Resolver junto con el punto 3
    la próxima vez que se toque `area_strategy.py`. Detectado en code review del Sprint 4
-   (`docs/superpowers/plans/2026-07-17-sprint4-sancionatorio-honorarios.md`, Task 5); actualizado tras el
+   (`docs/historico/superpowers/plans/2026-07-17-sprint4-sancionatorio-honorarios.md`, Task 5); actualizado tras el
    cierre del Sprint 21 (2026-07-31).
 5. **`ObligacionFormDialog.guardar()` creciendo hacia "god method"**: cada área nueva (Comercial,
    Sancionatorio, Honorarios) agrega su propio bloque `if es_X: try: ... except: raise ValueError(...)` en
@@ -2265,7 +2265,7 @@ nueva.
    Laboral (Sprint 3) y Tributario (Sprint 15) ya son o serán 6 ramas. Extraer `_parse_area_campos()` (o
    una tabla de specs por campo: nombre, kwarg, mensaje de error, requerido) en vez de seguir apilando
    ramas, espejando la separación que `area_strategy.py` ya tiene por estrategia. Detectado en code review
-   del Sprint 4 (`docs/superpowers/plans/2026-07-17-sprint4-sancionatorio-honorarios.md`, Task 7).
+   del Sprint 4 (`docs/historico/superpowers/plans/2026-07-17-sprint4-sancionatorio-honorarios.md`, Task 7).
 
 **Alcance incluido:** los 5 puntos de arriba.
 
@@ -2286,7 +2286,7 @@ es puramente estructural, la suite existente no debe cambiar de resultado en nin
    `raise NotImplementedError`, nada lo importaba) junto con `app/domain/obligation/base.Obligation`
    (modelo de dominio que solo ese archivo huérfano usaba — no había nada que "justificara mantenerlo").
    Se retiró también la advertencia de deuda técnica correspondiente en
-   `docs/specifications/04_motor_pagos.md`.
+   `docs/arquitectura/specifications/04_motor_pagos.md`.
 2. **Archivo vacío:** eliminado `app/engine/financial/allocation.py` (0 bytes, sin ningún import).
 3. **`_eventos_de_obligacion` duplicado:** al revisar el código actual, la duplicación puntual detectada
    en el Sprint 2 entre `CivilFamiliaStrategy` y `ComercialStrategy` ya no existe — ambos métodos
@@ -2371,7 +2371,7 @@ alcance. Consultar directamente el código citado abajo.
 - Suite completa en verde.
 
 **Estado confirmado (2026-08-06):** implementado — ver plan dedicado
-`docs/superpowers/plans/2026-08-01-sprint23-bugs-integridad-financiera.md` (7 tareas, todas cerradas).
+`docs/historico/superpowers/plans/2026-08-01-sprint23-bugs-integridad-financiera.md` (7 tareas, todas cerradas).
 Ambos bugs corregidos: `LiquidationItem`/`LiquidationResult` ahora exponen `saldo_a_favor`,
 `_item_desde_dict` deserializa con `.get(..., default)` para `rate_source` y `saldo_a_favor` sin lanzar
 `KeyError`, y se agregó una advertencia no bloqueante en la GUI al guardar un abono que genera sobrepago.
@@ -2827,18 +2827,18 @@ directamente al usuario final); media para el resto.
 **Depende de:** Nada — es documentación pura, sin relación con código de motor.
 
 **Hallazgos (auditoría de documentación, 2026-07-21, todos verificados releyendo los archivos reales):**
-1. **Ruta `specifications/` rota en 3 documentos**: `README.md` (línea 100), `docs/GUIA_USUARIO.md`
+1. **Ruta `specifications/` rota en 3 documentos**: `README.md` (línea 100), `docs/usuario/GUIA_USUARIO.md`
    (línea 800) y `Pendientes.md` (líneas 23, 511, 589, 643) referencian `specifications/...` sin el prefijo
-   `docs/`. La ruta real, desde que se movió el 2026-07-19 (commit `0b4cf5e`), es `docs/specifications/`.
+   `docs/`. La ruta real, desde que se movió el 2026-07-19 (commit `0b4cf5e`), es `docs/arquitectura/specifications/`.
    La migración corrigió una referencia interna dentro de `07_motor_juridico_familia.md` pero nunca tocó
    README, GUIA ni Pendientes — las 4 apariciones en Pendientes.md son consistentemente incorrectas.
-2. **`docs/GUIA_USUARIO.md` tiene numeración de encabezados duplicada**: existen DOS secciones `### 5.12`
+2. **`docs/usuario/GUIA_USUARIO.md` tiene numeración de encabezados duplicada**: existen DOS secciones `### 5.12`
    — "Editar o eliminar un expediente" (línea 429) y "Ver el historial de auditoría y reconstruir una
    liquidación pasada" (línea 455) — lo que desplaza toda la numeración siguiente (la sección de
    Parámetros, hoy "5.13", debería ser "5.14").
 3. **Enlace interno roto como consecuencia directa del punto 2**: línea 472 de GUIA_USUARIO.md dice "ver
    sección 5.11" refiriéndose a "Editar o eliminar un expediente", pero esa sección está numerada 5.12.
-4. **`docs/GUIA_USUARIO.md` desactualizada en al menos 2 puntos verificables**:
+4. **`docs/usuario/GUIA_USUARIO.md` desactualizada en al menos 2 puntos verificables**:
    - Sección 2.6 dice que `pytest` debe mostrar `"81 passed"` — el número real hoy es 367 passed, 1
      skipped (Pendientes.md sí tiene el número correcto).
    - Sección 7.6 (líneas ~645-646) cita constantes `TOPE_CUOTA_LITIS_INDIVIDUAL_PCT` y
@@ -2846,7 +2846,7 @@ directamente al usuario final); media para el resto.
      por `get_parametro("CUOTA_LITIS_INDIVIDUAL_PCT", ...)`/`get_parametro("HONORARIOS_TOTAL_PCT", ...)`
      desde el Sprint 13. La guía describe código pre-Sprint-13 pese a decir que refleja el estado
      posterior.
-5. **4 de los 7 `docs/specifications/*.md` describen un estado anterior al real**:
+5. **4 de los 7 `docs/arquitectura/specifications/*.md` describen un estado anterior al real**:
    - `01_motor_temporal.md`: lista prescripción/caducidad y calendario de días hábiles como "no
      implementado" — existen y están probados desde los Sprints 6-7.
    - `02_motor_financiero.md`: lista la validación de tope de usura como pendiente — implementada desde el
@@ -2868,8 +2868,8 @@ directamente al usuario final); media para el resto.
 
 **Código/documentación nueva a crear:**
 - Corregir las 6 apariciones de `specifications/` sin prefijo (README, GUIA, 4x Pendientes.md) a
-  `docs/specifications/`.
-- Renumerar `docs/GUIA_USUARIO.md` a partir de la sección 5.12 duplicada (todo lo que sigue corre +1), y
+  `docs/arquitectura/specifications/`.
+- Renumerar `docs/usuario/GUIA_USUARIO.md` a partir de la sección 5.12 duplicada (todo lo que sigue corre +1), y
   corregir el enlace roto de la línea 472.
 - Actualizar sección 2.6 (conteo de tests) y sección 7.6 (constantes reemplazadas por `parametro_service`)
   de GUIA_USUARIO.md.
@@ -2885,12 +2885,12 @@ directamente al usuario final); media para el resto.
 **Definición de Hecho:**
 - `grep -rn "specifications/"` en README/GUIA/Pendientes ya no devuelve ninguna ruta sin el prefijo
   `docs/`.
-- `docs/GUIA_USUARIO.md` no tiene números de sección duplicados (verificar con `grep -n "^### "`).
+- `docs/usuario/GUIA_USUARIO.md` no tiene números de sección duplicados (verificar con `grep -n "^### "`).
 - Los 4 specs actualizados coinciden con el código real.
 
 **Cierre de implementación (2026-07-26):** Completado — los 7 hallazgos corregidos. Rutas `specifications/`
-arregladas a `docs/specifications/` en README, GUIA_USUARIO y las 4 apariciones de Pendientes.md.
-`docs/GUIA_USUARIO.md` renumerado desde la sección 5.12 duplicada (todo lo que seguía corrió +1, hasta
+arregladas a `docs/arquitectura/specifications/` en README, GUIA_USUARIO y las 4 apariciones de Pendientes.md.
+`docs/usuario/GUIA_USUARIO.md` renumerado desde la sección 5.12 duplicada (todo lo que seguía corrió +1, hasta
 5.15), con los 8 enlaces internos que apuntaban a esas secciones corregidos uno por uno. Sección 2.6
 actualizada al conteo de tests real (489 passed, 1 skipped) con una nota de que el número exacto sube con
 cada sprint. Sección 7.6 actualizada: ya no cita las constantes `TOPE_CUOTA_LITIS_INDIVIDUAL_PCT`/
@@ -3069,7 +3069,7 @@ sin un sistema de estilos centralizado, cada pantalla seguiría viéndose distin
 - Suite de tests de GUI (`pytest-qt`) sigue en verde tras aplicar el stylesheet.
 
 **Cierre de implementación (2026-08-06):** Completado. Ver
-`docs/superpowers/plans/2026-08-06-sprint31-sistema-diseno-visual.md`. Paleta de marca centralizada en
+`docs/historico/superpowers/plans/2026-08-06-sprint31-sistema-diseno-visual.md`. Paleta de marca centralizada en
 `app/core/theme_colors.py` (burdeos/crema como ancla, con variantes hover/pressed/disabled), aplicada vía
 `app/core/apariencia.py::aplicar_tema()` que carga `resources/theme.qss`, fija la `QPalette` base y
 registra la tipografía `AncizarSans` (`app/assets/fonts.py`) como fuente por defecto de la aplicación. Se
@@ -3128,7 +3128,7 @@ ejecutados después en dos streams paralelos. Suite completa en verde tras el me
 - Suite de tests de GUI en verde.
 
 **Cierre de implementación (2026-08-06):** Completado. Ver
-`docs/superpowers/plans/2026-08-06-sprint32-navegacion-breadcrumb-atajos.md`. Se mantuvo el toolbar
+`docs/historico/superpowers/plans/2026-08-06-sprint32-navegacion-breadcrumb-atajos.md`. Se mantuvo el toolbar
 superior enriquecido en vez de un sidebar completo (decisión de diseño explícita: 4-5 pantallas no lo
 justifican todavía). Se agregó un breadcrumb contextual (`QLabel` en la barra de navegación,
 `app/views/main_window.py`), atajos `Alt+Izquierda`/`Backspace` (Volver) y `Ctrl+Home` (Inicio) vía
@@ -3190,19 +3190,19 @@ la GUI.
   alerta de vencimiento con datos sintéticos.
 
 **Cierre de implementación (2026-08-06):** Completado. Ver
-`docs/superpowers/plans/2026-08-06-sprint33-dashboard-inicio.md`. `DashboardView`
+`docs/historico/superpowers/plans/2026-08-06-sprint33-dashboard-inicio.md`. `DashboardView`
 (`app/views/dashboard.py`, antes vacío) muestra conteo de expedientes por área, alertas de plazos
 próximos a vencer (reutilizando `calcular_prescripcion` del Sprint 7 con `TipoAccion.EJECUTIVA` como
 heurística documentada — el modelo `Obligacion` no tiene un campo de tipo de acción procesal para un
 mapeo área→tipo más preciso; pregunta abierta al despacho sobre esto en
-[`Preguntas-Para-Abogado-Respondidas.md`](Preguntas-Para-Abogado-Respondidas.md#sprint-33--tipo-de-acción-procesal-para-las-alertas-de-prescripción-del-dashboard))
+[`Preguntas-Para-Abogado-Respondidas.md`](../despacho/Preguntas-Para-Abogado-Respondidas.md#sprint-33--tipo-de-acción-procesal-para-las-alertas-de-prescripción-del-dashboard))
 y actividad reciente (reutilizando `historial_de_expediente` del Sprint 9).
 Registrada como pantalla de inicio en `MainWindow`, reemplazando al listado plano de expedientes como
 primera pantalla (accesible con un clic vía "Ver todos los expedientes"). Carga de datos síncrona, sin
 `TareaEnHilo` (Sprint 26): son consultas SQL livianas, sin comparación de costo con `liquidar()` o
 exportar PDF/Word. Implementado junto con el Sprint 32 en el mismo stream (32 antes de 33, Sprint 33
 releyó el `main_window.py` real post-Sprint-32 en vez de asumir su contenido, según indicaba su propio
-plan). `docs/GUIA_USUARIO.md` actualizado para reflejar que la app ahora arranca en el Dashboard. Suite
+plan). `docs/usuario/GUIA_USUARIO.md` actualizado para reflejar que la app ahora arranca en el Dashboard. Suite
 completa en verde (829 tests) tras el merge final a `main`.
 
 **Respuesta recibida (2026-08-13):** el despacho confirmó que "acción ejecutiva" NO es transversal y trajo
@@ -3258,7 +3258,7 @@ reemplaza; se benefician mutuamente pero pueden ejecutarse en cualquier orden.
 - Suite de tests de GUI en verde.
 
 **Cierre de implementación (2026-08-06):** Completado. Ver
-`docs/superpowers/plans/2026-08-06-sprint34-ux-formularios.md`. `ObligacionFormDialog`
+`docs/historico/superpowers/plans/2026-08-06-sprint34-ux-formularios.md`. `ObligacionFormDialog`
 (`app/views/obligaciones.py`) reorganizado en 3 secciones colapsables (`QGroupBox` checkeable: "Datos
 básicos", "Tasas e intereses", "Honorarios y costas") en vez de pestañas — un `QTabWidget` habría roto
 las aserciones `isVisible()` ya existentes en la suite de tests, ya que solo mantiene visible la pestaña
@@ -3305,7 +3305,7 @@ final a `main`.
 - Suite de tests de GUI en verde.
 
 **Cierre de implementación (2026-08-06):** Completado. Ver
-`docs/superpowers/plans/2026-08-06-sprint35-busqueda-filtros-listados.md`. `ExpedientesListView`
+`docs/historico/superpowers/plans/2026-08-06-sprint35-busqueda-filtros-listados.md`. `ExpedientesListView`
 (`app/views/expedientes.py`) ganó un campo de búsqueda (radicado/demandante/demandado) y un filtro por
 área, combinables, filtrados en memoria dentro de `refrescar()`; ordenamiento de columnas habilitado
 (`setSortingEnabled(True)`); y un estado vacío explícito con mensaje y botón de acción contextual
@@ -3355,7 +3355,7 @@ Implementado junto con el Sprint 34 en un mismo stream secuencial (35 antes de 3
 - Suite de tests de GUI en verde.
 
 **Cierre de implementación (2026-08-07):** Completado. Ver
-`docs/superpowers/plans/2026-08-06-sprint36-feedback-jerarquia-botones.md`. Nuevo widget
+`docs/historico/superpowers/plans/2026-08-06-sprint36-feedback-jerarquia-botones.md`. Nuevo widget
 `app/views/toast.py::mostrar_toast()` (`QLabel` hijo de la vista activa, auto-ocultado con
 `QTimer.singleShot`, sin robar foco ni bloquear interacción) sustituye el único
 `QMessageBox.information` de confirmación de bajo riesgo que existía en el código (exportación
@@ -3400,7 +3400,7 @@ Sprints 37/39/40).
 - Suite de tests de GUI en verde.
 
 **Cierre de implementación (2026-08-07):** Completado. Ver
-`docs/superpowers/plans/2026-08-06-sprint37-ventana-teclado.md`. `MainWindow` persiste
+`docs/historico/superpowers/plans/2026-08-06-sprint37-ventana-teclado.md`. `MainWindow` persiste
 tamaño/posición/maximizado entre sesiones vía `QSettings(IniFormat, UserScope, "BASTIUM", "BASTIUM")`
 (`_restaurar_geometria()` en el arranque, `closeEvent()` al cerrar), con fallback a 1000x700 si no hay
 valor guardado o `restoreGeometry()` lo rechaza — `main.py` ya no fija el tamaño incondicionalmente.
@@ -3453,7 +3453,7 @@ aunque lo parezca por estar en GitHub.
   comercialmente sin restricción; GPL lo dificulta bastante más.
 - ¿Le importa al usuario que alguien tome el motor de cálculo y lo use dentro de un producto cerrado sin
   aportar nada a cambio? Si le importa, GPL encaja mejor que MIT/Apache; si no, MIT es más simple.
-- El PDF fuente (`REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, en `docs/`) y cualquier
+- El PDF fuente (`REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, en `docs/`) y cualquier
   dato jurídico derivado de él pueden tener restricciones de autor propias, independientes de la licencia
   del código — confirmar que licenciar el código no implica licenciar el contenido de ese documento.
 
@@ -3471,7 +3471,7 @@ aunque lo parezca por estar en GitHub.
   licencia real elegida.
 
 **Cierre de implementación (2026-08-07):** Completado. Decisión del usuario (2026-08-06): **Apache
-License 2.0**. Ver `docs/superpowers/plans/2026-08-06-sprint38-licencia-apache.md`. Archivo `LICENSE`
+License 2.0**. Ver `docs/historico/superpowers/plans/2026-08-06-sprint38-licencia-apache.md`. Archivo `LICENSE`
 publicado en la raíz con el texto oficial completo, titular de copyright
 "Jose Miguel Silva Diaz (BASTIUM)" (inferido de `git config user.name` y del usuario de GitHub
 `JoseMsD21` referenciado en `README.md` — pendiente que el usuario lo confirme o ajuste si prefiere otro
@@ -3523,7 +3523,7 @@ también la etiqueta, por si hay más casos del mismo patrón no reportados toda
 
 **Hallazgo adicional (QA visual del Sprint 34, 2026-08-06):** al verificar visualmente
 `ObligacionFormDialog` reorganizado en secciones colapsables (Sprint 34,
-`docs/superpowers/plans/2026-08-06-sprint34-ux-formularios.md`), se confirmó que el patrón es mucho más
+`docs/historico/superpowers/plans/2026-08-06-sprint34-ux-formularios.md`), se confirmó que el patrón es mucho más
 extendido de lo que documentaban los 3 casos originales — **no es exclusivo de Sancionatorio/Laboral**.
 Con `area="CIVIL_FAMILIA"` (tipo Puntual), la sección "Datos básicos" muestra simultáneamente las
 etiquetas huérfanas de "Fecha de inicio (Recurrente)", "Dia de pago (Recurrente)", "Cantidad SMLMV/UVT
@@ -3551,7 +3551,7 @@ ARL").
 - Suite completa en verde.
 
 **Cierre de implementación (2026-08-07):** Completado. Ver
-`docs/superpowers/plans/2026-08-06-sprint39-labels-huerfanas-qformlayout.md`. Corregido con
+`docs/historico/superpowers/plans/2026-08-06-sprint39-labels-huerfanas-qformlayout.md`. Corregido con
 `QFormLayout.setRowVisible()` (Qt 6.4+, disponible en el PySide6 6.11 del proyecto), centralizado en el
 nuevo helper `app/views/form_utils.py::set_row_visible()` (con fallback automático al patrón manual
 `labelForField()` si esa API no existiera). El alcance real resultó más amplio que los 3 casos
@@ -3622,7 +3622,7 @@ pesos en intereses generados, pero aparece el saldo final de intereses" (con val
 - Suite completa en verde.
 
 **Cierre de implementación (2026-08-07):** Completado. Ver
-`docs/superpowers/plans/2026-08-06-sprint40-interes-causado-pdf.md`. Se descartó la opción (a) del
+`docs/historico/superpowers/plans/2026-08-06-sprint40-interes-causado-pdf.md`. Se descartó la opción (a) del
 plan (evento sintético "INTEREST") por su interacción innecesaria con el motor de auditoría; se
 implementó una variante correcta de la opción (b): `LiquidationCore.process()` captura el interés
 causado por `_accrue_time_passage` inmediatamente antes de cada evento (y antes del corte final) y lo
@@ -3750,7 +3750,7 @@ existentes — solo aplica hacia adelante salvo que el usuario pida explícitame
 - Suite completa en verde.
 
 **Cierre de implementación (2026-08-09):** Completado. Ver
-`docs/superpowers/plans/2026-08-07-sprint41-familia-cuotas-reajuste-anual.md`. Decisión tomada con el
+`docs/historico/superpowers/plans/2026-08-07-sprint41-familia-cuotas-reajuste-anual.md`. Decisión tomada con el
 usuario (2026-08-07, sin sesión de brainstorming adicional): usar el diseño propuesto directamente. Nuevo
 campo `Obligacion.tipo_reajuste_anual` (SMMLV/IPC/NINGUNO) y `obligacion_padre_id` (auto-referencial, sin
 `ForeignKey()` real — SQLite rechaza `DROP COLUMN` sobre una columna con FK de tabla, verificado
@@ -3830,7 +3830,7 @@ cargar el dato.
 - Suite completa en verde.
 
 **Cierre de implementación (2026-08-09):** Completado. Ver
-`docs/superpowers/plans/2026-08-07-sprint42-prescripcion-caducidad-wiring.md`. Decisión tomada con el
+`docs/historico/superpowers/plans/2026-08-07-sprint42-prescripcion-caducidad-wiring.md`. Decisión tomada con el
 usuario (2026-08-07): opción (b) — marcar con advertencia visual, no excluir automáticamente. Nuevo campo
 `LiquidationItem.prescrita` (default `False`), poblado centralizadamente en
 `UniversalLiquidationService.liquidar()` (único punto por el que pasan las 6 `AreaStrategy` para invocar
@@ -4042,7 +4042,7 @@ usuario decide no extenderlo a Laboral en la misma ronda, queda como sprint prop
 - Suite completa en verde.
 
 **Cierre de implementación (2026-08-09):** Completado. Ver
-`docs/superpowers/plans/2026-08-07-sprint44-laboral-ux-edicion.md`. Punto 3 (descuentos) implementado según
+`docs/historico/superpowers/plans/2026-08-07-sprint44-laboral-ux-edicion.md`. Punto 3 (descuentos) implementado según
 decisión del usuario (2026-08-07): entidad propia `DescuentoLaboral` (mismo patrón que `Abono`: `fecha`,
 `monto`, `es_legal`, `motivo`), inyectada como eventos `PAYMENT` adicionales que reutilizan el mecanismo de
 `AllocationEngine`/`LiquidationCore` ya existente, sin motor nuevo. Punto 1: checkbox `es_smmlv` resuelve el
@@ -4104,7 +4104,7 @@ reales — evitar "arreglar" algo que no está roto en el código revisado.
   tener un caso concreto.
 
 **Cierre de implementación (2026-08-09):** Completado (punto 1, único punto en alcance de código). Ver
-`docs/superpowers/plans/2026-08-07-sprint45-sancionatorio-transparencia-unidad.md`. `QLabel` dinámico junto
+`docs/historico/superpowers/plans/2026-08-07-sprint45-sancionatorio-transparencia-unidad.md`. `QLabel` dinámico junto
 a `campo_cantidad_smlmv_uvt` en `ObligacionFormDialog`, actualizado en vivo vía
 `campo_fecha_origen.dateChanged`, que muestra "Se aplicará como: SMLMV" o "Se aplicará como: UVT"
 reutilizando `FECHA_CORTE_SMLMV_A_UVT` de `app/engine/indexation/smlmv_to_uvt.py` sin duplicar la fecha de
@@ -4169,7 +4169,7 @@ ese campo nunca llegó a ningún lugar donde un humano lo vea.
 - Suite completa en verde.
 
 **Cierre de implementación (2026-08-09):** Completado. Ver
-`docs/superpowers/plans/2026-08-09-sprint46-saldo-a-favor-visible.md`. `ReportSummaryBuilder.build_summary()`
+`docs/historico/superpowers/plans/2026-08-09-sprint46-saldo-a-favor-visible.md`. `ReportSummaryBuilder.build_summary()`
 agrega la clave `"saldo_a_favor"` al resumen solo cuando `total_saldo_a_favor() > 0` (ausente por completo
 del diccionario cuando es cero); `ReportTableBuilder.build_matrix()` expone `saldo_a_favor` por fila.
 `pdf.py`/`word.py` muestran la línea del resumen y la columna de cronología condicionadas a la presencia de
@@ -4310,7 +4310,7 @@ culpa de ningún cambio nuevo.
 - Suite completa en verde (la limpieza de lint no debe cambiar comportamiento).
 
 **Cierre de implementación (2026-08-09):** Completado. Ver
-`docs/superpowers/plans/2026-08-09-sprint48-ruff-cleanup-ci.md`. Conteo real al arrancar: 447 errores (no
+`docs/historico/superpowers/plans/2026-08-09-sprint48-ruff-cleanup-ci.md`. Conteo real al arrancar: 447 errores (no
 ~400, el número subió por los Sprints 36-45 recientes), desglosados en `E501` (411, la gran mayoría),
 `E402` (13), `B905`/`B011`/`UP042` (14, resueltos por `--unsafe-fixes` revisado caso por caso), `I001` (3),
 `B904`/`E741` (4) y `B008` (1). Limpieza por categoría sin cambiar comportamiento: `ruff format .` resolvió
@@ -4385,7 +4385,7 @@ comentario ya existente en ese método, que describe el mismo problema).
 - Suite completa en verde.
 
 **Cierre de implementación (2026-08-09):** Completado. Ver
-`docs/superpowers/plans/2026-08-09-sprint49-botones-navegacion-reaparecen.md`. Causa raíz confirmada:
+`docs/historico/superpowers/plans/2026-08-09-sprint49-botones-navegacion-reaparecen.md`. Causa raíz confirmada:
 `QToolBar` resetea a `True` la visibilidad de widgets agregados vía `addWidget()` en un evento de layout
 adicional que el bucle de eventos real dispara después de `show()` (`QToolBarLayout.performLayout()`) — el
 fix anterior vía `showEvent()` solo cubría el instante síncrono. Solución elegida: migrar
@@ -4438,7 +4438,7 @@ igual que se hizo con decisiones de diseño anteriores (Sprints 13/16/20/41).
 por punto que el usuario decida priorizar) el día que se retome, no completando los 3 de una vez.
 
 **Cierre de implementación (2026-08-09):** Completado. Ver
-`docs/superpowers/plans/2026-08-09-sprint50-modo-oscuro-sidebar-graficas.md`. El usuario, consultado
+`docs/historico/superpowers/plans/2026-08-09-sprint50-modo-oscuro-sidebar-graficas.md`. El usuario, consultado
 directamente, decidió implementar los 3 puntos en esta misma ronda (en orden: modo oscuro → sidebar →
 gráficas), en vez de priorizar uno solo o posponer — decisión distinta a la prevista originalmente en este
 placeholder, documentada aquí para que quede el rastro de por qué se completaron los 3 de una vez.
@@ -4707,27 +4707,27 @@ completados; esto solo actualiza los documentos que quedaron atrás.
 **Hallazgos (auditoría de documentación 2026-08-10, con 2 agentes en paralelo + verificación manual de
 cada uno releyendo el archivo real, mismo método que los Sprints 23-30):**
 
-1. **`docs/GUIA_USUARIO.md` describe una navegación que ya no existe.** Las secciones ~186-206 describen
+1. **`docs/usuario/GUIA_USUARIO.md` describe una navegación que ya no existe.** Las secciones ~186-206 describen
    una "barra de navegación" superior con tres botones — cierto hasta el Sprint 32, pero el Sprint 50
    reemplazó ese `QToolBar` por un sidebar lateral fijo (`app/views/main_window.py`, líneas 115-159,
-   `QSplitter`). `README.md` y `docs/local/GUIA_PRESENTACION.md` ya reflejan el cambio; `docs/GUIA_USUARIO.md`
+   `QSplitter`). `README.md` y `docs/local/GUIA_PRESENTACION.md` ya reflejan el cambio; `docs/usuario/GUIA_USUARIO.md`
    no.
-2. **`docs/GUIA_USUARIO.md` no menciona el modo oscuro ni la gráfica del Dashboard** (ambos del Sprint 50)
+2. **`docs/usuario/GUIA_USUARIO.md` no menciona el modo oscuro ni la gráfica del Dashboard** (ambos del Sprint 50)
    en ninguna sección — el checkbox "Modo oscuro" de `ParametrosView` y la gráfica de expedientes por área
    no tienen ninguna instrucción de uso en la guía del usuario final.
-3. **`docs/GUIA_USUARIO.md` afirma, en la sección de prescripción/caducidad, que el motor "todavía no está
+3. **`docs/usuario/GUIA_USUARIO.md` afirma, en la sección de prescripción/caducidad, que el motor "todavía no está
    conectado a ninguna pantalla ni bloquea la liquidación de un expediente"**, citando el Sprint 7 — pero
    el Sprint 42 ya lo conectó a `UniversalLiquidationService.liquidar()`, marcando obligaciones prescritas
    con advertencia visual en pantalla, PDF y Word (esto ya lo documenta correctamente el propio
-   `README.md`). A diferencia de otros sprints (que sí registran "README.md y docs/GUIA_USUARIO.md
+   `README.md`). A diferencia de otros sprints (que sí registran "README.md y docs/usuario/GUIA_USUARIO.md
    actualizados" al cerrar), el cierre del Sprint 42 no lo hizo — es la sección más urgente de corregir de
    las 3, porque hoy le dice al usuario algo jurídicamente incorrecto sobre el propio software.
-4. **`docs/specifications/07_motor_juridico_familia.md` describe `CivilFamiliaStrategy` sin el reajuste
+4. **`docs/arquitectura/specifications/07_motor_juridico_familia.md` describe `CivilFamiliaStrategy` sin el reajuste
    anual del Sprint 41.** La sección "Componentes" (líneas 14-17) solo describe obligaciones Puntuales (un
    `Event` de capital) y Recurrentes expandidas mensualmente con tasa fija — no menciona el reajuste anual
    SMMLV/IPC ni las cuotas individuales seleccionables para abono que el Sprint 41 (calificado en este
    mismo documento como "gap grande de alcance") agregó vía `app/services/reajuste_anual.py`.
-5. **`docs/specifications/03_motor_indexacion.md` afirma que la UVT "sigue sin cargar"**, contradiciendo
+5. **`docs/arquitectura/specifications/03_motor_indexacion.md` afirma que la UVT "sigue sin cargar"**, contradiciendo
    dos sprints ya completados (Sprint 5 y Sprint 14) y el propio README, que documenta su uso en producción
    (`app/engine/indexation/historical_index.py::_UVT_POR_ANIO`, datos 2006-2026). Solo la afirmación sobre
    UVR sigue siendo cierta — mezclarla con la de UVT en la misma frase hace que la afirmación completa
@@ -4744,22 +4744,22 @@ cada uno releyendo el archivo real, mismo método que los Sprints 23-30):**
 archivo `.py` involucrado).
 
 **Alcance explícitamente excluido:**
-- No se reescribe `docs/GUIA_USUARIO.md` completa, solo las 3 secciones desactualizadas identificadas.
-- No se re-audita el resto de `docs/superpowers/plans/`/`specs/` (son actas históricas de planeación de
+- No se reescribe `docs/usuario/GUIA_USUARIO.md` completa, solo las 3 secciones desactualizadas identificadas.
+- No se re-audita el resto de `docs/historico/superpowers/plans/`/`specs/` (son actas históricas de planeación de
   cada sprint, no documentación viva) más allá de lo ya encontrado aquí.
 
 **Definición de Hecho:**
-- Las 3 secciones de `docs/GUIA_USUARIO.md` reflejan el sidebar, el modo oscuro/gráfica y la conexión real
+- Las 3 secciones de `docs/usuario/GUIA_USUARIO.md` reflejan el sidebar, el modo oscuro/gráfica y la conexión real
   de prescripción/caducidad.
-- `docs/specifications/07_motor_juridico_familia.md` y `03_motor_indexacion.md` corregidos.
+- `docs/arquitectura/specifications/07_motor_juridico_familia.md` y `03_motor_indexacion.md` corregidos.
 - `CONTRIBUTING.md` lista los prefijos de commit realmente usados en el repo.
 - `CHANGELOG.md` menciona el Sprint 51 en el párrafo resumen de `[Unreleased]`.
 
-**Cierre de implementación (2026-08-11):** Completado. Las 3 secciones de `docs/GUIA_USUARIO.md` (tour de
+**Cierre de implementación (2026-08-11):** Completado. Las 3 secciones de `docs/usuario/GUIA_USUARIO.md` (tour de
 navegación, sección de Parámetros, sección 8) ahora describen el sidebar del Sprint 50 en vez del
 `QToolBar` viejo, documentan el modo oscuro y la gráfica del Dashboard, y corrigen la afirmación sobre
 prescripción/caducidad (era la más urgente: le decía al usuario algo jurídicamente incorrecto sobre el
-propio software). `docs/specifications/07_motor_juridico_familia.md` ya describe el reajuste anual
+propio software). `docs/arquitectura/specifications/07_motor_juridico_familia.md` ya describe el reajuste anual
 SMMLV/IPC del Sprint 41; `03_motor_indexacion.md` ya no dice que la UVT "sigue sin cargar" (solo la UVR
 sigue pendiente). `CONTRIBUTING.md` lista los 5 prefijos de commit que faltaban (`merge:`, `refactor:`,
 `perf:`, `style:`, `build:`), verificados contra el historial real. Verificado que no queda ninguna mención
@@ -4879,7 +4879,7 @@ Confirmado que los 7 `QDialog` del proyecto (`AbonoFormDialog`, `ParametroFormDi
 cerrar). El usuario decidió aplicar el fix a los 7 por consistencia, no solo al que más lo necesita hoy.
 
 **Código nuevo a crear:** ver
-`docs/superpowers/plans/2026-08-11-parametros-ux-dialogos-crud.md`, Sprint 56 — helper
+`docs/historico/superpowers/plans/2026-08-11-parametros-ux-dialogos-crud.md`, Sprint 56 — helper
 `hacer_redimensionable(dialog)` nuevo en `app/views/form_utils.py`, aplicado en el `__init__` de los 7
 diálogos.
 
@@ -4908,7 +4908,7 @@ cada uno de los 39 parámetros legales, ni la unidad del valor que está viendo.
 **Depende de:** Nada técnicamente.
 
 **Contexto:** reportado por el usuario. Brainstorming completo con el usuario (ver
-`docs/superpowers/specs/2026-08-11-parametros-ux-dialogos-crud-design.md`), incluyendo una investigación
+`docs/historico/superpowers/specs/2026-08-11-parametros-ux-dialogos-crud-design.md`), incluyendo una investigación
 completa de las 39 claves de `CATALOGO_PARAMETROS` para determinar su área real (21 confirmadas por
 código en ejecución, 18 sin ningún botón real que las dispare todavía — motores construidos pero no
 conectados, ver Sprint 61).
@@ -5153,8 +5153,8 @@ genérico único ("Tipo de acción/proceso") en el formulario de Obligación, en
 pantalla independientes; generalizar la alerta ya existente del Dashboard (antes solo EJECUTIVA) en vez
 de construir una pantalla nueva; `CIVIL_ANNUAL_RATE` resuelto como fallback automático silencioso (sin
 campo nuevo) cuando la tasa pactada se deja en 0. Diseño completo en
-`docs/superpowers/specs/2026-08-14-sprint61-wiring-parametros-prescripcion-design.md`, plan de
-implementación en `docs/superpowers/plans/2026-08-14-sprint61-wiring-parametros-prescripcion.md`.
+`docs/historico/superpowers/specs/2026-08-14-sprint61-wiring-parametros-prescripcion-design.md`, plan de
+implementación en `docs/historico/superpowers/plans/2026-08-14-sprint61-wiring-parametros-prescripcion.md`.
 
 **Código nuevo:**
 - `scripts/migrate_tipo_accion_proceso.py` + columna `tipo_accion_proceso: str | None` en `Obligacion`
@@ -5208,17 +5208,17 @@ de PR) sí llega a leer.
 
 **Depende de:** Nada — el usuario ya movió los 5 archivos físicamente (`Pendientes.md`,
 `Preguntas-Para-Abogado-Abiertas.md`, `Preguntas-Para-Abogado-Respondidas.md`, `SECURITY.md`,
-`REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf`, todos ahora en `docs/`). Este sprint solo
+`REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf`, todos ahora en `docs/`). Este sprint solo
 corrige las referencias que ese movimiento dejó rotas.
 
 **Contexto:** grep exhaustivo confirmó referencias a las rutas viejas (raíz del repo) en:
-`README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/GUIA_USUARIO.md`, `docs/local/GUIA_PRESENTACION.md`,
-`.github/PULL_REQUEST_TEMPLATE.md`, los 7 `docs/specifications/*.md`, y ~30 archivos `.py` (comentarios
+`README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/usuario/GUIA_USUARIO.md`, `docs/local/GUIA_PRESENTACION.md`,
+`.github/PULL_REQUEST_TEMPLATE.md`, los 7 `docs/arquitectura/specifications/*.md`, y ~30 archivos `.py` (comentarios
 que citan estos documentos como referencia de contexto, ej. `app/core/constants.py`,
 `app/services/area_strategy.py`, varios `app/engine/*`, y sus tests).
 
 **Alcance explícitamente excluido:**
-- `docs/superpowers/plans/*.md` y `docs/superpowers/specs/*.md` (~90 archivos): son actas históricas de
+- `docs/historico/superpowers/plans/*.md` y `docs/historico/superpowers/specs/*.md` (~90 archivos): son actas históricas de
   planeación de cada sprint ya cerrado, no documentación viva — decisión ya tomada en el Sprint 54
   ("no se re-audita el resto de plans/specs... más allá de lo ya encontrado"), se mantiene aquí. Corregir
   esas ~90 referencias reescribiría historia que debe quedar tal como se escribió en su momento.
@@ -5226,12 +5226,12 @@ que citan estos documentos como referencia de contexto, ej. `app/core/constants.
 **Código nuevo a crear:** ninguno — son ediciones de texto (rutas). Reemplazar, en los archivos listados
 arriba (documentación viva + `.py`), toda referencia a `Pendientes.md`/`Preguntas-Para-Abogado-*.md`/
 `SECURITY.md`/`REQUERIMIENTOS DE CALCULO...pdf` en la raíz por la ruta `docs/...` correspondiente. Cuidado
-con no duplicar el prefijo si algún archivo ya dice `docs/Pendientes.md` correctamente en algún lado.
+con no duplicar el prefijo si algún archivo ya dice `docs/plan/Pendientes.md` correctamente en algún lado.
 
 **Definición de Hecho:**
-- `grep` de las rutas viejas sobre los archivos en alcance (excluyendo `docs/superpowers/`) no devuelve
+- `grep` de las rutas viejas sobre los archivos en alcance (excluyendo `docs/historico/superpowers/`) no devuelve
   ningún resultado.
-- Los enlaces relativos desde `docs/GUIA_USUARIO.md`/`docs/local/GUIA_PRESENTACION.md` a los archivos
+- Los enlaces relativos desde `docs/usuario/GUIA_USUARIO.md`/`docs/local/GUIA_PRESENTACION.md` a los archivos
   movidos (ahora hermanos en el mismo `docs/`) usan rutas relativas correctas, no `docs/docs/...`.
 - Suite completa en verde (no debería haber tests que dependan de estas rutas de documentación, pero se
   verifica).
@@ -5239,11 +5239,11 @@ con no duplicar el prefijo si algún archivo ya dice `docs/Pendientes.md` correc
 **Cierre de implementación (2026-08-14):** Completado, vía `superpowers:subagent-driven-development` en
 worktree dedicado (`worktree-sprints-71-18-62-63-13`). Reemplazadas 37 referencias al archivo viejo
 `Preguntas-Para-Abogado.md` (nombre anterior a la división en Abiertas/Respondidas) por
-`docs/Preguntas-Para-Abogado-Respondidas.md` en comentarios/docstrings de 20 archivos `.py` (10 en `app/`,
+`docs/despacho/Preguntas-Para-Abogado-Respondidas.md` en comentarios/docstrings de 20 archivos `.py` (10 en `app/`,
 10 en `tests/`), verificando sprint por sprint que cada cita realmente corresponde a ese archivo. Las
 referencias en `README.md`/`CONTRIBUTING.md`/`.github/PULL_REQUEST_TEMPLATE.md` ya usaban el prefijo
-`docs/` correcto; los enlaces relativos dentro de `docs/GUIA_USUARIO.md` (hermanos en el mismo directorio)
-se dejaron sin tocar por ya ser correctos. `docs/superpowers/plans/` y `docs/superpowers/specs/` excluidos
+`docs/` correcto; los enlaces relativos dentro de `docs/usuario/GUIA_USUARIO.md` (hermanos en el mismo directorio)
+se dejaron sin tocar por ya ser correctos. `docs/historico/superpowers/plans/` y `docs/historico/superpowers/specs/` excluidos
 del alcance, sin tocar. La revisión final del lote completo (ver Sprint 71/18/13 abajo) encontró que este
 cambio, al alargar las rutas citadas, empujó 13 líneas de comentario a superar el límite de 99 columnas de
 `ruff` — corregido en el mismo lote con un simple reflow de texto, sin cambios de lógica. Suite completa en
@@ -5254,7 +5254,7 @@ verde (1162 passed), `ruff check .` limpio.
 ## Sprint 63 — Documentar en README/GUIA_USUARIO las funciones de los Sprints 52-60 ✅ Hecho
 
 **Prioridad sugerida:** Alta — viola la regla obligatoria que el propio `Pendientes.md` se puso al cerrar
-cualquier sprint ("hay que actualizar README.md y docs/GUIA_USUARIO.md... nunca deben quedar
+cualquier sprint ("hay que actualizar README.md y docs/usuario/GUIA_USUARIO.md... nunca deben quedar
 desactualizados"). Confirmado con grep que ninguna de estas funciones aparece documentada hoy.
 
 **Depende de:** Nada.
@@ -5268,9 +5268,9 @@ agregaron funcionalidad real que el usuario final puede usar hoy, pero nunca se 
 - Los 7 diálogos del proyecto se pueden minimizar/maximizar/redimensionar (Sprint 56).
 - Migración automática de esquema corregida para bases anteriores al Sprint 57, y refresco de tablas
   corregido al eliminar una obligación (2 bugs de producción encontrados y corregidos el 2026-08-12/13,
-  ya documentados en `docs/Pendientes.md` Sprints 57/60 pero no en `CHANGELOG.md`).
+  ya documentados en `docs/plan/Pendientes.md` Sprints 57/60 pero no en `CHANGELOG.md`).
 
-**Código nuevo a crear:** ninguno — ediciones de texto en `README.md`, `docs/GUIA_USUARIO.md` y
+**Código nuevo a crear:** ninguno — ediciones de texto en `README.md`, `docs/usuario/GUIA_USUARIO.md` y
 `CHANGELOG.md`. En `GUIA_USUARIO.md`, seguir el estilo y nivel de detalle ya usado para funciones
 similares (ej. la sección de Parámetros existente, la sección de navegación) — no reescribir el
 documento completo, solo agregar/actualizar las secciones afectadas. En `CHANGELOG.md`, agregar entradas
@@ -5280,17 +5280,17 @@ estilo que las entradas `Fixed` ya existentes.
 
 **Alcance explícitamente excluido:**
 - No se documenta el Sprint 61 (bloqueado, sin implementar todavía).
-- No se tocan los `docs/specifications/*.md` (esos son specs técnicas de motores, no guía de usuario —
+- No se tocan los `docs/arquitectura/specifications/*.md` (esos son specs técnicas de motores, no guía de usuario —
   fuera de alcance de este sprint específico).
 
 **Definición de Hecho:**
-- `README.md` y `docs/GUIA_USUARIO.md` mencionan las 5 funciones nuevas listadas arriba.
+- `README.md` y `docs/usuario/GUIA_USUARIO.md` mencionan las 5 funciones nuevas listadas arriba.
 - `CHANGELOG.md` tiene entradas `Fixed` para los 2 bugs de producción.
 - Suite completa en verde.
 
 **Cierre de implementación (2026-08-13):** Completado — commits `4aa2236` ("docs: documentar en
 README/GUIA_USUARIO las funciones de los Sprints 52-60") y `d6f16bf` (corrección de alcance sobre diálogos
-redimensionables). `docs/GUIA_USUARIO.md` documenta Sprint 56 (§4, diálogos redimensionables/maximizables),
+redimensionables). `docs/usuario/GUIA_USUARIO.md` documenta Sprint 56 (§4, diálogos redimensionables/maximizables),
 Sprint 57 (§5.14, columnas Área/Unidad), Sprint 58 (§5.14, "Vigente hasta" inteligente y desglose IPC
 crudo-vs-calculado), Sprint 59 (§4, tooltips ⓘ) y Sprint 60 (§5.16 nueva, editar/eliminar obligación o
 abono); `README.md` refleja lo mismo en su sección "Estado actual"; `CHANGELOG.md` con las 2 entradas
@@ -5357,7 +5357,7 @@ usos).
   el proceso termina con código de error (ej. `.venv` no existe todavía, o una excepción no capturada),
   deja la ventana abierta con un mensaje (`pause`) en vez de cerrarse de inmediato — para que el usuario
   pueda leer el error y reportarlo, en vez de ver un parpadeo de consola vacío.
-- Actualizar `README.md` y `docs/GUIA_USUARIO.md` (sección de cómo abrir la app) para mencionar el doble
+- Actualizar `README.md` y `docs/usuario/GUIA_USUARIO.md` (sección de cómo abrir la app) para mencionar el doble
   clic en `Iniciar BASTIUM.bat` como la forma recomendada, dejando el comando de terminal como alternativa
   para quien lo prefiera.
 
@@ -5375,7 +5375,7 @@ script con `cd /d %~dp0`, valida que `.venv\Scripts\python.exe` exista antes de 
 guiado hacia la sección de instalación si falta), corre `main.py`, y usa `pause` tanto en el caso de
 `.venv` faltante como en el de un `errorlevel` distinto de 0 al salir — la ventana nunca se cierra sola
 sin que el usuario alcance a leer el error. README.md (sección "Instalación rápida") y
-`docs/GUIA_USUARIO.md` (sección 3, "Cómo iniciar el programa") documentan el doble clic como forma
+`docs/usuario/GUIA_USUARIO.md` (sección 3, "Cómo iniciar el programa") documentan el doble clic como forma
 recomendada, dejando el comando de terminal como alternativa.
 
 ---
@@ -5394,8 +5394,8 @@ el sidebar se reorganizara. El usuario pidió, mediante brainstorming con compan
 botón a "Configuraciones", convertir esa pantalla en un contenedor con submenú lateral estilo Ajustes
 (Parámetros, Apariencia, con espacio para más secciones futuras), y mover el interruptor de tema a la
 nueva sección "Apariencia". Diseño completo en
-`docs/superpowers/specs/2026-08-13-configuraciones-apariencia-design.md`, plan de implementación en
-`docs/superpowers/plans/2026-08-13-configuraciones-apariencia.md`, ejecutado con
+`docs/historico/superpowers/specs/2026-08-13-configuraciones-apariencia-design.md`, plan de implementación en
+`docs/historico/superpowers/plans/2026-08-13-configuraciones-apariencia.md`, ejecutado con
 superpowers:subagent-driven-development en un worktree dedicado.
 
 **Código nuevo a crear:**
@@ -5410,7 +5410,7 @@ superpowers:subagent-driven-development en un worktree dedicado.
   Apariencia" según la sección activa dentro de esa pantalla.
 - Tests nuevos/actualizados: `tests/views/test_apariencia.py`, `tests/views/test_configuraciones.py`,
   `tests/views/test_configuracion.py`, `tests/views/test_main_window.py`.
-- Documentación: `README.md`, `docs/GUIA_USUARIO.md`, `CHANGELOG.md`.
+- Documentación: `README.md`, `docs/usuario/GUIA_USUARIO.md`, `CHANGELOG.md`.
 
 **Definición de Hecho:**
 - El sidebar principal muestra "Configuraciones" (no "Parametros"), mismo ícono de engranaje.
@@ -5420,7 +5420,7 @@ superpowers:subagent-driven-development en un worktree dedicado.
   caliente y lo persiste).
 - El submenú permite alternar entre ambas secciones sin perder el resto de la navegación (Volver/Inicio/
   breadcrumb siguen funcionando).
-- README.md y docs/GUIA_USUARIO.md ya no describen "Parámetros" como el punto de entrada del sidebar,
+- README.md y docs/usuario/GUIA_USUARIO.md ya no describen "Parámetros" como el punto de entrada del sidebar,
   sino "Configuraciones".
 - Suite completa en verde.
 
@@ -5451,8 +5451,8 @@ modo oscuro (este último en la vista de Parámetros). Investigación confirmó 
 ni `resources/theme_dark.qss` tenían jamás una sola regla `QCheckBox::indicator` — afecta a los 4 archivos
 de `app/views/` que usan `QCheckBox` (`obligaciones.py`, `configuracion.py`, `apariencia.py`,
 `descuentos_laborales.py`), no solo a los 2 que el usuario notó. Diseño en
-`docs/superpowers/specs/2026-08-13-checkbox-indicador-visible-design.md`, plan en
-`docs/superpowers/plans/2026-08-13-checkbox-indicador-visible.md`, ejecutado con
+`docs/historico/superpowers/specs/2026-08-13-checkbox-indicador-visible-design.md`, plan en
+`docs/historico/superpowers/plans/2026-08-13-checkbox-indicador-visible.md`, ejecutado con
 superpowers:subagent-driven-development en un worktree dedicado.
 
 **Código nuevo a crear:** bloques `QCheckBox`/`QCheckBox::indicator` (normal, hover, checked,
@@ -5493,8 +5493,8 @@ por un usuario (el campo `usuario` era solo texto libre). Además reportó 3 pro
 formulario: "Vigente hasta" desaparecía sin explicación según el modo del parámetro elegido, "Unidad" era
 texto libre en vez de un desplegable, y solo el campo "Unidad" tenía el ícono ⓘ de ayuda visual (el resto
 tenía tooltip solo al pasar el mouse directo sobre el campo, sin ícono). Diseño en
-`docs/superpowers/specs/2026-08-13-parametros-crud-usuario-design.md`, plan en
-`docs/superpowers/plans/2026-08-13-parametros-crud-usuario.md`, ejecutado con
+`docs/historico/superpowers/specs/2026-08-13-parametros-crud-usuario-design.md`, plan en
+`docs/historico/superpowers/plans/2026-08-13-parametros-crud-usuario.md`, ejecutado con
 superpowers:subagent-driven-development en un worktree dedicado, 10 tareas secuenciales (comparten archivo
 con `app/views/configuracion.py`, no paralelizables entre sí sin riesgo de conflicto).
 
@@ -5511,7 +5511,7 @@ con `app/views/configuracion.py`, no paralelizables entre sí sin riesgo de conf
   Editar/Eliminar (solo para filas de usuario); `ParametrosView.tabla` gana tooltips de columna.
 - Tests nuevos/actualizados en `tests/scripts/test_migrate_creado_por_sistema.py`,
   `tests/services/test_parametro_service.py`, `tests/views/test_configuracion.py`.
-- Documentación: `README.md`, `docs/GUIA_USUARIO.md`, `CHANGELOG.md`.
+- Documentación: `README.md`, `docs/usuario/GUIA_USUARIO.md`, `CHANGELOG.md`.
 
 **Definición de Hecho:**
 - Un usuario puede editar/eliminar solo los valores de parámetro que él mismo cargó; los de sistema quedan
@@ -5550,8 +5550,8 @@ restablecer).
 **Contexto:** el usuario pidió una forma de volver la app al estado "recién instalada" desde la propia UI
 — motivado por los mismos datos de prueba mencionados en el Sprint 68, pero a nivel de toda la base
 (expedientes incluidos), no solo parámetros. Diseño en
-`docs/superpowers/specs/2026-08-13-restablecer-datos-fabrica-design.md`, plan en
-`docs/superpowers/plans/2026-08-13-restablecer-datos-fabrica.md`, ejecutado con
+`docs/historico/superpowers/specs/2026-08-13-restablecer-datos-fabrica-design.md`, plan en
+`docs/historico/superpowers/plans/2026-08-13-restablecer-datos-fabrica.md`, ejecutado con
 superpowers:subagent-driven-development en un worktree dedicado, despachado después de que el Sprint 68
 mergeara a main (dependencia real de esquema, no solo de orden narrativo).
 
@@ -5567,7 +5567,7 @@ mergeara a main (dependencia real de esquema, no solo de orden narrativo).
   Apariencia.
 - Tests nuevos: `tests/services/test_restablecer_service.py`, `tests/views/test_restablecer.py`, casos
   nuevos en `tests/views/test_configuraciones.py`.
-- Documentación: `README.md`, `docs/GUIA_USUARIO.md`, `CHANGELOG.md`.
+- Documentación: `README.md`, `docs/usuario/GUIA_USUARIO.md`, `CHANGELOG.md`.
 
 **Definición de Hecho:**
 - Configuraciones → Restablecer borra todos los expedientes y los parámetros de usuario, deja los de
@@ -5662,7 +5662,7 @@ funciones aisladas en `app/engine/labor/ibl.py` (`calcular_tasa_reemplazo_regime
 `calcular_tasa_reemplazo_iss_pre_ley_100`, `calcular_tasa_reemplazo_ley_100_original`), sin conectar
 todavía a un router por fecha de causación (la respuesta no dio las fechas exactas de vigencia de cada
 régimen que ese router necesita — ver Sprint 91 para el detalle de qué falta y por qué no se adivinó).
-`docs/specifications/07_motor_juridico_familia.md` actualizado. Suite completa en verde. La Definición de
+`docs/arquitectura/specifications/07_motor_juridico_familia.md` actualizado. Suite completa en verde. La Definición de
 Hecho original de este sprint (routing end-to-end por fecha de causación, verificado con un caso real por
 ley) sigue sin cumplirse por eso mismo — de ahí el estado ⚠️ Parcial en vez de ✅ Completado. Pregunta de
 seguimiento acotada (fechas exactas de vigencia, más los 2 puntos del Sprint 91) en
@@ -5942,7 +5942,7 @@ Implementado: `validar_fecha_corte_beneficiario_obligatoria`/`FechaCorteAlimento
 RECURRENTE y el beneficiario no es determinable automáticamente; `guardar()` bloquea sin la fecha, y
 persiste `Obligacion.fecha_fin` (reutilizado por `fecha_fin_efectiva_recurrente`, que ya esperaba este
 campo como `fecha_fin_manual` desde el cierre original). 12 tests nuevos (servicio + UI).
-`docs/GUIA_USUARIO.md` actualizado (sección 5.4.2). Suite completa: 1529 passed (incluye, por primera vez
+`docs/usuario/GUIA_USUARIO.md` actualizado (sección 5.4.2). Suite completa: 1529 passed (incluye, por primera vez
 en esta sesión, la suite completa de `tests/views/` — el sandbox de la nube no tenía instalado `libEGL`
 hasta esta sesión; ver resumen de esa sesión).
 
@@ -5982,8 +5982,8 @@ Tributario rechazan `RECURRENTE` a propósito (razón legal explícita: una mult
 hecho único) y Laboral es estructuralmente incompatible (una obligación = un contrato completo, no una
 serie de cuotas) — este sprint generaliza únicamente a **Civil/Familia (ya existía) y Comercial (nuevo)**;
 las otras 4 áreas quedan pendientes, condicionadas a confirmar con el despacho si tiene sentido legal
-extenderlas. Diseño completo en `docs/superpowers/specs/2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md`,
-plan de implementación en `docs/superpowers/plans/2026-08-14-sprint75-cuotas-recurrentes-cascada.md`.
+extenderlas. Diseño completo en `docs/historico/superpowers/specs/2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md`,
+plan de implementación en `docs/historico/superpowers/plans/2026-08-14-sprint75-cuotas-recurrentes-cascada.md`.
 
 **Código nuevo:**
 - `app/services/reajuste_anual.py::generar_cuotas_mensuales`: reajuste anual opcional (soporta
@@ -6063,7 +6063,7 @@ sacó a la luz 5 hallazgos.
    mensuales con el capital ya escalado. Sin ese paso, el motor sigue expandiendo con capital constante
    como si el reajuste estuviera en "Ninguno" (`_eventos_de_obligacion`,
    `app/services/area_strategy.py`, líneas ~358-382). ✅ Corregido: paso agregado a
-   `docs/GUIA_USUARIO.md`, sección 5.4.
+   `docs/usuario/GUIA_USUARIO.md`, sección 5.4.
 6. **La fórmula de conversión de tasa anual → diaria no coincide con la del documento de requisitos del
    despacho** — BASTIUM usa la fórmula "efectiva compuesta" `(1+i)^(1/365)-1`; el documento de requisitos
    trae la fórmula lineal `i/365` (`0,0164` diario). Verificado con el caso real: usando la fórmula lineal,
@@ -6081,7 +6081,7 @@ código, no solo por lectura. Suite completa tras los 4 fixes de código: 1147/1
 
 **Archivos tocados:** `app/services/motor_universal.py`, `app/services/area_strategy.py`,
 `app/reports/pdf.py`, `app/reports/word.py`, `app/views/obligaciones.py`,
-`tests/views/test_obligaciones.py`, `docs/GUIA_USUARIO.md`.
+`tests/views/test_obligaciones.py`, `docs/usuario/GUIA_USUARIO.md`.
 
 **Bloqueo no previsto (2026-08-23) — fecha de la pregunta: 27/07/2026 (hallazgo original);
 fecha de esta respuesta del despacho: 22/08/2026; decisión pendiente del usuario, no del despacho (el
@@ -6308,7 +6308,7 @@ decidirlos sin ellos — pregunta de seguimiento agregada en `Preguntas-Para-Abo
 **Prioridad sugerida:** Alta — Sprint 8 lleva bloqueado desde 2026-08-01 exclusivamente por falta de este dato real; esta serie lo resuelve para el 90%+ de los casos recientes.
 **Depende de:** Sprint 5 (series históricas), Sprint 8 (motor de interpolación mensual ya construido y probado, solo falta la tabla de datos).
 
-**Contexto:** `app/engine/indexation/historical_index.py`, líneas 234-257, documenta que `_IPC_MENSUAL: dict[tuple[int, int], Decimal] = {}` está deliberadamente vacía porque no se consiguió "una tabla transcribible con confianza" (nota del 2026-08-01 en el Sprint 8 de `Pendientes.md`, líneas 802-805). Ese bloqueo ya se resolvió: **`docs/datos_publicos_fuente/ipc_mensual_dane_2003_2026.csv`** (extraído programáticamente el 2026-08-20, ver el README de esa carpeta) trae exactamente ese dato — 279 filas `anio, mes, mes_nombre, indice_ipc_base_dic2018_100`, con la base confirmada (diciembre-2018 = 100.00 exacto) y pie "Índices - Serie de empalme 2003 - 2026 / Fuente: DANE / Actualizado el 9 de Abril de 2026". Cubre enero-2003 (50.42) hasta **marzo-2026 (156.94)** — **corrección importante:** el propio archivo original fuente (`docs/Archivos de referencia abogado/Historico IPC.xlsx`, gitignoreado, no accesible desde la sesión de trabajo en la nube) hizo pensar en una versión anterior de este sprint que el último dato era "Abril-2026 (Abril=149.66)"; extrayendo directo de la celda, 149.66 es en realidad **abril-2025** (encaja entre marzo-2025=148.68 y mayo-2025=150.14), no 2026. Usar el CSV como fuente de verdad, no esa cita. Abril-2026 en adelante todavía no está certificado (blanco). A diferencia de lo que pidió el despacho en su respuesta del Sprint 8 (dos bases, Dic-2008=100 y Dic-2018=100, enlazadas por un Factor de Enlace calculado por el software en el mes de traslape — `Preguntas-Para-Abogado-Respondidas.md`, Sprint 8), esta tabla **ya viene enlazada por el DANE en una sola base continua** (2018=100) — es decir, el trabajo de "Factor de Enlace" que el despacho pidió que el software hiciera ya está resuelto en el origen. No cubre 1967-2002: para esas fechas la única fuente que existe sigue siendo `_IPC_VARIACION_ANUAL` (variación % anual, ya cargada desde el Sprint 5).
+**Contexto:** `app/engine/indexation/historical_index.py`, líneas 234-257, documenta que `_IPC_MENSUAL: dict[tuple[int, int], Decimal] = {}` está deliberadamente vacía porque no se consiguió "una tabla transcribible con confianza" (nota del 2026-08-01 en el Sprint 8 de `Pendientes.md`, líneas 802-805). Ese bloqueo ya se resolvió: **`docs/datos/ipc_mensual_dane_2003_2026.csv`** (extraído programáticamente el 2026-08-20, ver el README de esa carpeta) trae exactamente ese dato — 279 filas `anio, mes, mes_nombre, indice_ipc_base_dic2018_100`, con la base confirmada (diciembre-2018 = 100.00 exacto) y pie "Índices - Serie de empalme 2003 - 2026 / Fuente: DANE / Actualizado el 9 de Abril de 2026". Cubre enero-2003 (50.42) hasta **marzo-2026 (156.94)** — **corrección importante:** el propio archivo original fuente (`docs/Archivos de referencia abogado/Historico IPC.xlsx`, gitignoreado, no accesible desde la sesión de trabajo en la nube) hizo pensar en una versión anterior de este sprint que el último dato era "Abril-2026 (Abril=149.66)"; extrayendo directo de la celda, 149.66 es en realidad **abril-2025** (encaja entre marzo-2025=148.68 y mayo-2025=150.14), no 2026. Usar el CSV como fuente de verdad, no esa cita. Abril-2026 en adelante todavía no está certificado (blanco). A diferencia de lo que pidió el despacho en su respuesta del Sprint 8 (dos bases, Dic-2008=100 y Dic-2018=100, enlazadas por un Factor de Enlace calculado por el software en el mes de traslape — `Preguntas-Para-Abogado-Respondidas.md`, Sprint 8), esta tabla **ya viene enlazada por el DANE en una sola base continua** (2018=100) — es decir, el trabajo de "Factor de Enlace" que el despacho pidió que el software hiciera ya está resuelto en el origen. No cubre 1967-2002: para esas fechas la única fuente que existe sigue siendo `_IPC_VARIACION_ANUAL` (variación % anual, ya cargada desde el Sprint 5).
 
 **Código existente a reutilizar:**
 - `app/engine/indexation/historical_index.py:260-270` — `get_ipc_mensual_for_month(anio, mes)`, ya implementada y probada, solo lee de `_IPC_MENSUAL`.
@@ -6324,10 +6324,10 @@ decidirlos sin ellos — pregunta de seguimiento agregada en `Preguntas-Para-Abo
 - `_IPC_MENSUAL` deja de estar vacía para 2003-01 a 2026-04, con valores verificables uno a uno contra `Historico IPC.md`.
 - Tests nuevos que verifiquen `get_ipc_interpolado_mensual_for_date` contra al menos 5 fechas reales de la tabla (incluyendo un 15 de mes, para probar la interpolación).
 - `CivilFamiliaStrategy` usa la función mensual para fechas dentro de rango; el comportamiento para fechas fuera de rango queda documentado explícitamente (no en silencio).
-- `docs/specifications/03_motor_indexacion.md` actualizado.
+- `docs/arquitectura/specifications/03_motor_indexacion.md` actualizado.
 - Suite completa en verde.
 
-**Cierre (2026-08-20):** Completado. Trabajado en local el 2026-08-19 (rama `sprint-80-...`, con revisión de calidad aplicada) usando el archivo original con acceso directo; quedó divergido de `main` por unos días mientras la sesión de trabajo en la nube avanzaba otros sprints en paralelo. Reconciliado hoy contra el `main` actual (fusión manual, sin pérdida de trabajo de ningún lado): `_IPC_MENSUAL` poblada 2003-01 a 2026-03 (último dato real certificado — ver corrección en el párrafo de contexto sobre el dato de abril-2026 que en realidad era abril-2025), `CivilFamiliaStrategy._evento_indexacion` usa `get_ipc_interpolado_mensual_for_date` dentro de ese rango con fallback documentado a la interpolación anual fuera de rango, `docs/specifications/03_motor_indexacion.md` y `README.md` actualizados. Suite completa: 1483 passed (incluye la recalculación del test de divergencia X9 del Sprint 102/104, cuyo resultado numérico cambió al pasar de interpolación anual a mensual — la brecha conceptual sigue documentada igual en el Sprint 104).
+**Cierre (2026-08-20):** Completado. Trabajado en local el 2026-08-19 (rama `sprint-80-...`, con revisión de calidad aplicada) usando el archivo original con acceso directo; quedó divergido de `main` por unos días mientras la sesión de trabajo en la nube avanzaba otros sprints en paralelo. Reconciliado hoy contra el `main` actual (fusión manual, sin pérdida de trabajo de ningún lado): `_IPC_MENSUAL` poblada 2003-01 a 2026-03 (último dato real certificado — ver corrección en el párrafo de contexto sobre el dato de abril-2026 que en realidad era abril-2025), `CivilFamiliaStrategy._evento_indexacion` usa `get_ipc_interpolado_mensual_for_date` dentro de ese rango con fallback documentado a la interpolación anual fuera de rango, `docs/arquitectura/specifications/03_motor_indexacion.md` y `README.md` actualizados. Suite completa: 1483 passed (incluye la recalculación del test de divergencia X9 del Sprint 102/104, cuyo resultado numérico cambió al pasar de interpolación anual a mensual — la brecha conceptual sigue documentada igual en el Sprint 104).
 
 **Cierre definitivo (2026-08-23):** la pregunta de seguimiento sobre las dos fronteras sin
 índice mensual (antes de 2003 y después del último mes certificado) quedó contestada por el despacho el
@@ -6344,7 +6344,7 @@ código propios de este sprint — ver Sprint 8 para el detalle técnico complet
 **Prioridad sugerida:** Media — no bloquea nada activo, pero cierra una laguna real (1971-1997) con una fuente primaria verificable, y el rango actual (desde 1997-07-01) ya cubre la gran mayoría de casos de un despacho civil/comercial.
 **Depende de:** Sprint 5 (`_TRAMOS_IBC_USURA` ya existe y este sprint solo la extiende, no la rediseña).
 
-**Contexto:** `app/engine/indexation/historical_index.py:316-588` (`_TRAMOS_IBC_USURA`) empieza el 1997-07-01 (`TramoIBCUsura(date(1997, 7, 1), date(1997, 8, 31), Decimal("36.50"), Decimal("54.75"))`, línea 325). **`docs/datos_publicos_fuente/tasas_certificadas_superfinanciera_1971_2026.csv`** (extraído programáticamente el 2026-08-20 desde el archivo original gitignoreado, verbatim sin interpretar columnas — ver README de esa carpeta) trae una tabla con Resolución/Fecha/Vigencia Desde-Hasta/Tasa desde el **29-Oct-1971** (Resolución 2865, "CORRIENTE" 18.00%, "BANCARIO CORRIENTE" 14.00%, línea 12) hasta el 30-Abr-2026 (línea 446, IBC=17.84%, que coincide exacto con la Resolución 0517 de 2026 transcrita en `Ultima-Resolucion-que-certifica-tasas-de-interes-Superfinanciera.md`: "Certificar en un 17.84% efectivo anual el interés bancario corriente para la modalidad de crédito de consumo y ordinario", línea 80-81). Los valores de 1997-2006 de este archivo (ej. 2002-05: IBC=20.00%, línea 209) coinciden exacto con los ya cargados en `_TRAMOS_IBC_USURA` (`TramoIBCUsura(date(2002, 5, 1), date(2002, 5, 31), Decimal("20.00"), Decimal("30.00"))`, línea 383) — confirma que la fuente actual del código y este archivo son consistentes, no contradictorias. Antes de 1997 la tabla usa tres columnas distintas ("Corriente" / "Bancario Corriente" / "Créditos Ordinarios Libre Asignación") en vez de la columna única "Comercial→Consumo y Ordinario" que usa el código desde 1997 — requiere la misma decisión de mapeo de columnas que ya documentó el design spec del Sprint 5 para el cambio de estructura de 2007.
+**Contexto:** `app/engine/indexation/historical_index.py:316-588` (`_TRAMOS_IBC_USURA`) empieza el 1997-07-01 (`TramoIBCUsura(date(1997, 7, 1), date(1997, 8, 31), Decimal("36.50"), Decimal("54.75"))`, línea 325). **`docs/datos/tasas_certificadas_superfinanciera_1971_2026.csv`** (extraído programáticamente el 2026-08-20 desde el archivo original gitignoreado, verbatim sin interpretar columnas — ver README de esa carpeta) trae una tabla con Resolución/Fecha/Vigencia Desde-Hasta/Tasa desde el **29-Oct-1971** (Resolución 2865, "CORRIENTE" 18.00%, "BANCARIO CORRIENTE" 14.00%, línea 12) hasta el 30-Abr-2026 (línea 446, IBC=17.84%, que coincide exacto con la Resolución 0517 de 2026 transcrita en `Ultima-Resolucion-que-certifica-tasas-de-interes-Superfinanciera.md`: "Certificar en un 17.84% efectivo anual el interés bancario corriente para la modalidad de crédito de consumo y ordinario", línea 80-81). Los valores de 1997-2006 de este archivo (ej. 2002-05: IBC=20.00%, línea 209) coinciden exacto con los ya cargados en `_TRAMOS_IBC_USURA` (`TramoIBCUsura(date(2002, 5, 1), date(2002, 5, 31), Decimal("20.00"), Decimal("30.00"))`, línea 383) — confirma que la fuente actual del código y este archivo son consistentes, no contradictorias. Antes de 1997 la tabla usa tres columnas distintas ("Corriente" / "Bancario Corriente" / "Créditos Ordinarios Libre Asignación") en vez de la columna única "Comercial→Consumo y Ordinario" que usa el código desde 1997 — requiere la misma decisión de mapeo de columnas que ya documentó el design spec del Sprint 5 para el cambio de estructura de 2007.
 
 **Código existente a reutilizar:**
 - `app/engine/indexation/historical_index.py:316-323` (`TramoIBCUsura` dataclass) y `:591-644` (`get_ibc_usura_for_date`, `get_tramos_ibc_usura_between`) — sin cambios de forma, solo más filas.
@@ -6370,7 +6370,7 @@ código propios de este sprint — ver Sprint 8 para el detalle técnico complet
 **Prioridad sugerida:** Baja — DTF no se usa hoy en ningún cálculo de BASTIUM; el único caso de uso identificado (`i10`, condenas administrativas) no tiene un área clara dentro de las 6 áreas actuales. Se propone cargar el dato de todas formas (bajo costo, fuente ya lista) pero sin construir el calculador hasta resolver la pregunta de área.
 **Depende de:** Nada para la carga de datos; el uso real depende de la respuesta a la pregunta nueva de este sprint.
 
-**Contexto:** **`docs/datos_publicos_fuente/dtf_semanal_banrep_1984_2026.csv`** (extraído programáticamente el 2026-08-20 desde el archivo original gitignoreado — ver README de esa carpeta) trae la serie semanal real "Tasa de Depósitos a Término Fijo (DTF) a 90 días" desde 1984-01-20 hasta 2026-02-27, 2198 filas (`fecha, dtf_90_dias_pct, cdt_180_dias_pct, cdt_360_dias_pct`; ej. fila `1984-01-20, 36.45`), con fuente "Banco de la República con información de la Superintendencia Financiera de Colombia". Grep confirma que "DTF" no aparece en ningún archivo bajo `app/` salvo un comentario de lista en `app/engine/financial/rate.py:15` — es decir, no hay ningún motor de DTF hoy, ni placeholder. El calculador `i10.INTERESES-TASADOS-A-LA-DTF-CONDENAS-ADMINISTRATIVAS.md` usa esta serie para liquidar intereses de mora en condenas contra el Estado bajo el Art. 195 núm. 4 de la Ley 1437 de 2011 (CPACA) — un escenario de "litigio contra una entidad pública" que no encaja claramente en ninguna de las 6 áreas de BASTIUM (`CIVIL_FAMILIA, COMERCIAL, LABORAL, SANCIONATORIO, HONORARIOS, TRIBUTARIO`).
+**Contexto:** **`docs/datos/dtf_semanal_banrep_1984_2026.csv`** (extraído programáticamente el 2026-08-20 desde el archivo original gitignoreado — ver README de esa carpeta) trae la serie semanal real "Tasa de Depósitos a Término Fijo (DTF) a 90 días" desde 1984-01-20 hasta 2026-02-27, 2198 filas (`fecha, dtf_90_dias_pct, cdt_180_dias_pct, cdt_360_dias_pct`; ej. fila `1984-01-20, 36.45`), con fuente "Banco de la República con información de la Superintendencia Financiera de Colombia". Grep confirma que "DTF" no aparece en ningún archivo bajo `app/` salvo un comentario de lista en `app/engine/financial/rate.py:15` — es decir, no hay ningún motor de DTF hoy, ni placeholder. El calculador `i10.INTERESES-TASADOS-A-LA-DTF-CONDENAS-ADMINISTRATIVAS.md` usa esta serie para liquidar intereses de mora en condenas contra el Estado bajo el Art. 195 núm. 4 de la Ley 1437 de 2011 (CPACA) — un escenario de "litigio contra una entidad pública" que no encaja claramente en ninguna de las 6 áreas de BASTIUM (`CIVIL_FAMILIA, COMERCIAL, LABORAL, SANCIONATORIO, HONORARIOS, TRIBUTARIO`).
 
 **Código existente a reutilizar:**
 - `app/engine/interest/provider.py` (`MemoryRateProvider`/`RatePeriod`) — mismo patrón que ya usa `historical_index.py` para tramos con vigencia; DTF es semanal, no mensual, así que la resolución por fecha necesitaría redondear al viernes/semana vigente, no reutilizar tal cual `get_ibc_usura_for_date`.
@@ -6460,7 +6460,7 @@ que colgaba la suite indefinidamente — ver Sprint 103.
 **Cierre (2026-08-20):** Completado el alcance de documentación (sin cambio de
 comportamiento). Discrepancia 365-compuesto (BASTIUM) vs. 366-lineal (plantillas i4/i4A del despacho)
 documentada en el docstring de `app/engine/tax/moratory_interest.py`. Pregunta nueva agregada como sección
-propia "Sprint 84" en `docs/Preguntas-Para-Abogado-Abiertas.md` (con su entrada en el índice). No se tocó
+propia "Sprint 84" en `docs/despacho/Preguntas-Para-Abogado-Abiertas.md` (con su entrada en el índice). No se tocó
 `construir_rate_provider_moratorio_tributario`/`calcular_interes_moratorio_tributario` — sigue usando la
 fórmula compuesta de 365 días hasta que el despacho confirme cuál de las dos convenciones aplica. Suite
 completa: 1331 passed (`tests/engine/tax/test_moratory_interest.py`: 8/8 sin cambios).
@@ -6828,7 +6828,7 @@ futura `PensionalStrategy`).
 - **Régimen de transición**: la respuesta no lo menciona por ese nombre — sigue sin confirmar si "Régimen
   1985-1989" es la respuesta a esto o si la pregunta sigue abierta.
 
-`docs/specifications/07_motor_juridico_familia.md` actualizado. Suite completa en verde. Pregunta de
+`docs/arquitectura/specifications/07_motor_juridico_familia.md` actualizado. Suite completa en verde. Pregunta de
 seguimiento (tope de invalidez Grado 1 + régimen de transición, junto con el Sprint 70) en
 `Preguntas-Para-Abogado-Abiertas.md`, "Sprint 70/91 (seguimiento)".
 
@@ -6856,7 +6856,7 @@ seguimiento (tope de invalidez Grado 1 + régimen de transición, junto con el S
 Wireado en `LaboralStrategy` como el evento `INDEMNIZACION_DESPIDO`, deliberadamente independiente de
 `SANCION_MORATORIA` (Art. 65 CST) -- ambos pueden coexistir en el mismo expediente sin acoplamiento
 automático, tal como pedía este mismo sprint; la coexistencia también queda como pregunta abierta a
-confirmar formalmente. 3 preguntas quedaron registradas en `docs/Preguntas-Para-Abogado-Abiertas.md`
+confirmar formalmente. 3 preguntas quedaron registradas en `docs/despacho/Preguntas-Para-Abogado-Abiertas.md`
 (sección Sprint 92): la fecha de corte, la fórmula ≥10 SMMLV, y los tramos del régimen pre-1990. Suite
 completa en verde (1410 tests) y `ruff check .` limpio antes de mergear.
 
@@ -6983,12 +6983,12 @@ extremos) más una integración completa vía `LaboralStrategy.liquidar()` en
 anuales + reajuste + divisores 360/720 arma el total correcto según la fórmula legal descrita, pero **NO**
 está reconciliado línea por línea contra la planilla real de L5/L6 del despacho — se recomienda un chequeo
 cruzado manual con el archivo real antes de confiar en este cálculo en producción para un caso real de
-reintegro o salarios caídos. Pregunta abierta registrada en `docs/Preguntas-Para-Abogado-Abiertas.md`
+reintegro o salarios caídos. Pregunta abierta registrada en `docs/despacho/Preguntas-Para-Abogado-Abiertas.md`
 (sección Sprint 93): en qué tipo de proceso se usa cada variante y si IPC vs. SMMLV es discrecional del
 abogado (no bloqueante — el software ya ofrece ambas opciones).
 
 Suite completa en verde (1426 tests) y `ruff check .` limpio antes de mergear. `README.md` y
-`docs/GUIA_USUARIO.md` (nueva sección 5.11.1) actualizados.
+`docs/usuario/GUIA_USUARIO.md` (nueva sección 5.11.1) actualizados.
 
 **Prioridad sugerida:** Alta — reutiliza infraestructura que ya existe casi completa (bajo costo de
 implementación) para un tipo de proceso común (reintegros, salarios caídos).
@@ -7007,7 +7007,7 @@ reajuste: L5 usa la tabla de variación IPC anual (hoja `DATOS`, serie 1967-2025
 `app/engine/indexation/historical_index.py` desde el Sprint 5); L6 usa la tabla histórica de SMMLV (hoja
 `DATOS`, serie 1980-2026, también ya cargada en el mismo archivo).
 
-El Sprint 75 (`docs/Pendientes.md`) excluyó a Laboral explícitamente de la generalización de
+El Sprint 75 (`docs/plan/Pendientes.md`) excluyó a Laboral explícitamente de la generalización de
 "cuotas recurrentes con reajuste anual" con la razón: *"Laboral es estructuralmente incompatible: una
 obligación = un contrato completo, no una serie de cuotas"* — verificado en código,
 `_validar_obligacion_laboral` (`app/services/area_strategy.py:1323-1328`) efectivamente bloquea
@@ -7362,7 +7362,7 @@ pendiente" — se cierra ese único punto que faltaba de la Definición de Hecho
   1-7). `_guardar_laboral` resuelve `valor` con `salario_diario_a_mensual` como foto inicial (igual
   criterio que `es_smmlv`) y persiste las 2 columnas nuevas; `_precargar_desde_obligacion` las restaura al
   editar.
-- `docs/GUIA_USUARIO.md`, sección 5.11, actualizada con el nuevo campo.
+- `docs/usuario/GUIA_USUARIO.md`, sección 5.11, actualizada con el nuevo campo.
 - 6 tests nuevos en `tests/views/test_obligaciones.py` (visibilidad por área, ocultamiento de "Valor",
   guardado con el valor mensual calculado — verificado contra la fórmula exacta de la plantilla L2A,
   guardado sin marcar el checkbox, precarga al editar, validación de salario diario negativo). Suite
@@ -7680,7 +7680,7 @@ Sprint 76/83 sobre qué fórmula de interés aplica junto con la indexación (Su
 comportamiento real conectado a ningún área, ver Sprint 83). No se puede tocar código de cálculo jurídico sin
 la confirmación del despacho sobre cuál mecánica es la correcta.
 
-**Pregunta para el despacho:** ver Sprint 102 en `docs/Preguntas-Para-Abogado-Abiertas.md` (ampliada con
+**Pregunta para el despacho:** ver Sprint 102 en `docs/despacho/Preguntas-Para-Abogado-Abiertas.md` (ampliada con
 este hallazgo) — confirmar si el criterio correcto es indexar una sola vez a la fecha de corte final
 (comportamiento actual) o reindexar progresivamente en cada abono (patrón X9), y si es este último, aportar
 un caso real resuelto para validar la reescritura del motor.
@@ -7998,7 +7998,7 @@ si sus tablas de cronología tienen el mismo mismatch de bordes/totales antes de
 - 7 tests nuevos (4 en `tests/reports/test_pdf.py`, 3 en `tests/reports/test_word.py`), capturando los
   comandos crudos de `TableStyle`/el XML de sombreado de celda — no solo que el documento se genere sin
   excepción. Suite completa: 1604 passed (1597 previos + 7 nuevos), `ruff check .` limpio.
-- `docs/GUIA_USUARIO.md` (sección 5.8) actualizado: ya no dice que Word tiene "un estilo visual más simple"
+- `docs/usuario/GUIA_USUARIO.md` (sección 5.8) actualizado: ya no dice que Word tiene "un estilo visual más simple"
   que el PDF — ahora comparte el mismo criterio de identidad de marca en sus tablas.
 - Entorno de pruebas de esta sesión: el `python3` por defecto del sandbox es 3.11 y el repo usa sintaxis
   de generics de PEP 695 (`target-version = "py314"` en `pyproject.toml`, ej.
@@ -8045,13 +8045,13 @@ paleta.
   en un color distinto.
 
 **Definición de Hecho:**
-- Documentado en `app/core/theme_colors.py` (o `docs/DISENO_UI_UX.md`) como el estándar de color para
+- Documentado en `app/core/theme_colors.py` (o `docs/arquitectura/DISENO_UI_UX.md`) como el estándar de color para
   cualquier gráfica de línea/curva futura, citable por su nombre en vez de repetir la especificación cada
   vez.
 - Si se construye una gráfica de curva real en este sprint o uno posterior, cumple exactamente esta
   especificación, verificado visualmente (no solo que el código compile).
 
-**Cierre (2026-08-26):** documentado en `docs/DISENO_UI_UX.md` (sección "Gráficas", tabla
+**Cierre (2026-08-26):** documentado en `docs/arquitectura/DISENO_UI_UX.md` (sección "Gráficas", tabla
 con los 4 colores exactos que pidió el despacho), no en `app/core/theme_colors.py` — ese módulo declara
 explícitamente (docstring de `theme_colors_dark.py`) que todos sus nombres de constante deben espejarse
 1:1 en modo oscuro con luminancia invertida, una convención que no aplica a estos colores: son de
@@ -8358,7 +8358,7 @@ el patrón de migración idempotente de `migrate_add_indices_rendimiento.py`).
   `tests/services/test_recurrencia_fechas_fijas.py` x1, `tests/views/test_pago_por_rango.py` x1,
   `tests/scripts/test_migrate_add_indices_recalculo_historico.py` x3). Suite completa: 1628 passed,
   `ruff check .` limpio.
-- `docs/GUIA_USUARIO.md` actualizado: "Restablecer datos de fábrica" y "Generar cuotas" ahora mencionan la
+- `docs/usuario/GUIA_USUARIO.md` actualizado: "Restablecer datos de fábrica" y "Generar cuotas" ahora mencionan la
   ventana de progreso.
 
 ---
@@ -8488,7 +8488,7 @@ accidentales; `AreaRegistry` sigue desacoplado, 0 ramas `if area ==`/`isinstance
   próxima categoría laboral.
 - `FormDialogBase(QDialog)` con `_guardar_y_cerrar` genérico que llame a un `guardar()` abstracto, y migrar
   los 6 diálogos a heredar de ella.
-- Nota breve en la documentación de arquitectura (`docs/ARQUITECTURA_ADR.md` o similar) que declare
+- Nota breve en la documentación de arquitectura (`docs/arquitectura/ARQUITECTURA_ADR.md` o similar) que declare
   explícitamente la regla: "validación de forma → vista; validación de dominio/cálculo → services".
 
 **Alcance explícitamente excluido:**
@@ -8519,7 +8519,7 @@ accidentales; `AreaRegistry` sigue desacoplado, 0 ramas `if area ==`/`isinstance
   `DescuentoLaboralFormDialog`, `EventoLaboralFormDialog`) ahora heredan de ella.
   `ExpedienteFormDialog._expediente_id_creado` (nunca leído fuera del propio archivo) se reemplazó por el
   atributo genérico de la base.
-- Hallazgo 4: se agregó el ADR-006 en `docs/ARQUITECTURA_ADR.md` declarando la convención "validación de
+- Hallazgo 4: se agregó el ADR-006 en `docs/arquitectura/ARQUITECTURA_ADR.md` declarando la convención "validación de
   forma → vista; validación de dominio/cálculo → services".
 - Suite completa: 1628 passed (mismo conteo que antes del refactor, sin cambios de comportamiento);
   `ruff check .` limpio. Sin impacto en README.md/GUIA_USUARIO.md (refactor interno, ningún flujo de
@@ -8538,18 +8538,18 @@ ya cerró).
 
 **Hallazgos (auditoría 2026-08-25, comparando cada documento contra el código real):**
 
-1. **`docs/specifications/03_motor_indexacion.md:69-97` ("Limitaciones conocidas") omite el bug de
+1. **`docs/arquitectura/specifications/03_motor_indexacion.md:69-97` ("Limitaciones conocidas") omite el bug de
    dominio confirmado del Sprint 104** (Suma Única + abonos parciales antes del corte: enriquecimiento sin
    causa, diferencia de $29.084,08 verificada en un caso sintético, corrección aislada en
    `suma_unica_con_abonos.py` sin cablear todavía — ver también Sprint 110, hallazgo 4). README y
    GUIA_USUARIO describen "Suma Única" como funcional hoy, sin ninguna advertencia sobre este escenario
    realista en cualquier proceso con pagos parciales.
-2. **`docs/GESTION_RIESGOS.md` (tabla, líneas 8-16) no tiene fila para el Sprint 104 ni el Sprint 108**,
+2. **`docs/equipo/GESTION_RIESGOS.md` (tabla, líneas 8-16) no tiene fila para el Sprint 104 ni el Sprint 108**,
    pese a que el propio documento define la regla de mantenerse al día "cuando un sprint pasa a 🔴 o 🔵"
    (línea 20-21) — ambos la cumplen: Sprint 104 (bug de indexación confirmado con cifras) y Sprint 108
    (🔴 bordes de tabla en color incorrecto en **todas** las tablas de cronología de los PDF/Word que
    genera la app hoy).
-3. **`docs/specifications/07_motor_juridico_familia.md:48-49` describe una regla de negocio ya eliminada**:
+3. **`docs/arquitectura/specifications/07_motor_juridico_familia.md:48-49` describe una regla de negocio ya eliminada**:
    dice que `HonorariosStrategy` valida "30% (cuota litis sola) y 50% (total)" en cascada, cuando el Sprint
    4 (2026-08-01) eliminó ese doble tope — el código (`area_strategy.py:1755`) y `GUIA_USUARIO.md`
    (sección 7.6) ya dicen correctamente que el único tope es 50% acumulado.
@@ -8564,17 +8564,17 @@ ya cerró).
    relativo a `docs/`, por lo que resuelve a una ruta inexistente
    (`docs/.github/ISSUE_TEMPLATE/bug_report.md`); el archivo real está en la raíz del repo. Corregir a
    `../.github/ISSUE_TEMPLATE/bug_report.md`.
-7. **`docs/ARQUITECTURA_ADR.md:39` (ADR-002)** dice que las migraciones automáticas reemplazan "~9"
+7. **`docs/arquitectura/ARQUITECTURA_ADR.md:39` (ADR-002)** dice que las migraciones automáticas reemplazan "~9"
    scripts `migrate_*.py`; hoy existen 22. El README ya resolvió este mismo problema con redacción abierta
    ("su número sube con cada sprint") — replicar el mismo criterio en el ADR.
-8. **`docs/REQUISITOS_NO_FUNCIONALES.md:10` y `docs/PLAN_CALIDAD_PRUEBAS.md:21`** afirman soporte
-   "Windows, macOS, Linux", contradiciendo a `docs/GUIA_USUARIO.md` (sección 2.1, "Windows — desarrollado
+8. **`docs/producto/REQUISITOS_NO_FUNCIONALES.md:10` y `docs/equipo/PLAN_CALIDAD_PRUEBAS.md:21`** afirman soporte
+   "Windows, macOS, Linux", contradiciendo a `docs/usuario/GUIA_USUARIO.md` (sección 2.1, "Windows — desarrollado
    y probado en Windows"), el lanzador `.bat` (Windows-only) y el propio `PLAN_CALIDAD_PRUEBAS.md` (CI solo
    en `windows-latest`).
 
 **Código nuevo a crear:**
 - Agregar el ítem del Sprint 104 a "Limitaciones conocidas" de `03_motor_indexacion.md`.
-- Agregar filas R9 (Sprint 108) y R10 (Sprint 104) a `docs/GESTION_RIESGOS.md`, mismo formato que R1-R8.
+- Agregar filas R9 (Sprint 108) y R10 (Sprint 104) a `docs/equipo/GESTION_RIESGOS.md`, mismo formato que R1-R8.
 - Corregir `07_motor_juridico_familia.md:48-49` para reflejar el tope único del 50%.
 - Consolidar con el Sprint 113 la actualización de `CHANGELOG.md`/`app/_version.py`.
 - Actualizar `GUIA_PRESENTACION.md` (Restablecer + advertencia del bug del Sprint 108).
@@ -8591,10 +8591,10 @@ ya cerró).
 
 **Cierre (2026-08-26):**
 - Hallazgo 1: agregada la limitación conocida del Sprint 104 (bug de reindexación de Suma Única + abonos,
-  con las cifras exactas del caso sintético) a `docs/specifications/03_motor_indexacion.md`.
+  con las cifras exactas del caso sintético) a `docs/arquitectura/specifications/03_motor_indexacion.md`.
 - Hallazgo 2: agregadas las filas R9 (Sprint 108, ✅ Mitigado) y R10 (Sprint 104, ⚠️ Parcial) a
-  `docs/GESTION_RIESGOS.md`.
-- Hallazgo 3: corregido `docs/specifications/07_motor_juridico_familia.md` para reflejar el tope único del
+  `docs/equipo/GESTION_RIESGOS.md`.
+- Hallazgo 3: corregido `docs/arquitectura/specifications/07_motor_juridico_familia.md` para reflejar el tope único del
   50% acumulado de `HonorariosStrategy` (el doble tope en cascada se eliminó en el Sprint 4).
 - Hallazgo 4: `CHANGELOG.md` puesto al día con la narrativa y los bullets de Added/Changed de los Sprints
   113 y 114 (consolidado junto con el propio Sprint 113, que ya había cerrado la brecha hasta el Sprint
@@ -8605,9 +8605,9 @@ ya cerró).
   que no está commiteado al repositorio; queda pendiente para quien tenga acceso local a `docs/local/`.
 - Hallazgo 6: corregido el enlace relativo de `docs/SECURITY.md` (línea 61 hoy, no 33 — el archivo creció)
   a `../.github/ISSUE_TEMPLATE/bug_report.md`.
-- Hallazgo 7: `docs/ARQUITECTURA_ADR.md` (ADR-002) ya no fija una cifra de scripts `migrate_*.py` (hoy 23,
+- Hallazgo 7: `docs/arquitectura/ARQUITECTURA_ADR.md` (ADR-002) ya no fija una cifra de scripts `migrate_*.py` (hoy 23,
   antes decía "~9") — redacción abierta igual que el README.
-- Hallazgo 8: `docs/REQUISITOS_NO_FUNCIONALES.md` y `docs/PLAN_CALIDAD_PRUEBAS.md` alineados con
+- Hallazgo 8: `docs/producto/REQUISITOS_NO_FUNCIONALES.md` y `docs/equipo/PLAN_CALIDAD_PRUEBAS.md` alineados con
   `GUIA_USUARIO.md` (Windows, desarrollado y probado en Windows; CI corre solo en `windows-latest`).
 - Suite completa: 1628 passed (cambios exclusivamente de documentación); `ruff check .` limpio.
 
@@ -8671,7 +8671,7 @@ contenido en el sidebar/breadcrumb, etc.) sin necesidad de volver a tocarlo.
 (antes: 1637 passed + 1 failed, mismo total — confirma que este era el único test roto). `ruff check .`
 limpio. Verificado después de mergear a `main` que el run de CI subsiguiente (push del merge) pasa en
 ambos jobs de la matriz (`test (3.13)`, `test (3.14)`) — ver nota de seguimiento en
-`docs/Pendientes.md`, sección "Notas de entorno", sobre el hallazgo transversal (nadie revisaba CI
+`docs/plan/Pendientes.md`, sección "Notas de entorno", sobre el hallazgo transversal (nadie revisaba CI
 real de GitHub Actions tras el push).
 
 ---
@@ -8713,7 +8713,7 @@ arranque (el Dashboard fue el primero en tocarla, al cargar todas las obligacion
   `migrar_dismissal_indemnity_sprint92` (columnas independientes, sin dependencia de orden).
 - `tests/database/test_migrations.py`: `test_aplicar_migraciones_pendientes_agrega_columnas_sprint96`
   (regresión: BD sin las 2 columnas → tras migrar existen).
-- Documentación: `CHANGELOG.md`, `README.md` (Instalación rápida), `docs/GUIA_USUARIO.md` (secciones 2.1,
+- Documentación: `CHANGELOG.md`, `README.md` (Instalación rápida), `docs/usuario/GUIA_USUARIO.md` (secciones 2.1,
   2.3/2.4, 3 y solución de problemas) y `CONTRIBUTING.md` (versión de Python).
 - Operación local: se respaldó `bastium.db` a `backups/bastium.db.bak-20261114-pre-sprint96-fix` antes de
   migrar (el `ALTER TABLE ... ADD COLUMN` es aditivo y no toca datos existentes).
@@ -8745,7 +8745,7 @@ de las que depende).
 una auditoría del motor de cálculo (`AUDITORIA_MOTOR_CALCULO.md`), una capa API nueva (`bastium_api`, FastAPI +
 Docker) y correcciones al motor. **No es una aplicación completa**: no trae UI, base de datos ni el resto de
 `app/`; es un conjunto de cambios para superponer sobre este repositorio. Comparación completa y plan en
-[`PLAN_INTEGRACION_NOVIEMBRE.md`](PLAN_INTEGRACION_NOVIEMBRE.md).
+[`PLAN_INTEGRACION_NOVIEMBRE.md`](../historico/PLAN_INTEGRACION_NOVIEMBRE.md).
 
 **Criterio de integración (decisión del usuario, 2026-11-19):** solo entran las **mejoras** que no cambian
 ninguna cifra calculada hoy. Todo lo que reemplaza un comportamiento existente se convierte en pregunta abierta
@@ -8945,10 +8945,10 @@ auditorías, y un parche + ZIP de plataforma del 17/11.
 | Monograma en el panel lateral, con el lema en el tooltip | `app/views/main_window.py` |
 | Membrete con logo en todas las hojas del PDF y del Word | `app/reports/pdf.py` (`dibujar_membrete`), `app/reports/word.py` |
 | Documento maestro + resumen operativo + 5 mockups | `docs/identidad/` |
-| Mapa de flujo del producto y visión de plataforma | `docs/vision/`, `docs/VISION_Y_ALCANCE.md` |
-| README reorganizado (inspirado en Firefly III y Actual); detalle por área movido sin cambios | `README.md`, `docs/FUNCIONALIDADES.md` |
+| Mapa de flujo del producto y visión de plataforma | `docs/vision/`, `docs/producto/VISION_Y_ALCANCE.md` |
+| README reorganizado (inspirado en Firefly III y Actual); detalle por área movido sin cambios | `README.md`, `docs/producto/FUNCIONALIDADES.md` |
 | Tablero Kanban (ya público) y carpetas de Drive referenciados | README, `CONTRIBUTING.md`, `MAPA_DOCUMENTACION.md`, `PLAN_INTEGRACION_NOVIEMBRE.md` |
-| Revisión del parche de plataforma del 17/11 y fase 0 aplicada (`radicado.py`, `calculator.py`, `.gitignore`) | `docs/REVISION_PLATAFORMA_2026-11-17.md` |
+| Revisión del parche de plataforma del 17/11 y fase 0 aplicada (`radicado.py`, `calculator.py`, `.gitignore`) | `docs/historico/REVISION_PLATAFORMA_2026-11-17.md` |
 | **Python 3.15 como versión principal:** todas las dependencias tienen wheel para 3.15 (PySide6 6.12 usa `abi3`); suite completa en 3.15.2 en verde (2058 pruebas, 1 min 47 s); ruff con `target-version = "py315"` limpio; la app abre. CI con matriz 3.13 / 3.14 / 3.15 (3.13 y 3.14 se mantienen porque la regla de `main` los exige); el lanzador crea el `.venv` con 3.15 si está instalado | `.github/workflows/ci.yml`, `pyproject.toml`, `Iniciar BASTIUM.bat`, README, CONTRIBUTING, Guía de usuario |
 
 Pruebas nuevas: `tests/assets/test_logos.py`, membrete en `tests/reports/test_pdf.py` y `test_word.py`, logo del
@@ -8979,7 +8979,7 @@ respuestas del despacho (Sprint 118 preguntas 1, 3 y 6; Sprint 123 de Preguntas 
 El parche del 17/11 trae un gestor de casos web local (`bastium/`, ~5.800 líneas, 208 pruebas) y una API FastAPI
 con sello SHA-256 (`bastium_api/`). **No se puede aplicar tal cual:** está hecho sobre un `main` viejo y borraría
 los Sprints 79, 95, 100 y 104, y su calendario propio cambia plazos (vacancia al 10 de enero, sin Chiquinquirá).
-Detalle completo, pruebas y riesgos en [REVISION_PLATAFORMA_2026-11-17.md](REVISION_PLATAFORMA_2026-11-17.md).
+Detalle completo, pruebas y riesgos en [REVISION_PLATAFORMA_2026-11-17.md](../historico/REVISION_PLATAFORMA_2026-11-17.md).
 
 | Fase | Qué | Depende de | Esfuerzo |
 |---|---|---|---|
@@ -9088,14 +9088,14 @@ formato (las cifras son las mismas).
 
 ## Sprint 130 — Fase 1 del parche de plataforma: motor sin base de datos ✅ Hecho
 
-**Tarjeta:** #64 (fase 1 de 5). **Origen:** la [revisión de plataforma](REVISION_PLATAFORMA_2026-11-17.md) encontró
+**Tarjeta:** #64 (fase 1 de 5). **Origen:** la [revisión de plataforma](../historico/REVISION_PLATAFORMA_2026-11-17.md) encontró
 que, desde el Sprint 104, importar el motor cargaba SQLAlchemy, `database` y `holidays`, lo que impedía una API
 headless. El usuario aprobó hacer la fase 1 el 23/11/2026; no depende del despacho.
 
 **Hecho:** `app/engine/liquidation/engine.py` importa `CausacionTramoATramo` solo para el verificador de tipos
 (`TYPE_CHECKING` + `from __future__ import annotations`): el objeto ya llega creado desde `area_strategy`. Importar
 el motor ya no carga la base de datos, `holidays` ni Qt (antes: `sqlalchemy`, `database`, `holidays`).
-Decisión registrada en [ADR-008](ARQUITECTURA_ADR.md#adr-008-el-motor-de-cálculo-se-importa-sin-base-de-datos-sin-holidays-y-sin-qt).
+Decisión registrada en [ADR-008](../arquitectura/ARQUITECTURA_ADR.md#adr-008-el-motor-de-cálculo-se-importa-sin-base-de-datos-sin-holidays-y-sin-qt).
 
 Pruebas: `tests/architecture/test_motor_sin_base_de_datos.py` (3, en proceso aparte). Suite completa: 2093 en verde,
 **ninguna cifra cambia**. Verificado también con Python 3.13.

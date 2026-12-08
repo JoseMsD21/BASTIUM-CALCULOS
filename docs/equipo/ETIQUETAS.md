@@ -51,7 +51,7 @@ existe). Puede ir en el issue o en su PR.
 
 | Etiqueta | Se espera a | Quién la pone | Quién la quita y cuándo |
 |---|---|---|---|
-| `bloqueado-abogado` | El despacho (abogado) | Quien detecta que falta una respuesta jurídica; la pregunta va además en `docs/Preguntas-Para-Abogado-Abiertas.md` con su porqué | Quien registra la respuesta en `Preguntas-Para-Abogado-Respondidas.md`; la tarea vuelve a Listo |
+| `bloqueado-abogado` | El despacho (abogado) | Quien detecta que falta una respuesta jurídica; la pregunta va además en `docs/despacho/Preguntas-Para-Abogado-Abiertas.md` con su porqué | Quien registra la respuesta en `Preguntas-Para-Abogado-Respondidas.md`; la tarea vuelve a Listo |
 | `decision-jose` | El responsable del proyecto (@JoseMsD21) | Quien necesita su decisión (alcance, prioridad, algo sensible). En un PR, la pone la revisión cuando le consulta | El responsable al decidir: en un PR decide con `aprobado` o `rechazado` |
 | `decision-equipo` | El equipo | Quien necesita un acuerdo del equipo (convenciones, herramientas, organización) | Quien anota la decisión en el issue |
 | `dato-externo` | Un dato o documento de fuera | Quien necesita una tabla oficial, un archivo, una tasa certificada, etc. | Quien aporta el dato; la tarea vuelve a Listo |

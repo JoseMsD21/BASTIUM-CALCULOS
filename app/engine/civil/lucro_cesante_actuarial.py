@@ -5,7 +5,7 @@ de expectativa de vida entre dos edades enteras de la tabla de mortalidad de
 rentistas (Resolucion 1555 de 2010, Superfinanciera).
 
 Funciones AISLADAS -- sin cablear a ningun AreaStrategy ni al modelo de
-`Obligacion` todavia. El Sprint 97 (docs/Pendientes.md) pedia una decision de
+`Obligacion` todavia. El Sprint 97 (docs/plan/Pendientes.md) pedia una decision de
 arquitectura (septima area de derecho vs. submodo de Civil/Familia, y cuales
 de las 6 variantes de reparto de beneficiario construir) que esta respuesta
 del despacho NO contesto -- solo trajo las formulas matematicas. Tampoco trae
@@ -16,7 +16,7 @@ necesaria). Construir el motor completo (wiring, reparto por beneficiario,
 tabla de mortalidad) sin resolver esos dos puntos arriesgaria un area nueva
 mal disenada o una liquidacion real con datos de mortalidad incompletos -- se
 documenta la formula, verificada con tests, y se deja sin conectar. Ver
-docs/Preguntas-Para-Abogado-Abiertas.md, "Sprint 97 (seguimiento)".
+docs/despacho/Preguntas-Para-Abogado-Abiertas.md, "Sprint 97 (seguimiento)".
 """
 
 from decimal import Decimal

@@ -3,7 +3,7 @@
 Art. 624 CGP (que reformó el art. 40 de la Ley 153 de 1887): los términos que ya empezaron a
 correr siguen la ley vigente al comenzar. Nuevo Código Procesal del Trabajo (Ley 2452 de 2025,
 art. 330): los procesos iniciados antes siguen las normas anteriores. Respuesta del despacho del
-27/11/2026, Sprint 79 P3 (docs/Preguntas-Para-Abogado-Respondidas.md).
+27/11/2026, Sprint 79 P3 (docs/despacho/Preguntas-Para-Abogado-Respondidas.md).
 """
 
 from dataclasses import dataclass

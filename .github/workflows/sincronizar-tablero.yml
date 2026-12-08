@@ -1,7 +1,7 @@
 name: Sincronizar tablero
 
 # Mantiene el tablero Kanban (GitHub Projects #1) y las etiquetas `estado:*` de cada issue
-# alineados con lo que pasa en issues y PR. Reglas en docs/FLUJO_DE_TRABAJO.md
+# alineados con lo que pasa en issues y PR. Reglas en docs/equipo/FLUJO_DE_TRABAJO.md
 # ("Sincronización") y en scripts/sincronizar_tablero.py (con pruebas). Necesita el secreto
 # PROJECT_TOKEN (token con permisos `repo` y `project`); sin él no hace nada.
 

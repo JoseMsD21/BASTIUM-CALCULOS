@@ -111,7 +111,7 @@ existente ni para un clon nuevo del repositorio. Sprint 48:
 deuda de `ruff` limpiada (447 → 0 errores) y lint agregado al pipeline de CI. Sprints 52-54 (auditoría
 técnica transversal, 2026-08-10): bug real corregido en la siembra de `parametros_legales` cuando se pasa
 una ruta de base de datos explícita (Sprint 52), patrón N+1 de consultas eliminado en el Dashboard
-(Sprint 53), y documentación desactualizada corregida en `docs/GUIA_USUARIO.md` y 2 specs de motores
+(Sprint 53), y documentación desactualizada corregida en `docs/usuario/GUIA_USUARIO.md` y 2 specs de motores
 (Sprint 54). Sprint 55 (reportado por el usuario): 3 bugs de UI en el Dashboard (gráfica con colores del
 tema anterior, etiquetas superpuestas al redimensionar, tabla "Expedientes por área" editable sin razón).
 Sprints 56-60 (brainstorming completo con el usuario, 2026-08-11): diálogos redimensionables/maximizables
@@ -168,7 +168,7 @@ queda vacío. Sprint 71 (checkbox de indexación IPC invisible, seguimiento del 
 `QGroupBox::indicator` agregadas a los 2 temas, mismo patrón que el `QCheckBox::indicator` del Sprint 67.
 Sprint 62 (2026-08-14): 37 referencias rotas al archivo `Preguntas-Para-Abogado.md` (renombrado hace
 tiempo) corregidas en comentarios/docstrings de 20 archivos `.py`. Sprint 13 (2026-08-14): la sección de
-Parámetros en `docs/GUIA_USUARIO.md` gana un tono pedagógico dirigido a un perfil "Abogado Junior/Estudiante
+Parámetros en `docs/usuario/GUIA_USUARIO.md` gana un tono pedagógico dirigido a un perfil "Abogado Junior/Estudiante
 de Consultorio Jurídico", con ejemplos de cómo traducir un hecho del caso a una fila de la tabla.
 Sprint 77 (2026-08-20): las alertas no bloqueantes de liquidación (`LiquidationResult.
 alertas`, Sprint 43) llegan ahora también a las exportaciones PDF/Word, no solo a pantalla — quedaba
@@ -203,7 +203,7 @@ Sprint 108 (reportado por el despacho, cerrado 2026-08-26): 3 mismatches de iden
 cronología del PDF/Word — bordes en negro (antes borgoña), fila de TOTALES en borgoña (antes negro), y
 encabezado con la fuente `AncizarSans-ExtraBold` en ambos formatos. Sprint 109 (2026-08-26): estándar de color
 para futuras gráficas de línea/curva (ejes y texto negro puro, curva principal borgoña con degradado, curva
-secundaria negra) documentado en `docs/DISENO_UI_UX.md` — ninguna gráfica de curva existe todavía en el
+secundaria negra) documentado en `docs/arquitectura/DISENO_UI_UX.md` — ninguna gráfica de curva existe todavía en el
 proyecto. Sprint 111 (auditoría 2026-08-25, cerrado 2026-08-26): 3 regresiones del criterio de validación del
 Sprint 24 en formularios agregados después de su cierre — Tributario sin validar signo/rango de sus campos
 numéricos, `fecha_fin_pactada` de un contrato a término fijo solo validada al liquidar (no al guardar), y
@@ -232,7 +232,7 @@ Sprint 118 (2026-11-19): integración selectiva del paquete de cambios "BASTIUM 
 solo las mejoras que no cambian ninguna cifra (precisión decimal en todos los hilos, `Decimal` en vez de
 `float`, política de causación explícita con la legada como predeterminada); lo que cambiaría plazos o montos
 (calendario propio, redondeo exacto por defecto, pagos anticipados, notificación) queda como 6 preguntas al
-despacho. Tablero Kanban del equipo en GitHub Projects y plan en `docs/PLAN_INTEGRACION_NOVIEMBRE.md`.
+despacho. Tablero Kanban del equipo en GitHub Projects y plan en `docs/historico/PLAN_INTEGRACION_NOVIEMBRE.md`.
 Sprint 119 (2026-11-19): respuestas del despacho del 16/11/2026 procesadas: 18 preguntas pasan a Respondidas, 4
 repreguntas con su porqué, y 6 implementaciones integradas (Sprints 76, 79, 95, 96, 70/91 y 110). Suite: 1776
 pruebas en verde. Sprint 120 (2026-11-22): 8 PRs más (#50-#57): Tributario proporcional y tope suspensivo, vista
@@ -276,7 +276,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   con el logo y el lema "La ciencia de resolver lo complejo" en todas las hojas del PDF y del Word.
 - Documentación del equipo (Sprint 122): `docs/identidad/` con el documento maestro *ESTILO Y LÓGICA DE BASTIUM*,
   su resumen operativo (`GUIA_DE_IDENTIDAD.md`) y 5 mockups de la plataforma; mapa de flujo del producto y visión
-  de plataforma en `docs/VISION_Y_ALCANCE.md`; `docs/FUNCIONALIDADES.md` con el detalle por área.
+  de plataforma en `docs/producto/VISION_Y_ALCANCE.md`; `docs/producto/FUNCIONALIDADES.md` con el detalle por área.
 - Horas extra en la liquidación Laboral (Sprint 95): grupo "Horas extra" en el Detalle del expediente con
   HED/HEN/HEFD/HEFN, factor por tramo de la Ley 2466 y rubro propio en resultados y PDF/Word.
 - Fruto civil en Civil/Familia (Sprint 100): categoría "Fruto civil (beneficio dejado de percibir)", canon
@@ -308,7 +308,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
 - Pruebas de arquitectura y guardia (Sprint 118): prohibición de `float` en `app/engine` (AST), contexto decimal
   por hilo, y `tests/database/test_migraciones_registradas.py`, que falla si un `scripts/migrate_*.py` no se
   registra en `aplicar_migraciones_pendientes()` (la causa del bug del Sprint 117).
-- Tablero Kanban del equipo en GitHub Projects y `docs/PLAN_INTEGRACION_NOVIEMBRE.md` (Sprint 118): qué traía el
+- Tablero Kanban del equipo en GitHub Projects y `docs/historico/PLAN_INTEGRACION_NOVIEMBRE.md` (Sprint 118): qué traía el
   paquete de noviembre, qué se integró y qué no, estimaciones, reglas Kanban y uso de la carpeta de Drive.
 - Flujo de trabajo en equipo con revisión obligatoria: `main` queda protegida con un ruleset de GitHub
   (Pull Request con 1 aprobación del Code Owner, CI `test (3.13)`/`test (3.14)` en verde, sin force-push
@@ -494,7 +494,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   operación sin redondeo explícito. Ahora también se fija la plantilla de hilos nuevos.
 - `float` en rutas de dinero (Sprint 118): los totales del PDF se sumaban como `float` y el ledger de
   `TimelineEngine` guardaba `float`; ahora `Decimal`.
-- Índice de `docs/Pendientes.md` con 25 enlaces rotos o estados desactualizados (Sprint 118), regenerado desde los
+- Índice de `docs/plan/Pendientes.md` con 25 enlaces rotos o estados desactualizados (Sprint 118), regenerado desde los
   encabezados reales.
 - 4 hallazgos de concurrencia y rendimiento (Sprint 112): "Restablecer datos de fábrica" (`app/views/
   restablecer.py`) congelaba la UI sin ningún indicio visual durante el backup y el borrado en cascada —
@@ -632,7 +632,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
-- **Etiquetas del repositorio definidas y en español** (PR #101): nueva guía [`docs/ETIQUETAS.md`](docs/ETIQUETAS.md)
+- **Etiquetas del repositorio definidas y en español** (PR #101): nueva guía [`docs/equipo/ETIQUETAS.md`](docs/equipo/ETIQUETAS.md)
   con qué significa cada etiqueta, cuándo se pone, quién la pone y la quita y qué mueve sola en el tablero. Quedan 23
   etiquetas agrupadas por color y con descripción: `enhancement` → `mejora`, `documentation` → `documentacion`,
   `question` → `pregunta`, `duplicate` → `duplicado`, `wontfix` → `no-se-hara`, `good first issue` → `para-empezar`;
@@ -680,7 +680,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   `formatear_tasa_tecnica` con diez decimales para el anexo de parámetros. Solo presentación: ninguna cifra cambia.
 - Flujo de trabajo unificado (2026-11-29): 6 estados iguales en el tablero y en `Pendientes.md` (Backlog, Listo, En
   progreso, En revisión, Bloqueado, Hecho); los estados viejos (Parcial, Bug, Reabierto) pasan a etiquetas o a
-  tarjetas propias. Nueva guía `docs/FLUJO_DE_TRABAJO.md` (asignación, notas de entrega, revisión, bloqueos y
+  tarjetas propias. Nueva guía `docs/equipo/FLUJO_DE_TRABAJO.md` (asignación, notas de entrega, revisión, bloqueos y
   sincronización) y prueba `tests/docs/test_estados_pendientes.py` que exige los 6 estados.
 - Documentación (2026-11-29): respuestas del despacho del 27/11/2026 transcritas a Preguntas Respondidas
   (Sprints 18, 79, 97/98, 118-124 y 129); 5 repreguntas en Abiertas (Sprint 131); plan de implementación por bloques
@@ -726,7 +726,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
 - Deuda técnica de `ruff` eliminada por completo (Sprint 48): 447 errores preexistentes (mayoritariamente
   líneas demasiado largas) limpiados sin cambiar comportamiento; `ruff check .` agregado como paso
   obligatorio del pipeline de CI (`.github/workflows/ci.yml`), antes de la suite de tests.
-- `docs/GUIA_USUARIO.md` y 2 `docs/specifications/*.md` actualizados (Sprint 54): describían la barra de
+- `docs/usuario/GUIA_USUARIO.md` y 2 `docs/arquitectura/specifications/*.md` actualizados (Sprint 54): describían la barra de
   navegación superior en vez del sidebar del Sprint 50, no mencionaban el modo oscuro ni la gráfica del
   Dashboard, afirmaban que prescripción/caducidad seguía sin conectarse (ya lo estaba desde el Sprint 42),
   y que la UVT seguía sin cargar (cargada desde los Sprints 5/14). `CONTRIBUTING.md` actualizado con los

@@ -177,7 +177,7 @@ def test_marcar_obsoletas_sin_argumento_identifica_y_marca(session):
 
 
 def test_sprint_30_cierre_coincide_con_el_commit_de_cierre_documentado():
-    # docs/Pendientes.md, Sprint 30: "Cierre de implementacion (2026-08-04)";
+    # docs/plan/Pendientes.md, Sprint 30: "Cierre de implementacion (2026-08-04)";
     # el commit real (5c4cc9a, merge a main) quedo a las 17:15:23 -05:00 --
     # ver git log del worktree. Cualquier liquidacion de ese mismo dia antes
     # de esa hora todavia pudo calcularse con la logica vieja.
