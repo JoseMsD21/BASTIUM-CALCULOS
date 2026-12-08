@@ -80,6 +80,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 ## Índice
 
 - [Sprint 131 — Repregunta pendiente: cierre del plazo (`modo_cierre_plazo`)](#sprint-131--repregunta-pendiente-cierre-del-plazo-modo_cierre_plazo)
+- [Sprint 131, bloque F — Horas extra en la base: período del promedio](#sprint-131-bloque-f--horas-extra-en-la-base-período-del-promedio)
 - [Sprint 131, bloque G — Ejecutoria estimada: ¿con qué calendario?](#sprint-131-bloque-g--ejecutoria-estimada-con-qué-calendario)
 - [Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar](#sprint-131-bloque-h--retroactivo-pensional-dos-supuestos-por-confirmar)
 - [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
@@ -101,6 +102,28 @@ se ofrecen (por ejemplo, "medianoche" y "hora de cierre del despacho") y cuál e
 calendario?
 
 **Qué necesito exactamente:** las opciones de cierre del plazo y la predeterminada por perfil de calendario.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque F — Horas extra en la base: período del promedio
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 121 P1) el promedio mensual de las horas extra entra en la base
+de cesantías, prima e indemnizaciones, y no en vacaciones (PR #108, tarjeta #80). La respuesta dice que "el promedio se
+toma del período de cada prestación".
+
+**Pregunta 1 — ¿Sobre qué período se promedian las horas extra?** *Por qué:* como en la liquidación final todas las
+prestaciones se liquidan al terminar el contrato, hoy el software promedia las horas extra de **todo el contrato** y usa
+esa misma base para cesantías, prima e indemnizaciones. Si cada prestación debe usar su propio período (por ejemplo, el
+semestre para la prima y el último año o el tiempo servido en el año para las cesantías), las cifras cambian cuando las
+horas extra se concentran en una parte del contrato.
+
+**Qué necesito exactamente:** "todo el contrato" o el período de cada prestación (cuál para la prima, cuál para las
+cesantías y sus intereses y cuál para las indemnizaciones de los arts. 64 y 65 CST).
 
 **Respuesta del despacho:**
 

@@ -3579,6 +3579,9 @@ recargos)`; `base_vacaciones = salario_basico`. El promedio se toma del período
 de habitualidad:** si el valor existe en el período, entra. Alerta: "Vacaciones liquidadas sin horas extra (CST, art.
 192, num. 1)".
 
+*Aplicada el 2026-12-08 (Pendientes, Sprint 131, bloque F, parte 2; PR #108): el promedio se toma del período completo
+del contrato para todas las prestaciones; ese punto quedó por confirmar en Preguntas Abiertas, Sprint 131, bloque F.*
+
 **P2 — Fruto civil con costas.** Las costas se calculan sobre el **valor total de los frutos** que ordena la sentencia
 (lo reconocido en pretensiones) y se presentan separadas del capital de frutos. Parámetro `base_costas_frutos` para el
 criterio alternativo: algunos despachos toman solo la condena líquida en dinero (los frutos), excluyendo el valor del

@@ -5195,3 +5195,23 @@ def test_sprint79_honorarios_costas_no_generan_interes_con_o_sin_suma_unica(suma
     assert con.final_balance().interest == sin.final_balance().interest
     assert con.final_balance().costas == Decimal("500000.00")
     assert con.final_balance().total() - sin.final_balance().total() == Decimal("500000.00")
+
+
+def test_horas_extra_promedio_entra_en_cesantias_y_prima_pero_no_en_vacaciones():
+    from datetime import date
+    from decimal import Decimal
+
+    from app.engine.temporal.schedulers.labor import LaborScheduler
+
+    eventos = LaborScheduler(
+        salario_base=Decimal("3000000.00"),
+        dias_trabajados=360,
+        fecha_liquidacion=date(2020, 12, 31),
+        horas_extra_promedio=Decimal("16250.00"),
+    ).generate()
+    montos = {e.event_type: e.payload["amount"] for e in eventos}
+
+    assert montos["CESANTIAS"] == Decimal("3016250.00")
+    assert montos["INTERESES_CESANTIAS"] == Decimal("361950.00")
+    assert montos["PRIMA_JUNIO"] == Decimal("1508125.00")
+    assert montos["VACACIONES"] == Decimal("1500000.00")

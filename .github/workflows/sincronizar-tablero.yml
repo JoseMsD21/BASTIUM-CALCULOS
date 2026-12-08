@@ -14,8 +14,11 @@ on:
     - cron: "*/30 * * * *"
   workflow_dispatch:
 
+# Un grupo por issue o PR (y uno para el espejo programado): si llegan varios eventos casi a la vez,
+# GitHub deja un solo run pendiente por grupo y cancela los demás; con un grupo único se perdían
+# movimientos de tarjetas distintas.
 concurrency:
-  group: sincronizar-tablero
+  group: sincronizar-tablero-${{ github.event.issue.number || github.event.pull_request.number || 'espejo' }}
   cancel-in-progress: false
 
 permissions:

@@ -885,8 +885,14 @@ El diálogo muestra el factor que aplica según la fecha; lo fija el sistema y n
 2,15/2,65 desde el 1-jul-2026 y 2,25/2,75 desde el 1-jul-2027 (Ley 2466/2025; respuesta del despacho del 27/11/2026).
 Las filas que guardaste antes con un porcentaje digitado se liquidan ahora con el factor del sistema. Si un período
 cruza un 1 de julio, registra una fila por tramo. Las horas extra salen como
-rubro propio en el resultado y en el PDF/Word; **no** entran en la base de prestaciones ni de la sanción
-moratoria (pendiente de confirmación del despacho). La fecha debe estar dentro del contrato.
+rubro propio en el resultado y en el PDF/Word. Además, desde el 2026-12-08 su **promedio mensual** (total de horas
+extra del contrato ÷ meses del contrato) se suma al salario en la base de cesantías, intereses a las cesantías, prima
+e indemnizaciones de los Arts. 64 y 65 CST; las filas de cesantías y prima lo muestran ("base: salario … + promedio de
+horas extra …"). **No** entra en vacaciones (Art. 192 num. 1 CST) y la liquidación lo advierte con la alerta
+"Vacaciones liquidadas sin horas extra (CST, art. 192, num. 1)". No hace falta marcar si son habituales: si están
+registradas, entran (respuesta del despacho del 27/11/2026). Ejemplo: contrato del 01/01/2020 al 31/12/2020 con
+salario $3.000.000 y 10 h HED a $10.000 → promedio $10.416,67; las prestaciones pasan de $7.860.000,00 a
+$7.882.083,35 y las vacaciones siguen en $1.500.000,00. La fecha debe estar dentro del contrato.
 
 **Qué NO calcula todavía esta área:** régimen pensional (IBL, densidad de semanas, tasa de reemplazo) —
 ver [sección 8](#8-funciones-pendientes-o-en-desarrollo).

@@ -37,7 +37,8 @@ Sprint 134):
 - **Resultados:** interruptor "Ver con/sin indexación" para análisis de sensibilidad, sin alterar lo guardado.
 - **Tributario:** imputación proporcional de abonos (Art. 804 E.T.) y suspensión del interés por demanda
   contenciosa hasta la ejecutoria (art. 634 par. 2 E.T.; ejecutoria por constancia o estimada).
-- **Laboral:** horas extra con los factores de la Ley 2466 en la pantalla; **Civil:** fruto civil (beneficio
+- **Laboral:** horas extra con los factores de la Ley 2466 en la pantalla y su promedio en la base de cesantías,
+  prima e indemnizaciones (no en vacaciones); **Civil:** fruto civil (beneficio
   dejado de percibir) y Suma Única con abonos liquidada tramo a tramo, como pidió el despacho.
 - **Motores nuevos (aún sin pantalla):** cálculo actuarial (Decreto 1296/2022), retroactivo pensional, contrato
   realidad y fruto civil.
