@@ -7,3 +7,6 @@ reportlab
 matplotlib
 PySide6
 holidays
+# Plantillas .docx de los escritos del gestor de casos (app/gestor/documentos; ADR-010). Trae
+# markupsafe. Biblioteca pura de Python, sin código nativo.
+jinja2>=3.1

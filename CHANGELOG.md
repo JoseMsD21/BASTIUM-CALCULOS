@@ -7,6 +7,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Dependencia nueva: jinja2 (2026-12-08)
+
+- `jinja2` (con `markupsafe`) en `requirements-app.txt`: lo necesitan las plantillas `.docx` de los escritos del
+  gestor de casos, que el despacho escribió con jinja2 (fase 3 de la suite, ADR-010). Es una biblioteca pura de
+  Python, sin código nativo. El lanzador todavía no la exige al abrir: el gestor aún no tiene pantalla.
+
 ### Gestor de casos: casos, clientes, conocimiento y extracción (2026-12-08)
 
 - Segunda fase de la suite del despacho en `app/gestor/` (ADR-010): puente al motor de cálculo (`motor.py`), casos
