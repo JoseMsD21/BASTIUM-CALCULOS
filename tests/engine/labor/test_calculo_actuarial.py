@@ -167,9 +167,7 @@ def test_fac3_selector_sin_previos_usa_estandar_y_con_previos_usa_t1():
     )
 
 
-@pytest.mark.parametrize(
-    ("t", "n"), [(D("-1"), D("5")), (D("1"), D("-5")), (D("0"), D("0"))]
-)
+@pytest.mark.parametrize(("t", "n"), [(D("-1"), D("5")), (D("1"), D("-5")), (D("0"), D("0"))])
 def test_fac3_estandar_rechaza_tiempos_invalidos(t, n):
     with pytest.raises(ValueError):
         calcular_fac3_estandar(t, n)
@@ -224,9 +222,7 @@ def test_reserva_actuarial_vra_ca_vr():
 
 def test_reserva_actuarial_rechaza_pr_negativa():
     with pytest.raises(ValueError):
-        calcular_reserva_actuarial(
-            fac1=D("1"), fac2=D("1"), pr=D("-1"), ar=D("1"), fac3=D("1")
-        )
+        calcular_reserva_actuarial(fac1=D("1"), fac2=D("1"), pr=D("-1"), ar=D("1"), fac3=D("1"))
 
 
 # --------------------------------------------------------------------------

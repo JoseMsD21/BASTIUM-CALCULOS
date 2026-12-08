@@ -13,15 +13,29 @@ from database.models import ParametroLegal
 @pytest.fixture(autouse=True)
 def _db_en_memoria():
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="SMLMV", valor=Decimal("828116.00"), vigente_desde=date(2019, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=datetime.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="SMLMV",
+            valor=Decimal("828116.00"),
+            vigente_desde=date(2019, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=datetime.now(),
+        )
+    )
     for anio, valor in _UVT_POR_ANIO.items():
-        session.add(ParametroLegal(
-            clave="UVT", valor=valor, vigente_desde=date(anio, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=datetime.now(),
-        ))
+        session.add(
+            ParametroLegal(
+                clave="UVT",
+                valor=valor,
+                vigente_desde=date(anio, 1, 1),
+                vigente_hasta=None,
+                usuario="test",
+                motivo=None,
+                creado_en=datetime.now(),
+            )
+        )
     session.commit()
     session.close()
 

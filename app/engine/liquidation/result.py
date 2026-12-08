@@ -27,6 +27,7 @@ class LiquidationResult:
     en vez de un `QMessageBox` modal. Default lista vacia: ninguna liquidacion previa
     a este sprint construye `LiquidationResult` con este argumento, asi que el default
     preserva el comportamiento exacto de siempre."""
+
     items: list[LiquidationItem]
     renta_liquida: RentaLiquidaGravableResult | None = None
     alertas: list[str] = field(default_factory=list)

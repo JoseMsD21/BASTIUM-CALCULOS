@@ -59,10 +59,12 @@ class TipoEventoLaboral(enum.Enum):
     INCAPACIDAD_COMUN = "INCAPACIDAD_COMUN"
     INCAPACIDAD_LABORAL = "INCAPACIDAD_LABORAL"
 
+
 class MotivoSuspension(enum.Enum):
     HUELGA = "HUELGA"
     LICENCIA_NO_REMUNERADA = "LICENCIA_NO_REMUNERADA"
     DISCIPLINARIA = "DISCIPLINARIA"
+
 
 class EventoLaboral(Base):
     __tablename__ = "eventos_laborales"
@@ -71,7 +73,9 @@ class EventoLaboral(Base):
     tipo: Mapped[TipoEventoLaboral] = mapped_column(SAEnum(TipoEventoLaboral))
     fecha_inicio: Mapped[date] = mapped_column(Date)
     fecha_fin: Mapped[date] = mapped_column(Date)
-    motivo_suspension: Mapped[MotivoSuspension | None] = mapped_column(SAEnum(MotivoSuspension), nullable=True)
+    motivo_suspension: Mapped[MotivoSuspension | None] = mapped_column(
+        SAEnum(MotivoSuspension), nullable=True
+    )
 
     obligacion: Mapped["Obligacion"] = relationship(back_populates="eventos_laborales")
 ```
@@ -108,19 +112,34 @@ class CotizacionesResult:
     monto_fsp: Decimal
     total: Decimal
 
+
 class SeguridadSocialCalculator:
     @staticmethod
     def calcular(
-        salario_base: Decimal, dias_trabajados: Decimal, dias_suspension: Decimal,
-        nivel_riesgo_arl: str, fecha_referencia: date,
+        salario_base: Decimal,
+        dias_trabajados: Decimal,
+        dias_suspension: Decimal,
+        nivel_riesgo_arl: str,
+        fecha_referencia: date,
     ) -> CotizacionesResult:
         smmlv = get_parametro("SMLMV", date(fecha_referencia.year, 1, 1))
-        ibc = min(max(salario_base, smmlv), smmlv * Decimal("25"))  # PDF pag. 51: IBC entre 1 y 25 SMMLV
+        ibc = min(
+            max(salario_base, smmlv), smmlv * Decimal("25")
+        )  # PDF pag. 51: IBC entre 1 y 25 SMMLV
 
-        monto_pension = Rounding.money(ibc * get_parametro("SS_PENSION_PCT", fecha_referencia) * dias_trabajados / Decimal("30"))
-        monto_salud = Rounding.money(ibc * get_parametro("SS_SALUD_PCT", fecha_referencia) * dias_trabajados / Decimal("30"))
+        monto_pension = Rounding.money(
+            ibc
+            * get_parametro("SS_PENSION_PCT", fecha_referencia)
+            * dias_trabajados
+            / Decimal("30")
+        )
+        monto_salud = Rounding.money(
+            ibc * get_parametro("SS_SALUD_PCT", fecha_referencia) * dias_trabajados / Decimal("30")
+        )
 
-        dias_con_arl = dias_trabajados - dias_suspension  # suspension excluye SOLO ARL, PDF pag. 52
+        dias_con_arl = (
+            dias_trabajados - dias_suspension
+        )  # suspension excluye SOLO ARL, PDF pag. 52
         arl_pct = get_parametro(f"SS_ARL_NIVEL_{nivel_riesgo_arl}_PCT", fecha_referencia)
         monto_arl = Rounding.money(ibc * arl_pct * dias_con_arl / Decimal("30"))
 
@@ -136,11 +155,11 @@ class SeguridadSocialCalculator:
 def _resolver_tramo_fsp(ibc: Decimal, smmlv: Decimal, fecha: date) -> Decimal:
     # Tramos Ley 797/2003 art. 8, en multiplos de SMMLV del IBC
     tramos = [
-        (Decimal("16"), "SS_FSP_TRAMO_1_PCT"),   # 4  - 16 SMMLV
-        (Decimal("17"), "SS_FSP_TRAMO_2_PCT"),   # 16 - 17 SMMLV
-        (Decimal("18"), "SS_FSP_TRAMO_3_PCT"),   # 17 - 18 SMMLV
-        (Decimal("19"), "SS_FSP_TRAMO_4_PCT"),   # 18 - 19 SMMLV
-        (Decimal("20"), "SS_FSP_TRAMO_5_PCT"),   # 19 - 20 SMMLV
+        (Decimal("16"), "SS_FSP_TRAMO_1_PCT"),  # 4  - 16 SMMLV
+        (Decimal("17"), "SS_FSP_TRAMO_2_PCT"),  # 16 - 17 SMMLV
+        (Decimal("18"), "SS_FSP_TRAMO_3_PCT"),  # 17 - 18 SMMLV
+        (Decimal("19"), "SS_FSP_TRAMO_4_PCT"),  # 18 - 19 SMMLV
+        (Decimal("20"), "SS_FSP_TRAMO_5_PCT"),  # 19 - 20 SMMLV
     ]
     for limite_superior, clave in tramos:
         if ibc < smmlv * limite_superior:
@@ -164,18 +183,22 @@ histórico).
 @dataclass(frozen=True)
 class TramoIncapacidad:
     dias: int
-    pagador: str          # "EMPLEADOR" | "EPS" | "ARL"
+    pagador: str  # "EMPLEADOR" | "EPS" | "ARL"
     porcentaje: Decimal
     monto: Decimal
+
 
 @dataclass(frozen=True)
 class IncapacidadResult:
     tramos: list[TramoIncapacidad]
-    monto_a_cargo_empleador: Decimal   # unico monto que se suma a la deuda del expediente
+    monto_a_cargo_empleador: Decimal  # unico monto que se suma a la deuda del expediente
+
 
 class IncapacidadCalculator:
     @staticmethod
-    def calcular(tipo: TipoEventoLaboral, ibc_mensual: Decimal, dias_incapacidad: int) -> IncapacidadResult:
+    def calcular(
+        tipo: TipoEventoLaboral, ibc_mensual: Decimal, dias_incapacidad: int
+    ) -> IncapacidadResult:
         ibc_diario = ibc_mensual / Decimal("30")
 
         if tipo == TipoEventoLaboral.INCAPACIDAD_LABORAL:
@@ -200,7 +223,9 @@ class IncapacidadCalculator:
             monto = Rounding.money(ibc_diario * Decimal("0.50") * dias_91_180)
             tramos.append(TramoIncapacidad(dias_91_180, "EPS", Decimal("0.50"), monto))
 
-        monto_empleador = next((t.monto for t in tramos if t.pagador == "EMPLEADOR"), Decimal("0.00"))
+        monto_empleador = next(
+            (t.monto for t in tramos if t.pagador == "EMPLEADOR"), Decimal("0.00")
+        )
         return IncapacidadResult(tramos, monto_empleador)
 ```
 
@@ -215,42 +240,57 @@ eventos = LaborScheduler(...).generate()  # ya existente
 if obligacion.incluir_seguridad_social:
     dias_suspension = sum(
         (e.fecha_fin - e.fecha_inicio).days
-        for e in obligacion.eventos_laborales if e.tipo == TipoEventoLaboral.SUSPENSION
+        for e in obligacion.eventos_laborales
+        if e.tipo == TipoEventoLaboral.SUSPENSION
     )
     cotiz = SeguridadSocialCalculator.calcular(
-        salario_base=obligacion.valor, dias_trabajados=Decimal(str(dias_trabajados)),
-        dias_suspension=Decimal(str(dias_suspension)), nivel_riesgo_arl=obligacion.nivel_riesgo_arl,
+        salario_base=obligacion.valor,
+        dias_trabajados=Decimal(str(dias_trabajados)),
+        dias_suspension=Decimal(str(dias_suspension)),
+        nivel_riesgo_arl=obligacion.nivel_riesgo_arl,
         fecha_referencia=obligacion.fecha_fin,
     )
     for concepto, monto in [
-        ("COTIZACION_PENSION", cotiz.monto_pension), ("COTIZACION_SALUD", cotiz.monto_salud),
-        ("COTIZACION_ARL", cotiz.monto_arl), ("COTIZACION_FSP", cotiz.monto_fsp),
+        ("COTIZACION_PENSION", cotiz.monto_pension),
+        ("COTIZACION_SALUD", cotiz.monto_salud),
+        ("COTIZACION_ARL", cotiz.monto_arl),
+        ("COTIZACION_FSP", cotiz.monto_fsp),
     ]:
         if monto > Decimal("0.00"):
-            eventos.append(Event(date=obligacion.fecha_fin, payload={"amount": monto}, event_type=concepto))
+            eventos.append(
+                Event(date=obligacion.fecha_fin, payload={"amount": monto}, event_type=concepto)
+            )
 
     for e in obligacion.eventos_laborales:
         if e.tipo == TipoEventoLaboral.SUSPENSION:
-            eventos.append(Event(
-                date=e.fecha_fin,
-                payload={"amount": Decimal("0.00"),
-                         "label": f"Suspension ({e.motivo_suspension.value}) {e.fecha_inicio}-{e.fecha_fin}: no causa ARL"},
-                event_type="SUSPENSION_INFORMATIVA",
-            ))
+            eventos.append(
+                Event(
+                    date=e.fecha_fin,
+                    payload={
+                        "amount": Decimal("0.00"),
+                        "label": f"Suspension ({e.motivo_suspension.value}) {e.fecha_inicio}-{e.fecha_fin}: no causa ARL",
+                    },
+                    event_type="SUSPENSION_INFORMATIVA",
+                )
+            )
         else:
             resultado = IncapacidadCalculator.calcular(
                 e.tipo, cotiz.ibc_mensual, (e.fecha_fin - e.fecha_inicio).days
             )
             for tramo in resultado.tramos:
                 es_empleador = tramo.pagador == "EMPLEADOR"
-                eventos.append(Event(
-                    date=e.fecha_fin,
-                    payload={
-                        "amount": tramo.monto if es_empleador else Decimal("0.00"),
-                        "label": f"Incapacidad {e.tipo.value} dias {tramo.dias} - {tramo.pagador} ({tramo.porcentaje:.2%}): ${tramo.monto}",
-                    },
-                    event_type="INCAPACIDAD_EMPLEADOR" if es_empleador else "INCAPACIDAD_INFORMATIVA",
-                ))
+                eventos.append(
+                    Event(
+                        date=e.fecha_fin,
+                        payload={
+                            "amount": tramo.monto if es_empleador else Decimal("0.00"),
+                            "label": f"Incapacidad {e.tipo.value} dias {tramo.dias} - {tramo.pagador} ({tramo.porcentaje:.2%}): ${tramo.monto}",
+                        },
+                        event_type="INCAPACIDAD_EMPLEADOR"
+                        if es_empleador
+                        else "INCAPACIDAD_INFORMATIVA",
+                    )
+                )
 ```
 
 `app/engine/liquidation/engine.py`, `_capital_concepts` gana 6 entradas: `COTIZACION_PENSION`,

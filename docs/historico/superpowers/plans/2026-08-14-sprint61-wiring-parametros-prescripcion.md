@@ -226,7 +226,9 @@ from database.models import AreaDerecho
 
 
 def test_opciones_civil_familia_incluye_ejecutiva_y_ordinaria_no_cambiaria():
-    valores = {valor for valor, _ in opciones_tipo_accion_proceso_por_area(AreaDerecho.CIVIL_FAMILIA)}
+    valores = {
+        valor for valor, _ in opciones_tipo_accion_proceso_por_area(AreaDerecho.CIVIL_FAMILIA)
+    }
     assert "ejecutiva" in valores
     assert "ordinaria" in valores
     assert "cambiaria_directa" not in valores
@@ -407,16 +409,14 @@ Agregar la fila al formulario, junto a donde se agrega `combo_tipo_reajuste_anua
 En la carga de valores de una obligación existente (junto al bloque que hace `self.campo_tasa.setText(...)`, ~línea 627):
 
 ```python
-        indice_tipo_accion = self.combo_tipo_accion_proceso.findData(
-            obligacion.tipo_accion_proceso
-        )
-        self.combo_tipo_accion_proceso.setCurrentIndex(max(indice_tipo_accion, 0))
+indice_tipo_accion = self.combo_tipo_accion_proceso.findData(obligacion.tipo_accion_proceso)
+self.combo_tipo_accion_proceso.setCurrentIndex(max(indice_tipo_accion, 0))
 ```
 
 En las 3 rutas de guardado (`guardar()` genérica ~línea 923-966, `_guardar_laboral()` ~línea 1250, `_guardar_tributario()` ~línea 1326), agregar el campo al kwargs de construcción/actualización de `Obligacion`:
 
 ```python
-            tipo_accion_proceso=self.combo_tipo_accion_proceso.currentData(),
+tipo_accion_proceso = (self.combo_tipo_accion_proceso.currentData(),)
 ```
 
 - [ ] **Step 4: Correr el test y confirmar que pasa**
@@ -452,9 +452,7 @@ def test_dashboard_alerta_prescripcion_ordinaria_no_solo_ejecutiva(qtbot, monkey
     session = session_module.get_session()
     _sembrar_parametro(session, "PRESCRIPCION_ORDINARIA_MESES", Decimal("120"))
     expediente = _crear_expediente(session, "2026-020", AreaDerecho.CIVIL_FAMILIA)
-    _crear_obligacion(
-        session, expediente.id, date(2016, 1, 4), tipo_accion_proceso="ordinaria"
-    )
+    _crear_obligacion(session, expediente.id, date(2016, 1, 4), tipo_accion_proceso="ordinaria")
 
     fecha_limite = calcular_prescripcion(date(2016, 1, 4), TipoAccion.ORDINARIA)
     hoy = fecha_limite - timedelta(days=30)
@@ -473,9 +471,7 @@ def test_dashboard_alerta_caducidad_cheques(qtbot, monkeypatch):
     session = session_module.get_session()
     _sembrar_parametro(session, "CADUCIDAD_CHEQUES_MESES", Decimal("6"))
     expediente = _crear_expediente(session, "2026-021", AreaDerecho.COMERCIAL)
-    _crear_obligacion(
-        session, expediente.id, date(2026, 3, 1), tipo_accion_proceso="CHEQUES"
-    )
+    _crear_obligacion(session, expediente.id, date(2026, 3, 1), tipo_accion_proceso="CHEQUES")
 
     fecha_limite = calcular_caducidad(date(2026, 3, 1), "CHEQUES")
     hoy = fecha_limite - timedelta(days=10)
@@ -528,52 +524,50 @@ def _fecha_limite_obligacion(obligacion) -> date | None:
 Reemplazar el cuerpo de `_refrescar_alertas_vencimiento` (~línea 203-257) por:
 
 ```python
-    def _refrescar_alertas_vencimiento(
-        self, expedientes: list[Expediente], hoy: date
-    ) -> None:
-        """Alerta si la prescripcion/caducidad aplicable (segun
-        `obligacion.tipo_accion_proceso`, o TipoAccion.EJECUTIVA por defecto si
-        es None -- Sprint 61 generaliza lo que antes solo cubria EJECUTIVA) de
-        alguna obligacion no pagada cae dentro de los proximos
-        DIAS_ALERTA_VENCIMIENTO dias, o ya vencio."""
-        limite = hoy + timedelta(days=DIAS_ALERTA_VENCIMIENTO)
-        alertas = []
-        with cache_de_liquidacion():
-            claves_necesarias = {CLAVE_POR_TIPO_ACCION[TipoAccion.EJECUTIVA]}
-            for expediente in expedientes:
-                for obligacion in expediente.obligaciones:
-                    tipo = obligacion.tipo_accion_proceso
-                    if tipo in _VALORES_TIPO_ACCION:
-                        claves_necesarias.add(CLAVE_POR_TIPO_ACCION[TipoAccion(tipo)])
-                    elif tipo in PLAZOS_CADUCIDAD_MESES_CONOCIDOS:
-                        claves_necesarias.add(f"CADUCIDAD_{tipo}_MESES")
-            for clave in claves_necesarias:
-                precargar_parametro(clave)
+def _refrescar_alertas_vencimiento(self, expedientes: list[Expediente], hoy: date) -> None:
+    """Alerta si la prescripcion/caducidad aplicable (segun
+    `obligacion.tipo_accion_proceso`, o TipoAccion.EJECUTIVA por defecto si
+    es None -- Sprint 61 generaliza lo que antes solo cubria EJECUTIVA) de
+    alguna obligacion no pagada cae dentro de los proximos
+    DIAS_ALERTA_VENCIMIENTO dias, o ya vencio."""
+    limite = hoy + timedelta(days=DIAS_ALERTA_VENCIMIENTO)
+    alertas = []
+    with cache_de_liquidacion():
+        claves_necesarias = {CLAVE_POR_TIPO_ACCION[TipoAccion.EJECUTIVA]}
+        for expediente in expedientes:
+            for obligacion in expediente.obligaciones:
+                tipo = obligacion.tipo_accion_proceso
+                if tipo in _VALORES_TIPO_ACCION:
+                    claves_necesarias.add(CLAVE_POR_TIPO_ACCION[TipoAccion(tipo)])
+                elif tipo in PLAZOS_CADUCIDAD_MESES_CONOCIDOS:
+                    claves_necesarias.add(f"CADUCIDAD_{tipo}_MESES")
+        for clave in claves_necesarias:
+            precargar_parametro(clave)
 
-            for expediente in expedientes:
-                for obligacion in expediente.obligaciones:
-                    if obligacion.pagada:
-                        continue
-                    fecha_limite = _fecha_limite_obligacion(obligacion)
-                    if fecha_limite is None or fecha_limite > limite:
-                        continue
-                    dias_restantes = (fecha_limite - hoy).days
-                    if dias_restantes < 0:
-                        estado = "Vencido"
-                    else:
-                        estado = f"Vence en {dias_restantes} días"
-                    alertas.append((expediente, obligacion, fecha_limite, estado))
+        for expediente in expedientes:
+            for obligacion in expediente.obligaciones:
+                if obligacion.pagada:
+                    continue
+                fecha_limite = _fecha_limite_obligacion(obligacion)
+                if fecha_limite is None or fecha_limite > limite:
+                    continue
+                dias_restantes = (fecha_limite - hoy).days
+                if dias_restantes < 0:
+                    estado = "Vencido"
+                else:
+                    estado = f"Vence en {dias_restantes} días"
+                alertas.append((expediente, obligacion, fecha_limite, estado))
 
-        alertas.sort(key=lambda item: item[2])
+    alertas.sort(key=lambda item: item[2])
 
-        self.tabla_alertas.setRowCount(len(alertas))
-        self._expediente_ids_por_fila_alerta = []
-        for fila, (expediente, obligacion, fecha_limite, estado) in enumerate(alertas):
-            self.tabla_alertas.setItem(fila, 0, QTableWidgetItem(expediente.radicado))
-            self.tabla_alertas.setItem(fila, 1, QTableWidgetItem(obligacion.concepto))
-            self.tabla_alertas.setItem(fila, 2, QTableWidgetItem(fecha_limite.isoformat()))
-            self.tabla_alertas.setItem(fila, 3, QTableWidgetItem(estado))
-            self._expediente_ids_por_fila_alerta.append(expediente.id)
+    self.tabla_alertas.setRowCount(len(alertas))
+    self._expediente_ids_por_fila_alerta = []
+    for fila, (expediente, obligacion, fecha_limite, estado) in enumerate(alertas):
+        self.tabla_alertas.setItem(fila, 0, QTableWidgetItem(expediente.radicado))
+        self.tabla_alertas.setItem(fila, 1, QTableWidgetItem(obligacion.concepto))
+        self.tabla_alertas.setItem(fila, 2, QTableWidgetItem(fecha_limite.isoformat()))
+        self.tabla_alertas.setItem(fila, 3, QTableWidgetItem(estado))
+        self._expediente_ids_por_fila_alerta.append(expediente.id)
 ```
 
 Nota: el filtro `fecha_limite > limite` reemplaza al `if fecha_limite <= limite:` que envolvía el resto del cuerpo en la versión original — mismo efecto (`continue` cuando no aplica), reescrito para que quepa el chequeo adicional de `fecha_limite is None`.
@@ -656,22 +650,16 @@ Expected: FAIL — con tasa 0 el interés generado es 0 (comportamiento actual, 
 Reemplazar `_construir_rate_provider_obligacion` en `CivilFamiliaStrategy` (`area_strategy.py:429-442`):
 
 ```python
-    def _construir_rate_provider_obligacion(
-        self, obligacion, fecha_corte: date
-    ) -> MemoryRateProvider:
-        fecha_inicio = (
-            obligacion.fecha_origen
-            if obligacion.tipo.value == "PUNTUAL"
-            else obligacion.fecha_inicio
-        )
-        tasa = obligacion.tasa_efectiva_anual
-        source = "Tasa pactada en la obligación (Art. 1617 C.C.)"
-        if not tasa:
-            tasa = get_parametro("CIVIL_ANNUAL_RATE", fecha_corte)
-            source = "Tasa legal civil por defecto (CIVIL_ANNUAL_RATE, Art. 1617 C.C.)"
-        return self._rate_provider_tasa_plana(
-            fecha_inicio, fecha_corte, tasa, source=source
-        )
+def _construir_rate_provider_obligacion(self, obligacion, fecha_corte: date) -> MemoryRateProvider:
+    fecha_inicio = (
+        obligacion.fecha_origen if obligacion.tipo.value == "PUNTUAL" else obligacion.fecha_inicio
+    )
+    tasa = obligacion.tasa_efectiva_anual
+    source = "Tasa pactada en la obligación (Art. 1617 C.C.)"
+    if not tasa:
+        tasa = get_parametro("CIVIL_ANNUAL_RATE", fecha_corte)
+        source = "Tasa legal civil por defecto (CIVIL_ANNUAL_RATE, Art. 1617 C.C.)"
+    return self._rate_provider_tasa_plana(fecha_inicio, fecha_corte, tasa, source=source)
 ```
 
 Agregar el import de `get_parametro` en `area_strategy.py` si no está ya presente:

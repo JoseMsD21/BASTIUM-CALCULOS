@@ -415,7 +415,10 @@ def test_moneda_none_se_trata_igual_que_cop():
 def test_moneda_usd_convierte_multiplicando_por_la_trm():
     provider = ManualTRMProvider(Decimal("4150.2500"))
     resultado = convertir_a_pesos(
-        valor=Decimal("10000.00"), moneda="USD", provider=provider, fecha_referencia=date(2025, 1, 1)
+        valor=Decimal("10000.00"),
+        moneda="USD",
+        provider=provider,
+        fecha_referencia=date(2025, 1, 1),
     )
     assert resultado == Decimal("41502500.00")
 
@@ -423,7 +426,10 @@ def test_moneda_usd_convierte_multiplicando_por_la_trm():
 def test_moneda_usd_sin_provider_lanza_value_error():
     with pytest.raises(ValueError, match="requiere una TRM aplicable"):
         convertir_a_pesos(
-            valor=Decimal("10000.00"), moneda="USD", provider=None, fecha_referencia=date(2025, 1, 1)
+            valor=Decimal("10000.00"),
+            moneda="USD",
+            provider=None,
+            fecha_referencia=date(2025, 1, 1),
         )
 ```
 
@@ -461,7 +467,9 @@ def convertir_a_pesos(
     if moneda is None or moneda == "COP":
         return valor
     if provider is None:
-        raise ValueError(f"Una obligacion en {moneda} requiere una TRM aplicable para convertir a pesos.")
+        raise ValueError(
+            f"Una obligacion en {moneda} requiere una TRM aplicable para convertir a pesos."
+        )
     return Rounding.money(valor * provider.get_trm(fecha_referencia))
 ```
 
@@ -493,49 +501,56 @@ método `test_items_tienen_rate_source_por_tramo` (antes de la línea en blanco 
 `test_civil_familia_soporta_indexacion_ipc_es_true`):
 
 ```python
-    def test_obligacion_en_usd_convierte_el_capital_a_pesos_antes_de_liquidar(self):
-        obligacion_usd = _obligacion_comercial(valor=Decimal("10000.00"))
-        obligacion_usd.moneda = "USD"
-        obligacion_usd.trm_aplicable = Decimal("4000.0000")
-        obligacion_usd.trm_fecha_referencia = date(2025, 1, 1)
+def test_obligacion_en_usd_convierte_el_capital_a_pesos_antes_de_liquidar(self):
+    obligacion_usd = _obligacion_comercial(valor=Decimal("10000.00"))
+    obligacion_usd.moneda = "USD"
+    obligacion_usd.trm_aplicable = Decimal("4000.0000")
+    obligacion_usd.trm_fecha_referencia = date(2025, 1, 1)
 
-        resultado_usd = ComercialStrategy().liquidar(
-            obligaciones=[obligacion_usd], abonos=[], fecha_corte=date(2025, 3, 1)
-        )
+    resultado_usd = ComercialStrategy().liquidar(
+        obligaciones=[obligacion_usd], abonos=[], fecha_corte=date(2025, 3, 1)
+    )
 
-        obligacion_cop = _obligacion_comercial(valor=Decimal("40000000.00"))
-        resultado_cop = ComercialStrategy().liquidar(
-            obligaciones=[obligacion_cop], abonos=[], fecha_corte=date(2025, 3, 1)
-        )
+    obligacion_cop = _obligacion_comercial(valor=Decimal("40000000.00"))
+    resultado_cop = ComercialStrategy().liquidar(
+        obligaciones=[obligacion_cop], abonos=[], fecha_corte=date(2025, 3, 1)
+    )
 
-        assert resultado_usd.final_balance().principal == Decimal("40000000.00")
-        assert resultado_usd.final_balance().interest == resultado_cop.final_balance().interest
+    assert resultado_usd.final_balance().principal == Decimal("40000000.00")
+    assert resultado_usd.final_balance().interest == resultado_cop.final_balance().interest
 
-    def test_obligacion_usd_sin_trm_aplicable_lanza_value_error(self):
-        obligacion = _obligacion_comercial()
-        obligacion.moneda = "USD"
-        obligacion.trm_fecha_referencia = date(2025, 1, 1)
 
-        with pytest.raises(ValueError, match="trm_aplicable"):
-            ComercialStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1))
+def test_obligacion_usd_sin_trm_aplicable_lanza_value_error(self):
+    obligacion = _obligacion_comercial()
+    obligacion.moneda = "USD"
+    obligacion.trm_fecha_referencia = date(2025, 1, 1)
 
-    def test_obligacion_usd_sin_trm_fecha_referencia_lanza_value_error(self):
-        obligacion = _obligacion_comercial()
-        obligacion.moneda = "USD"
-        obligacion.trm_aplicable = Decimal("4000.0000")
-
-        with pytest.raises(ValueError, match="trm_fecha_referencia"):
-            ComercialStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1))
-
-    def test_obligacion_sin_moneda_seteada_se_trata_como_cop(self):
-        obligacion = _obligacion_comercial()
-        assert obligacion.moneda is None  # atributo no seteado en construccion directa, sin sesion
-
-        resultado = ComercialStrategy().liquidar(
+    with pytest.raises(ValueError, match="trm_aplicable"):
+        ComercialStrategy().liquidar(
             obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1)
         )
 
-        assert resultado.final_balance().principal == obligacion.valor
+
+def test_obligacion_usd_sin_trm_fecha_referencia_lanza_value_error(self):
+    obligacion = _obligacion_comercial()
+    obligacion.moneda = "USD"
+    obligacion.trm_aplicable = Decimal("4000.0000")
+
+    with pytest.raises(ValueError, match="trm_fecha_referencia"):
+        ComercialStrategy().liquidar(
+            obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1)
+        )
+
+
+def test_obligacion_sin_moneda_seteada_se_trata_como_cop(self):
+    obligacion = _obligacion_comercial()
+    assert obligacion.moneda is None  # atributo no seteado en construccion directa, sin sesion
+
+    resultado = ComercialStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 3, 1)
+    )
+
+    assert resultado.final_balance().principal == obligacion.valor
 ```
 
 - [ ] **Step 2: Correr los tests para confirmar que fallan**
@@ -579,38 +594,39 @@ dos líneas `validar_tasa_usura(...)`, antes del método `_eventos_de_obligacion
 Reemplazar el método `_eventos_de_obligacion` completo (líneas 216-235 del archivo original) por:
 
 ```python
-    def _valor_en_pesos(self, obligacion) -> Decimal:
-        if obligacion.moneda in (None, "COP"):
-            return obligacion.valor
-        provider = ManualTRMProvider(obligacion.trm_aplicable)
-        return convertir_a_pesos(
-            valor=obligacion.valor,
-            moneda=obligacion.moneda,
-            provider=provider,
-            fecha_referencia=obligacion.trm_fecha_referencia,
-        )
+def _valor_en_pesos(self, obligacion) -> Decimal:
+    if obligacion.moneda in (None, "COP"):
+        return obligacion.valor
+    provider = ManualTRMProvider(obligacion.trm_aplicable)
+    return convertir_a_pesos(
+        valor=obligacion.valor,
+        moneda=obligacion.moneda,
+        provider=provider,
+        fecha_referencia=obligacion.trm_fecha_referencia,
+    )
 
-    def _eventos_de_obligacion(self, obligacion, fecha_corte: date) -> List[Event]:
-        valor_pesos = self._valor_en_pesos(obligacion)
-        if obligacion.tipo.value == "PUNTUAL":
-            return [
-                Event(
-                    date=obligacion.fecha_origen,
-                    payload={"amount": valor_pesos, "label": obligacion.concepto},
-                    event_type=obligacion.categoria,
-                )
-            ]
 
-        # RECURRENTE
-        scheduler = FamilyScheduler()
-        scheduler.add_monthly_obligation(
-            amount=valor_pesos,
-            concept=obligacion.concepto,
-            due_day=obligacion.dia_pago,
-            category=obligacion.categoria,
-        )
-        fin = obligacion.fecha_fin or fecha_corte
-        return scheduler.generate(start=obligacion.fecha_inicio, end=fin)
+def _eventos_de_obligacion(self, obligacion, fecha_corte: date) -> List[Event]:
+    valor_pesos = self._valor_en_pesos(obligacion)
+    if obligacion.tipo.value == "PUNTUAL":
+        return [
+            Event(
+                date=obligacion.fecha_origen,
+                payload={"amount": valor_pesos, "label": obligacion.concepto},
+                event_type=obligacion.categoria,
+            )
+        ]
+
+    # RECURRENTE
+    scheduler = FamilyScheduler()
+    scheduler.add_monthly_obligation(
+        amount=valor_pesos,
+        concept=obligacion.concepto,
+        due_day=obligacion.dia_pago,
+        category=obligacion.categoria,
+    )
+    fin = obligacion.fecha_fin or fecha_corte
+    return scheduler.generate(start=obligacion.fecha_inicio, end=fin)
 ```
 
 - [ ] **Step 6: Correr los tests para confirmar que pasan**
@@ -641,7 +657,9 @@ Agregar al final de `tests/views/test_obligaciones.py`:
 ```python
 def test_combo_moneda_visible_solo_para_area_comercial(qtbot, monkeypatch):
     expediente_id_comercial = _expediente_de_prueba(monkeypatch, area=AreaDerecho.COMERCIAL)
-    dialog_comercial = ObligacionFormDialog(expediente_id=expediente_id_comercial, area="COMERCIAL")
+    dialog_comercial = ObligacionFormDialog(
+        expediente_id=expediente_id_comercial, area="COMERCIAL"
+    )
     qtbot.addWidget(dialog_comercial)
     dialog_comercial.show()
     assert dialog_comercial.combo_moneda.isVisible() is True
@@ -842,9 +860,9 @@ En el mismo método `guardar()`, dentro del `Obligacion(...)` (después de la l�
 `aplica_indexacion_ipc=self.check_aplica_indexacion_ipc.isChecked(),`):
 
 ```python
-            moneda=moneda,
-            trm_aplicable=trm_aplicable,
-            trm_fecha_referencia=trm_fecha_referencia,
+moneda = (moneda,)
+trm_aplicable = (trm_aplicable,)
+trm_fecha_referencia = (trm_fecha_referencia,)
 ```
 
 - [ ] **Step 9: Correr los tests para confirmar que pasan**

@@ -216,8 +216,6 @@ def test_marcar_casilla_modo_oscuro_persiste_la_eleccion(qtbot):
     vista.casilla_modo_oscuro.setChecked(False)
 
     assert cargar_modo_tema() == MODO_CLARO
-
-
 ```
 
 Also remove the now-unused import (line 9 of the file):
@@ -840,10 +838,8 @@ with:
 A few lines below, connect the breadcrumb to section changes inside Configuraciones (add this right after `self._actualizar_botones_navegacion()` at the end of `_crear_barra_navegacion`):
 
 ```python
-        self._actualizar_botones_navegacion()
-        self.configuraciones_page.seccion_cambiada.connect(
-            lambda _seccion: self._actualizar_breadcrumb()
-        )
+self._actualizar_botones_navegacion()
+self.configuraciones_page.seccion_cambiada.connect(lambda _seccion: self._actualizar_breadcrumb())
 ```
 
 Replace:

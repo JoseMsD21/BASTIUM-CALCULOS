@@ -46,24 +46,32 @@ def test_calcular_prescripcion_ordinaria_10_anios():
 
 def test_calcular_prescripcion_honorarios_profesionales_3_anios():
     # 2023-02-10 + 36 meses -> 2026-02-10, martes hábil, sin corrimiento.
-    assert calcular_prescripcion(date(2023, 2, 10), TipoAccion.HONORARIOS_PROFESIONALES) == date(2026, 2, 10)
+    assert calcular_prescripcion(date(2023, 2, 10), TipoAccion.HONORARIOS_PROFESIONALES) == date(
+        2026, 2, 10
+    )
 
 
 def test_calcular_prescripcion_cambiaria_directa_3_anios():
     # Art. 789 C.Co. 2023-05-05 + 36 meses -> 2026-05-05, martes hábil.
-    assert calcular_prescripcion(date(2023, 5, 5), TipoAccion.CAMBIARIA_DIRECTA) == date(2026, 5, 5)
+    assert calcular_prescripcion(date(2023, 5, 5), TipoAccion.CAMBIARIA_DIRECTA) == date(
+        2026, 5, 5
+    )
 
 
 def test_calcular_prescripcion_cambiaria_regreso_tenedor_1_anio():
     # Art. 790 C.Co. 2025-03-01 + 12 meses -> raw 2026-03-01 (domingo, inhábil)
     # -> corre al siguiente hábil, 2026-03-02 (lunes).
-    assert calcular_prescripcion(date(2025, 3, 1), TipoAccion.CAMBIARIA_REGRESO_TENEDOR) == date(2026, 3, 2)
+    assert calcular_prescripcion(date(2025, 3, 1), TipoAccion.CAMBIARIA_REGRESO_TENEDOR) == date(
+        2026, 3, 2
+    )
 
 
 def test_calcular_prescripcion_cambiaria_regreso_entre_obligados_6_meses():
     # Art. 791 C.Co. 2025-09-01 + 6 meses -> 2026-03-01, domingo inhábil ->
     # corre al siguiente hábil, 2026-03-02 (lunes).
-    assert calcular_prescripcion(date(2025, 9, 1), TipoAccion.CAMBIARIA_REGRESO_ENTRE_OBLIGADOS) == date(2026, 3, 2)
+    assert calcular_prescripcion(
+        date(2025, 9, 1), TipoAccion.CAMBIARIA_REGRESO_ENTRE_OBLIGADOS
+    ) == date(2026, 3, 2)
 
 
 def test_calcular_prescripcion_desborde_fin_de_mes():
@@ -159,9 +167,9 @@ from app.engine.temporal.prescripcion import calcular_caducidad
 def test_calcular_caducidad_tipo_conocido_impugnacion_societaria():
     # 2021-04-12 + 60 meses -> 2026-04-12, domingo inhábil -> corre al
     # siguiente hábil, 2026-04-13 (lunes).
-    assert calcular_caducidad(
-        date(2021, 4, 12), "IMPUGNACION_INEFICACIA_SOCIETARIA"
-    ) == date(2026, 4, 13)
+    assert calcular_caducidad(date(2021, 4, 12), "IMPUGNACION_INEFICACIA_SOCIETARIA") == date(
+        2026, 4, 13
+    )
 
 
 def test_calcular_caducidad_tipo_desconocido_con_plazo_manual():
@@ -356,31 +364,23 @@ from app.engine.temporal.prescripcion import fecha_interrupcion_efectiva
 
 def test_fecha_interrupcion_efectiva_retrotrae_si_notifica_dentro_del_anio():
     # 214 dias entre radicacion y notificacion (<= 365) -> retrotrae a la radicacion.
-    assert fecha_interrupcion_efectiva(
-        date(2024, 3, 1), date(2024, 10, 1)
-    ) == date(2024, 3, 1)
+    assert fecha_interrupcion_efectiva(date(2024, 3, 1), date(2024, 10, 1)) == date(2024, 3, 1)
 
 
 def test_fecha_interrupcion_efectiva_no_retrotrae_si_notifica_fuera_del_anio():
     # 457 dias entre radicacion y notificacion (> 365) -> no retrotrae.
-    assert fecha_interrupcion_efectiva(
-        date(2024, 3, 1), date(2025, 6, 1)
-    ) == date(2025, 6, 1)
+    assert fecha_interrupcion_efectiva(date(2024, 3, 1), date(2025, 6, 1)) == date(2025, 6, 1)
 
 
 def test_fecha_interrupcion_efectiva_limite_exacto_365_dias_retrotrae():
     # 2024-03-01 -> 2025-03-01 es exactamente 365 dias (incluye el 29 de
     # febrero de 2024, bisiesto) -> retrotrae por el limite inclusivo <=.
-    assert fecha_interrupcion_efectiva(
-        date(2024, 3, 1), date(2025, 3, 1)
-    ) == date(2024, 3, 1)
+    assert fecha_interrupcion_efectiva(date(2024, 3, 1), date(2025, 3, 1)) == date(2024, 3, 1)
 
 
 def test_fecha_interrupcion_efectiva_366_dias_no_retrotrae():
     # Un dia mas que el limite (366 dias) -> ya no retrotrae.
-    assert fecha_interrupcion_efectiva(
-        date(2024, 3, 1), date(2025, 3, 2)
-    ) == date(2025, 3, 2)
+    assert fecha_interrupcion_efectiva(date(2024, 3, 1), date(2025, 3, 2)) == date(2025, 3, 2)
 
 
 def test_fecha_interrupcion_efectiva_rechaza_notificacion_anterior_a_radicacion():

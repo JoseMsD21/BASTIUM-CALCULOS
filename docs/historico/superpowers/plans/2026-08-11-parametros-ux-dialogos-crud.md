@@ -171,6 +171,7 @@ def test_serializar_y_deserializar_son_inversas():
 
 def test_serializar_rechaza_lista_vacia():
     import pytest
+
     with pytest.raises(ValueError):
         serializar_areas([])
 ```
@@ -470,11 +471,7 @@ asignado (`IS NULL` o `== ''`), completar según la clave de esa fila.
 ```python
 def _eliminar_obligacion(self, obligacion_id: int) -> None:
     session = session_module.get_session()
-    hijas = (
-        session.query(Obligacion)
-        .filter(Obligacion.obligacion_padre_id == obligacion_id)
-        .all()
-    )
+    hijas = session.query(Obligacion).filter(Obligacion.obligacion_padre_id == obligacion_id).all()
     mensaje = "¿Eliminar esta obligación? Esta acción no se puede deshacer."
     if hijas:
         mensaje += f" Esto también eliminará sus {len(hijas)} cuota(s) generada(s)."

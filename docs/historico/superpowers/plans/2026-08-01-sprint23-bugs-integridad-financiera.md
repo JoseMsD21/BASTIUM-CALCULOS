@@ -67,10 +67,11 @@ En `app/engine/liquidation/models.py`, el `LiquidationItem` actual termina así 
 @dataclass(frozen=True)
 class LiquidationItem:
     """
-    Es la fila histórica definitiva. La salida (Output) que el motor 
+    Es la fila histórica definitiva. La salida (Output) que el motor
     entregará al Result y posteriormente a la interfaz/PDF para que
     el juez pueda auditar la trazabilidad.
     """
+
     date: date
     concept: str
     capital_base: Decimal
@@ -120,8 +121,16 @@ def test_engine_sobrepago_expone_remanente_como_saldo_a_favor():
     # monto nominal completo ($10.000.000) y el excedente de $3.000.000 desaparecia
     # sin dejar rastro en el LiquidationResult.
     events = [
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("7000000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2026, 1, 10), payload={"amount": Decimal("10000000.00")}, event_type="PAYMENT"),
+        Event(
+            date=date(2026, 1, 1),
+            payload={"amount": Decimal("7000000.00")},
+            event_type="INSTALLMENT",
+        ),
+        Event(
+            date=date(2026, 1, 10),
+            payload={"amount": Decimal("10000000.00")},
+            event_type="PAYMENT",
+        ),
     ]
     control_rate = Rate.from_percent(Decimal("0.0"))
     engine = LiquidationCore(default_daily_rate=control_rate)
@@ -137,8 +146,14 @@ def test_engine_sobrepago_expone_remanente_como_saldo_a_favor():
 
 def test_engine_pago_exacto_no_genera_saldo_a_favor():
     events = [
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("500000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2026, 1, 10), payload={"amount": Decimal("500000.00")}, event_type="PAYMENT"),
+        Event(
+            date=date(2026, 1, 1),
+            payload={"amount": Decimal("500000.00")},
+            event_type="INSTALLMENT",
+        ),
+        Event(
+            date=date(2026, 1, 10), payload={"amount": Decimal("500000.00")}, event_type="PAYMENT"
+        ),
     ]
     control_rate = Rate.from_percent(Decimal("0.0"))
     engine = LiquidationCore(default_daily_rate=control_rate)
@@ -305,11 +320,12 @@ En `app/engine/liquidation/result.py`, después de `total_payments_applied` (lí
 Agregar:
 
 ```python
-    def total_payments_applied(self) -> Decimal:
-        return sum((item.payment_amount for item in self.items), Decimal("0.00"))
+def total_payments_applied(self) -> Decimal:
+    return sum((item.payment_amount for item in self.items), Decimal("0.00"))
 
-    def total_saldo_a_favor(self) -> Decimal:
-        return sum((item.saldo_a_favor for item in self.items), Decimal("0.00"))
+
+def total_saldo_a_favor(self) -> Decimal:
+    return sum((item.saldo_a_favor for item in self.items), Decimal("0.00"))
 ```
 
 - [ ] **Step 4: Confirmar que pasa**
@@ -347,18 +363,31 @@ def test_deserializar_snapshot_antiguo_sin_clave_rate_source_no_lanza_keyerror()
     # rate_source="N/A" (mismo default que usa el motor sin rate_provider) en vez de
     # lanzar KeyError. Bug real de Sprint 23.
     import json
-    snapshot_antiguo = json.dumps({"items": [
+
+    snapshot_antiguo = json.dumps(
         {
-            "date": "2026-01-01", "concept": "Abono a capital", "capital_base": "1000000.00",
-            "interest_rate": "0.00", "interest_amount": "0.00", "indexation_amount": "0.00",
-            "payment_amount": "0.00",
-            "balance": {
-                "date": "2026-01-01",
-                "debt": {"principal": "1000000.00", "interest": "0.00", "indexation": "0.00"},
-                "event_type": "IMPUESTO_A_CARGO",
-            },
+            "items": [
+                {
+                    "date": "2026-01-01",
+                    "concept": "Abono a capital",
+                    "capital_base": "1000000.00",
+                    "interest_rate": "0.00",
+                    "interest_amount": "0.00",
+                    "indexation_amount": "0.00",
+                    "payment_amount": "0.00",
+                    "balance": {
+                        "date": "2026-01-01",
+                        "debt": {
+                            "principal": "1000000.00",
+                            "interest": "0.00",
+                            "indexation": "0.00",
+                        },
+                        "event_type": "IMPUESTO_A_CARGO",
+                    },
+                }
+            ]
         }
-    ]})
+    )
 
     reconstruido = deserializar_resultado(snapshot_antiguo)
 
@@ -372,18 +401,32 @@ def test_deserializar_snapshot_antiguo_sin_clave_saldo_a_favor_no_lanza_keyerror
     # saldo_a_favor=Decimal("0.00") (mismo default del dataclass) en vez de lanzar
     # KeyError.
     import json
-    snapshot_antiguo = json.dumps({"items": [
+
+    snapshot_antiguo = json.dumps(
         {
-            "date": "2026-01-01", "concept": "Abono a capital", "capital_base": "1000000.00",
-            "interest_rate": "0.00", "interest_amount": "0.00", "indexation_amount": "0.00",
-            "payment_amount": "0.00", "rate_source": "N/A",
-            "balance": {
-                "date": "2026-01-01",
-                "debt": {"principal": "1000000.00", "interest": "0.00", "indexation": "0.00"},
-                "event_type": "IMPUESTO_A_CARGO",
-            },
+            "items": [
+                {
+                    "date": "2026-01-01",
+                    "concept": "Abono a capital",
+                    "capital_base": "1000000.00",
+                    "interest_rate": "0.00",
+                    "interest_amount": "0.00",
+                    "indexation_amount": "0.00",
+                    "payment_amount": "0.00",
+                    "rate_source": "N/A",
+                    "balance": {
+                        "date": "2026-01-01",
+                        "debt": {
+                            "principal": "1000000.00",
+                            "interest": "0.00",
+                            "indexation": "0.00",
+                        },
+                        "event_type": "IMPUESTO_A_CARGO",
+                    },
+                }
+            ]
         }
-    ]})
+    )
 
     reconstruido = deserializar_resultado(snapshot_antiguo)
 
@@ -423,14 +466,14 @@ Expected: FAIL — el primer test nuevo con `KeyError: 'rate_source'`; el segund
 En `app/engine/audit/serialization.py`, línea 62:
 
 ```python
-        rate_source=data["rate_source"],
+rate_source = (data["rate_source"],)
 ```
 
 Cambiar a (agregando también la lectura de `saldo_a_favor`, mismo patrón `.get()` con el mismo default que ya usa el dataclass):
 
 ```python
-        rate_source=data.get("rate_source", "N/A"),
-        saldo_a_favor=Decimal(data.get("saldo_a_favor", "0.00")),
+rate_source = (data.get("rate_source", "N/A"),)
+saldo_a_favor = (Decimal(data.get("saldo_a_favor", "0.00")),)
 ```
 
 - [ ] **Step 4: Confirmar que pasan**
@@ -460,7 +503,9 @@ git commit -m "fix(sprint23): reconstruir AuditLog historico sin rate_source ni 
 Agregar al final de `tests/views/test_abonos.py`:
 
 ```python
-def test_abono_que_supera_el_valor_de_la_obligacion_muestra_advertencia_no_bloqueante(qtbot, monkeypatch):
+def test_abono_que_supera_el_valor_de_la_obligacion_muestra_advertencia_no_bloqueante(
+    qtbot, monkeypatch
+):
     obligacion_id = _obligacion_de_prueba(monkeypatch)  # valor=427900.00
 
     avisos = []

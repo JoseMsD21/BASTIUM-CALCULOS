@@ -23,14 +23,28 @@ def _parametros_ibc_usura_en_memoria():
     # tests/engine/indexation/test_historical_index.py y tests/services/area_strategy/.
     session = session_module.get_session()
     for tramo in _TRAMOS_IBC_USURA:
-        session.add(ParametroLegal(
-            clave="IBC_CONSUMO_ORDINARIO", valor=tramo.ibc_anual, vigente_desde=tramo.inicio,
-            vigente_hasta=tramo.fin, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
-        session.add(ParametroLegal(
-            clave="USURA_CONSUMO_ORDINARIO", valor=tramo.usura_anual, vigente_desde=tramo.inicio,
-            vigente_hasta=tramo.fin, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
+        session.add(
+            ParametroLegal(
+                clave="IBC_CONSUMO_ORDINARIO",
+                valor=tramo.ibc_anual,
+                vigente_desde=tramo.inicio,
+                vigente_hasta=tramo.fin,
+                usuario="test",
+                motivo=None,
+                creado_en=_dt.now(),
+            )
+        )
+        session.add(
+            ParametroLegal(
+                clave="USURA_CONSUMO_ORDINARIO",
+                valor=tramo.usura_anual,
+                vigente_desde=tramo.inicio,
+                vigente_hasta=tramo.fin,
+                usuario="test",
+                motivo=None,
+                creado_en=_dt.now(),
+            )
+        )
     session.commit()
     session.close()
 

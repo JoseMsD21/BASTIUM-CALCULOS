@@ -199,7 +199,9 @@ from app.engine.interest.rate_conversion import EffectiveRateConverter
 
 PUNTOS_DESCUENTO_ET_635 = Decimal("2")
 
-FUENTE_MORATORIO_TRIBUTARIO = "Interes moratorio tributario (E.T. art. 635): usura vigente - 2 puntos"
+FUENTE_MORATORIO_TRIBUTARIO = (
+    "Interes moratorio tributario (E.T. art. 635): usura vigente - 2 puntos"
+)
 
 
 def construir_rate_provider_moratorio_tributario(
@@ -267,21 +269,27 @@ def test_capital_cero_o_negativo_retorna_cero_sin_consultar_tramos():
 
 def test_fecha_corte_igual_a_exigibilidad_da_cero_dias_de_mora():
     assert calcular_interes_moratorio_tributario(
-        capital=Decimal("1000000.00"), fecha_exigibilidad=date(2026, 6, 15), fecha_corte=date(2026, 6, 15)
+        capital=Decimal("1000000.00"),
+        fecha_exigibilidad=date(2026, 6, 15),
+        fecha_corte=date(2026, 6, 15),
     ) == Decimal("0.00")
 
 
 def test_un_dia_de_mora_coincide_con_el_ejemplo_del_pdf_usura_28_79_ea():
     # PDF pag. 39: usura 28.79% EA -> interes moratorio tributario 26.79% EA
     total = calcular_interes_moratorio_tributario(
-        capital=Decimal("1000000.00"), fecha_exigibilidad=date(2026, 6, 1), fecha_corte=date(2026, 6, 2)
+        capital=Decimal("1000000.00"),
+        fecha_exigibilidad=date(2026, 6, 1),
+        fecha_corte=date(2026, 6, 2),
     )
     assert total == Decimal("650.52")
 
 
 def test_mora_que_cruza_dos_meses_suma_interes_de_cada_tramo():
     total = calcular_interes_moratorio_tributario(
-        capital=Decimal("1000000.00"), fecha_exigibilidad=date(2026, 4, 29), fecha_corte=date(2026, 5, 2)
+        capital=Decimal("1000000.00"),
+        fecha_exigibilidad=date(2026, 4, 29),
+        fecha_corte=date(2026, 5, 2),
     )
     # abril 30 (606.27) + mayo 1 (637.08) + mayo 2 (637.08)
     assert total == Decimal("1880.43")

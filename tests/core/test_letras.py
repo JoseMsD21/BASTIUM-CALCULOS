@@ -53,8 +53,7 @@ def test_numero_en_letras(numero, esperado):
         (Decimal("0.99"), "Cero pesos con 99/100 M/CTE ($0,99)"),
         (
             Decimal("9033040.20"),
-            "Nueve millones treinta y tres mil cuarenta pesos con 20/100 M/CTE "
-            "($9.033.040,20)",
+            "Nueve millones treinta y tres mil cuarenta pesos con 20/100 M/CTE ($9.033.040,20)",
         ),
         (Decimal("21000"), "Veintiún mil pesos con 00/100 M/CTE ($21.000,00)"),
         (Decimal("1000.005"), "Mil pesos con 01/100 M/CTE ($1.000,01)"),

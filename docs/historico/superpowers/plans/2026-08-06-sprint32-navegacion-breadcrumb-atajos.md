@@ -342,7 +342,9 @@ def test_breadcrumb_incluye_liquidacion_al_mostrar_el_resultado(qtbot):
     qtbot.addWidget(window)
     window._abrir_detalle(expediente_id)
 
-    debt = PendingDebt(principal=Decimal("100.00"), interest=Decimal("0.00"), indexation=Decimal("0.00"))
+    debt = PendingDebt(
+        principal=Decimal("100.00"), interest=Decimal("0.00"), indexation=Decimal("0.00")
+    )
     balance = RunningBalance(date=date(2026, 1, 1), debt=debt, event_type="LIQUIDATION_CUTOFF")
     item = LiquidationItem(
         date=date(2026, 1, 1),
@@ -540,17 +542,18 @@ Agregar `_obtener_radicado` y poblar `_radicado_actual` en `_abrir_detalle` — 
 a:
 
 ```python
-    def _obtener_radicado(self, expediente_id: int) -> str:
-        session = session_module.get_session()
-        expediente = session.get(Expediente, expediente_id)
-        radicado = expediente.radicado
-        session.close()
-        return radicado
+def _obtener_radicado(self, expediente_id: int) -> str:
+    session = session_module.get_session()
+    expediente = session.get(Expediente, expediente_id)
+    radicado = expediente.radicado
+    session.close()
+    return radicado
 
-    def _abrir_detalle(self, expediente_id: int) -> None:
-        self._radicado_actual = self._obtener_radicado(expediente_id)
-        self.detalle_page.cargar_expediente(expediente_id)
-        self.show_page("detalle")
+
+def _abrir_detalle(self, expediente_id: int) -> None:
+    self._radicado_actual = self._obtener_radicado(expediente_id)
+    self.detalle_page.cargar_expediente(expediente_id)
+    self.show_page("detalle")
 ```
 
 - [ ] **Step 4: Actualizar `resources/theme.qss`**
@@ -1298,9 +1301,7 @@ y agregar al final del archivo:
 def test_ctrl_s_guarda_y_cierra_el_dialogo(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("1.5")
     dialogo.campo_usuario.setText("abogado1")
 
@@ -1320,9 +1321,7 @@ def test_ctrl_s_guarda_y_cierra_el_dialogo(qtbot):
 def test_escape_cierra_el_dialogo_sin_guardar(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("1.5")
     dialogo.campo_usuario.setText("abogado1")
 

@@ -148,9 +148,7 @@ class CalendarUtils:
         # docs/despacho/Preguntas-Para-Abogado-Respondidas.md Sprint 6: excluir los tres dias
         # adicionales.
         jueves_santo = CalendarUtils._jueves_santo(anio)
-        return frozenset(
-            jueves_santo - timedelta(days=dias) for dias in (1, 2, 3)
-        )
+        return frozenset(jueves_santo - timedelta(days=dias) for dias in (1, 2, 3))
 
     @staticmethod
     def _en_vacancia_judicial_fin_de_anio(fecha: date) -> bool:

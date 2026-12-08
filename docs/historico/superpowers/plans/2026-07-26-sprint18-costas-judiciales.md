@@ -207,10 +207,10 @@ class RangoTarifa:
     unidad: UnidadTarifa
 
 
-UMBRAL_MINIMA_CUANTIA_SMLMV = Decimal("40")   # CGP art. 25: pretensiones <= 40 SMLMV
-UMBRAL_MENOR_CUANTIA_SMLMV = Decimal("150")   # CGP art. 25: 40 < pretensiones <= 150 SMLMV
-                                                # (mayor cuantia: > 150 SMLMV, sin techo)
-TOPE_MAXIMO_SMLMV = Decimal("20")             # Acuerdo PSAA16-10554, Paragrafo 3 art. 3
+UMBRAL_MINIMA_CUANTIA_SMLMV = Decimal("40")  # CGP art. 25: pretensiones <= 40 SMLMV
+UMBRAL_MENOR_CUANTIA_SMLMV = Decimal("150")  # CGP art. 25: 40 < pretensiones <= 150 SMLMV
+# (mayor cuantia: > 150 SMLMV, sin techo)
+TOPE_MAXIMO_SMLMV = Decimal("20")  # Acuerdo PSAA16-10554, Paragrafo 3 art. 3
 
 # Clave: (TipoProceso, Instancia, CuantiaTier | None, tiene_pretension_pecuniaria)
 # CuantiaTier es None cuando la categoria no distingue por cuantia dentro de esa
@@ -220,20 +220,27 @@ TARIFAS_AGENCIAS_EN_DERECHO: dict[
     tuple[TipoProceso, Instancia, CuantiaTier | None, bool], RangoTarifa
 ] = {
     # 1. PROCESOS DECLARATIVOS EN GENERAL (art. 5.1)
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.UNICA, CuantiaTier.MINIMA, True):
-        RangoTarifa(Decimal("5"), Decimal("15"), UnidadTarifa.PORCENTAJE),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.UNICA, None, False):
-        RangoTarifa(Decimal("1"), Decimal("8"), UnidadTarifa.SMLMV),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, CuantiaTier.MENOR, True):
-        RangoTarifa(Decimal("4"), Decimal("10"), UnidadTarifa.PORCENTAJE),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, CuantiaTier.MAYOR, True):
-        RangoTarifa(Decimal("3"), Decimal("7.5"), UnidadTarifa.PORCENTAJE),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, None, False):
-        RangoTarifa(Decimal("1"), Decimal("10"), UnidadTarifa.SMLMV),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.SEGUNDA, None, True):
-        RangoTarifa(Decimal("1"), Decimal("6"), UnidadTarifa.SMLMV),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.SEGUNDA, None, False):
-        RangoTarifa(Decimal("1"), Decimal("6"), UnidadTarifa.SMLMV),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.UNICA, CuantiaTier.MINIMA, True): RangoTarifa(
+        Decimal("5"), Decimal("15"), UnidadTarifa.PORCENTAJE
+    ),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.UNICA, None, False): RangoTarifa(
+        Decimal("1"), Decimal("8"), UnidadTarifa.SMLMV
+    ),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, CuantiaTier.MENOR, True): RangoTarifa(
+        Decimal("4"), Decimal("10"), UnidadTarifa.PORCENTAJE
+    ),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, CuantiaTier.MAYOR, True): RangoTarifa(
+        Decimal("3"), Decimal("7.5"), UnidadTarifa.PORCENTAJE
+    ),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, None, False): RangoTarifa(
+        Decimal("1"), Decimal("10"), UnidadTarifa.SMLMV
+    ),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.SEGUNDA, None, True): RangoTarifa(
+        Decimal("1"), Decimal("6"), UnidadTarifa.SMLMV
+    ),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.SEGUNDA, None, False): RangoTarifa(
+        Decimal("1"), Decimal("6"), UnidadTarifa.SMLMV
+    ),
 }
 ```
 
@@ -299,7 +306,9 @@ Expected: FAIL con `ImportError: cannot import name 'resolver_cuantia_tier'`
 Agregar a `app/engine/costs/agencias_en_derecho.py`, después de las constantes de umbral:
 
 ```python
-def resolver_cuantia_tier(pretensiones_reconocidas: Decimal, smlmv_vigente: Decimal) -> CuantiaTier:
+def resolver_cuantia_tier(
+    pretensiones_reconocidas: Decimal, smlmv_vigente: Decimal
+) -> CuantiaTier:
     """CGP art. 25: minima <= 40 SMLMV, menor entre 40 y 150 SMLMV, mayor > 150 SMLMV."""
     if pretensiones_reconocidas <= UMBRAL_MINIMA_CUANTIA_SMLMV * smlmv_vigente:
         return CuantiaTier.MINIMA
@@ -338,24 +347,33 @@ from app.engine.costs.agencias_en_derecho import _interpolar_dentro_de_rango
 
 def test_interpolar_en_el_piso_del_tier_da_el_porcentaje_maximo():
     resultado = _interpolar_dentro_de_rango(
-        minimo=Decimal("3"), maximo=Decimal("7.5"),
-        valor=Decimal("0"), floor=Decimal("0"), ceiling=Decimal("100"),
+        minimo=Decimal("3"),
+        maximo=Decimal("7.5"),
+        valor=Decimal("0"),
+        floor=Decimal("0"),
+        ceiling=Decimal("100"),
     )
     assert resultado == Decimal("7.5")
 
 
 def test_interpolar_en_el_techo_del_tier_da_el_porcentaje_minimo():
     resultado = _interpolar_dentro_de_rango(
-        minimo=Decimal("3"), maximo=Decimal("7.5"),
-        valor=Decimal("100"), floor=Decimal("0"), ceiling=Decimal("100"),
+        minimo=Decimal("3"),
+        maximo=Decimal("7.5"),
+        valor=Decimal("100"),
+        floor=Decimal("0"),
+        ceiling=Decimal("100"),
     )
     assert resultado == Decimal("3")
 
 
 def test_interpolar_en_el_punto_medio():
     resultado = _interpolar_dentro_de_rango(
-        minimo=Decimal("3"), maximo=Decimal("7.5"),
-        valor=Decimal("50"), floor=Decimal("0"), ceiling=Decimal("100"),
+        minimo=Decimal("3"),
+        maximo=Decimal("7.5"),
+        valor=Decimal("50"),
+        floor=Decimal("0"),
+        ceiling=Decimal("100"),
     )
     assert resultado == Decimal("5.25")
 
@@ -366,8 +384,11 @@ def test_interpolar_sin_techo_devuelve_siempre_el_minimo():
     # del rango (el extremo de "a mayor valor, menor porcentaje" llevado al
     # limite). Documentado en el design spec como aproximacion explicita.
     resultado = _interpolar_dentro_de_rango(
-        minimo=Decimal("3"), maximo=Decimal("7.5"),
-        valor=Decimal("999999999"), floor=Decimal("100"), ceiling=None,
+        minimo=Decimal("3"),
+        maximo=Decimal("7.5"),
+        valor=Decimal("999999999"),
+        floor=Decimal("100"),
+        ceiling=None,
     )
     assert resultado == Decimal("3")
 ```
@@ -446,12 +467,21 @@ from database.models import Base, ParametroLegal
 def _db_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="SMLMV", valor=_SMLMV_2024, vigente_desde=date(2024, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=datetime.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="SMLMV",
+            valor=_SMLMV_2024,
+            vigente_desde=date(2024, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=datetime.now(),
+        )
+    )
     session.commit()
     session.close()
 
@@ -460,8 +490,10 @@ def test_calcular_minima_cuantia_declarativo_unica_instancia():
     # Punto medio del tier minima (0 a 52.000.000): 26.000.000 -> posicion=0.5
     # -> pct = 15 - 0.5*10 = 10% -> 2.600.000
     resultado = calcular_agencias_en_derecho(
-        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL, instancia=Instancia.UNICA,
-        pretensiones_reconocidas=Decimal("26000000.00"), fecha_radicacion=date(2024, 6, 1),
+        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL,
+        instancia=Instancia.UNICA,
+        pretensiones_reconocidas=Decimal("26000000.00"),
+        fecha_radicacion=date(2024, 6, 1),
     )
     assert resultado == Decimal("2600000.00")
 
@@ -474,24 +506,30 @@ def test_calcular_menor_cuantia_cerca_del_piso_del_tier_da_un_porcentaje_alto():
     # en menor cuantia -- la matematica exacta del piso/techo ya esta cubierta
     # por los tests puros de _interpolar_dentro_de_rango (Task 3).
     resultado = calcular_agencias_en_derecho(
-        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL, instancia=Instancia.PRIMERA,
-        pretensiones_reconocidas=Decimal("87750000.00"), fecha_radicacion=date(2024, 6, 1),
+        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL,
+        instancia=Instancia.PRIMERA,
+        pretensiones_reconocidas=Decimal("87750000.00"),
+        fecha_radicacion=date(2024, 6, 1),
     )
     assert resultado == Decimal("7458750.00")  # 87.750.000 * 8.5%
 
 
 def test_calcular_menor_cuantia_en_el_techo_del_tier_da_el_porcentaje_minimo():
     resultado = calcular_agencias_en_derecho(
-        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL, instancia=Instancia.PRIMERA,
-        pretensiones_reconocidas=Decimal("195000000.00"), fecha_radicacion=date(2024, 6, 1),
+        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL,
+        instancia=Instancia.PRIMERA,
+        pretensiones_reconocidas=Decimal("195000000.00"),
+        fecha_radicacion=date(2024, 6, 1),
     )
     assert resultado == Decimal("7800000.00")  # 195.000.000 * 4%
 
 
 def test_calcular_mayor_cuantia_usa_siempre_el_porcentaje_minimo():
     resultado = calcular_agencias_en_derecho(
-        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL, instancia=Instancia.PRIMERA,
-        pretensiones_reconocidas=Decimal("300000000.00"), fecha_radicacion=date(2024, 6, 1),
+        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL,
+        instancia=Instancia.PRIMERA,
+        pretensiones_reconocidas=Decimal("300000000.00"),
+        fecha_radicacion=date(2024, 6, 1),
     )
     assert resultado == Decimal("9000000.00")  # 300.000.000 * 3%
 
@@ -499,8 +537,10 @@ def test_calcular_mayor_cuantia_usa_siempre_el_porcentaje_minimo():
 def test_calcular_aplica_tope_de_20_smlmv():
     # 3% de 1.000.000.000 = 30.000.000, pero el tope es 20 * 1.300.000 = 26.000.000.
     resultado = calcular_agencias_en_derecho(
-        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL, instancia=Instancia.PRIMERA,
-        pretensiones_reconocidas=Decimal("1000000000.00"), fecha_radicacion=date(2024, 6, 1),
+        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL,
+        instancia=Instancia.PRIMERA,
+        pretensiones_reconocidas=Decimal("1000000000.00"),
+        fecha_radicacion=date(2024, 6, 1),
     )
     assert resultado == Decimal("26000000.00")
 
@@ -508,8 +548,10 @@ def test_calcular_aplica_tope_de_20_smlmv():
 def test_calcular_no_pecuniaria_usa_punto_medio_en_smlmv():
     # Primera instancia, sin pretension pecuniaria: 1-10 SMLMV -> punto medio 5.5 SMLMV.
     resultado = calcular_agencias_en_derecho(
-        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL, instancia=Instancia.PRIMERA,
-        pretensiones_reconocidas=Decimal("1.00"), fecha_radicacion=date(2024, 6, 1),
+        tipo_proceso=TipoProceso.DECLARATIVO_GENERAL,
+        instancia=Instancia.PRIMERA,
+        pretensiones_reconocidas=Decimal("1.00"),
+        fecha_radicacion=date(2024, 6, 1),
         tiene_pretension_pecuniaria=False,
     )
     assert resultado == Decimal("7150000.00")  # 5.5 * 1.300.000
@@ -518,16 +560,20 @@ def test_calcular_no_pecuniaria_usa_punto_medio_en_smlmv():
 def test_calcular_pretensiones_no_positivas_lanza_value_error():
     with pytest.raises(ValueError):
         calcular_agencias_en_derecho(
-            tipo_proceso=TipoProceso.DECLARATIVO_GENERAL, instancia=Instancia.UNICA,
-            pretensiones_reconocidas=Decimal("0.00"), fecha_radicacion=date(2024, 6, 1),
+            tipo_proceso=TipoProceso.DECLARATIVO_GENERAL,
+            instancia=Instancia.UNICA,
+            pretensiones_reconocidas=Decimal("0.00"),
+            fecha_radicacion=date(2024, 6, 1),
         )
 
 
 def test_calcular_combinacion_no_registrada_lanza_tarifa_no_disponible():
     with pytest.raises(TarifaNoDisponibleError):
         calcular_agencias_en_derecho(
-            tipo_proceso=TipoProceso.EXPROPIACION, instancia=Instancia.UNICA,
-            pretensiones_reconocidas=Decimal("10000000.00"), fecha_radicacion=date(2024, 6, 1),
+            tipo_proceso=TipoProceso.EXPROPIACION,
+            instancia=Instancia.UNICA,
+            pretensiones_reconocidas=Decimal("10000000.00"),
+            fecha_radicacion=date(2024, 6, 1),
         )
 ```
 
@@ -546,11 +592,16 @@ Expected: FAIL con `ImportError`
 Agregar a `app/engine/costs/agencias_en_derecho.py`:
 
 ```python
-def _limites_pesos_tier(tier: CuantiaTier, smlmv_vigente: Decimal) -> tuple[Decimal, Decimal | None]:
+def _limites_pesos_tier(
+    tier: CuantiaTier, smlmv_vigente: Decimal
+) -> tuple[Decimal, Decimal | None]:
     if tier == CuantiaTier.MINIMA:
         return Decimal("0"), UMBRAL_MINIMA_CUANTIA_SMLMV * smlmv_vigente
     if tier == CuantiaTier.MENOR:
-        return UMBRAL_MINIMA_CUANTIA_SMLMV * smlmv_vigente, UMBRAL_MENOR_CUANTIA_SMLMV * smlmv_vigente
+        return (
+            UMBRAL_MINIMA_CUANTIA_SMLMV * smlmv_vigente,
+            UMBRAL_MENOR_CUANTIA_SMLMV * smlmv_vigente,
+        )
     return UMBRAL_MENOR_CUANTIA_SMLMV * smlmv_vigente, None  # MAYOR: sin techo
 
 
@@ -571,11 +622,19 @@ def calcular_agencias_en_derecho(
         raise ValueError("pretensiones_reconocidas debe ser mayor que cero.")
 
     smlmv_vigente = get_smlmv_for_year(fecha_radicacion.year)
-    tier = resolver_cuantia_tier(pretensiones_reconocidas, smlmv_vigente) if tiene_pretension_pecuniaria else None
+    tier = (
+        resolver_cuantia_tier(pretensiones_reconocidas, smlmv_vigente)
+        if tiene_pretension_pecuniaria
+        else None
+    )
 
-    rango = TARIFAS_AGENCIAS_EN_DERECHO.get((tipo_proceso, instancia, tier, tiene_pretension_pecuniaria))
+    rango = TARIFAS_AGENCIAS_EN_DERECHO.get(
+        (tipo_proceso, instancia, tier, tiene_pretension_pecuniaria)
+    )
     if rango is None and tier is not None:
-        rango = TARIFAS_AGENCIAS_EN_DERECHO.get((tipo_proceso, instancia, None, tiene_pretension_pecuniaria))
+        rango = TARIFAS_AGENCIAS_EN_DERECHO.get(
+            (tipo_proceso, instancia, None, tiene_pretension_pecuniaria)
+        )
     if rango is None:
         raise TarifaNoDisponibleError(
             f"No hay tarifa de agencias en derecho (Acuerdo PSAA16-10554) registrada para "
@@ -584,7 +643,9 @@ def calcular_agencias_en_derecho(
 
     if rango.unidad == UnidadTarifa.PORCENTAJE and tier is not None:
         floor, ceiling = _limites_pesos_tier(tier, smlmv_vigente)
-        porcentaje = _interpolar_dentro_de_rango(rango.minimo, rango.maximo, pretensiones_reconocidas, floor, ceiling)
+        porcentaje = _interpolar_dentro_de_rango(
+            rango.minimo, rango.maximo, pretensiones_reconocidas, floor, ceiling
+        )
         monto = pretensiones_reconocidas * porcentaje / Decimal("100")
     elif rango.unidad == UnidadTarifa.PORCENTAJE:
         porcentaje = (rango.minimo + rango.maximo) / Decimal("2")
@@ -737,19 +798,25 @@ Agregar a `tests/engine/costs/test_agencias_en_derecho.py`:
 ```python
 @pytest.mark.parametrize("instancia", [Instancia.UNICA, Instancia.PRIMERA])
 def test_ejecutivo_minima_cuantia_unica_y_primera(instancia):
-    rango = TARIFAS_AGENCIAS_EN_DERECHO[(TipoProceso.EJECUTIVO, instancia, CuantiaTier.MINIMA, True)]
+    rango = TARIFAS_AGENCIAS_EN_DERECHO[
+        (TipoProceso.EJECUTIVO, instancia, CuantiaTier.MINIMA, True)
+    ]
     assert rango == RangoTarifa(Decimal("5"), Decimal("15"), UnidadTarifa.PORCENTAJE)
 
 
 @pytest.mark.parametrize("instancia", [Instancia.UNICA, Instancia.PRIMERA])
 def test_ejecutivo_menor_cuantia_unica_y_primera(instancia):
-    rango = TARIFAS_AGENCIAS_EN_DERECHO[(TipoProceso.EJECUTIVO, instancia, CuantiaTier.MENOR, True)]
+    rango = TARIFAS_AGENCIAS_EN_DERECHO[
+        (TipoProceso.EJECUTIVO, instancia, CuantiaTier.MENOR, True)
+    ]
     assert rango == RangoTarifa(Decimal("4"), Decimal("10"), UnidadTarifa.PORCENTAJE)
 
 
 @pytest.mark.parametrize("instancia", [Instancia.UNICA, Instancia.PRIMERA])
 def test_ejecutivo_mayor_cuantia_unica_y_primera(instancia):
-    rango = TARIFAS_AGENCIAS_EN_DERECHO[(TipoProceso.EJECUTIVO, instancia, CuantiaTier.MAYOR, True)]
+    rango = TARIFAS_AGENCIAS_EN_DERECHO[
+        (TipoProceso.EJECUTIVO, instancia, CuantiaTier.MAYOR, True)
+    ]
     assert rango == RangoTarifa(Decimal("3"), Decimal("7.5"), UnidadTarifa.PORCENTAJE)
 
 
@@ -761,7 +828,9 @@ def test_ejecutivo_sin_contenido_dinerario(instancia):
 
 @pytest.mark.parametrize("pecuniaria", [True, False])
 def test_ejecutivo_segunda_instancia(pecuniaria):
-    rango = TARIFAS_AGENCIAS_EN_DERECHO[(TipoProceso.EJECUTIVO, Instancia.SEGUNDA, None, pecuniaria)]
+    rango = TARIFAS_AGENCIAS_EN_DERECHO[
+        (TipoProceso.EJECUTIVO, Instancia.SEGUNDA, None, pecuniaria)
+    ]
     assert rango == RangoTarifa(Decimal("1"), Decimal("6"), UnidadTarifa.SMLMV)
 ```
 
@@ -949,7 +1018,12 @@ def test_insolvencia_persona_natural_liquidacion_patrimonial():
     # Objeciones a inventarios/avaluos y al proyecto de adjudicacion dentro de
     # la liquidacion patrimonial: 3%-15%, distinto del resto del art. 5.5.4.
     rango = TARIFAS_AGENCIAS_EN_DERECHO[
-        (TipoProceso.INSOLVENCIA_PERSONA_NATURAL_LIQUIDACION_PATRIMONIAL, Instancia.UNICA, None, True)
+        (
+            TipoProceso.INSOLVENCIA_PERSONA_NATURAL_LIQUIDACION_PATRIMONIAL,
+            Instancia.UNICA,
+            None,
+            True,
+        )
     ]
     assert rango == RangoTarifa(Decimal("3"), Decimal("15"), UnidadTarifa.PORCENTAJE)
 
@@ -1027,7 +1101,9 @@ def test_jurisdiccion_voluntaria():
 
 
 def test_recurso_contra_autos():
-    rango = TARIFAS_AGENCIAS_EN_DERECHO[(TipoProceso.RECURSO_CONTRA_AUTOS, Instancia.UNICA, None, True)]
+    rango = TARIFAS_AGENCIAS_EN_DERECHO[
+        (TipoProceso.RECURSO_CONTRA_AUTOS, Instancia.UNICA, None, True)
+    ]
     assert rango == RangoTarifa(Decimal("0.5"), Decimal("4"), UnidadTarifa.SMLMV)
 
 
@@ -1037,7 +1113,9 @@ def test_incidente():
 
 
 def test_recurso_extraordinario():
-    rango = TARIFAS_AGENCIAS_EN_DERECHO[(TipoProceso.RECURSO_EXTRAORDINARIO, Instancia.UNICA, None, True)]
+    rango = TARIFAS_AGENCIAS_EN_DERECHO[
+        (TipoProceso.RECURSO_EXTRAORDINARIO, Instancia.UNICA, None, True)
+    ]
     assert rango == RangoTarifa(Decimal("1"), Decimal("20"), UnidadTarifa.SMLMV)
 
 
@@ -1051,8 +1129,10 @@ def test_recurso_extraordinario_en_el_techo_del_rango_toca_exactamente_el_tope()
     # este test confirma que el propio rango de esta categoria puede llegar
     # hasta el tope maximo sin necesitar interpolacion adicional.
     resultado = calcular_agencias_en_derecho(
-        tipo_proceso=TipoProceso.RECURSO_EXTRAORDINARIO, instancia=Instancia.UNICA,
-        pretensiones_reconocidas=Decimal("1.00"), fecha_radicacion=date(2024, 6, 1),
+        tipo_proceso=TipoProceso.RECURSO_EXTRAORDINARIO,
+        instancia=Instancia.UNICA,
+        pretensiones_reconocidas=Decimal("1.00"),
+        fecha_radicacion=date(2024, 6, 1),
     )
     assert resultado == Decimal("13650000.00")  # 10.5 * 1.300.000
 ```
@@ -1248,7 +1328,9 @@ from app.services.area_strategy import _evento_costas_procesales
 
 def test_evento_costas_procesales_usa_costas_pct_manual_si_esta_presente():
     obligacion = _obligacion_honorarios(costas_pct_manual=_Decimal("5.00"))
-    evento = _evento_costas_procesales(obligacion, pretensiones_reconocidas=_Decimal("10000000.00"))
+    evento = _evento_costas_procesales(
+        obligacion, pretensiones_reconocidas=_Decimal("10000000.00")
+    )
     assert evento is not None
     assert evento.payload["amount"] == _Decimal("500000.00")
     assert evento.event_type == "COSTAS_PROCESALES"
@@ -1265,7 +1347,9 @@ def test_evento_costas_procesales_usa_calculo_automatico_si_hay_tipo_e_instancia
     obligacion.fecha_origen = _date(2024, 6, 1)
     obligacion.costas_tipo_proceso = "declarativo_general"
     obligacion.costas_instancia = "primera"
-    evento = _evento_costas_procesales(obligacion, pretensiones_reconocidas=_Decimal("123500000.00"))
+    evento = _evento_costas_procesales(
+        obligacion, pretensiones_reconocidas=_Decimal("123500000.00")
+    )
     assert evento is not None
     assert evento.payload["amount"] == _Decimal("8645000.00")
 
@@ -1275,13 +1359,17 @@ def test_evento_costas_procesales_manual_gana_sobre_automatico():
     obligacion.fecha_origen = _date(2024, 6, 1)
     obligacion.costas_tipo_proceso = "declarativo_general"
     obligacion.costas_instancia = "primera"
-    evento = _evento_costas_procesales(obligacion, pretensiones_reconocidas=_Decimal("123500000.00"))
+    evento = _evento_costas_procesales(
+        obligacion, pretensiones_reconocidas=_Decimal("123500000.00")
+    )
     assert evento.payload["amount"] == _Decimal("2470000.00")  # 2% manual, no el 7% automatico
 
 
 def test_evento_costas_procesales_sin_ninguno_de_los_dos_retorna_none():
     obligacion = _obligacion_honorarios()
-    evento = _evento_costas_procesales(obligacion, pretensiones_reconocidas=_Decimal("10000000.00"))
+    evento = _evento_costas_procesales(
+        obligacion, pretensiones_reconocidas=_Decimal("10000000.00")
+    )
     assert evento is None
 ```
 
@@ -1299,7 +1387,11 @@ Expected: FAIL con `ImportError`
 En `app/services/area_strategy.py`, agregar el import al inicio del archivo:
 
 ```python
-from app.engine.costs.agencias_en_derecho import Instancia, TipoProceso, calcular_agencias_en_derecho
+from app.engine.costs.agencias_en_derecho import (
+    Instancia,
+    TipoProceso,
+    calcular_agencias_en_derecho,
+)
 ```
 
 Agregar la función a nivel de módulo, antes de `class AreaStrategy(ABC):`:
@@ -1335,10 +1427,12 @@ Reemplazar el bloque `if obligacion.costas_pct_manual is not None:` de
 `HonorariosStrategy._eventos_de_obligacion` (líneas 679-690) por:
 
 ```python
-        evento_costas = _evento_costas_procesales(obligacion, pretensiones_reconocidas=obligacion.beneficio_obtenido)
-        if evento_costas is not None:
-            eventos.append(evento_costas)
-        return eventos
+evento_costas = _evento_costas_procesales(
+    obligacion, pretensiones_reconocidas=obligacion.beneficio_obtenido
+)
+if evento_costas is not None:
+    eventos.append(evento_costas)
+return eventos
 ```
 
 - [ ] **Step 4: Correr y verificar que pasan**
@@ -1381,11 +1475,15 @@ def test_civil_familia_genera_evento_de_costas_si_esta_configurado():
     obligacion.costas_instancia = "primera"
 
     resultado = CivilFamiliaStrategy().liquidar(
-        [obligacion], [], fecha_corte=obligacion.fecha_origen,
+        [obligacion],
+        [],
+        fecha_corte=obligacion.fecha_origen,
     )
     tipos_evento = {item.balance.event_type for item in resultado.items}
     assert "COSTAS_PROCESALES" in tipos_evento
-    assert resultado.final_balance().principal == _Decimal("132145000.00")  # 123.500.000 + 8.645.000
+    assert resultado.final_balance().principal == _Decimal(
+        "132145000.00"
+    )  # 123.500.000 + 8.645.000
 ```
 
 Nota sobre la API: `LiquidationItem` (`app/engine/liquidation/models.py`) no expone `.event_type`/`.amount`
@@ -1453,7 +1551,9 @@ def test_comercial_genera_evento_de_costas_si_esta_configurado():
     resultado = ComercialStrategy().liquidar([obligacion], [], fecha_corte=obligacion.fecha_origen)
     tipos_evento = {item.balance.event_type for item in resultado.items}
     assert "COSTAS_PROCESALES" in tipos_evento
-    assert resultado.final_balance().principal == _Decimal("132145000.00")  # 123.500.000 + 8.645.000
+    assert resultado.final_balance().principal == _Decimal(
+        "132145000.00"
+    )  # 123.500.000 + 8.645.000
 ```
 
 - [ ] **Step 2: Correr y verificar que falla**
@@ -1516,7 +1616,9 @@ def test_laboral_genera_evento_de_costas_si_esta_configurado():
     # el monto de costas comparando el capital_base acumulado justo antes y
     # justo despues del item de costas, en vez de sumar todo el saldo.
     obligacion = _obligacion_laboral(
-        salario=_Decimal("123500000.00"), fecha_inicio=_date(2024, 1, 1), fecha_fin=_date(2024, 6, 1),
+        salario=_Decimal("123500000.00"),
+        fecha_inicio=_date(2024, 1, 1),
+        fecha_fin=_date(2024, 6, 1),
     )
     obligacion.costas_tipo_proceso = "declarativo_general"
     obligacion.costas_instancia = "primera"
@@ -1589,10 +1691,14 @@ def test_sancionatorio_genera_evento_de_costas_si_esta_configurado():
     obligacion.costas_tipo_proceso = "declarativo_general"
     obligacion.costas_instancia = "primera"
 
-    resultado = SancionatorioStrategy().liquidar([obligacion], [], fecha_corte=obligacion.fecha_origen)
+    resultado = SancionatorioStrategy().liquidar(
+        [obligacion], [], fecha_corte=obligacion.fecha_origen
+    )
     tipos_evento = {item.balance.event_type for item in resultado.items}
     assert "COSTAS_PROCESALES" in tipos_evento
-    assert resultado.final_balance().principal == _Decimal("844678320.00")  # 828.116.000 + 16.562.320
+    assert resultado.final_balance().principal == _Decimal(
+        "844678320.00"
+    )  # 828.116.000 + 16.562.320
 ```
 
 - [ ] **Step 2: Correr y verificar que falla**

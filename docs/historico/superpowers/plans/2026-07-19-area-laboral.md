@@ -67,7 +67,9 @@ def test_labor_scheduler_liquidacion_final_contrato_de_un_anio_completo():
 def test_labor_scheduler_dias_proporcionales():
     # Escenario: trabajo parcial de 180 dias, contrato terminado el 2025-07-15.
     scheduler = LaborScheduler(
-        salario_base=Decimal("1000000.00"), dias_trabajados=180, fecha_liquidacion=date(2025, 7, 15)
+        salario_base=Decimal("1000000.00"),
+        dias_trabajados=180,
+        fecha_liquidacion=date(2025, 7, 15),
     )
     events = scheduler.generate()
 
@@ -96,6 +98,7 @@ from typing import List
 from app.engine.temporal.schedulers.base import Scheduler, Event
 from app.engine.math.rounding import Rounding
 
+
 class LaborScheduler(Scheduler):
     """
     Generador de las prestaciones sociales estatutarias de un contrato laboral
@@ -117,49 +120,61 @@ class LaborScheduler(Scheduler):
 
         # 1. Cesantias: 30 dias de salario por año laborado o proporcional.
         monto_cesantias = Rounding.money((self.salario * self.dias) / self.base_anual)
-        events.append(Event(
-            date=self.fecha_liquidacion,
-            payload={"amount": monto_cesantias},
-            event_type="CESANTIAS"
-        ))
+        events.append(
+            Event(
+                date=self.fecha_liquidacion,
+                payload={"amount": monto_cesantias},
+                event_type="CESANTIAS",
+            )
+        )
 
         # 2. Intereses a las cesantias: 12% anual sobre el saldo de cesantias,
         # prorrateado por los dias trabajados (formula verificada contra
         # REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf, pag. 51:
         # (Cesantias x 0.12 x dias) / 360 -- no habia bug aqui, Pendientes.md
         # sospechaba uno pero la propia cita del PDF ya coincidia con esto).
-        monto_intereses = Rounding.money((monto_cesantias * self.dias * Decimal("0.12")) / self.base_anual)
-        events.append(Event(
-            date=self.fecha_liquidacion,
-            payload={"amount": monto_intereses},
-            event_type="INTERESES_CESANTIAS"
-        ))
+        monto_intereses = Rounding.money(
+            (monto_cesantias * self.dias * Decimal("0.12")) / self.base_anual
+        )
+        events.append(
+            Event(
+                date=self.fecha_liquidacion,
+                payload={"amount": monto_intereses},
+                event_type="INTERESES_CESANTIAS",
+            )
+        )
 
         # 3. Prima de servicios: 15 dias por semestre (junio y diciembre).
         dias_semestre = self.dias / Decimal("2")
         monto_prima_semestral = Rounding.money((self.salario * dias_semestre) / self.base_anual)
 
         if self.dias > Decimal("0.00"):
-            events.append(Event(
-                date=self.fecha_liquidacion,
-                payload={"amount": monto_prima_semestral},
-                event_type="PRIMA_JUNIO"
-            ))
-            events.append(Event(
-                date=self.fecha_liquidacion,
-                payload={"amount": monto_prima_semestral},
-                event_type="PRIMA_DICIEMBRE"
-            ))
+            events.append(
+                Event(
+                    date=self.fecha_liquidacion,
+                    payload={"amount": monto_prima_semestral},
+                    event_type="PRIMA_JUNIO",
+                )
+            )
+            events.append(
+                Event(
+                    date=self.fecha_liquidacion,
+                    payload={"amount": monto_prima_semestral},
+                    event_type="PRIMA_DICIEMBRE",
+                )
+            )
 
         # 4. Vacaciones: descanso remunerado, NO es tecnicamente una
         # prestacion social, por eso su divisor es 720 (el doble del año
         # comercial de 360).
         monto_vacaciones = Rounding.money((self.salario * self.dias) / Decimal("720"))
-        events.append(Event(
-            date=self.fecha_liquidacion,
-            payload={"amount": monto_vacaciones},
-            event_type="VACACIONES"
-        ))
+        events.append(
+            Event(
+                date=self.fecha_liquidacion,
+                payload={"amount": monto_vacaciones},
+                event_type="VACACIONES",
+            )
+        )
 
         return sorted(events, key=lambda e: e.date)
 ```
@@ -189,23 +204,48 @@ Expected: FAIL — `AssertionError` (`"VACACIONES"` not in the set yet).
 In `app/engine/liquidation/engine.py`, change the `_capital_concepts` set (lines 28-33) from:
 
 ```python
-        self._capital_concepts = {
-            "INSTALLMENT", "CHILD_SUPPORT", "CLOTHING", "MULTA",
-            "CESANTIAS", "INTERESES_CESANTIAS", "PRIMA_JUNIO", "PRIMA_DICIEMBRE", "SANCION_MORATORIA",
-            "DANO_EMERGENTE", "LUCRO_CESANTE_CONSOLIDADO", "DANOS_MORALES", "CAPITAL_PAGARE",
-            "CAPITAL_LETRA_CAMBIO", "CAPITAL_CHEQUE", "CAPITAL_FACTURA"
-        }
+self._capital_concepts = {
+    "INSTALLMENT",
+    "CHILD_SUPPORT",
+    "CLOTHING",
+    "MULTA",
+    "CESANTIAS",
+    "INTERESES_CESANTIAS",
+    "PRIMA_JUNIO",
+    "PRIMA_DICIEMBRE",
+    "SANCION_MORATORIA",
+    "DANO_EMERGENTE",
+    "LUCRO_CESANTE_CONSOLIDADO",
+    "DANOS_MORALES",
+    "CAPITAL_PAGARE",
+    "CAPITAL_LETRA_CAMBIO",
+    "CAPITAL_CHEQUE",
+    "CAPITAL_FACTURA",
+}
 ```
 
 to:
 
 ```python
-        self._capital_concepts = {
-            "INSTALLMENT", "CHILD_SUPPORT", "CLOTHING", "MULTA",
-            "CESANTIAS", "INTERESES_CESANTIAS", "PRIMA_JUNIO", "PRIMA_DICIEMBRE", "SANCION_MORATORIA",
-            "DANO_EMERGENTE", "LUCRO_CESANTE_CONSOLIDADO", "DANOS_MORALES", "CAPITAL_PAGARE",
-            "CAPITAL_LETRA_CAMBIO", "CAPITAL_CHEQUE", "CAPITAL_FACTURA", "VACACIONES"
-        }
+self._capital_concepts = {
+    "INSTALLMENT",
+    "CHILD_SUPPORT",
+    "CLOTHING",
+    "MULTA",
+    "CESANTIAS",
+    "INTERESES_CESANTIAS",
+    "PRIMA_JUNIO",
+    "PRIMA_DICIEMBRE",
+    "SANCION_MORATORIA",
+    "DANO_EMERGENTE",
+    "LUCRO_CESANTE_CONSOLIDADO",
+    "DANOS_MORALES",
+    "CAPITAL_PAGARE",
+    "CAPITAL_LETRA_CAMBIO",
+    "CAPITAL_CHEQUE",
+    "CAPITAL_FACTURA",
+    "VACACIONES",
+}
 ```
 
 - [ ] **Step 8: Run the test to verify it passes**
@@ -552,7 +592,9 @@ class TestLaboralStrategy:
         tipos_evento = {item.balance.event_type for item in resultado.items}
         assert "SANCION_MORATORIA" in tipos_evento
         # salario_diario = 3M/30 = 100000; 30 dias de retardo = 3000000.00
-        assert resultado.final_balance().principal == Decimal("10974236.10")  # 7974236.10 + 3000000.00
+        assert resultado.final_balance().principal == Decimal(
+            "10974236.10"
+        )  # 7974236.10 + 3000000.00
 
     def test_liquida_con_mora_cruzando_a_fase2(self):
         # Sin pagar: fecha_corte muy posterior a la terminacion del contrato,
@@ -577,7 +619,11 @@ class TestLaboralStrategy:
     def test_aplica_un_abono_reduciendo_el_saldo(self):
         obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
         abono = Abono(
-            id=1, obligacion_id=1, fecha=date(2021, 1, 15), monto=Decimal("1000000.00"), referencia="ref-1"
+            id=1,
+            obligacion_id=1,
+            fecha=date(2021, 1, 15),
+            monto=Decimal("1000000.00"),
+            referencia="ref-1",
         )
 
         resultado = LaboralStrategy().liquidar(
@@ -600,13 +646,19 @@ class TestLaboralStrategy:
         obligacion = _obligacion_laboral(tipo=TipoObligacion.RECURRENTE)
 
         with pytest.raises(ValueError):
-            LaboralStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1))
+            LaboralStrategy().liquidar(
+                obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
+            )
 
     def test_fecha_fin_anterior_a_fecha_inicio_lanza_value_error(self):
-        obligacion = _obligacion_laboral(fecha_inicio=date(2020, 12, 31), fecha_fin=date(2020, 1, 1))
+        obligacion = _obligacion_laboral(
+            fecha_inicio=date(2020, 12, 31), fecha_fin=date(2020, 1, 1)
+        )
 
         with pytest.raises(ValueError):
-            LaboralStrategy().liquidar(obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1))
+            LaboralStrategy().liquidar(
+                obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
+            )
 
     def test_soporta_indexacion_ipc_es_false(self):
         assert LaboralStrategy().soporta_indexacion_ipc is False
@@ -686,11 +738,16 @@ class LaboralStrategy(AreaStrategy):
                 fecha_pago_o_corte=fecha_referencia_mora,
             )
             if mora.total > Decimal("0.00"):
-                eventos.append(Event(
-                    date=fecha_referencia_mora,
-                    payload={"amount": mora.total, "label": "Indemnizacion moratoria Art. 65 CST"},
-                    event_type="SANCION_MORATORIA",
-                ))
+                eventos.append(
+                    Event(
+                        date=fecha_referencia_mora,
+                        payload={
+                            "amount": mora.total,
+                            "label": "Indemnizacion moratoria Art. 65 CST",
+                        },
+                        event_type="SANCION_MORATORIA",
+                    )
+                )
 
         pagos = [
             Payment(date=abono.fecha, amount=abono.monto, reference=abono.referencia or "")
@@ -992,7 +1049,9 @@ class ObligacionFormDialog(QDialog):
 
     def _actualizar_campos_visibles(self) -> None:
         if self._area == "LABORAL":
-            self.campo_fecha_origen.setVisible(True)  # reutilizado como "fecha de inicio del contrato"
+            self.campo_fecha_origen.setVisible(
+                True
+            )  # reutilizado como "fecha de inicio del contrato"
             self.campo_fecha_inicio.setVisible(False)
             self.campo_dia_pago.setVisible(False)
             self.campo_fecha_pago_total.setVisible(self.check_pagada.isChecked())
@@ -1029,7 +1088,9 @@ class ObligacionFormDialog(QDialog):
                 tasa_moratoria = Decimal(self.campo_tasa_moratoria.text())
                 ibc_vigente = Decimal(self.campo_ibc_vigente.text())
             except InvalidOperation as error:
-                raise ValueError("Tasa moratoria e IBC vigente deben ser numeros validos.") from error
+                raise ValueError(
+                    "Tasa moratoria e IBC vigente deben ser numeros validos."
+                ) from error
             qdate_vencimiento = self.campo_fecha_vencimiento.date()
             fecha_vencimiento = date(
                 qdate_vencimiento.year(), qdate_vencimiento.month(), qdate_vencimiento.day()

@@ -128,9 +128,7 @@ def test_parametro_form_dialog_unidad_muestra_icono_informativo(qtbot):
 def test_parametro_form_dialog_guarda_un_valor_abierto(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("1.5")
     dialogo.campo_usuario.setText("abogado1")
     dialogo.guardar()
@@ -144,9 +142,7 @@ def test_parametro_form_dialog_guarda_un_valor_abierto(qtbot):
 def test_parametro_form_dialog_valor_invalido_lanza_value_error(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("no-es-un-numero")
     dialogo.campo_usuario.setText("abogado1")
     try:
@@ -159,9 +155,7 @@ def test_parametro_form_dialog_valor_invalido_lanza_value_error(qtbot):
 def test_parametro_form_dialog_usuario_vacio_lanza_value_error(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("1.5")
     try:
         dialogo.guardar()
@@ -209,9 +203,7 @@ def test_parametro_form_dialog_checkbox_indefinido_siempre_deshabilitado(qtbot):
 def test_parametro_form_dialog_valor_no_finito_lanza_value_error(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("inf")
     dialogo.campo_usuario.setText("abogado1")
     try:
@@ -269,9 +261,7 @@ def test_parametros_view_abrir_dialogo_agregar_refresca_la_tabla(qtbot, monkeypa
 def test_parametro_form_dialog_vigente_hasta_anterior_a_desde_lanza_value_error(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("IBC_CONSUMO_ORDINARIO")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("IBC_CONSUMO_ORDINARIO"))
     dialogo.campo_valor.setText("1.5")
     dialogo.campo_usuario.setText("abogado1")
     dialogo.campo_vigente_desde.setDate(QDate(2026, 2, 1))
@@ -301,9 +291,7 @@ def test_parametros_view_boton_agregar_tiene_clase_primaria(qtbot):
 def test_ctrl_s_guarda_y_cierra_el_dialogo(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("1.5")
     dialogo.campo_usuario.setText("abogado1")
 
@@ -323,9 +311,7 @@ def test_ctrl_s_guarda_y_cierra_el_dialogo(qtbot):
 def test_escape_cierra_el_dialogo_sin_guardar(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("1.5")
     dialogo.campo_usuario.setText("abogado1")
 
@@ -343,9 +329,7 @@ def test_escape_cierra_el_dialogo_sin_guardar(qtbot):
 def test_enter_guarda_y_cierra_el_dialogo(qtbot):
     dialogo = ParametroFormDialog()
     qtbot.addWidget(dialogo)
-    dialogo.combo_clave.setCurrentIndex(
-        dialogo.combo_clave.findData("USURA_MULTIPLICADOR")
-    )
+    dialogo.combo_clave.setCurrentIndex(dialogo.combo_clave.findData("USURA_MULTIPLICADOR"))
     dialogo.campo_valor.setText("1.5")
     dialogo.campo_usuario.setText("abogado1")
 
@@ -867,9 +851,7 @@ def test_historial_parametro_dialog_eliminar_borra_y_refresca(qtbot, monkeypatch
         areas_derecho=[AreaDerecho.COMERCIAL],
         unidad="veces",
     )
-    monkeypatch.setattr(
-        QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes
-    )
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     dialogo = HistorialParametroDialog("USURA_MULTIPLICADOR")
     qtbot.addWidget(dialogo)
 

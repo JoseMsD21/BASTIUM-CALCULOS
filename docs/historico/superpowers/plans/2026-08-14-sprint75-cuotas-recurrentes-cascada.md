@@ -131,7 +131,9 @@ git commit -m "feat(sprint75): reajuste anual opcional en generar_cuotas_mensual
 
 ```python
 def test_allocate_capital_primero_paga_capital_antes_que_interes():
-    deuda = PendingDebt(principal=Decimal("100000.00"), interest=Decimal("30000.00"), indexation=Decimal("0.00"))
+    deuda = PendingDebt(
+        principal=Decimal("100000.00"), interest=Decimal("30000.00"), indexation=Decimal("0.00")
+    )
     allocation, nueva_deuda, remanente = AllocationEngine.allocate_capital_primero(
         Decimal("100000.00"), deuda, date(2024, 4, 1)
     )
@@ -143,7 +145,9 @@ def test_allocate_capital_primero_paga_capital_antes_que_interes():
 
 
 def test_allocate_capital_primero_cubre_capital_y_parte_del_interes():
-    deuda = PendingDebt(principal=Decimal("100000.00"), interest=Decimal("30000.00"), indexation=Decimal("0.00"))
+    deuda = PendingDebt(
+        principal=Decimal("100000.00"), interest=Decimal("30000.00"), indexation=Decimal("0.00")
+    )
     allocation, nueva_deuda, remanente = AllocationEngine.allocate_capital_primero(
         Decimal("120000.00"), deuda, date(2024, 4, 1)
     )
@@ -155,7 +159,9 @@ def test_allocate_capital_primero_cubre_capital_y_parte_del_interes():
 
 
 def test_allocate_capital_primero_no_cambia_el_orden_de_allocate_por_defecto():
-    deuda = PendingDebt(principal=Decimal("100000.00"), interest=Decimal("30000.00"), indexation=Decimal("0.00"))
+    deuda = PendingDebt(
+        principal=Decimal("100000.00"), interest=Decimal("30000.00"), indexation=Decimal("0.00")
+    )
     allocation, _, _ = AllocationEngine.allocate(Decimal("50000.00"), deuda, date(2024, 4, 1))
     assert allocation.to_interest == Decimal("30000.00")
     assert allocation.to_principal == Decimal("20000.00")
@@ -243,7 +249,11 @@ git commit -m "feat(sprint75): AllocationEngine.allocate_capital_primero"
 ```python
 def test_liquidation_core_usa_la_estrategia_de_imputacion_inyectada():
     eventos = [
-        Event(date=date(2024, 1, 1), payload={"amount": Decimal("100000.00")}, event_type="INSTALLMENT"),
+        Event(
+            date=date(2024, 1, 1),
+            payload={"amount": Decimal("100000.00")},
+            event_type="INSTALLMENT",
+        ),
     ]
     control_rate = Rate.from_percent(Decimal("0.0"))
     engine = LiquidationCore(
@@ -256,7 +266,9 @@ def test_liquidation_core_usa_la_estrategia_de_imputacion_inyectada():
         Event(date=date(2024, 2, 1), payload={"amount": Decimal("5000.00")}, event_type="INTEREST")
     )
     eventos.append(
-        Event(date=date(2024, 3, 1), payload={"amount": Decimal("100000.00")}, event_type="PAYMENT")
+        Event(
+            date=date(2024, 3, 1), payload={"amount": Decimal("100000.00")}, event_type="PAYMENT"
+        )
     )
     resultado = engine.process(eventos, cutoff_date=date(2024, 3, 1))
     saldo = resultado.final_balance()
@@ -266,9 +278,17 @@ def test_liquidation_core_usa_la_estrategia_de_imputacion_inyectada():
 
 def test_liquidation_core_sin_estrategia_mantiene_el_orden_por_defecto():
     eventos = [
-        Event(date=date(2024, 1, 1), payload={"amount": Decimal("100000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2024, 2, 1), payload={"amount": Decimal("5000.00")}, event_type="INTEREST"),
-        Event(date=date(2024, 3, 1), payload={"amount": Decimal("100000.00")}, event_type="PAYMENT"),
+        Event(
+            date=date(2024, 1, 1),
+            payload={"amount": Decimal("100000.00")},
+            event_type="INSTALLMENT",
+        ),
+        Event(
+            date=date(2024, 2, 1), payload={"amount": Decimal("5000.00")}, event_type="INTEREST"
+        ),
+        Event(
+            date=date(2024, 3, 1), payload={"amount": Decimal("100000.00")}, event_type="PAYMENT"
+        ),
     ]
     control_rate = Rate.from_percent(Decimal("0.0"))
     engine = LiquidationCore(default_daily_rate=control_rate)
@@ -395,8 +415,14 @@ construcción de `LiquidationCore` (líneas 58-62):
 ```python
 def test_universal_liquidation_service_propaga_estrategia_capital_primero():
     eventos = [
-        Event(date=date(2024, 1, 1), payload={"amount": Decimal("100000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2024, 2, 1), payload={"amount": Decimal("5000.00")}, event_type="INTEREST"),
+        Event(
+            date=date(2024, 1, 1),
+            payload={"amount": Decimal("100000.00")},
+            event_type="INSTALLMENT",
+        ),
+        Event(
+            date=date(2024, 2, 1), payload={"amount": Decimal("5000.00")}, event_type="INTEREST"
+        ),
     ]
     pagos = [Payment(date=date(2024, 3, 1), amount=Decimal("100000.00"), reference="")]
     resultado = UniversalLiquidationService().liquidar(
@@ -509,9 +535,7 @@ def test_civil_familia_cuota_hija_usa_capital_primero_en_su_propio_abono(monkeyp
     # Verificar en el item de la cuota de marzo que el capital se cubrio antes
     # que el interes (capital_base cae a 0 para esa cuota, quede lo que quede
     # de interes pendiente, en vez de interes-primero).
-    item_marzo = next(
-        item for item in resultado.items if "MARZO 2024" in item.concept.upper()
-    )
+    item_marzo = next(item for item in resultado.items if "MARZO 2024" in item.concept.upper())
     assert item_marzo.capital_base == Decimal("0.00")
 ```
 
@@ -567,12 +591,16 @@ def test_comercial_no_duplica_capital_del_padre_cuando_ya_tiene_cuotas_generadas
     )
 
     eventos_de_capital = [
-        item for item in resultado.items if item.capital_base > Decimal("0.00") or "CUOTA" not in item.concept.upper()
+        item
+        for item in resultado.items
+        if item.capital_base > Decimal("0.00") or "CUOTA" not in item.concept.upper()
     ]
     # 3 cuotas generadas (enero/febrero/marzo) -- el padre RECURRENTE no debe
     # aportar un cuarto evento de capital via FamilyScheduler ademas de esas 3.
     total_capital_eventos = sum(
-        1 for item in resultado.items if item.payment_amount == Decimal("0.00") and item.capital_base > Decimal("0.00")
+        1
+        for item in resultado.items
+        if item.payment_amount == Decimal("0.00") and item.capital_base > Decimal("0.00")
     )
     assert len(cuotas) == 3
 ```
@@ -637,39 +665,37 @@ Modificar `ComercialStrategy._eventos_de_obligacion()` (`area_strategy.py:730-75
 `ids_con_cuotas_generadas` y saltar la expansión del padre cuando ya tiene cuotas:
 
 ```python
-    def _eventos_de_obligacion(
-        self, obligacion, fecha_corte: date, ids_con_cuotas_generadas: set | None = None
-    ) -> list[Event]:
-        valor_pesos = self._valor_en_pesos(obligacion)
-        if obligacion.tipo.value == "PUNTUAL":
-            eventos = [
-                Event(
-                    date=obligacion.fecha_origen,
-                    payload={"amount": valor_pesos, "label": obligacion.concepto},
-                    event_type=obligacion.categoria,
-                )
-            ]
-            eventos.extend(self._eventos_anatocismo(obligacion, fecha_corte))
-            evento_costas = _evento_costas_procesales(
-                obligacion, pretensiones_reconocidas=valor_pesos
+def _eventos_de_obligacion(
+    self, obligacion, fecha_corte: date, ids_con_cuotas_generadas: set | None = None
+) -> list[Event]:
+    valor_pesos = self._valor_en_pesos(obligacion)
+    if obligacion.tipo.value == "PUNTUAL":
+        eventos = [
+            Event(
+                date=obligacion.fecha_origen,
+                payload={"amount": valor_pesos, "label": obligacion.concepto},
+                event_type=obligacion.categoria,
             )
-            if evento_costas is not None:
-                eventos.append(evento_costas)
-            return eventos
+        ]
+        eventos.extend(self._eventos_anatocismo(obligacion, fecha_corte))
+        evento_costas = _evento_costas_procesales(obligacion, pretensiones_reconocidas=valor_pesos)
+        if evento_costas is not None:
+            eventos.append(evento_costas)
+        return eventos
 
-        # RECURRENTE
-        if obligacion.id in (ids_con_cuotas_generadas or set()):
-            return []
+    # RECURRENTE
+    if obligacion.id in (ids_con_cuotas_generadas or set()):
+        return []
 
-        scheduler = FamilyScheduler()
-        scheduler.add_monthly_obligation(
-            amount=valor_pesos,
-            concept=obligacion.concepto,
-            due_day=obligacion.dia_pago,
-            category=obligacion.categoria,
-        )
-        fin = obligacion.fecha_fin or fecha_corte
-        return scheduler.generate(start=obligacion.fecha_inicio, end=fin)
+    scheduler = FamilyScheduler()
+    scheduler.add_monthly_obligation(
+        amount=valor_pesos,
+        concept=obligacion.concepto,
+        due_day=obligacion.dia_pago,
+        category=obligacion.categoria,
+    )
+    fin = obligacion.fecha_fin or fecha_corte
+    return scheduler.generate(start=obligacion.fecha_inicio, end=fin)
 ```
 
 - [ ] **Step 4: Correr el test y confirmar que pasa**
@@ -949,9 +975,7 @@ def test_pago_por_rango_dialog_crea_un_abono_por_cuota_tocada(qtbot, monkeypatch
         reverse=True,
     )
 
-    dialogo = PagoPorRangoDialog(
-        cuotas=cuotas_a_pagar, area="CIVIL_FAMILIA", parent=None
-    )
+    dialogo = PagoPorRangoDialog(cuotas=cuotas_a_pagar, area="CIVIL_FAMILIA", parent=None)
     qtbot.addWidget(dialogo)
     dialogo.campo_monto.setText("450000")
     dialogo.campo_fecha.setDate(QDate(2024, 4, 1))
@@ -961,9 +985,11 @@ def test_pago_por_rango_dialog_crea_un_abono_por_cuota_tocada(qtbot, monkeypatch
     dialogo.confirmar()
 
     session = session_module.get_session()
-    total_abonos = session.query(Abono).filter(
-        Abono.obligacion_id.in_([c.id for c in cuotas_a_pagar])
-    ).count()
+    total_abonos = (
+        session.query(Abono)
+        .filter(Abono.obligacion_id.in_([c.id for c in cuotas_a_pagar]))
+        .count()
+    )
     session.close()
     assert total_abonos == 3
 ```
@@ -1073,9 +1099,7 @@ class PagoPorRangoDialog(QDialog):
                     session.query(Abono).filter(Abono.obligacion_id == cuota.id).all()
                 )
                 rate_provider = strategy._construir_rate_provider_obligacion(cuota, fecha_pago)
-                deuda = deuda_pendiente_cuota(
-                    cuota, abonos_existentes, fecha_pago, rate_provider
-                )
+                deuda = deuda_pendiente_cuota(cuota, abonos_existentes, fecha_pago, rate_provider)
                 cuotas_y_deuda.append((cuota, deuda))
         finally:
             session.close()
@@ -1202,31 +1226,33 @@ Junto al botón "Agregar abono" existente, agregar:
 Agregar los dos métodos nuevos a la clase:
 
 ```python
-    def _cuotas_hija_de_una_misma_recurrente(self, obligaciones: list) -> bool:
-        if not obligaciones:
-            return False
-        padres = {o.obligacion_padre_id for o in obligaciones}
-        return len(padres) == 1 and None not in padres
+def _cuotas_hija_de_una_misma_recurrente(self, obligaciones: list) -> bool:
+    if not obligaciones:
+        return False
+    padres = {o.obligacion_padre_id for o in obligaciones}
+    return len(padres) == 1 and None not in padres
 
-    def _actualizar_boton_pagar_cuotas_seleccionadas(self) -> None:
-        filas = sorted({indice.row() for indice in self.tabla_obligaciones.selectedIndexes()})
-        obligaciones_seleccionadas = [
-            self._obligacion_por_fila(fila) for fila in filas if fila in self._obligacion_ids_por_fila
-        ]
-        self.boton_pagar_cuotas_seleccionadas.setEnabled(
-            self._cuotas_hija_de_una_misma_recurrente(obligaciones_seleccionadas)
-        )
 
-    def _abrir_dialogo_pago_por_rango(self) -> None:
-        filas = sorted({indice.row() for indice in self.tabla_obligaciones.selectedIndexes()})
-        obligaciones_seleccionadas = [self._obligacion_por_fila(fila) for fila in filas]
-        cuotas_ordenadas = sorted(
-            obligaciones_seleccionadas, key=lambda o: o.fecha_origen, reverse=True
-        )
-        dialogo = PagoPorRangoDialog(cuotas=cuotas_ordenadas, area=self._area, parent=self)
-        if dialogo.exec():
-            self._refrescar_obligaciones()
-            self._refrescar_abonos()
+def _actualizar_boton_pagar_cuotas_seleccionadas(self) -> None:
+    filas = sorted({indice.row() for indice in self.tabla_obligaciones.selectedIndexes()})
+    obligaciones_seleccionadas = [
+        self._obligacion_por_fila(fila) for fila in filas if fila in self._obligacion_ids_por_fila
+    ]
+    self.boton_pagar_cuotas_seleccionadas.setEnabled(
+        self._cuotas_hija_de_una_misma_recurrente(obligaciones_seleccionadas)
+    )
+
+
+def _abrir_dialogo_pago_por_rango(self) -> None:
+    filas = sorted({indice.row() for indice in self.tabla_obligaciones.selectedIndexes()})
+    obligaciones_seleccionadas = [self._obligacion_por_fila(fila) for fila in filas]
+    cuotas_ordenadas = sorted(
+        obligaciones_seleccionadas, key=lambda o: o.fecha_origen, reverse=True
+    )
+    dialogo = PagoPorRangoDialog(cuotas=cuotas_ordenadas, area=self._area, parent=self)
+    if dialogo.exec():
+        self._refrescar_obligaciones()
+        self._refrescar_abonos()
 ```
 
 Agregar el import de `PagoPorRangoDialog` al inicio del archivo:

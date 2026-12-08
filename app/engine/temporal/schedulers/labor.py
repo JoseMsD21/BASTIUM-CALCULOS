@@ -110,9 +110,7 @@ class LaborScheduler(Scheduler):
             events.append(
                 Event(
                     date=self.fecha_liquidacion,
-                    payload=self._payload(
-                        monto_prima_semestral, "Prima de servicios (diciembre)"
-                    ),
+                    payload=self._payload(monto_prima_semestral, "Prima de servicios (diciembre)"),
                     event_type="PRIMA_DICIEMBRE",
                 )
             )

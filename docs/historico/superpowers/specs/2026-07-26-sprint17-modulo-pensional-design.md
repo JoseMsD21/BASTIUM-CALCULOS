@@ -100,7 +100,9 @@ def calcular_tasa_reemplazo(
         r += Decimal(bloques_50_semanas) * Decimal("1.5")
 
     r = max(Decimal("65"), min(Decimal("80"), r))
-    return Rounding.money(r)  # 2 decimales, ROUND_HALF_UP -- mismo quantize que money, reutilizado para puntos porcentuales
+    return Rounding.money(
+        r
+    )  # 2 decimales, ROUND_HALF_UP -- mismo quantize que money, reutilizado para puntos porcentuales
 
 
 def calcular_densidad_semanas(periodos_cotizados: list[tuple[date, date]]) -> int:

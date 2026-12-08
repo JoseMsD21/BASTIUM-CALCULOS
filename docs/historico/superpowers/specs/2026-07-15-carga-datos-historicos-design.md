@@ -55,7 +55,10 @@ no silenciosamente.
 ### 1. SMLMV
 
 ```python
-_SMLMV_POR_ANIO: Dict[int, Decimal]  # 1984-2026, transcripción directa. 2027 excluido ("Por definir" en el PDF).
+_SMLMV_POR_ANIO: Dict[
+    int, Decimal
+]  # 1984-2026, transcripción directa. 2027 excluido ("Por definir" en el PDF).
+
 
 def get_smlmv_for_year(anio: int) -> Decimal:
     """Lanza ValueError si el año no está en 1984-2026."""
@@ -68,8 +71,11 @@ el índice acumulado derivado (lo que consume `IPCIndexation.calculate`, que esp
 porcentaje).
 
 ```python
-_IPC_VARIACION_ANUAL: Dict[int, Decimal]  # 1967-2025, transcripción directa del PDF (% de variación anual).
+_IPC_VARIACION_ANUAL: Dict[
+    int, Decimal
+]  # 1967-2025, transcripción directa del PDF (% de variación anual).
 _IPC_INDICE_ACUMULADO: Dict[int, Decimal]  # derivado en tiempo de import, ver fórmula abajo.
+
 
 def get_ipc_for_date(fecha: date) -> Decimal:
     """Retorna el índice acumulado de cierre de año (31-dic) del año de `fecha`.
@@ -96,11 +102,15 @@ del año es responsabilidad del Sprint 8 (que ya tiene ese alcance descrito: "In
 class TramoIBCUsura:
     inicio: date
     fin: date
-    ibc_anual: Decimal      # % efectivo anual, tal como lo certifica la SFC
-    usura_anual: Decimal    # % efectivo anual = 1.5 × ibc_anual (viene ya calculado en el PDF)
+    ibc_anual: Decimal  # % efectivo anual, tal como lo certifica la SFC
+    usura_anual: Decimal  # % efectivo anual = 1.5 × ibc_anual (viene ya calculado en el PDF)
 
-_TRAMOS_IBC_USURA: List[TramoIBCUsura]  # 263 tramos, 1997-07-01 a 2026-07-31, línea "Consumo y Ordinario"
-                                          # (llamada "Comercial" antes del 5-ene-2007). Sin vacíos ni solapes.
+
+_TRAMOS_IBC_USURA: List[
+    TramoIBCUsura
+]  # 263 tramos, 1997-07-01 a 2026-07-31, línea "Consumo y Ordinario"
+# (llamada "Comercial" antes del 5-ene-2007). Sin vacíos ni solapes.
+
 
 def get_ibc_usura_for_date(fecha: date) -> Tuple[Decimal, Decimal]:
     """Retorna (ibc_anual, usura_anual) para la fecha dada.

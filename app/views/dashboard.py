@@ -40,6 +40,7 @@ MAX_LIQUIDACIONES_RECIENTES = 10
 
 _VALORES_TIPO_ACCION = {tipo.value for tipo in TipoAccion}
 
+
 def _ajustar_tabla_compacta(tabla: QTableWidget, *, repartir_ancho: bool = True) -> None:
     """Sprint 125: sin columna de numeracion de filas. Con `repartir_ancho`, las
     columnas se reparten el ancho disponible por igual (las fechas y los nombres
@@ -241,9 +242,7 @@ class DashboardView(QWidget):
 
         for fila, (codigo, etiqueta, _habilitada) in enumerate(AREAS_DERECHO):
             self.tabla_por_area.setItem(fila, 0, QTableWidgetItem(etiqueta))
-            self.tabla_por_area.setItem(
-                fila, 1, QTableWidgetItem(str(conteo_por_area[codigo]))
-            )
+            self.tabla_por_area.setItem(fila, 1, QTableWidgetItem(str(conteo_por_area[codigo])))
         self._fijar_tamano_tabla_por_area()
 
     def _fijar_tamano_tabla_por_area(self) -> None:
@@ -297,9 +296,7 @@ class DashboardView(QWidget):
         self.figura_por_area.tight_layout()
         self.canvas_por_area.draw_idle()
 
-    def _refrescar_alertas_vencimiento(
-        self, expedientes: list[Expediente], hoy: date
-    ) -> None:
+    def _refrescar_alertas_vencimiento(self, expedientes: list[Expediente], hoy: date) -> None:
         """Alerta si la prescripcion/caducidad aplicable (segun
         `obligacion.tipo_accion_proceso`, o `TipoAccion.EJECUTIVA` por defecto si
         es None -- Sprint 61 generaliza lo que antes solo cubria EJECUTIVA) de
@@ -361,9 +358,7 @@ class DashboardView(QWidget):
             self.tabla_alertas.setItem(fila, 3, QTableWidgetItem(estado))
             self._expediente_ids_por_fila_alerta.append(expediente.id)
 
-    def _refrescar_actividad_reciente(
-        self, session, expedientes: list[Expediente]
-    ) -> None:
+    def _refrescar_actividad_reciente(self, session, expedientes: list[Expediente]) -> None:
         """Últimas liquidaciones ejecutadas en cualquier expediente, más recientes
         primero -- usa `historial_de_expedientes` (Sprint 53,
         `app/engine/audit/service.py`) para traer los `AuditLog` de todos los
@@ -382,9 +377,7 @@ class DashboardView(QWidget):
                 0,
                 QTableWidgetItem(registro.fecha_ejecucion.strftime("%d/%m/%Y %H:%M")),
             )
-            self.tabla_actividad.setItem(
-                fila, 1, QTableWidgetItem(registro.expediente.radicado)
-            )
+            self.tabla_actividad.setItem(fila, 1, QTableWidgetItem(registro.expediente.radicado))
             self.tabla_actividad.setItem(
                 fila,
                 2,

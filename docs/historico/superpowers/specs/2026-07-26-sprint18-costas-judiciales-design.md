@@ -108,27 +108,36 @@ class RangoTarifa:
 # Clave: (TipoProceso, Instancia, CuantiaTier | None) -> RangoTarifa
 # CuantiaTier es None para los tramos que el acuerdo no distingue por cuantia
 # (ej. segunda instancia de casi todas las categorias: "Entre 1 y 6 S.M.M.L.V.").
-TARIFAS_AGENCIAS_EN_DERECHO: dict[tuple[TipoProceso, Instancia, CuantiaTier | None], RangoTarifa] = {
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.UNICA, CuantiaTier.SIN_CUANTIA):
-        RangoTarifa(Decimal("5"), Decimal("15"), UnidadTarifa.PORCENTAJE),
+TARIFAS_AGENCIAS_EN_DERECHO: dict[
+    tuple[TipoProceso, Instancia, CuantiaTier | None], RangoTarifa
+] = {
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.UNICA, CuantiaTier.SIN_CUANTIA): RangoTarifa(
+        Decimal("5"), Decimal("15"), UnidadTarifa.PORCENTAJE
+    ),
     (TipoProceso.DECLARATIVO_GENERAL, Instancia.UNICA, None):  # sin pretension pecuniaria
-        RangoTarifa(Decimal("1"), Decimal("8"), UnidadTarifa.SMLMV),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, CuantiaTier.MENOR):
-        RangoTarifa(Decimal("4"), Decimal("10"), UnidadTarifa.PORCENTAJE),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, CuantiaTier.MAYOR):
-        RangoTarifa(Decimal("3"), Decimal("7.5"), UnidadTarifa.PORCENTAJE),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, None):
-        RangoTarifa(Decimal("1"), Decimal("10"), UnidadTarifa.SMLMV),
-    (TipoProceso.DECLARATIVO_GENERAL, Instancia.SEGUNDA, None):
-        RangoTarifa(Decimal("1"), Decimal("6"), UnidadTarifa.SMLMV),
+    RangoTarifa(Decimal("1"), Decimal("8"), UnidadTarifa.SMLMV),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, CuantiaTier.MENOR): RangoTarifa(
+        Decimal("4"), Decimal("10"), UnidadTarifa.PORCENTAJE
+    ),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, CuantiaTier.MAYOR): RangoTarifa(
+        Decimal("3"), Decimal("7.5"), UnidadTarifa.PORCENTAJE
+    ),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.PRIMERA, None): RangoTarifa(
+        Decimal("1"), Decimal("10"), UnidadTarifa.SMLMV
+    ),
+    (TipoProceso.DECLARATIVO_GENERAL, Instancia.SEGUNDA, None): RangoTarifa(
+        Decimal("1"), Decimal("6"), UnidadTarifa.SMLMV
+    ),
     # ... resto de las 16 categorias, transcritas 1:1 del art. 5 (ver spec self-review /
     # plan de implementacion para el listado completo fase por fase).
 }
 
-TOPE_MAXIMO_SMLMV = Decimal("20")  # Paragrafo 3, articulo 3 -- nunca se supera, sin importar la categoria.
+TOPE_MAXIMO_SMLMV = Decimal(
+    "20"
+)  # Paragrafo 3, articulo 3 -- nunca se supera, sin importar la categoria.
 
-UMBRAL_MINIMA_CUANTIA_SMLMV = Decimal("40")   # CGP art. 25
-UMBRAL_MENOR_CUANTIA_SMLMV = Decimal("150")   # CGP art. 25
+UMBRAL_MINIMA_CUANTIA_SMLMV = Decimal("40")  # CGP art. 25
+UMBRAL_MENOR_CUANTIA_SMLMV = Decimal("150")  # CGP art. 25
 ```
 
 Notas de diseño:

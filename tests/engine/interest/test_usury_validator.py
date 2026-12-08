@@ -11,10 +11,17 @@ from database.models import ParametroLegal
 @pytest.fixture(autouse=True)
 def _db_en_memoria():
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="USURA_MULTIPLICADOR", valor=Decimal("1.5"), vigente_desde=date(1997, 7, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=datetime.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="USURA_MULTIPLICADOR",
+            valor=Decimal("1.5"),
+            vigente_desde=date(1997, 7, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=datetime.now(),
+        )
+    )
     session.commit()
     session.close()
 

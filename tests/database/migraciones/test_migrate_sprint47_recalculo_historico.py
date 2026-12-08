@@ -9,13 +9,9 @@ from database.migraciones.migrate_sprint47_recalculo_historico import migrar
 def db_sin_columnas(tmp_path):
     db_path = tmp_path / "test.db"
     con = sqlite3.connect(db_path)
-    con.execute(
-        "CREATE TABLE expedientes (id INTEGER PRIMARY KEY, radicado TEXT)"
-    )
+    con.execute("CREATE TABLE expedientes (id INTEGER PRIMARY KEY, radicado TEXT)")
     con.execute("INSERT INTO expedientes (id, radicado) VALUES (1, '2026-00300')")
-    con.execute(
-        "CREATE TABLE audit_logs (id INTEGER PRIMARY KEY, expediente_id INTEGER)"
-    )
+    con.execute("CREATE TABLE audit_logs (id INTEGER PRIMARY KEY, expediente_id INTEGER)")
     con.execute("INSERT INTO audit_logs (id, expediente_id) VALUES (1, 1)")
     con.commit()
     con.close()

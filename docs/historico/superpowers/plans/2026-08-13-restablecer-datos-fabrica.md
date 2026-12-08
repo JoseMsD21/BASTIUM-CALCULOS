@@ -108,9 +108,9 @@ def restablecer_datos_fabrica() -> None:
     try:
         for expediente in session.query(Expediente).all():
             session.delete(expediente)
-        session.query(ParametroLegal).filter(
-            ParametroLegal.creado_por_sistema.is_(False)
-        ).delete(synchronize_session=False)
+        session.query(ParametroLegal).filter(ParametroLegal.creado_por_sistema.is_(False)).delete(
+            synchronize_session=False
+        )
         session.commit()
     finally:
         session.close()

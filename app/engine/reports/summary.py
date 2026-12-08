@@ -9,6 +9,7 @@ class ReportSummaryBuilder:
     Capa de presentación de alto nivel.
     Extrae las métricas globales de la liquidación para el auto interlocutorio.
     """
+
     def build_summary(self, result: LiquidationResult) -> dict[str, str]:
         if result.is_empty():
             return self._build_zero_summary()
@@ -23,7 +24,7 @@ class ReportSummaryBuilder:
             "saldo_final_capital": self._format(final_debt.principal),
             "saldo_final_intereses": self._format(final_debt.interest),
             "saldo_final_indexacion": self._format(final_debt.indexation),
-            "gran_total_adeudado": self._format(final_debt.total())
+            "gran_total_adeudado": self._format(final_debt.total()),
         }
 
         # Sprint 46: el saldo a favor de un sobrepago (Sprint 23) se vuelve visible
@@ -73,7 +74,7 @@ class ReportSummaryBuilder:
             "saldo_final_capital": zero,
             "saldo_final_intereses": zero,
             "saldo_final_indexacion": zero,
-            "gran_total_adeudado": zero
+            "gran_total_adeudado": zero,
         }
 
     def _format(self, value: Decimal) -> str:

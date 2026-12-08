@@ -43,6 +43,4 @@ def calcular_fecha_limite_prescripcion_titulo(
     fecha de exigibilidad o el termino (0 o None = no capturado)."""
     if fecha_exigibilidad is None or not termino_prescripcion_anos:
         return None
-    return CalendarUtils.vencimiento_calendario(
-        fecha_exigibilidad, termino_prescripcion_anos * 12
-    )
+    return CalendarUtils.vencimiento_calendario(fecha_exigibilidad, termino_prescripcion_anos * 12)

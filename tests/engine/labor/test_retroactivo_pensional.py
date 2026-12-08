@@ -170,9 +170,7 @@ def test_corte_anterior_a_causacion_lanza_error():
 
 def test_mora_art_141_un_tramo_de_usura():
     # 1.000.000 x 0.000693426569 x 31 dias (1-31 jul 2026) = 21.496,223639
-    resultado = interes_mora_pensional(
-        Decimal("1000000.00"), date(2026, 6, 30), date(2026, 7, 31)
-    )
+    resultado = interes_mora_pensional(Decimal("1000000.00"), date(2026, 6, 30), date(2026, 7, 31))
     assert resultado.interes == Decimal("21496.22")
     assert resultado.dias_mora == 31
     assert resultado.dias_pendientes_certificacion == 0
@@ -202,17 +200,13 @@ def test_mora_art_141_posterior_al_ultimo_tramo_certificado_se_suspende():
 
 
 def test_mora_art_141_exigible_en_el_ultimo_dia_certificado_no_causa_interes():
-    resultado = interes_mora_pensional(
-        Decimal("1000000.00"), date(2026, 7, 31), date(2026, 8, 25)
-    )
+    resultado = interes_mora_pensional(Decimal("1000000.00"), date(2026, 7, 31), date(2026, 8, 25))
     assert resultado.interes == Decimal("0.00")
     assert resultado.dias_pendientes_certificacion == 25
 
 
 def test_mora_sin_dias_de_mora_es_cero():
-    resultado = interes_mora_pensional(
-        Decimal("1000000.00"), date(2026, 6, 30), date(2026, 6, 30)
-    )
+    resultado = interes_mora_pensional(Decimal("1000000.00"), date(2026, 6, 30), date(2026, 6, 30))
     assert resultado.interes == Decimal("0.00")
     assert resultado.dias_mora == 0
 
@@ -254,7 +248,9 @@ def test_retroactivo_con_mora_art_141_suma_mesadas_e_intereses():
 
     assert resultado.criterio == CriterioMoraPensional.INTERES_MORATORIO_ART_141
     assert [m.interes_moratorio for m in resultado.mesadas] == [
-        Decimal("42299.02"), Decimal("21496.22"), Decimal("0.00")
+        Decimal("42299.02"),
+        Decimal("21496.22"),
+        Decimal("0.00"),
     ]
     assert all(m.indexacion == Decimal("0.00") for m in resultado.mesadas)
     assert resultado.total_mesadas == Decimal("3000000.00")
@@ -305,7 +301,10 @@ def test_retroactivo_con_buena_fe_solo_indexa_y_no_liquida_usura():
 
     assert resultado.criterio == CriterioMoraPensional.INDEXACION_IPC_BUENA_FE
     assert [m.indexacion for m in resultado.mesadas] == [
-        Decimal("30669.21"), Decimal("18627.90"), Decimal("7769.86"), Decimal("0.00")
+        Decimal("30669.21"),
+        Decimal("18627.90"),
+        Decimal("7769.86"),
+        Decimal("0.00"),
     ]
     assert resultado.total_intereses_moratorios == Decimal("0.00")
     assert resultado.total_indexacion == Decimal("57066.97")
@@ -336,18 +335,14 @@ def test_mora_vigente_al_pago_usa_una_sola_tasa_la_del_corte():
     # diaria) sobre los 61 dias de mora, sin cambiar de tasa por periodo.
     # 1.000.000 x 0.000693426569 x 61 = 42.299,020709 -> 42.299,02
     # (POR_PERIODO da 41.888,89: mayo con su propia tasa, ver test anterior).
-    resultado = interes_mora_pensional(
-        Decimal("1000000.00"), date(2026, 4, 30), date(2026, 6, 30)
-    )
+    resultado = interes_mora_pensional(Decimal("1000000.00"), date(2026, 4, 30), date(2026, 6, 30))
     assert resultado.interes == Decimal("42299.02")
     assert resultado.dias_mora == 61
     assert resultado.dias_pendientes_certificacion == 0
 
 
 def test_mora_vigente_al_pago_sin_tasa_certificada_al_corte_no_extrapola():
-    resultado = interes_mora_pensional(
-        Decimal("1000000.00"), date(2026, 6, 30), date(2026, 8, 25)
-    )
+    resultado = interes_mora_pensional(Decimal("1000000.00"), date(2026, 6, 30), date(2026, 8, 25))
     assert resultado.interes == Decimal("0.00")
     assert resultado.dias_mora == 56
     assert resultado.dias_pendientes_certificacion == 56
@@ -395,7 +390,9 @@ def test_mora_corre_desde_el_vencimiento_del_plazo_para_las_mesadas_atrasadas():
     assert resultado.fecha_vencimiento_plazo == date(2026, 7, 15)
     assert [m.dias_mora for m in resultado.mesadas] == [16, 16, 0]
     assert [m.interes_moratorio for m in resultado.mesadas] == [
-        Decimal("11094.83"), Decimal("11094.83"), Decimal("0.00")
+        Decimal("11094.83"),
+        Decimal("11094.83"),
+        Decimal("0.00"),
     ]
     assert resultado.total_intereses_moratorios == Decimal("22189.66")
 

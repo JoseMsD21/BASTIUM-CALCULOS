@@ -9,6 +9,7 @@ class LegalRates:
     Catalogo centralizado de tasas por ministerio de la ley.
     El motor consulta aqui, nunca al usuario.
     """
+
     # Articulo 1617 Codigo Civil: 6% anual -- constante conservada como
     # referencia congelada y fuente de siembra de
     # database/migraciones/migrate_parametros_legales.py; get_civil_daily_rate ya no la lee

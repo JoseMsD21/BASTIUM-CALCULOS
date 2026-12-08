@@ -155,9 +155,7 @@ def calcular_tasa_reemplazo_invalidez_grado_2(semanas_cotizadas: int) -> Decimal
     citada en el Sprint 91, filas 81-91). El despacho reconfirmo el 16/11/2026
     que el tope de 75% es el del Grado 2 (no el del Grado 1)."""
     if semanas_cotizadas < 800:
-        raise ValueError(
-            "La pension de invalidez grado 2 exige minimo 800 semanas cotizadas."
-        )
+        raise ValueError("La pension de invalidez grado 2 exige minimo 800 semanas cotizadas.")
     bloques = (semanas_cotizadas - 800) // 50
     tasa = Decimal("54.00") + Decimal(bloques) * Decimal("2.00")
     return Rounding.money(min(tasa, Decimal("75.00")))

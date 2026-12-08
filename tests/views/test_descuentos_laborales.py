@@ -174,9 +174,7 @@ def test_descuentos_acumulados_que_superan_el_valor_muestran_advertencia(qtbot, 
     # nuevo contra el valor.
     obligacion_id = _obligacion_laboral_de_prueba(monkeypatch)
 
-    monkeypatch.setattr(
-        "app.views.descuentos_laborales.QMessageBox.warning", lambda *a, **k: None
-    )
+    monkeypatch.setattr("app.views.descuentos_laborales.QMessageBox.warning", lambda *a, **k: None)
     primer_dialog = DescuentoLaboralFormDialog(obligacion_id=obligacion_id)
     qtbot.addWidget(primer_dialog)
     primer_dialog.campo_monto.setText("2000000.00")

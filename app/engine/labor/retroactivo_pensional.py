@@ -296,7 +296,10 @@ def generar_mesadas(
     if anio_ultima < fecha_causacion.year:
         return []
     valores = _valores_anuales(
-        fecha_causacion.year, anio_ultima, modo_reajuste, mesada_inicial,
+        fecha_causacion.year,
+        anio_ultima,
+        modo_reajuste,
+        mesada_inicial,
         reajustes_pct_por_anio,
     )
 
@@ -349,9 +352,7 @@ def interes_mora_pensional(
         # todos los dias de mora. Sprint 110: si esa tasa aun no esta
         # certificada, no se extrapola y toda la mora queda pendiente.
         if ultima_certificada is not None and ultima_certificada < fecha_corte:
-            return InteresMoraPensional(
-                _CERO, dias_mora, dias_mora, ultima_certificada
-            )
+            return InteresMoraPensional(_CERO, dias_mora, dias_mora, ultima_certificada)
         usura = get_ibc_usura_for_date(fecha_corte)[1]
         tasa_diaria = EffectiveRateConverter.annual_to_daily(usura).decimal()
         return InteresMoraPensional(
@@ -424,8 +425,13 @@ def calcular_retroactivo_pensional(
       mesada corre desde el dia siguiente a su exigibilidad.
     - `mesadas_por_anio=None`: 13 o 14 segun el Acto Legislativo 01 de 2005."""
     mesadas = generar_mesadas(
-        fecha_causacion, fecha_corte, mesadas_por_anio, modo_reajuste, mesada_inicial,
-        reajustes_pct_por_anio, meses_mesadas_adicionales,
+        fecha_causacion,
+        fecha_corte,
+        mesadas_por_anio,
+        modo_reajuste,
+        mesada_inicial,
+        reajustes_pct_por_anio,
+        meses_mesadas_adicionales,
     )
     vencimiento = (
         vencimiento_plazo_reconocimiento(fecha_solicitud_completa, plazo_reconocimiento_meses)
