@@ -8,8 +8,8 @@ Funcion AISLADA, sin conectar a ninguna AreaStrategy: el area de BASTIUM
 donde deberia vivir este calculador (litigio contra una entidad publica)
 sigue sin confirmar -- la respuesta del despacho dio la formula pero no
 contesto la pregunta original del Sprint 82 (si el despacho maneja este
-tipo de casos y en que area encajarian). Ver docs/Pendientes.md, Sprint 82,
-y la pregunta de seguimiento en docs/Preguntas-Para-Abogado-Abiertas.md.
+tipo de casos y en que area encajarian). Ver docs/plan/Pendientes.md, Sprint 82,
+y la pregunta de seguimiento en docs/despacho/Preguntas-Para-Abogado-Abiertas.md.
 
 El "consejo" del despacho de congelar el conteo tras 3 meses de inactividad
 sin cobro NO esta implementado: es una sugerencia de interfaz ("puede

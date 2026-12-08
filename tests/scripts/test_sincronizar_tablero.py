@@ -2,7 +2,13 @@
 
 import pytest
 
-from scripts.sincronizar_tablero import decidir, etiqueta_de_estado, issues_que_cierra
+from scripts.sincronizar_tablero import (
+    ARCHIVAR,
+    OPCIONES,
+    decidir,
+    etiqueta_de_estado,
+    issues_que_cierra,
+)
 
 
 def test_issues_que_cierra_reconoce_las_palabras_de_github_sin_repetir():
@@ -16,7 +22,7 @@ def test_issues_que_cierra_reconoce_las_palabras_de_github_sin_repetir():
     [
         ("assigned", "open", [(5, "En progreso")]),
         ("assigned", "closed", []),
-        ("closed", "closed", [(5, "Hecho")]),
+        ("closed", "closed", [(5, ARCHIVAR)]),
         ("reopened", "open", [(5, "Listo")]),
         ("edited", "open", []),
     ],
@@ -57,8 +63,8 @@ def test_pr_abierto_pasa_sus_issues_a_en_revision():
     assert decidir("pull_request", _pr("opened")) == [(79, "En revisión")]
 
 
-def test_pr_integrado_pasa_a_hecho_y_cerrado_sin_integrar_no_mueve():
-    assert decidir("pull_request", _pr("closed", merged=True)) == [(79, "Hecho")]
+def test_pr_integrado_archiva_sus_issues_y_cerrado_sin_integrar_no_mueve():
+    assert decidir("pull_request", _pr("closed", merged=True)) == [(79, ARCHIVAR)]
     assert decidir("pull_request", _pr("closed", merged=False)) == []
 
 
@@ -77,6 +83,11 @@ def test_pr_sin_closes_no_mueve_nada():
     assert decidir("pull_request", _pr("opened", body="Solo documentación")) == []
 
 
-def test_etiqueta_de_estado_y_hecho_sin_etiqueta():
+def test_etiqueta_de_estado_y_archivada_sin_etiqueta():
     assert etiqueta_de_estado("En revisión") == "estado:en-revision"
-    assert etiqueta_de_estado("Hecho") is None
+    assert etiqueta_de_estado(ARCHIVAR) is None
+
+
+def test_el_tablero_no_tiene_columna_hecho():
+    assert "Hecho" not in OPCIONES
+    assert set(OPCIONES) == {"Backlog", "Listo", "En progreso", "En revisión", "Bloqueado"}

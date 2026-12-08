@@ -1,7 +1,7 @@
 """
 Depuracion de Renta Liquida Gravable (Impuesto sobre la Renta): pipeline
 aritmetico de 8 pasos, sin dependencias de tasas ni de UVT
-(REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf, paginas 38-39).
+(REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf, paginas 38-39).
 
 Si la Renta Liquida (paso 6, antes de restar rentas exentas) da negativa, es
 perdida liquida: la Renta Liquida Gravable se fija en 0 y no se restan
@@ -13,7 +13,8 @@ gravable nunca es negativa en la practica real.
 No modela compensacion de perdidas fiscales de anios anteriores (fuera de
 alcance, no hay caso de uso que lo requiera en este sprint).
 
-Ver docs/superpowers/specs/2026-07-20-sprint11a-tributario-interes-renta-liquida-design.md.
+Ver
+docs/historico/superpowers/specs/2026-07-20-sprint11a-tributario-interes-renta-liquida-design.md.
 """
 
 from dataclasses import dataclass

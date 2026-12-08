@@ -9,7 +9,7 @@ CATALOGO_PARAMETROS (Sprint 57). Centraliza en un solo lugar:
 - `AREA_UNIDAD_POR_CLAVE`, el diccionario clave -> (areas, unidad) tal como
   se investigo leyendo el codigo real de que `AreaStrategy` usa cada clave y
   se reviso con el usuario -- ver
-  docs/superpowers/specs/2026-08-11-parametros-ux-dialogos-crud-design.md,
+  docs/historico/superpowers/specs/2026-08-11-parametros-ux-dialogos-crud-design.md,
   seccion "Sprint 57 -> Tabla de area propuesta por clave". NO se vuelve a
   derivar aqui: se copia tal cual esa tabla ya aprobada. Import de un solo
   lugar (no de scripts/, que es un paquete de scripts ejecutables, no una
@@ -20,7 +20,7 @@ Las claves de prescripcion/caducidad no-ejecutiva (mas CIVIL_ANNUAL_RATE) que
 estuvieron "sin wiring a produccion" quedaron conectadas en el Sprint 61 via
 `opciones_tipo_accion_proceso_por_area()` (el combo "Tipo de accion/proceso"
 de `ObligacionFormDialog`) y el fallback automatico de `CivilFamiliaStrategy`
-para CIVIL_ANNUAL_RATE -- ver docs/superpowers/specs/
+para CIVIL_ANNUAL_RATE -- ver docs/historico/superpowers/specs/
 2026-08-14-sprint61-wiring-parametros-prescripcion-design.md.
 CADUCIDAD_ENRIQUECIMIENTO_SIN_CAUSA_MESES recibe deliberadamente 2 areas
 (Civil/Familia y Comercial), por ser doctrina aplicable en las dos sin
@@ -29,6 +29,7 @@ evidencia de codigo que incline a una sola."""
 from __future__ import annotations
 
 import json
+from datetime import date
 from typing import TYPE_CHECKING
 
 from database.models import AreaDerecho
@@ -116,14 +117,37 @@ def deserializar_areas(texto: str) -> list[AreaDerecho]:
     return [AreaDerecho(codigo) for codigo in json.loads(texto)]
 
 
+# Hallazgo del despacho (01/12/2026): "el abogado aporta solo el tipo de proceso y el
+# sistema sabe el término de prescripción que aplica". Las etiquetas nombran el PROCESO
+# o el TÍTULO que el abogado reconoce; el término (años o meses) y su norma los muestra
+# el sistema con `descripcion_termino`, nunca se le pregunta al abogado.
 _ETIQUETA_CADUCIDAD: dict[str, str] = {
-    "IMPUGNACION_INEFICACIA_SOCIETARIA": "Caducidad: impugnación de ineficacia societaria",
-    "CHEQUES": "Caducidad: cheques",
-    "ENRIQUECIMIENTO_SIN_CAUSA": "Caducidad: enriquecimiento sin causa",
-    "TRANSPORTE": "Caducidad: transporte",
-    "SEGURO_ORDINARIA": "Caducidad: seguro (ordinaria)",
-    "SEGURO_EXTRAORDINARIA": "Caducidad: seguro (extraordinaria)",
-    "IMPUGNACION_ACTAS_SOCIALES": "Caducidad: impugnación de actas sociales",
+    "IMPUGNACION_INEFICACIA_SOCIETARIA": "Impugnación por ineficacia societaria",
+    "CHEQUES": "Cheque",
+    "ENRIQUECIMIENTO_SIN_CAUSA": "Enriquecimiento sin causa (título valor caducado)",
+    "TRANSPORTE": "Contrato de transporte",
+    "SEGURO_ORDINARIA": "Contrato de seguro (acción ordinaria)",
+    "SEGURO_EXTRAORDINARIA": "Contrato de seguro (acción extraordinaria)",
+    "IMPUGNACION_ACTAS_SOCIALES": "Impugnación de actas de asamblea o junta de socios",
+}
+
+# Norma que fija cada término. Solo las que el código ya cita o que son texto expreso
+# de la ley; las demás muestran "plazo del catálogo del despacho".
+_NORMA_TIPO_ACCION: dict[str, str] = {
+    "ejecutiva": "Código Civil, art. 2536",
+    "ordinaria": "Código Civil, art. 2536",
+    "honorarios_profesionales": "Código Civil, art. 2542",
+    "cambiaria_directa": "Código de Comercio, art. 789",
+    "cambiaria_regreso_tenedor": "Código de Comercio, art. 790",
+    "cambiaria_regreso_entre_obligados": "Código de Comercio, art. 791",
+}
+_NORMA_CADUCIDAD: dict[str, str] = {
+    "CHEQUES": "Código de Comercio, art. 730",
+    "ENRIQUECIMIENTO_SIN_CAUSA": "Código de Comercio, art. 882",
+    "TRANSPORTE": "Código de Comercio, art. 993",
+    "SEGURO_ORDINARIA": "Código de Comercio, art. 1081",
+    "SEGURO_EXTRAORDINARIA": "Código de Comercio, art. 1081",
+    "IMPUGNACION_ACTAS_SOCIALES": "Código de Comercio, art. 191",
 }
 
 
@@ -131,15 +155,76 @@ def _etiqueta_tipo_accion(tipo_accion: TipoAccion) -> str:
     from app.engine.temporal.prescripcion import TipoAccion as _TipoAccion
 
     return {
-        _TipoAccion.EJECUTIVA: "Prescripción ejecutiva",
-        _TipoAccion.ORDINARIA: "Prescripción ordinaria",
-        _TipoAccion.HONORARIOS_PROFESIONALES: "Prescripción de honorarios profesionales",
-        _TipoAccion.CAMBIARIA_DIRECTA: "Prescripción cambiaria directa",
-        _TipoAccion.CAMBIARIA_REGRESO_TENEDOR: "Prescripción cambiaria de regreso (tenedor)",
+        _TipoAccion.EJECUTIVA: "Proceso ejecutivo (cobro de una obligación clara y exigible)",
+        _TipoAccion.ORDINARIA: "Proceso declarativo (ordinario)",
+        _TipoAccion.HONORARIOS_PROFESIONALES: "Cobro de honorarios profesionales",
+        _TipoAccion.CAMBIARIA_DIRECTA: (
+            "Título valor: cobro al deudor principal o su avalista (pagaré, letra)"
+        ),
+        _TipoAccion.CAMBIARIA_REGRESO_TENEDOR: (
+            "Título valor: cobro del tenedor a endosantes (acción de regreso)"
+        ),
         _TipoAccion.CAMBIARIA_REGRESO_ENTRE_OBLIGADOS: (
-            "Prescripción cambiaria de regreso (entre obligados)"
+            "Título valor: cobro de quien pagó a los demás obligados"
         ),
     }[tipo_accion]
+
+
+def _texto_plazo(meses: int) -> str:
+    if meses % 12 == 0:
+        anios = meses // 12
+        return "1 año" if anios == 1 else f"{anios} años"
+    return "1 mes" if meses == 1 else f"{meses} meses"
+
+
+def descripcion_termino(valor: str | None, fecha_exigibilidad: date) -> str:
+    """Término que el sistema aplica para `valor` (lo que guarda el combo "Tipo de
+    proceso"; None = proceso ejecutivo, el mismo supuesto del Dashboard desde el
+    Sprint 61). Ejemplo: "Prescripción de 5 años (Código Civil, art. 2536). Vence el
+    02/01/2029." El plazo sale del parámetro vigente del despacho; si la base no
+    está disponible se usa el plazo del catálogo y se omite la fecha."""
+    from app.engine.temporal.prescripcion import (
+        CLAVE_POR_TIPO_ACCION,
+        PLAZOS_CADUCIDAD_MESES_CONOCIDOS,
+        PLAZOS_PRESCRIPCION_MESES,
+        calcular_caducidad,
+        calcular_prescripcion,
+    )
+    from app.engine.temporal.prescripcion import (
+        TipoAccion as _TipoAccion,
+    )
+    from app.services.parametro_service import get_parametro
+
+    valor = valor or _TipoAccion.EJECUTIVA.value
+    if valor in {tipo.value for tipo in _TipoAccion}:
+        tipo = _TipoAccion(valor)
+        clase = "Prescripción"
+        clave = CLAVE_POR_TIPO_ACCION[tipo]
+        meses_catalogo = PLAZOS_PRESCRIPCION_MESES[tipo]
+        norma = _NORMA_TIPO_ACCION.get(valor)
+
+        def _vence():
+            return calcular_prescripcion(fecha_exigibilidad, tipo)
+    elif valor in PLAZOS_CADUCIDAD_MESES_CONOCIDOS:
+        clase = "Caducidad"
+        clave = f"CADUCIDAD_{valor}_MESES"
+        meses_catalogo = PLAZOS_CADUCIDAD_MESES_CONOCIDOS[valor]
+        norma = _NORMA_CADUCIDAD.get(valor)
+
+        def _vence():
+            return calcular_caducidad(fecha_exigibilidad, valor)
+    else:
+        return "Sin término conocido para este tipo de proceso."
+
+    try:
+        meses = int(get_parametro(clave, fecha_exigibilidad))
+        vence = _vence()
+    except Exception:  # noqa: BLE001 -- sin base o sin parámetro: se informa el catálogo.
+        meses, vence = meses_catalogo, None
+    texto = f"{clase} de {_texto_plazo(meses)} ({norma or 'plazo del catálogo del despacho'})."
+    if vence is not None:
+        texto += f" Vence el {vence.strftime('%d/%m/%Y')}."
+    return texto
 
 
 def opciones_tipo_accion_proceso_por_area(area: AreaDerecho) -> list[tuple[str, str]]:

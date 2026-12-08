@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from app.core.formato import formatear_moneda, formatear_porcentaje
+from app.core.formato import formatear_moneda, formatear_porcentaje, formatear_tasa_periodo
 from app.engine.liquidation.result import LiquidationResult
 
 
@@ -28,6 +28,10 @@ class ReportTableBuilder:
                 "concepto": concepto,
                 "base_capital": self._format_currency(item.capital_base),
                 "tasa": self._format_percent(item.interest_rate),
+                # Hallazgo del despacho (01/12/2026): la tasa de la fila es DIARIA (o
+                # mensual en tramo a tramo); con dos decimales un 6 % anual se veia
+                # "0,02 %". Los documentos usan esta version de seis decimales.
+                "tasa_periodo": formatear_tasa_periodo(item.interest_rate),
                 "interes": self._format_currency(item.interest_amount),
                 "indexacion": self._format_currency(item.indexation_amount),
                 "pago": self._format_currency(item.payment_amount),

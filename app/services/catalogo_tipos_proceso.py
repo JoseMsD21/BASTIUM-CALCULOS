@@ -1,7 +1,7 @@
 """Catalogo de tipos de proceso por rama del derecho (Sprint 105).
 
 Fuente unica: respuesta del despacho del 16/11/2026, transcrita literalmente
-de docs/Preguntas-Para-Abogado-Respondidas.md, seccion "Sprint 105 --
+de docs/despacho/Preguntas-Para-Abogado-Respondidas.md, seccion "Sprint 105 --
 Catalogo de tipos de proceso, subtipos de caso y obligaciones predefinidas
 para el intake de un expediente". El arbol es: rama -> [PUERTA LOGICA]
 (pregunta si/no u orientadora) -> tipo de proceso -> descripcion. Los textos

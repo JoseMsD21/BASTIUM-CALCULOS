@@ -1,7 +1,7 @@
 """Tablas actuariales del Decreto 1296 de 2022 (Sprints 86/87).
 
 Transcritas literalmente (extraidas por script, no a mano) de la respuesta
-del despacho del 16/11/2026, `docs/Preguntas-Para-Abogado-Respondidas.md`,
+del despacho del 16/11/2026, `docs/despacho/Preguntas-Para-Abogado-Respondidas.md`,
 seccion "Sprint 86/87 (seguimiento) -- Tabla actuarial completa (FAC1/FAC2),
 serie DTF Pensional, y cual formula de FAC3 es la correcta":
 

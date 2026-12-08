@@ -3,7 +3,7 @@
 Selecciona la formula de tasa de reemplazo de vejez segun la fecha del hecho
 generador (no la fecha actual del sistema), con las fechas exactas de entrada
 en vigencia confirmadas por el despacho el 16/11/2026
-(docs/Preguntas-Para-Abogado-Abiertas.md, "Sprint 70/91 (seguimiento)"):
+(docs/despacho/Preguntas-Para-Abogado-Abiertas.md, "Sprint 70/91 (seguimiento)"):
 
 - Ley 33 de 1985: 13/02/1985.
 - Ley 71 de 1988: 28/01/1989.

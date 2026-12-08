@@ -1,7 +1,7 @@
 """Sincroniza el tablero Kanban (GitHub Projects #1) con lo que pasa en issues y PR.
 
 Lo ejecuta el flujo .github/workflows/sincronizar-tablero.yml
-(ver docs/FLUJO_DE_TRABAJO.md, "Sincronización").
+(ver docs/equipo/FLUJO_DE_TRABAJO.md, "Sincronización").
 
 - Modo "evento": según el evento de GitHub (issue asignado, PR abierto con `Closes #N`,
   etiqueta de bloqueo, PR integrado...) mueve la tarjeta a su columna y deja en el issue la
@@ -30,8 +30,11 @@ OPCIONES = {
     "En progreso": "4ed633bf",
     "En revisión": "c63c6509",
     "Bloqueado": "bdcfb3b1",
-    "Hecho": "e14ea36a",
 }
+# Desde el 2026-12-08 el tablero no tiene columna "Hecho": lo terminado se ARCHIVA (sigue
+# visible en "Archived items" de GitHub Projects) y su sprint pasa a
+# docs/plan/Sprints-Terminados.md.
+ARCHIVAR = "Archivar"
 ETIQUETAS_ESTADO = {
     "Backlog": "estado:backlog",
     "Listo": "estado:listo",
@@ -54,7 +57,8 @@ def issues_que_cierra(texto: str | None) -> list[int]:
 
 
 def etiqueta_de_estado(estado: str) -> str | None:
-    """Etiqueta `estado:*` de una columna (Hecho no lleva: el issue ya está cerrado)."""
+    """Etiqueta `estado:*` de una columna (una tarjeta archivada no lleva: el issue ya está
+    cerrado)."""
     return ETIQUETAS_ESTADO.get(estado)
 
 
@@ -67,7 +71,7 @@ def decidir(evento: str, payload: dict) -> list[tuple[int, str]]:
         if numero is None:
             return []
         if accion == "closed":
-            return [(numero, "Hecho")]
+            return [(numero, ARCHIVAR)]
         if accion == "reopened":
             return [(numero, "Listo")]
         if accion == "assigned" and issue.get("state") == "open":
@@ -85,7 +89,7 @@ def decidir(evento: str, payload: dict) -> list[tuple[int, str]]:
         if accion in ("opened", "reopened", "ready_for_review"):
             return [(n, "En revisión") for n in cerrados]
         if accion == "closed" and pr.get("merged"):
-            return [(n, "Hecho") for n in cerrados]
+            return [(n, ARCHIVAR) for n in cerrados]
         if accion == "labeled":
             nombre = (payload.get("label") or {}).get("name", "")
             if nombre == "cambios-solicitados":
@@ -131,18 +135,38 @@ def _api_rest(token: str, metodo: str, ruta: str, datos: dict | list | None = No
 
 def _api_mover(token: str, repo: str, numero: int, estado: str) -> None:
     issue = _api_rest(token, "GET", f"/repos/{repo}/issues/{numero}")
-    item = _api_graphql(
+    agregado = _api_graphql(
         token,
-        "mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}",
+        "mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c})"
+        "{item{id isArchived}}}",
         {"p": PROYECTO, "c": issue["node_id"]},
-    )["addProjectV2ItemById"]["item"]["id"]
+    )["addProjectV2ItemById"]["item"]
+    item = agregado["id"]
+    etiquetas = [e["name"] for e in issue.get("labels", [])]
+    if estado == ARCHIVAR:
+        if not agregado.get("isArchived"):
+            _api_graphql(
+                token,
+                "mutation($p:ID!,$i:ID!){archiveProjectV2Item(input:{projectId:$p,itemId:$i})"
+                "{item{id}}}",
+                {"p": PROYECTO, "i": item},
+            )
+        _api_poner_etiqueta(token, repo, numero, etiquetas, estado)
+        return
+    if agregado.get("isArchived"):  # issue reabierto: la tarjeta vuelve al tablero
+        _api_graphql(
+            token,
+            "mutation($p:ID!,$i:ID!){unarchiveProjectV2Item(input:{projectId:$p,itemId:$i})"
+            "{item{id}}}",
+            {"p": PROYECTO, "i": item},
+        )
     _api_graphql(
         token,
         "mutation($p:ID!,$i:ID!,$f:ID!,$o:String!){updateProjectV2ItemFieldValue(input:{projectId:$p,"
         "itemId:$i,fieldId:$f,value:{singleSelectOptionId:$o}}){projectV2Item{id}}}",
         {"p": PROYECTO, "i": item, "f": CAMPO_ESTADO, "o": OPCIONES[estado]},
     )
-    _api_poner_etiqueta(token, repo, numero, [e["name"] for e in issue.get("labels", [])], estado)
+    _api_poner_etiqueta(token, repo, numero, etiquetas, estado)
 
 
 def _api_poner_etiqueta(

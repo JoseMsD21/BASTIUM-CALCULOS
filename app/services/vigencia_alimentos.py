@@ -1,6 +1,6 @@
 """Sprint 74: calcula si una obligacion alimentaria de Civil/Familia sigue vigente
 segun el tipo de beneficiario -- arbol de decision pedido por el usuario (reporte
-2026-08-13, ver docs/Pendientes.md, Sprint 74).
+2026-08-13, ver docs/plan/Pendientes.md, Sprint 74).
 
 Reglas implementadas (confirmadas como hecho conocido -- NO son la pregunta abierta
 del sprint):
@@ -10,7 +10,7 @@ del sprint):
   forma vitalicia (sin `fecha_fin_vigencia`).
 
 Reglas NO implementadas -- deliberadamente sin criterio automatico (pregunta
-abierta sin responder del despacho, ver docs/Preguntas-Para-Abogado-Abiertas.md,
+abierta sin responder del despacho, ver docs/despacho/Preguntas-Para-Abogado-Abiertas.md,
 seccion Sprint 74):
 - CONYUGE: "hasta que supere su condicion de vulnerabilidad" no tiene ningun
   criterio operacional/numerico confirmado -- NO se inventa una edad o plazo

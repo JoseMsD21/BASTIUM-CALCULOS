@@ -33,7 +33,6 @@ from app.engine.interest.usury_validator import calcular_tope_usura
 from app.engine.labor.dismissal_indemnity import DismissalIndemnityCalculator
 from app.engine.labor.horas_extra import (
     liquidar_hora_extra_con_porcentaje_manual,
-    requiere_porcentaje_manual,
 )
 from app.engine.labor.incapacidad import IncapacidadCalculator
 from app.engine.labor.moratory_indemnity import MoratoryIndemnityCalculator
@@ -45,7 +44,9 @@ from app.engine.labor.salario_domestico import (
 from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 from app.engine.liquidation.allocation import AllocationEngine
 from app.engine.liquidation.models import LiquidationItem, PendingDebt, RunningBalance
+from app.engine.liquidation.politica import PagoAnticipadoModo
 from app.engine.liquidation.result import LiquidationResult
+from app.engine.math.rounding import Rounding
 from app.engine.tax.actualizacion_867_1 import (
     aplica_actualizacion_867_1,
     calcular_indexacion_867_1,
@@ -64,9 +65,11 @@ from app.engine.tax.sanciones import (
     calcular_sancion_inexactitud,
 )
 from app.engine.tax.tope_suspensivo import (
+    BordeSuspension,
     RateProviderConTopeSuspensivo,
     calcular_fecha_reanudacion_interes,
     calcular_fecha_tope_24m,
+    estimar_fecha_ejecutoria,
 )
 from app.engine.temporal.schedulers.base import Event
 from app.engine.temporal.schedulers.family import FamilyScheduler
@@ -142,7 +145,7 @@ def _estrategia_imputacion_por_obligacion(obligacion):
     """Capital-primero para toda cuota-hija generada por recurrencia
     (obligacion_padre_id no nulo, Sprint 75); orden legal general
     (indexacion->interes->capital) para el resto -- ver decision 2 de
-    docs/superpowers/specs/2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md."""
+    docs/historico/superpowers/specs/2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md."""
     if obligacion.obligacion_padre_id is not None:
         return AllocationEngine.allocate_capital_primero
     return AllocationEngine.allocate
@@ -162,7 +165,7 @@ def _liquidar_por_obligacion(
     """Corre un LiquidationCore independiente por obligacion -- cada una con su propia
     tasa (via rate_provider_fn) y solo sus propios abonos (Abono.obligacion_id) -- y
     fusiona los historiales en una sola linea de tiempo consolidada para el reporte del
-    expediente. Ver docs/superpowers/specs/2026-07-31-sprint21-multiples-tasas-design.md
+    expediente. Ver docs/historico/superpowers/specs/2026-07-31-sprint21-multiples-tasas-design.md
     (Sprint 21): LiquidationCore mantiene un solo PendingDebt agregado por instancia, asi
     que la unica forma de que dos obligaciones acumulen interes a tasas distintas
     simultaneamente es correrlas en instancias separadas.
@@ -211,6 +214,13 @@ def _liquidar_por_obligacion(
                 usar_suma_unica=usar_suma_unica_fn(obligacion),
                 estrategia_imputacion=estrategia_imputacion_fn(obligacion),
                 causacion_tramo_a_tramo=causacion_tramo_fn(obligacion),
+                pago_anticipado_modo=PagoAnticipadoModo(
+                    getattr(obligacion, "pago_anticipado_modo", None)
+                    or PagoAnticipadoModo.IMPUTAR.value
+                ),
+                mutuo_con_intereses_pactados=bool(
+                    getattr(obligacion, "mutuo_con_intereses_pactados", False)
+                ),
             )
         )
 
@@ -789,7 +799,7 @@ class CivilFamiliaStrategy(AreaStrategy):
         Civil/Familia, que usa `get_ipc_interpolado_mensual_for_date` (interpolacion
         lineal por dias DENTRO del mes, la formula que el despacho exigio como la
         unica juridicamente valida -- ver Sprint 8 en
-        docs/Preguntas-Para-Abogado-Respondidas.md) en vez de la interpolacion anual
+        docs/despacho/Preguntas-Para-Abogado-Respondidas.md) en vez de la interpolacion anual
         generica, siempre que la tabla `_IPC_MENSUAL` (historical_index.py) cubra
         AMBAS fechas (causacion y corte).
 
@@ -896,14 +906,14 @@ class ComercialStrategy(AreaStrategy):
     Area Comercial (Art. 884 C.Co.). Cada obligacion debe traer su propia tasa
     remuneratoria (tasa_efectiva_anual), tasa moratoria (tasa_moratoria_anual),
     fecha de vencimiento y el IBC vigente aplicable (ibc_vigente_anual) -- no hay
-    fallback automatico a un IBC de referencia en este sprint (ver docs/Pendientes.md,
+    fallback automatico a un IBC de referencia en este sprint (ver docs/plan/Pendientes.md,
     Sprint 2 y Sprint 5).
 
     Split real de tasa remuneratoria (antes del vencimiento) / moratoria (despues)
     solo aplica a obligaciones PUNTUAL. RECURRENTE usa una sola tasa moratoria para
     todo el periodo, igual que CivilFamiliaStrategy, porque el vencimiento de cada
     cuota individual no esta modelado
-    (ver docs/superpowers/specs/2026-07-15-area-comercial-design.md).
+    (ver docs/historico/superpowers/specs/2026-07-15-area-comercial-design.md).
 
     Indexacion IPC (Sprint 43, respuesta del despacho -- XOR estricto, NO como
     opcion libre acumulable a los intereses comerciales): `soporta_indexacion_ipc`
@@ -1015,7 +1025,8 @@ class ComercialStrategy(AreaStrategy):
         fecha_corte: date,
         ids_con_cuotas_generadas: set | None = None,
     ) -> dict | None:
-        """Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 2): una tasa
+        """Respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 2):
+        una tasa
         pactada por encima de la usura NO se rechaza ni se recorta silenciosamente.
         Se liquida con la tasa realmente pactada y, aparte, se calcula:
           Intereses_Cobrados_En_Exceso = Intereses_Cobrados - Intereses_Cobrados_Con_Tasa_Usura
@@ -1138,7 +1149,8 @@ class ComercialStrategy(AreaStrategy):
             )
 
         # Una tasa pactada por encima del tope de usura ya NO se rechaza aqui (ver
-        # respuesta del despacho, docs/Preguntas-Para-Abogado-Respondidas.md Sprint 2): se liquida
+        # respuesta del despacho, docs/despacho/Preguntas-Para-Abogado-Respondidas.md Sprint 2):
+        # se liquida
         # igual y la sancion legal (perdida del exceso, doblado) se calcula y resta
         # del saldo en liquidar() -> _calcular_sancion_usura/_aplicar_sanciones_usura.
 
@@ -1432,8 +1444,8 @@ class LaboralStrategy(AreaStrategy):
 
     Seguridad social (cotizaciones IBC, pension, salud, ARL, FSP) es opt-in
     via el flag `incluir_seguridad_social` de la obligacion (requiere ademas
-    `nivel_riesgo_arl`, I-V) -- ver docs/Pendientes.md, Sprint 16, y
-    docs/superpowers/specs/2026-07-18-area-laboral-design.md.
+    `nivel_riesgo_arl`, I-V) -- ver docs/plan/Pendientes.md, Sprint 16, y
+    docs/historico/superpowers/specs/2026-07-18-area-laboral-design.md.
 
     Salarios y prestaciones dejadas de percibir (Sprint 93, categoria
     `SALARIOS_DEJADOS_DE_PERCIBIR`, ver `app.core.constants.CATEGORIAS_LABORAL`):
@@ -1448,7 +1460,7 @@ class LaboralStrategy(AreaStrategy):
     contrato que nunca estuvo vigente en ese periodo).
 
     Decision de diseno (sin necesitar confirmacion del despacho, ver
-    docs/Pendientes.md Sprint 93): esta categoria nueva coexiste con
+    docs/plan/Pendientes.md Sprint 93): esta categoria nueva coexiste con
     `LIQUIDACION_CONTRATO_LABORAL` sin romper el invariante "1 obligacion = 1
     contrato" del Sprint 3 -- una obligacion `SALARIOS_DEJADOS_DE_PERCIBIR` no
     representa un contrato, representa la reconstruccion de un periodo SIN
@@ -1469,8 +1481,10 @@ class LaboralStrategy(AreaStrategy):
     una sola obligacion por expediente. Cada fila genera un evento de capital
     HORAS_EXTRA (rubro propio en resultados y PDF/Word) con el factor del
     motor `app/engine/labor/horas_extra.py` vigente en su fecha de causacion
-    (ver `_eventos_horas_extra`). No entran en la base de prestaciones,
-    moratoria, IPC ni costas. Solo en `LIQUIDACION_CONTRATO_LABORAL`.
+    (ver `_eventos_horas_extra`). Su promedio mensual entra en la base de
+    cesantias, intereses, prima e indemnizaciones (Arts. 64 y 65 CST) y no en
+    vacaciones (respuesta del despacho del 27/11/2026, Sprint 121 P1; ver
+    `_promedio_mensual_horas_extra`). Solo en `LIQUIDACION_CONTRATO_LABORAL`.
     """
 
     soporta_indexacion_ipc = True
@@ -1507,8 +1521,9 @@ class LaboralStrategy(AreaStrategy):
         # este sprint).
         dias_trabajados = (obligacion.fecha_fin - obligacion.fecha_inicio).days
         auxilio_transporte, alerta_auxilio = self._auxilio_transporte_domestico(obligacion)
+        promedio_horas_extra = self._promedio_mensual_horas_extra(obligacion)
         eventos, monto_prestaciones = self._eventos_prestaciones_sociales(
-            obligacion, auxilio_transporte
+            obligacion, auxilio_transporte, promedio_horas_extra
         )
 
         if obligacion.incluir_seguridad_social:
@@ -1519,7 +1534,7 @@ class LaboralStrategy(AreaStrategy):
         # reporte -- si el pago real fue despues del corte elegido, la mora
         # se calcula solo hasta el corte (foto historica), no hasta el pago.
         hay_mora, alerta_mora_no_calculada = self._eventos_mora_articulo_65(
-            obligacion, fecha_corte, monto_prestaciones, eventos
+            obligacion, fecha_corte, monto_prestaciones, eventos, promedio_horas_extra
         )
 
         # Indemnizacion por despido injustificado, Art. 64 CST (Sprint 92) --
@@ -1528,16 +1543,15 @@ class LaboralStrategy(AreaStrategy):
         # prestaciones ya causadas. Deliberadamente independiente del bloque
         # de mora de arriba (ninguno excluye al otro): el despacho confirmo
         # que ambos son compatibles y pueden coexistir en el mismo expediente
-        # (ver docs/Preguntas-Para-Abogado-Abiertas.md, Sprint 92), asi que el
+        # (ver docs/despacho/Preguntas-Para-Abogado-Abiertas.md, Sprint 92), asi que el
         # evento se agrega solo si `despido_injustificado` esta marcado, sin
         # depender de `hay_mora`.
-        self._eventos_despido_injustificado(obligacion, eventos)
+        self._eventos_despido_injustificado(obligacion, eventos, promedio_horas_extra)
 
         # Horas extra HED/HEN/HEFD/HEFN (Sprint 95, conexion a la UI): rubro
-        # propio (evento HORAS_EXTRA) que se agrega DESPUES de calcular
-        # `monto_prestaciones` y la mora de arriba -- no entra en la base de
-        # las prestaciones, de la moratoria del Art. 65, de la indexacion IPC
-        # ni de las costas (no se cambia como se calculan los demas rubros).
+        # propio (evento HORAS_EXTRA). Desde el Sprint 131 (bloque F) su
+        # promedio mensual ya entro arriba en la base de cesantias, prima y
+        # indemnizaciones; no entra en vacaciones, indexacion IPC ni costas.
         self._eventos_horas_extra(obligacion, eventos)
 
         # Indexacion IPC (Sprint 43): ver docstring de la clase. Solo se agrega el
@@ -1595,6 +1609,10 @@ class LaboralStrategy(AreaStrategy):
             resultado = self._agregar_alerta(resultado, alerta_mora_no_calculada)
         if alerta_auxilio is not None:
             resultado = self._agregar_alerta(resultado, alerta_auxilio)
+        if promedio_horas_extra > Decimal("0.00"):
+            resultado = self._agregar_alerta(
+                resultado, "Vacaciones liquidadas sin horas extra (CST, art. 192, num. 1)."
+            )
         return resultado
 
     def _resolver_valor_pactado(self, obligacion) -> None:
@@ -1660,8 +1678,40 @@ class LaboralStrategy(AreaStrategy):
         )
         return auxilio, None
 
+    def _promedio_mensual_horas_extra(self, obligacion) -> Decimal:
+        """Promedio mensual de horas extra y recargos del contrato (Sprint 131,
+        bloque F). Respuesta del despacho (27/11/2026, Sprint 121 P1): entra en
+        la base de cesantias, prima e indemnizaciones, sin indicador de
+        habitualidad (si el valor existe en el periodo, entra); no entra en
+        vacaciones. Como todas las prestaciones se liquidan en el finiquito, el
+        periodo es el del contrato: total de las horas extra dividido entre los
+        meses comerciales (dias de prestaciones / 30). 0 si no hay horas extra
+        o el contrato no tiene dias."""
+        if not obligacion.horas_extra_laborales:
+            return Decimal("0.00")
+        dias = CalendarUtils.dias_comerciales_360(obligacion.fecha_inicio, obligacion.fecha_fin)
+        if dias <= 0:
+            return Decimal("0.00")
+        total = sum(
+            (
+                liquidar_hora_extra_con_porcentaje_manual(
+                    h.concepto,
+                    h.numero_horas,
+                    h.valor_hora,
+                    h.fecha_causacion,
+                    h.porcentaje_manual,
+                )[0]
+                for h in obligacion.horas_extra_laborales
+            ),
+            Decimal("0.00"),
+        )
+        return Rounding.money(total * Decimal("30") / Decimal(dias))
+
     def _eventos_prestaciones_sociales(
-        self, obligacion, auxilio_transporte: Decimal = Decimal("0.00")
+        self,
+        obligacion,
+        auxilio_transporte: Decimal = Decimal("0.00"),
+        horas_extra_promedio: Decimal = Decimal("0.00"),
     ) -> tuple[list, Decimal]:
         """Genera los eventos de capital de las 4 prestaciones estatutarias
         (cesantias/intereses/prima/vacaciones) via LaborScheduler mas costas
@@ -1671,7 +1721,7 @@ class LaboralStrategy(AreaStrategy):
         dias_trabajados_prestaciones (Sprint 30, corregido 2026-08-03):
         conteo inclusivo (+1) sobre base comercial de 360 dias (12 meses de
         30 dias) -- confirmado por el despacho para cesantias/intereses/
-        prima/vacaciones (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 3).
+        prima/vacaciones (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 3).
         NO es el mismo valor que `dias_trabajados` (calendario real) que usa
         seguridad social.
         """
@@ -1683,6 +1733,7 @@ class LaboralStrategy(AreaStrategy):
             dias_trabajados=dias_trabajados_prestaciones,
             fecha_liquidacion=obligacion.fecha_fin,
             auxilio_transporte=auxilio_transporte,
+            horas_extra_promedio=horas_extra_promedio,
         ).generate()
 
         monto_prestaciones = sum((e.payload["amount"] for e in eventos), Decimal("0.00"))
@@ -1698,8 +1749,8 @@ class LaboralStrategy(AreaStrategy):
     def _eventos_seguridad_social(self, obligacion, dias_trabajados: int, eventos: list) -> None:
         """Cotizaciones IBC (pension, salud, ARL, FSP) e incapacidades --
         opt-in via `obligacion.incluir_seguridad_social` (ver
-        docs/Pendientes.md, Sprint 16, y
-        docs/superpowers/specs/2026-07-18-area-laboral-design.md). Muta
+        docs/plan/Pendientes.md, Sprint 16, y
+        docs/historico/superpowers/specs/2026-07-18-area-laboral-design.md). Muta
         `eventos` directamente en vez de retornar una lista nueva.
         """
         dias_suspension = sum(
@@ -1803,7 +1854,12 @@ class LaboralStrategy(AreaStrategy):
                     )
 
     def _eventos_mora_articulo_65(
-        self, obligacion, fecha_corte: date, monto_prestaciones: Decimal, eventos: list
+        self,
+        obligacion,
+        fecha_corte: date,
+        monto_prestaciones: Decimal,
+        eventos: list,
+        horas_extra_promedio: Decimal = Decimal("0.00"),
     ) -> tuple[bool, str | None]:
         """Indemnizacion moratoria Art. 65 CST -- muta `eventos` y retorna
         `(hay_mora, alerta_mora_no_calculada)`. `hay_mora` es lo que el resto
@@ -1837,7 +1893,7 @@ class LaboralStrategy(AreaStrategy):
             # completa (mismo patron de app/views/concurrency.py, Sprint 26).
             try:
                 mora = MoratoryIndemnityCalculator.calcular(
-                    salario_mensual=obligacion.valor,
+                    salario_mensual=obligacion.valor + horas_extra_promedio,
                     monto_adeudado=monto_adeudado,
                     fecha_terminacion=obligacion.fecha_fin,
                     fecha_pago_o_corte=fecha_referencia_mora,
@@ -1871,7 +1927,9 @@ class LaboralStrategy(AreaStrategy):
                     )
         return hay_mora, alerta_mora_no_calculada
 
-    def _eventos_despido_injustificado(self, obligacion, eventos: list) -> None:
+    def _eventos_despido_injustificado(
+        self, obligacion, eventos: list, horas_extra_promedio: Decimal = Decimal("0.00")
+    ) -> None:
         """Indemnizacion por despido injustificado, Art. 64 CST (Sprint 92).
         Muta `eventos` directamente; no-op si `despido_injustificado` no esta
         marcado.
@@ -1879,7 +1937,7 @@ class LaboralStrategy(AreaStrategy):
         if obligacion.despido_injustificado:
             indemnizacion_despido = DismissalIndemnityCalculator.calcular(
                 tipo_contrato=obligacion.tipo_contrato_laboral,
-                salario_mensual=obligacion.valor,
+                salario_mensual=obligacion.valor + horas_extra_promedio,
                 fecha_ingreso=obligacion.fecha_inicio,
                 fecha_terminacion=obligacion.fecha_fin,
                 despido_injustificado=True,
@@ -1908,10 +1966,8 @@ class LaboralStrategy(AreaStrategy):
         capital HORAS_EXTRA en su fecha de causacion con
         `horas x valor_hora x factor`, donde el factor lo resuelve
         `liquidar_hora_extra_con_porcentaje_manual` segun la fecha (HED 1,25;
-        HEN 1,75; HEFD/HEFN por tramo de la Ley 2466/2025). Para HEFD/HEFN
-        anteriores al 01/07/2025 (sin factor confirmado por el despacho) usa el
-        porcentaje digitado por el usuario, o lanza
-        `HoraExtraFestivaSinFactorConfirmadoError` si falta. Muta `eventos`.
+        HEN 1,75; HEFD/HEFN por recargo festivo vigente: 2,00/2,50 hasta el
+        30/06/2025 y los tramos de la Ley 2466/2025 despues). Muta `eventos`.
         """
         for hora_extra in sorted(
             obligacion.horas_extra_laborales, key=lambda h: h.fecha_causacion
@@ -1929,12 +1985,6 @@ class LaboralStrategy(AreaStrategy):
                 f"{formatear_moneda(hora_extra.valor_hora)} x "
                 f"factor {factor.normalize():f}"
             )
-            if requiere_porcentaje_manual(hora_extra.concepto, hora_extra.fecha_causacion):
-                etiqueta += (
-                    ", porcentaje digitado "
-                    f"{Decimal(hora_extra.porcentaje_manual).normalize():f} % -- sin factor "
-                    "confirmado antes del 01/07/2025"
-                )
             etiqueta += f", causadas el {hora_extra.fecha_causacion:%d/%m/%Y})"
             eventos.append(
                 Event(
@@ -2216,7 +2266,8 @@ class HonorariosStrategy(AreaStrategy):
     `costas_tipo_proceso`/`costas_instancia`.
 
     Tope de cuota litis (un solo tope, no dos en cascada -- corregido Sprint 4, ver
-    respuesta del despacho en docs/Preguntas-Para-Abogado-Respondidas.md: el PDF trae un 50% en una
+    respuesta del despacho en docs/despacho/Preguntas-Para-Abogado-Respondidas.md: el PDF trae un
+    50% en una
     seccion y un 30% en otra, pero el tope legal absoluto y definitivo es el 50%
     acumulado, no ambos a la vez):
     - honorarios fijos + cuota litis <= 50% del beneficio obtenido. Si se excede,
@@ -2242,7 +2293,7 @@ class HonorariosStrategy(AreaStrategy):
     es identico a antes de este sprint (tasa pactada, sin indexar).
 
     Limitaciones conocidas, documentadas en vez de construidas (fuera de alcance
-    razonable de este sprint, ver docs/Pendientes.md Sprint 43):
+    razonable de este sprint, ver docs/plan/Pendientes.md Sprint 43):
     - "De oficio" (automatico, sin checkbox, en etapa declarativa/restitucion de
       mutuos) vs. "a peticion de parte" (con checkbox, en etapa ejecutiva): este
       modelo no tiene un concepto de "etapa procesal" del expediente, asi que el
@@ -2424,10 +2475,10 @@ class TributarioStrategy(AreaStrategy):
     dentro de esa obligacion; un abono no se reparte entre obligaciones distintas del
     mismo expediente (ej. un impuesto y su sancion capturados como 2 obligaciones).
 
-    Tope suspensivo (Sprint 84 seguimiento): si la obligacion tiene
+    Suspension art. 634 par. 2 E.T. (Sprint 131, bloque G): si la obligacion tiene
     fecha_admision_demanda (demanda ante lo contencioso administrativo), el interes
-    moratorio no se causa entre fecha_tope_24m (admision + 24 meses) y
-    fecha_reanudacion_interes (notificacion de la sentencia + 11 dias) -- ver
+    moratorio no se causa desde el dia siguiente al mes 24 de la admision hasta la
+    ejecutoria de la providencia que pone fin al proceso (constancia o estimada) -- ver
     app/engine/tax/tope_suspensivo.py y `_construir_rate_provider_obligacion`.
     """
 
@@ -2524,49 +2575,54 @@ class TributarioStrategy(AreaStrategy):
         return resultado
 
     @staticmethod
-    def _fechas_tope_suspensivo(obligacion) -> tuple[date, date | None] | None:
-        """(fecha_tope_24m, fecha_reanudacion_interes) calculadas a partir de los
-        2 campos capturados, o None si la obligacion no tiene demanda
-        contenciosa (fecha_admision_demanda nula). Sprint 84 (seguimiento)."""
+    def _fechas_tope_suspensivo(obligacion) -> tuple[date, date | None, bool] | None:
+        """(fecha_tope_24m, fecha_reanudacion_interes, ejecutoria_estimada) calculadas
+        a partir de los campos capturados, o None si la obligacion no tiene demanda
+        contenciosa (fecha_admision_demanda nula). La ejecutoria sale de la constancia
+        (fecha_ejecutoria); sin constancia se estima desde la notificacion de la
+        sentencia; sin ninguna de las dos la reanudacion es None ("suspension en
+        curso"). Sprint 131, bloque G (art. 634 par. 2 E.T.)."""
         if obligacion.fecha_admision_demanda is None:
             return None
+        ejecutoria = obligacion.fecha_ejecutoria
+        estimada = False
+        if ejecutoria is None and obligacion.fecha_notificacion_sentencia is not None:
+            ejecutoria = estimar_fecha_ejecutoria(obligacion.fecha_notificacion_sentencia)
+            estimada = True
         reanudacion = None
-        if obligacion.fecha_notificacion_sentencia is not None:
+        if ejecutoria is not None:
             reanudacion = calcular_fecha_reanudacion_interes(
-                obligacion.fecha_notificacion_sentencia
+                ejecutoria, BordeSuspension.INCLUSIVO_INICIO_Y_FIN
             )
-        return calcular_fecha_tope_24m(obligacion.fecha_admision_demanda), reanudacion
+        return calcular_fecha_tope_24m(obligacion.fecha_admision_demanda), reanudacion, estimada
 
     def _alerta_tope_suspensivo(self, obligacion, fecha_corte: date) -> str | None:
-        """Sprint 84 (seguimiento): alerta informativa (no bloqueante) con el
-        periodo en que el tope suspensivo dejo de causar interes moratorio.
-        None si no hay demanda o si el periodo suspendido no alcanza a empezar
-        antes de fecha_corte."""
+        """Alerta informativa (no bloqueante) con el periodo en que el art. 634 par. 2
+        E.T. suspendio el interes moratorio. None si no hay demanda o si el periodo
+        suspendido no alcanza a empezar antes de fecha_corte."""
         fechas = self._fechas_tope_suspensivo(obligacion)
         if fechas is None:
             return None
-        tope, reanudacion = fechas
+        tope, reanudacion, estimada = fechas
         primer_dia = tope + timedelta(days=1)
         if primer_dia > fecha_corte:
             return None
         if reanudacion is not None and reanudacion <= primer_dia:
             return None
-        if reanudacion is None:
-            periodo = (
-                f"desde el {primer_dia.isoformat()} hasta la fecha de corte "
-                f"({fecha_corte.isoformat()}), sentencia aún no notificada"
-            )
-            detalle = f"fecha tope 24 meses: {tope.isoformat()}"
-        else:
-            ultimo_dia = min(reanudacion - timedelta(days=1), fecha_corte)
-            periodo = f"del {primer_dia.isoformat()} al {ultimo_dia.isoformat()}"
-            detalle = (
-                f"fecha tope 24 meses: {tope.isoformat()}; reanudación del interés: "
-                f"{reanudacion.isoformat()}"
-            )
+        en_curso = reanudacion is None or reanudacion > fecha_corte
+        ultimo_dia = fecha_corte if reanudacion is None else min(
+            reanudacion - timedelta(days=1), fecha_corte
+        )
+        notas = [f"fecha del mes 24: {tope.isoformat()}"]
+        if estimada:
+            notas.append("ejecutoria estimada")
+        if en_curso:
+            notas.append("suspensión en curso")
+        notas.append(f"borde de suspensión: {BordeSuspension.INCLUSIVO_INICIO_Y_FIN.value}")
         return (
-            f"Tope suspensivo por demanda contencioso administrativa en "
-            f"'{obligacion.concepto}': sin interés moratorio {periodo} ({detalle})."
+            f"Intereses suspendidos por el art. 634, par. 2 del E.T. desde "
+            f"{primer_dia.isoformat()} hasta {ultimo_dia.isoformat()} en "
+            f"'{obligacion.concepto}' ({'; '.join(notas)})."
         )
 
     def _alerta_pendiente_certificacion_usura(self, obligacion, fecha_corte: date) -> str | None:
@@ -2632,18 +2688,33 @@ class TributarioStrategy(AreaStrategy):
                 f"(un hecho tributario es un evento unico, no admite RECURRENTE)."
             )
 
-        # Sprint 84 (seguimiento): tope suspensivo por demanda contenciosa.
-        if obligacion.fecha_notificacion_sentencia is not None:
-            if obligacion.fecha_admision_demanda is None:
+        # Sprint 131, bloque G (art. 634 par. 2 E.T.): fechas de la demanda contenciosa.
+        if obligacion.fecha_admision_demanda is None:
+            if obligacion.fecha_notificacion_sentencia is not None:
                 raise ValueError(
                     f"La obligacion tributaria '{obligacion.concepto}' tiene fecha de "
                     "notificacion de la sentencia pero no fecha de admision de la demanda."
                 )
-            if obligacion.fecha_notificacion_sentencia < obligacion.fecha_admision_demanda:
+            if obligacion.fecha_ejecutoria is not None:
+                raise ValueError(
+                    f"La obligacion tributaria '{obligacion.concepto}' tiene fecha de "
+                    "ejecutoria pero no fecha de admision de la demanda."
+                )
+        else:
+            admision = obligacion.fecha_admision_demanda
+            notificacion = obligacion.fecha_notificacion_sentencia
+            if notificacion is not None and notificacion < admision:
                 raise ValueError(
                     f"En la obligacion tributaria '{obligacion.concepto}' la fecha de "
                     "notificacion de la sentencia es anterior a la de admision de la "
                     "demanda."
+                )
+            ejecutoria = obligacion.fecha_ejecutoria
+            if ejecutoria is not None and ejecutoria < (notificacion or admision):
+                raise ValueError(
+                    f"En la obligacion tributaria '{obligacion.concepto}' la fecha de "
+                    "ejecutoria es anterior a la de notificacion de la sentencia (o a la "
+                    "de admision de la demanda)."
                 )
 
         if obligacion.categoria == "IMPUESTO_A_CARGO":
@@ -2720,7 +2791,7 @@ class TributarioStrategy(AreaStrategy):
             # _alerta_pendiente_certificacion_usura). Interpretacion: sin
             # techo certificado no hay forma de verificar que la tasa
             # combinada no supere la usura, asi que la indexacion de ese
-            # tramo tambien se suspende (ver docs/specifications).
+            # tramo tambien se suspende (ver docs/arquitectura/specifications).
             fecha_calculo = fecha_fin_mora_certificada(fecha_corte)
             # Defensa en profundidad: solo lanza si la tabla de usura tiene un
             # vacio interno; nunca debe tumbar el expediente completo.
@@ -2779,7 +2850,7 @@ class TributarioStrategy(AreaStrategy):
         fechas = self._fechas_tope_suspensivo(obligacion)
         if fechas is None:
             return provider
-        tope, reanudacion = fechas
+        tope, reanudacion, _estimada = fechas
         return RateProviderConTopeSuspensivo(provider, tope, reanudacion)
 
     def _construir_rate_provider_base(

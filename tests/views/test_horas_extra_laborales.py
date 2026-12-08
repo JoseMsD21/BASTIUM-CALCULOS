@@ -96,51 +96,19 @@ def test_factor_vigente_se_muestra_segun_concepto_y_fecha(qtbot, monkeypatch):
     dialogo.campo_fecha_causacion.setDate(date(2025, 8, 10))
 
     assert "2,05" in dialogo.etiqueta_factor.text()
-    assert dialogo.campo_porcentaje_manual.isVisible() is False
 
 
-def test_hora_festiva_antes_del_tramo_1_pide_porcentaje_y_explica_por_que(qtbot, monkeypatch):
-    dialogo, _ = _dialogo(qtbot, monkeypatch)
+def test_hora_festiva_antes_del_tramo_1_usa_el_factor_del_75_sin_pedir_porcentaje(
+    qtbot, monkeypatch
+):
+    dialogo, obligacion_id = _dialogo(qtbot, monkeypatch)
     _seleccionar_concepto(dialogo, "HEFN")
     dialogo.campo_fecha_causacion.setDate(date(2025, 6, 30))
-
-    assert dialogo.campo_porcentaje_manual.isVisible() is True
-    assert dialogo.etiqueta_explicacion_porcentaje.isVisible() is True
-    assert "01/07/2025" in dialogo.etiqueta_explicacion_porcentaje.text()
-
-
-def test_hora_festiva_antes_del_tramo_1_sin_porcentaje_no_guarda(qtbot, monkeypatch):
-    dialogo, _ = _dialogo(qtbot, monkeypatch)
-    _seleccionar_concepto(dialogo, "HEFD")
-    dialogo.campo_fecha_causacion.setDate(date(2025, 6, 30))
     dialogo.campo_horas.setText("2")
     dialogo.campo_valor_hora.setText("10000")
 
-    with pytest.raises(ValueError, match="porcentaje"):
-        dialogo.guardar()
-
-
-def test_hora_festiva_antes_del_tramo_1_guarda_el_porcentaje_digitado(qtbot, monkeypatch):
-    dialogo, obligacion_id = _dialogo(qtbot, monkeypatch)
-    _seleccionar_concepto(dialogo, "HEFD")
-    dialogo.campo_fecha_causacion.setDate(date(2025, 6, 30))
-    dialogo.campo_horas.setText("2")
-    dialogo.campo_valor_hora.setText("10000")
-    dialogo.campo_porcentaje_manual.setText("100")
-
-    dialogo.guardar()
-
-    assert _guardada(obligacion_id).porcentaje_manual == Decimal("100")
-
-
-def test_porcentaje_digitado_se_descarta_si_el_motor_tiene_factor(qtbot, monkeypatch):
-    dialogo, obligacion_id = _dialogo(qtbot, monkeypatch)
-    _seleccionar_concepto(dialogo, "HEFD")
-    dialogo.campo_fecha_causacion.setDate(date(2025, 6, 30))
-    dialogo.campo_porcentaje_manual.setText("100")
-    dialogo.campo_fecha_causacion.setDate(date(2025, 7, 1))
-    dialogo.campo_horas.setText("2")
-    dialogo.campo_valor_hora.setText("10000")
+    assert "2,5" in dialogo.etiqueta_factor.text()
+    assert not hasattr(dialogo, "campo_porcentaje_manual")
 
     dialogo.guardar()
 

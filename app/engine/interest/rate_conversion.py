@@ -29,14 +29,14 @@ class EffectiveRateConverter:
          - Comercial: SOLO el modo (b) de la regla XOR (IPC + interes civil
            puro 6 %); las tasas del Art. 884 siguen en la Opcion B.
        Fuente: respuesta del despacho del 16/11/2026 (Sprint 76,
-       docs/Preguntas-Para-Abogado-Abiertas.md): "Obligacion Civil de Credito
+       docs/despacho/Preguntas-Para-Abogado-Abiertas.md): "Obligacion Civil de Credito
        Ordinario (Simple): Debe usarse la Opcion A (Formula Lineal Simple:
        0.06 / 365). Usar formulas compuestas (Opcion C) en deuda civil pura
        viola la prohibicion de anatocismo de los Arts. 1617 y 2235 del C.C."
        La base es siempre 365 (tambien en anos bisiestos), literal de esa
        respuesta. La "tasa pura actuarial mensual" (0,0048676) que el despacho
        menciona para liquidacion de perjuicios NO se implementa aqui: ese
-       dominio no existe todavia (ver Sprint 97 en docs/Pendientes.md). Desde
+       dominio no existe todavia (ver Sprint 97 en docs/plan/Pendientes.md). Desde
        el Sprint 104 si se usa en la liquidacion tramo a tramo de Suma Unica
        con abonos (`TASA_INTERES_MENSUAL_PURA`,
        app/engine/indexation/suma_unica_con_abonos.py), fuera de este conversor.

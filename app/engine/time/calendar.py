@@ -9,7 +9,7 @@ import holidays
 
 class PerfilCalendario(StrEnum):
     """Perfil de calendario de una actuación (respuesta del despacho del 27/11/2026,
-    Sprint 118 P6, docs/Preguntas-Para-Abogado-Respondidas.md). PENAL existe en la lista,
+    Sprint 118 P6, docs/despacho/Preguntas-Para-Abogado-Respondidas.md). PENAL existe en la lista,
     pero no calcula: el despacho pide elegir el perfil por despacho, sin cálculo automático."""
 
     JUDICIAL_ORDINARIO = "JUDICIAL_ORDINARIO"
@@ -145,7 +145,8 @@ class CalendarUtils:
     def _vacancia_semana_santa(anio: int) -> frozenset:
         # Lunes, Martes y Miercoles Santo (Jueves y Viernes Santo ya son festivos
         # oficiales, cubiertos por _festivos_colombia). Respuesta del despacho,
-        # docs/Preguntas-Para-Abogado-Respondidas.md Sprint 6: excluir los tres dias adicionales.
+        # docs/despacho/Preguntas-Para-Abogado-Respondidas.md Sprint 6: excluir los tres dias
+        # adicionales.
         jueves_santo = CalendarUtils._jueves_santo(anio)
         return frozenset(
             jueves_santo - timedelta(days=dias) for dias in (1, 2, 3)
@@ -297,7 +298,7 @@ class CalendarUtils:
         colombiana de año de 360 días (12 meses de 30 días), conteo inclusivo
         (el primer día cuenta) -- confirmado por el despacho para prestaciones
         sociales (cesantías/prima), Sprint 30/Sprint 3:
-        `docs/Preguntas-Para-Abogado-Respondidas.md`, "Dias_Trabajados =
+        `docs/despacho/Preguntas-Para-Abogado-Respondidas.md`, "Dias_Trabajados =
         (Fecha_Fin - Fecha_Inicio) + 1... bajo la premisa de meses de 30
         días". El día 31 de cualquier mes se topa a "día 30" (no existe en un
         mes comercial de 30 días); los meses de 28/29 días (febrero) NO se

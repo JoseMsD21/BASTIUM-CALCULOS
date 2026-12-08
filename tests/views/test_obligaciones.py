@@ -1541,6 +1541,73 @@ def test_guarda_obligacion_comercial_con_anatocismo_acuerdo_posterior(qtbot, mon
     session.close()
 
 
+def test_pago_anticipado_visible_en_civil_y_comercial_no_en_laboral(qtbot, monkeypatch):
+    for area, enum_area, visible in (
+        ("CIVIL_FAMILIA", AreaDerecho.CIVIL_FAMILIA, True),
+        ("COMERCIAL", AreaDerecho.COMERCIAL, True),
+        ("LABORAL", AreaDerecho.LABORAL, False),
+    ):
+        expediente_id = _expediente_de_prueba(monkeypatch, area=enum_area)
+        dialog = ObligacionFormDialog(expediente_id=expediente_id, area=area)
+        qtbot.addWidget(dialog)
+        dialog.show()
+        assert dialog.combo_pago_anticipado_modo.isVisible() is visible
+        assert dialog.check_mutuo_con_intereses_pactados.isVisible() is visible
+
+
+def test_guarda_pago_anticipado_por_defecto_imputar_y_sin_mutuo(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.CIVIL_FAMILIA)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="CIVIL_FAMILIA")
+    qtbot.addWidget(dialog)
+    dialog.combo_tipo.setCurrentIndex(0)  # PUNTUAL
+    dialog.campo_concepto.setText("Cuota")
+    dialog.campo_valor.setText("1000000.00")
+    dialog.campo_tasa.setText("6.00")
+    dialog.campo_fecha_origen.setDate(date(2024, 7, 1))
+
+    dialog.guardar()
+
+    session = session_module.get_session()
+    guardada = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    assert guardada.pago_anticipado_modo == "IMPUTAR"
+    assert guardada.mutuo_con_intereses_pactados is False
+    session.close()
+
+
+def test_guarda_y_recarga_pago_anticipado_saldo_a_favor_y_mutuo(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.COMERCIAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="COMERCIAL")
+    qtbot.addWidget(dialog)
+    dialog.combo_tipo.setCurrentIndex(0)  # PUNTUAL
+    dialog.campo_concepto.setText("Mutuo")
+    dialog.campo_valor.setText("1000000.00")
+    dialog.campo_tasa.setText("6.00")
+    dialog.campo_fecha_origen.setDate(date(2025, 1, 1))
+    dialog.campo_tasa_moratoria.setText("24.00")
+    dialog.campo_ibc_vigente.setText("20.00")
+    dialog.campo_fecha_vencimiento.setDate(date(2025, 2, 1))
+    dialog.combo_pago_anticipado_modo.setCurrentIndex(
+        dialog.combo_pago_anticipado_modo.findData("SALDO_A_FAVOR")
+    )
+    dialog.check_mutuo_con_intereses_pactados.setChecked(True)
+
+    dialog.guardar()
+
+    session = session_module.get_session()
+    guardada = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    assert guardada.pago_anticipado_modo == "SALDO_A_FAVOR"
+    assert guardada.mutuo_con_intereses_pactados is True
+    obligacion_id = guardada.id
+    session.close()
+
+    reabierto = ObligacionFormDialog(
+        expediente_id=expediente_id, area="COMERCIAL", obligacion_id=obligacion_id
+    )
+    qtbot.addWidget(reabierto)
+    assert reabierto.combo_pago_anticipado_modo.currentData() == "SALDO_A_FAVOR"
+    assert reabierto.check_mutuo_con_intereses_pactados.isChecked() is True
+
+
 def test_check_interes_sobre_capital_indexado_visible_solo_en_civil_familia(qtbot, monkeypatch):
     expediente_id_civil = _expediente_de_prueba(monkeypatch, area=AreaDerecho.CIVIL_FAMILIA)
     dialog_civil = ObligacionFormDialog(expediente_id=expediente_id_civil, area="CIVIL_FAMILIA")
@@ -2151,6 +2218,8 @@ def test_orden_de_tabulacion_sigue_el_orden_visual_para_civil_familia(qtbot, mon
         dialog.campo_tasa,
         dialog.check_aplica_indexacion_ipc,
         dialog.check_interes_sobre_capital_indexado,
+        dialog.combo_pago_anticipado_modo,
+        dialog.check_mutuo_con_intereses_pactados,
         dialog.boton_guardar,
     ]
 
@@ -3401,17 +3470,66 @@ def test_fechas_calculadas_tope_24m_y_reanudacion_se_muestran_en_vivo(qtbot, mon
     dialog, _ = _dialog_impuesto_tributario(qtbot, monkeypatch)
     dialog.check_demanda_contenciosa.setChecked(True)
     dialog.campo_fecha_admision_demanda.setDate(date(2022, 3, 5))
-    dialog.campo_fecha_notificacion_sentencia.setDate(date(2024, 3, 10))
-    # admision + 24 meses = 2024-03-05; notificacion + 11 dias = 2024-03-21.
+    dialog.campo_fecha_notificacion_sentencia.establecer_fecha(date(2024, 3, 10))
+    # admision + 24 meses = 2024-03-05; notificacion 2024-03-10 (domingo) -> 10 habiles
+    # = 2024-03-25 (festivo San Jose el 25: 11,12,13,14,15,18,19,20,21,22 -> 22); +1
+    # habil -> ejecutoria estimada 2024-03-26 -> reanudacion 2024-03-27.
     assert "05/03/2024" in dialog.label_fecha_tope_24m.text()
+    assert "27/03/2024" in dialog.label_fecha_reanudacion_interes.text()
+    assert "estimada" in dialog.label_fecha_reanudacion_interes.text()
+    # Con constancia de ejecutoria, la reanudacion es el dia siguiente.
+    dialog.campo_fecha_ejecutoria.establecer_fecha(date(2024, 3, 20))
     assert "21/03/2024" in dialog.label_fecha_reanudacion_interes.text()
+    assert "estimada" not in dialog.label_fecha_reanudacion_interes.text()
+
+
+def test_demanda_sin_sentencia_se_guarda_y_queda_suspension_en_curso(qtbot, monkeypatch):
+    dialog, expediente_id = _dialog_impuesto_tributario(qtbot, monkeypatch)
+    dialog.check_demanda_contenciosa.setChecked(True)
+    dialog.campo_fecha_admision_demanda.setDate(date(2022, 3, 5))
+    assert "en curso" in dialog.label_fecha_reanudacion_interes.text()
+
+    dialog.guardar()
+
+    session = session_module.get_session()
+    guardada = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    assert guardada.fecha_admision_demanda == date(2022, 3, 5)
+    assert guardada.fecha_notificacion_sentencia is None
+    assert guardada.fecha_ejecutoria is None
+    session.close()
+
+
+def test_guarda_y_precarga_la_fecha_de_ejecutoria(qtbot, monkeypatch):
+    dialog, expediente_id = _dialog_impuesto_tributario(qtbot, monkeypatch)
+    dialog.check_demanda_contenciosa.setChecked(True)
+    dialog.campo_fecha_admision_demanda.setDate(date(2022, 3, 5))
+    dialog.campo_fecha_ejecutoria.establecer_fecha(date(2024, 3, 20))
+    obligacion_id = dialog.guardar()
+
+    editar = ObligacionFormDialog(
+        expediente_id=expediente_id, area="TRIBUTARIO", obligacion_id=obligacion_id
+    )
+    qtbot.addWidget(editar)
+    assert editar.campo_fecha_ejecutoria.fecha() == date(2024, 3, 20)
+    assert editar.campo_fecha_notificacion_sentencia.fecha() is None
+
+
+def test_ejecutoria_anterior_a_la_notificacion_se_rechaza_al_guardar(qtbot, monkeypatch):
+    dialog, _ = _dialog_impuesto_tributario(qtbot, monkeypatch)
+    dialog.check_demanda_contenciosa.setChecked(True)
+    dialog.campo_fecha_admision_demanda.setDate(date(2022, 3, 5))
+    dialog.campo_fecha_notificacion_sentencia.establecer_fecha(date(2024, 3, 10))
+    dialog.campo_fecha_ejecutoria.establecer_fecha(date(2024, 3, 1))
+
+    with pytest.raises(ValueError, match="ejecutoria"):
+        dialog.guardar()
 
 
 def test_guarda_fechas_de_demanda_contenciosa_con_la_casilla_marcada(qtbot, monkeypatch):
     dialog, expediente_id = _dialog_impuesto_tributario(qtbot, monkeypatch)
     dialog.check_demanda_contenciosa.setChecked(True)
     dialog.campo_fecha_admision_demanda.setDate(date(2022, 3, 5))
-    dialog.campo_fecha_notificacion_sentencia.setDate(date(2024, 3, 10))
+    dialog.campo_fecha_notificacion_sentencia.establecer_fecha(date(2024, 3, 10))
 
     dialog.guardar()
 
@@ -3439,7 +3557,7 @@ def test_notificacion_anterior_a_la_admision_se_rechaza_al_guardar(qtbot, monkey
     dialog, _ = _dialog_impuesto_tributario(qtbot, monkeypatch)
     dialog.check_demanda_contenciosa.setChecked(True)
     dialog.campo_fecha_admision_demanda.setDate(date(2024, 3, 10))
-    dialog.campo_fecha_notificacion_sentencia.setDate(date(2024, 3, 1))
+    dialog.campo_fecha_notificacion_sentencia.establecer_fecha(date(2024, 3, 1))
 
     with pytest.raises(ValueError, match="anterior"):
         dialog.guardar()
@@ -3450,7 +3568,7 @@ def test_fecha_de_demanda_posterior_al_corte_se_rechaza_al_guardar(qtbot, monkey
     dialog, _ = _dialog_impuesto_tributario(qtbot, monkeypatch)
     dialog.check_demanda_contenciosa.setChecked(True)
     dialog.campo_fecha_admision_demanda.setDate(date(2022, 3, 5))
-    dialog.campo_fecha_notificacion_sentencia.setDate(date(2026, 7, 1))
+    dialog.campo_fecha_notificacion_sentencia.establecer_fecha(date(2026, 7, 1))
 
     with pytest.raises(ValueError, match="corte"):
         dialog.guardar()
@@ -3460,7 +3578,7 @@ def test_editar_obligacion_con_demanda_precarga_casilla_y_fechas(qtbot, monkeypa
     dialog, expediente_id = _dialog_impuesto_tributario(qtbot, monkeypatch)
     dialog.check_demanda_contenciosa.setChecked(True)
     dialog.campo_fecha_admision_demanda.setDate(date(2022, 3, 5))
-    dialog.campo_fecha_notificacion_sentencia.setDate(date(2024, 3, 10))
+    dialog.campo_fecha_notificacion_sentencia.establecer_fecha(date(2024, 3, 10))
     obligacion_id = dialog.guardar()
 
     editar = ObligacionFormDialog(
@@ -3470,7 +3588,7 @@ def test_editar_obligacion_con_demanda_precarga_casilla_y_fechas(qtbot, monkeypa
     editar.show()
     assert editar.check_demanda_contenciosa.isChecked() is True
     assert editar.campo_fecha_admision_demanda.date().toPython() == date(2022, 3, 5)
-    assert editar.campo_fecha_notificacion_sentencia.date().toPython() == date(2024, 3, 10)
+    assert editar.campo_fecha_notificacion_sentencia.fecha() == date(2024, 3, 10)
     assert editar.campo_fecha_admision_demanda.isVisible() is True
 
 
@@ -3701,3 +3819,25 @@ def test_editar_fruto_civil_precarga_sus_campos(qtbot, monkeypatch):
     assert dialog.campo_fecha_referencia_canon.date().toPython() == date(2019, 1, 31)
     assert Decimal(dialog.campo_gasto_conservacion.text()) == Decimal("100000.00")
     assert dialog.campo_fecha_referencia_canon.isVisible() is True
+
+
+def test_formulario_muestra_el_termino_que_aplica_el_sistema(qtbot, monkeypatch):
+    """Hallazgo del despacho (01/12/2026): el abogado solo elige el proceso; el
+    formulario muestra el término deducido, y cambia al cambiar el proceso."""
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.COMERCIAL)
+
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="COMERCIAL")
+    qtbot.addWidget(dialog)
+    dialog.campo_fecha_origen.setDate(date(2024, 1, 1))
+
+    assert dialog.etiqueta_termino_aplicable.text().startswith(
+        "Prescripción de 5 años (Código Civil, art. 2536)."
+    )
+    assert dialog.combo_tipo_accion_proceso.findData("ejecutiva") == -1
+
+    dialog.combo_tipo_accion_proceso.setCurrentIndex(
+        dialog.combo_tipo_accion_proceso.findData("cambiaria_directa")
+    )
+    assert dialog.etiqueta_termino_aplicable.text().startswith(
+        "Prescripción de 3 años (Código de Comercio, art. 789)."
+    )

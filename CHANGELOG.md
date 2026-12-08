@@ -7,6 +7,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Suite conectada (Sprint 133; PR #93)
+
 Sprint 133: suite conectada. Automatizador listo para los formatos .docx del despacho (inspector de
 variables, versiones, aprobación, requisitos legales previos, paquete de evidencia y aprendizaje desde la
 versión final); gestor de casos reactivo (anexos por fecha, abonos, cálculo automático idempotente,
@@ -16,10 +18,113 @@ cortacircuitos; flujo de borrador blindado (preguntas jurídicas con corpus o No
 secciones con citas comprobadas, ataque de la contraparte con blindaje, entrega al abogado responsable);
 usuarios responsables, trazabilidad por cliente y control de calidad. Motor de cálculo sin cambios.
 
+### Suite de gestión `bastium/` (Sprint 132; PR #93)
+
 Sprint 132: suite de gestión `bastium/` (gestor de casos, clientes con contacto semanal, conocimiento con
 puente a NotebookLM, automatizador de documentos .docx, verificador, vigilancia de la Rama Judicial y del
 expediente virtual, orquestador de IA multi-proveedor), interfaz web local, ventana de carga sin consola y
 cifras con puntos de miles y letras al digitar. Ninguna cifra del motor de escritorio cambia.
+
+### Documentación reorganizada y tablero sin columna "Hecho" (2026-12-08)
+
+- `docs/` organizada por carpetas según quién la usa: `producto/`, `usuario/`, `equipo/`, `arquitectura/`,
+  `despacho/`, `plan/`, `identidad/`, `datos/` e `historico/`. El índice es [docs/README.md](docs/README.md). Los
+  archivos se movieron conservando su historial; los enlaces y las rutas citadas en el código se actualizaron.
+- `Pendientes.md` queda solo con los sprints activos; los 121 terminados pasan completos, con el mismo título, a
+  [Sprints-Terminados.md](docs/plan/Sprints-Terminados.md).
+- En el tablero, lo terminado se **archiva** (sigue en "Archived items") en vez de ir a una columna "Hecho".
+- Se quitaron 15 fuentes que no se usaban (las 3 que usa la aplicación siguen en `app/assets/fonts/`).
+- Python mínimo documentado: 3.13 (lo que prueba la integración continua y lo que instala el instalador).
+
+### Pago anticipado en el formulario de la obligación (Sprint 131, bloque E; PR #112)
+
+- En Civil/Familia y Comercial, el formulario de la obligación permite elegir qué hacer con un pago anticipado
+  (*imputar a la cuota más próxima*, por defecto, o *saldo a favor en la fecha de vencimiento*) y marcar **mutuo con
+  intereses pactados** (agrega la alerta de posible perjuicio al acreedor, Art. 1554 y 2229 C.C.). Respuesta del
+  despacho del 27/11/2026, Sprint 118 P4.
+- Columnas nuevas `obligaciones.pago_anticipado_modo` y `obligaciones.mutuo_con_intereses_pactados`, con migración
+  automática al arrancar. Sin tocar los campos, ninguna cifra cambia.
+
+### Suspensión de intereses tributarios por demanda (Sprint 131, bloque G; PR #109)
+
+- **Cambia cifras (Tributario):** con demanda contenciosa, el interés moratorio corre hasta el mes 24 de la admisión
+  inclusive y queda suspendido hasta la **ejecutoria** inclusive (art. 634 par. 2 E.T.); se quitó el "+ 11 días" de
+  la notificación, que la norma no tiene. Campo nuevo **Fecha de ejecutoria** (constancia secretarial, opcional;
+  columna `obligaciones.fecha_ejecutoria` con su migración); sin ella se estima con 10 días hábiles de apelación más
+  uno ("ejecutoria estimada"), y sin sentencia queda "suspensión en curso". Ejemplo: notificación 10/03/2024 sin
+  constancia → el interés vuelve el 27/03/2024 (antes el 21/03). Respuesta del despacho del 27/11/2026, Sprint 120 P1
+  y 121 P4.
+
+### Horas extra en la base de prestaciones (Sprint 131, bloque F, parte 2; PR #108)
+
+- **Cambia cifras (Laboral):** el promedio mensual de las horas extra registradas entra en la base de cesantías,
+  intereses a las cesantías, prima e indemnizaciones de los arts. 64 y 65 CST; no entra en vacaciones (art. 192
+  num. 1 CST) y aparece la alerta "Vacaciones liquidadas sin horas extra (CST, art. 192, num. 1)". Sin indicador de
+  habitualidad. Ejemplo: contrato 2020 con salario $3.000.000 y 10 h HED a $10.000: prestaciones de $7.860.000,00 a
+  $7.882.083,35. Solo cambian los contratos con horas extra. Respuesta del despacho del 27/11/2026, Sprint 121 P1.
+
+### Tablero del equipo (2026-12-08, PR #103)
+
+- **Arreglo:** el flujo *Sincronizar tablero* usa un grupo de concurrencia por issue o PR (y uno para el espejo
+  programado). Antes compartían un solo grupo y GitHub cancelaba los eventos que llegaban casi a la vez (el
+  01/12/2026, 7 de 9 movimientos seguidos se perdieron y algunas tarjetas quedaron con dos etiquetas `estado:*`).
+
+### Fruto civil (Sprint 131, bloque J; respuesta del despacho del 27/11/2026)
+
+- El motor del fruto civil distingue al poseedor de buena fe (frutos desde la contestación de la demanda) y de mala fe
+  (desde el inicio de la posesión, el valor por defecto y el comportamiento anterior), según los arts. 964 a 966 C.C.
+- Nuevos: descuento de equidad del 15 % cuando no se prueban gastos ordinarios; expensas necesarias (siempre se
+  abonan) y mejoras útiles (solo en buena fe, hechas antes de contestar) con el saldo neto de frutos; base de las
+  costas separada del capital (`base_costas_frutos`: total de frutos, derecho disputado o ambos).
+- Con los valores por defecto ninguna cifra cambia. Las opciones nuevas aún no están en la pantalla.
+
+### Retroactivo pensional (Sprint 131, bloque H; respuesta del despacho del 27/11/2026)
+
+- **Cambia cifras:** los intereses de mora del art. 141 de la Ley 100 se liquidan por defecto con la tasa de usura
+  vigente al pago (la de la fecha de corte) sobre todos los días de mora (`modo_tasa_art141 = VIGENTE_AL_PAGO`). La
+  tasa de cada período (`POR_PERIODO`) queda como alterno y su total viene siempre en el mismo resultado. Si la tasa
+  del corte no está certificada, la mora queda pendiente de certificación.
+- La mora de las mesadas atrasadas corre desde el vencimiento del plazo para reconocer la pensión (4 meses, Ley 797;
+  2 meses, Ley 717) cuando se indica la fecha de la solicitud completa.
+- Nuevo reajuste anual `IPC_CON_PISO_SMMLV` (art. 14 Ley 100) y número de mesadas (13 o 14) deducido del Acto
+  Legislativo 01 de 2005 cuando no se indica.
+- El motor aún no está en ninguna pantalla.
+
+### Cambios pedidos por el despacho el 01/12/2026
+
+- **Documento explicado (PDF y Word):** además del resumen y la cronología, trae los datos de la
+  liquidación, el total adeudado en letras, dos gráficas ("Cómo se llega al total adeudado": capital +
+  intereses + costas − abonos = total; y composición del saldo final), el detalle del cálculo de
+  intereses por tramo (desde, hasta, días, capital, tasa e interés), una sección "Cómo se hizo el
+  cálculo" y la tabla de convenciones. La tasa se imprime con seis decimales
+  (antes un 6 % anual se veía "0,02 %" diario). Ninguna cifra cambia.
+- **Tipo de proceso en vez de tipo de prescripción:** el formulario de la obligación pregunta el proceso
+  o el título (proceso ejecutivo, título valor, cheque, contrato de seguro…) y muestra debajo el término
+  que aplica el sistema, con su norma y la fecha de vencimiento.
+- **Instalador para Windows:** `Instalar BASTIUM.bat` pide autorización, instala Python 3.13 si falta,
+  descarga solo los componentes de la aplicación (`requirements-app.txt`) y crea el ícono que abre
+  BASTIUM sin consola (`BASTIUM.pyw`, con registro de errores en `%LOCALAPPDATA%\BASTIUM`).
+- Nueva función `monto_en_letras` (`app/core/letras.py`).
+
+## [0.2.0] - 2026-12-02
+
+**Resumen:** reúne todo lo construido desde la 0.1.0 (Sprints 29 a 131, este último en curso). Lo principal:
+
+- **Cifras y cálculo:** formato colombiano en pantalla, PDF y Word (`$1.500.000,00`, `6,00 %`); intereses con un
+  solo redondeo por tramo (causación exacta por período, por defecto); interés civil lineal 6 %/365; Suma Única con
+  abonos tramo a tramo; abonos anticipados imputados a las cuotas por vencer.
+- **Calendario y plazos:** vacancia judicial hasta el 10 de enero; perfiles de calendario (judicial ordinario, tutela,
+  hábeas corpus, administrativo, penal, mercantil convencional); vencimientos con trazabilidad; ley aplicable según
+  la fecha de inicio del término; notificación por mensaje de datos con acuse.
+- **Áreas nuevas o ampliadas:** cuotas alimentarias con reajuste anual, horas extra (incluidas las festivas antes del
+  01/07/2025 por recargo), fruto civil, contrato realidad, motores pensionales y actuariales (retroactivo, bono
+  pensional, cotizaciones omisas, tasa de reemplazo), prescripción y caducidad en el flujo de liquidación.
+- **Aplicación:** sistema de diseño, modo claro/oscuro, barra lateral de navegación, Dashboard, migración automática
+  de la base al arrancar, identidad visual oficial (logos y membrete en PDF/Word), licencia Apache 2.0.
+- **Equipo:** flujo de trabajo de 6 estados con tablero Kanban sincronizado, guía de etiquetas y preguntas al despacho
+  con su registro de respuestas.
+
+El detalle sprint por sprint sigue a continuación.
 
 Sprints 31-37: primer sistema de diseño visual de la GUI y mejoras de UX construidas sobre él
 (navegación, pantalla de inicio, formularios, listados, feedback no bloqueante, jerarquía de botones,
@@ -35,7 +140,7 @@ existente ni para un clon nuevo del repositorio. Sprint 48:
 deuda de `ruff` limpiada (447 → 0 errores) y lint agregado al pipeline de CI. Sprints 52-54 (auditoría
 técnica transversal, 2026-08-10): bug real corregido en la siembra de `parametros_legales` cuando se pasa
 una ruta de base de datos explícita (Sprint 52), patrón N+1 de consultas eliminado en el Dashboard
-(Sprint 53), y documentación desactualizada corregida en `docs/GUIA_USUARIO.md` y 2 specs de motores
+(Sprint 53), y documentación desactualizada corregida en `docs/usuario/GUIA_USUARIO.md` y 2 specs de motores
 (Sprint 54). Sprint 55 (reportado por el usuario): 3 bugs de UI en el Dashboard (gráfica con colores del
 tema anterior, etiquetas superpuestas al redimensionar, tabla "Expedientes por área" editable sin razón).
 Sprints 56-60 (brainstorming completo con el usuario, 2026-08-11): diálogos redimensionables/maximizables
@@ -92,7 +197,7 @@ queda vacío. Sprint 71 (checkbox de indexación IPC invisible, seguimiento del 
 `QGroupBox::indicator` agregadas a los 2 temas, mismo patrón que el `QCheckBox::indicator` del Sprint 67.
 Sprint 62 (2026-08-14): 37 referencias rotas al archivo `Preguntas-Para-Abogado.md` (renombrado hace
 tiempo) corregidas en comentarios/docstrings de 20 archivos `.py`. Sprint 13 (2026-08-14): la sección de
-Parámetros en `docs/GUIA_USUARIO.md` gana un tono pedagógico dirigido a un perfil "Abogado Junior/Estudiante
+Parámetros en `docs/usuario/GUIA_USUARIO.md` gana un tono pedagógico dirigido a un perfil "Abogado Junior/Estudiante
 de Consultorio Jurídico", con ejemplos de cómo traducir un hecho del caso a una fila de la tabla.
 Sprint 77 (2026-08-20): las alertas no bloqueantes de liquidación (`LiquidationResult.
 alertas`, Sprint 43) llegan ahora también a las exportaciones PDF/Word, no solo a pantalla — quedaba
@@ -127,7 +232,7 @@ Sprint 108 (reportado por el despacho, cerrado 2026-08-26): 3 mismatches de iden
 cronología del PDF/Word — bordes en negro (antes borgoña), fila de TOTALES en borgoña (antes negro), y
 encabezado con la fuente `AncizarSans-ExtraBold` en ambos formatos. Sprint 109 (2026-08-26): estándar de color
 para futuras gráficas de línea/curva (ejes y texto negro puro, curva principal borgoña con degradado, curva
-secundaria negra) documentado en `docs/DISENO_UI_UX.md` — ninguna gráfica de curva existe todavía en el
+secundaria negra) documentado en `docs/arquitectura/DISENO_UI_UX.md` — ninguna gráfica de curva existe todavía en el
 proyecto. Sprint 111 (auditoría 2026-08-25, cerrado 2026-08-26): 3 regresiones del criterio de validación del
 Sprint 24 en formularios agregados después de su cierre — Tributario sin validar signo/rango de sus campos
 numéricos, `fecha_fin_pactada` de un contrato a término fijo solo validada al liquidar (no al guardar), y
@@ -156,7 +261,7 @@ Sprint 118 (2026-11-19): integración selectiva del paquete de cambios "BASTIUM 
 solo las mejoras que no cambian ninguna cifra (precisión decimal en todos los hilos, `Decimal` en vez de
 `float`, política de causación explícita con la legada como predeterminada); lo que cambiaría plazos o montos
 (calendario propio, redondeo exacto por defecto, pagos anticipados, notificación) queda como 6 preguntas al
-despacho. Tablero Kanban del equipo en GitHub Projects y plan en `docs/PLAN_INTEGRACION_NOVIEMBRE.md`.
+despacho. Tablero Kanban del equipo en GitHub Projects y plan en `docs/historico/PLAN_INTEGRACION_NOVIEMBRE.md`.
 Sprint 119 (2026-11-19): respuestas del despacho del 16/11/2026 procesadas: 18 preguntas pasan a Respondidas, 4
 repreguntas con su porqué, y 6 implementaciones integradas (Sprints 76, 79, 95, 96, 70/91 y 110). Suite: 1776
 pruebas en verde. Sprint 120 (2026-11-22): 8 PRs más (#50-#57): Tributario proporcional y tope suspensivo, vista
@@ -200,7 +305,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   con el logo y el lema "La ciencia de resolver lo complejo" en todas las hojas del PDF y del Word.
 - Documentación del equipo (Sprint 122): `docs/identidad/` con el documento maestro *ESTILO Y LÓGICA DE BASTIUM*,
   su resumen operativo (`GUIA_DE_IDENTIDAD.md`) y 5 mockups de la plataforma; mapa de flujo del producto y visión
-  de plataforma en `docs/VISION_Y_ALCANCE.md`; `docs/FUNCIONALIDADES.md` con el detalle por área.
+  de plataforma en `docs/producto/VISION_Y_ALCANCE.md`; `docs/producto/FUNCIONALIDADES.md` con el detalle por área.
 - Horas extra en la liquidación Laboral (Sprint 95): grupo "Horas extra" en el Detalle del expediente con
   HED/HEN/HEFD/HEFN, factor por tramo de la Ley 2466 y rubro propio en resultados y PDF/Word.
 - Fruto civil en Civil/Familia (Sprint 100): categoría "Fruto civil (beneficio dejado de percibir)", canon
@@ -232,7 +337,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
 - Pruebas de arquitectura y guardia (Sprint 118): prohibición de `float` en `app/engine` (AST), contexto decimal
   por hilo, y `tests/database/test_migraciones_registradas.py`, que falla si un `scripts/migrate_*.py` no se
   registra en `aplicar_migraciones_pendientes()` (la causa del bug del Sprint 117).
-- Tablero Kanban del equipo en GitHub Projects y `docs/PLAN_INTEGRACION_NOVIEMBRE.md` (Sprint 118): qué traía el
+- Tablero Kanban del equipo en GitHub Projects y `docs/historico/PLAN_INTEGRACION_NOVIEMBRE.md` (Sprint 118): qué traía el
   paquete de noviembre, qué se integró y qué no, estimaciones, reglas Kanban y uso de la carpeta de Drive.
 - Flujo de trabajo en equipo con revisión obligatoria: `main` queda protegida con un ruleset de GitHub
   (Pull Request con 1 aprobación del Code Owner, CI `test (3.13)`/`test (3.14)` en verde, sin force-push
@@ -418,7 +523,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   operación sin redondeo explícito. Ahora también se fija la plantilla de hilos nuevos.
 - `float` en rutas de dinero (Sprint 118): los totales del PDF se sumaban como `float` y el ledger de
   `TimelineEngine` guardaba `float`; ahora `Decimal`.
-- Índice de `docs/Pendientes.md` con 25 enlaces rotos o estados desactualizados (Sprint 118), regenerado desde los
+- Índice de `docs/plan/Pendientes.md` con 25 enlaces rotos o estados desactualizados (Sprint 118), regenerado desde los
   encabezados reales.
 - 4 hallazgos de concurrencia y rendimiento (Sprint 112): "Restablecer datos de fábrica" (`app/views/
   restablecer.py`) congelaba la UI sin ningún indicio visual durante el backup y el borrado en cascada —
@@ -556,6 +661,41 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   Sprint 50.
 
 ### Changed
+- **Etiquetas del repositorio definidas y en español** (PR #101): nueva guía [`docs/equipo/ETIQUETAS.md`](docs/equipo/ETIQUETAS.md)
+  con qué significa cada etiqueta, cuándo se pone, quién la pone y la quita y qué mueve sola en el tablero. Quedan 23
+  etiquetas agrupadas por color y con descripción: `enhancement` → `mejora`, `documentation` → `documentacion`,
+  `question` → `pregunta`, `duplicate` → `duplicado`, `wontfix` → `no-se-hara`, `good first issue` → `para-empezar`;
+  se eliminan `sprint-118`, `invalid` y `help wanted`. La plantilla de solicitud de funcionalidad usa `mejora`. Los
+  Sprints 88 (espera la tabla oficial de % de cotización, `dato-externo`) y 99 (vuelve a Backlog) ya no esperan al
+  despacho.
+- **Respuestas del despacho del 29/11/2026 incorporadas** (repreguntas 1 a 5 del Sprint 131; PR #104): costas
+  primero por defecto (costas aprobadas → intereses → capital); indexación e intereses moratorios no se suman en
+  laboral, pensional y comercial, pero el 6 % civil sí, sobre el capital indexado; el festivo de Chiquinquirá se
+  mantiene (Ley 2578 de 2026, art. 6); auxilio de transporte con el Decreto 1573 de 2024 (2025) y el Decreto 1470 de
+  2025 (2026); tasas efectivas anuales con días reales sobre 365. Solo queda abierta la repregunta 6
+  (`modo_cierre_plazo`). Sin cambios de cifras todavía: cada bloque se programa con su tabla de antes y después.
+- **Pagos anticipados imputados a las cuotas por vencer** (Sprint 131, bloque E; respuesta del despacho del
+  27/11/2026, Sprint 118 P4; PR #100): un abono que llega cuando todavía no hay nada exigible ya no queda como saldo a
+  favor sin usar: se imputa a la(s) cuota(s) siguientes por orden de vencimiento y reduce su capital (y sus intereses).
+  Nuevo parámetro `pago_anticipado_modo` (`IMPUTAR` por defecto; `SALDO_A_FAVOR` se registra como saldo a favor y se
+  aplica en la fecha de vencimiento) con la alerta "Pago anticipado imputado a la obligación más próxima", y
+  `mutuo_con_intereses_pactados`, que agrega la alerta de posible perjuicio al acreedor (Art. 1554/2229). El sobrepago
+  a mitad del proceso (cuando ya había deuda exigible) sigue como saldo a favor del deudor (Sprints 23/46). Cambia
+  cifras solo en casos con abono anticipado: abono de 300 el 10/01/2026 y cuotas de 1.000 el 01/03 y el 01/04 → capital
+  de la primera cuota 700,00 (antes 1.000,00) y capital al corte 1.700,00 (antes 2.000,00).
+- **Horas extra festivas antes del 01/07/2025 por recargo** (Sprint 131, bloque F, parte 1; respuesta del despacho
+  del 27/11/2026, Sprint 119 P1; PR #102): el factor de HEFD/HEFN sale siempre del recargo festivo vigente en la fecha
+  (`HEFD = 1 + recargo + 0,25`; `HEFN = 1 + recargo + 0,75`). Antes del 01/07/2025 (recargo 75 %) da 2,00 y 2,50; los
+  tramos de la Ley 2466 no cambian. El diálogo de horas extra ya no pide porcentaje y desaparece el error por falta de
+  porcentaje; las filas guardadas con porcentaje digitado se liquidan con el factor del motor (la columna
+  `porcentaje_manual` queda sin uso, sin migración). Cambia cifras solo en esas horas: HEFN, 2 h × $10.000 el
+  30/06/2025 = $50.000,00.
+- **Interés redondeado una vez por tramo** (Sprint 131, bloque B; respuesta del despacho del 27/11/2026, Sprint 118
+  P3; PR #99): `PoliticaCausacion.EXACTA_POR_PERIODO` es el valor por defecto en `LiquidationCore` y
+  `UniversalLiquidationService`; el interés de cada tramo se suma con la tasa completa y se redondea a centavos una
+  sola vez (`ROUND_HALF_UP`). `LEGADA_DIARIA_REDONDEADA` queda solo para reproducir documentos viejos. Cambia cifras
+  en centavos o pocos pesos: 10.000.000 al 6 % durante 366 días pasa de 601.645,44 a 601.643,84; Radicado 2224, Gran
+  Total de 8.002.521,44 a 8.002.495,51.
 - **Vacancia judicial hasta el 10 de enero y perfiles de calendario** (Sprint 131, bloque D, parte 1; respuesta del
   despacho del 27/11/2026, Sprint 118 P1 y P6; PR #92): la vacancia de fin de año va del 20/12 al 10/01 inclusive
   (Ley 31/1971 art. 1 lit. b); el 11 de enero es hábil salvo fin de semana o festivo. Nuevo `PerfilCalendario`
@@ -569,7 +709,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
   `formatear_tasa_tecnica` con diez decimales para el anexo de parámetros. Solo presentación: ninguna cifra cambia.
 - Flujo de trabajo unificado (2026-11-29): 6 estados iguales en el tablero y en `Pendientes.md` (Backlog, Listo, En
   progreso, En revisión, Bloqueado, Hecho); los estados viejos (Parcial, Bug, Reabierto) pasan a etiquetas o a
-  tarjetas propias. Nueva guía `docs/FLUJO_DE_TRABAJO.md` (asignación, notas de entrega, revisión, bloqueos y
+  tarjetas propias. Nueva guía `docs/equipo/FLUJO_DE_TRABAJO.md` (asignación, notas de entrega, revisión, bloqueos y
   sincronización) y prueba `tests/docs/test_estados_pendientes.py` que exige los 6 estados.
 - Documentación (2026-11-29): respuestas del despacho del 27/11/2026 transcritas a Preguntas Respondidas
   (Sprints 18, 79, 97/98, 118-124 y 129); 5 repreguntas en Abiertas (Sprint 131); plan de implementación por bloques
@@ -615,7 +755,7 @@ membrete en PDF/Word), guía de identidad, README reorganizado y revisión del p
 - Deuda técnica de `ruff` eliminada por completo (Sprint 48): 447 errores preexistentes (mayoritariamente
   líneas demasiado largas) limpiados sin cambiar comportamiento; `ruff check .` agregado como paso
   obligatorio del pipeline de CI (`.github/workflows/ci.yml`), antes de la suite de tests.
-- `docs/GUIA_USUARIO.md` y 2 `docs/specifications/*.md` actualizados (Sprint 54): describían la barra de
+- `docs/usuario/GUIA_USUARIO.md` y 2 `docs/arquitectura/specifications/*.md` actualizados (Sprint 54): describían la barra de
   navegación superior en vez del sidebar del Sprint 50, no mencionaban el modo oscuro ni la gráfica del
   Dashboard, afirmaban que prescripción/caducidad seguía sin conectarse (ya lo estaba desde el Sprint 42),
   y que la UVT seguía sin cargar (cargada desde los Sprints 5/14). `CONTRIBUTING.md` actualizado con los
@@ -653,4 +793,6 @@ a su publicación pública en GitHub.
   (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`).
 - Badges de CI, versión y licencia, y aviso legal corto, en `README.md`.
 
+[Unreleased]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.2.0
 [0.1.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.1.0

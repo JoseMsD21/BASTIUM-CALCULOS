@@ -51,9 +51,9 @@ def test_legada_conserva_el_sesgo_historico_medido_en_la_auditoria():
     ).total_interest_accrued() == Decimal("60163.08")
 
 
-def test_el_default_es_la_politica_legada():
+def test_el_default_es_la_politica_exacta():
     por_defecto = LiquidationCore(rate_provider=MemoryRateProvider())
-    assert por_defecto._politica_causacion is PoliticaCausacion.LEGADA_DIARIA_REDONDEADA
+    assert por_defecto._politica_causacion is PoliticaCausacion.EXACTA_POR_PERIODO
 
 
 def test_exacta_con_dos_tramos_y_un_abono_redondea_por_tramo():
@@ -101,3 +101,12 @@ def test_resultado_exacto_identico_en_otro_hilo_con_otro_redondeo_global():
     hilo.start()
     hilo.join()
     assert salida["v"] == _manual("10000000.00", 366)
+
+
+def test_el_motor_universal_usa_la_politica_exacta_por_defecto():
+    import inspect
+
+    from app.services.motor_universal import UniversalLiquidationService
+
+    parametros = inspect.signature(UniversalLiquidationService.liquidar).parameters
+    assert parametros["politica_causacion"].default is PoliticaCausacion.EXACTA_POR_PERIODO

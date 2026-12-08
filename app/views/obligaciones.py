@@ -34,8 +34,12 @@ from app.engine.labor.salario_domestico import salario_diario_a_mensual
 from app.engine.tax.tope_suspensivo import (
     calcular_fecha_reanudacion_interes,
     calcular_fecha_tope_24m,
+    estimar_fecha_ejecutoria,
 )
-from app.services.areas_parametro import opciones_tipo_accion_proceso_por_area
+from app.services.areas_parametro import (
+    descripcion_termino,
+    opciones_tipo_accion_proceso_por_area,
+)
 from app.services.recurrencia_fechas_fijas import (
     deserializar_fechas_anuales,
     serializar_fechas_anuales,
@@ -45,6 +49,7 @@ from app.services.vigencia_alimentos import (
     validar_fecha_corte_beneficiario_obligatoria,
 )
 from app.views.fecha_widgets import (
+    CampoFechaOpcional,
     SelectorFechasAnuales,
     crear_campo_fecha,
     formatear_fecha,
@@ -210,15 +215,27 @@ class ObligacionFormDialog(FormDialogBase):
         # fijo por el area del expediente), asi que se puebla una sola vez aqui, sin
         # necesidad de re-filtrar en _actualizar_campos_visibles como
         # combo_tipo_reajuste_anual (que ademas depende de si el tipo es RECURRENTE).
+        # Hallazgo del despacho (01/12/2026): el abogado elige el PROCESO o el TITULO,
+        # nunca el termino. La primera opcion (None) es el supuesto de siempre del
+        # Dashboard: proceso ejecutivo. "ejecutiva" no se repite como opcion aparte;
+        # una obligacion vieja guardada con "ejecutiva" abre en esa primera opcion,
+        # que significa lo mismo. El termino aplicable lo muestra
+        # `etiqueta_termino_aplicable` debajo del combo.
         self.combo_tipo_accion_proceso = QComboBox()
-        self.combo_tipo_accion_proceso.addItem("(Ninguno)", userData=None)
+        self.combo_tipo_accion_proceso.addItem(
+            "Proceso ejecutivo (el sistema lo asume si no elige otro)", userData=None
+        )
         for valor, etiqueta in opciones_tipo_accion_proceso_por_area(AreaDerecho(self._area)):
+            if valor == "ejecutiva":
+                continue
             self.combo_tipo_accion_proceso.addItem(etiqueta, userData=valor)
         self.combo_tipo_accion_proceso.setToolTip(
-            "Tipo de acción (prescripción) o de proceso (caducidad) aplicable a esta "
-            "obligación. Determina qué plazo usa la alerta de vencimiento del Dashboard. "
-            "Opcional: si se deja en (Ninguno), la obligación no se alerta."
+            "Elija el proceso o el título con el que se cobra esta obligación. El sistema "
+            "deduce solo el término de prescripción o caducidad y su norma, y con él "
+            "calcula la alerta de vencimiento del Dashboard."
         )
+        self.etiqueta_termino_aplicable = QLabel()
+        self.etiqueta_termino_aplicable.setWordWrap(True)
 
         # Tipo de recurrencia y fechas anuales fijas (Sprint 73): igual que el
         # reajuste anual de arriba, solo aplica a una obligacion RECURRENTE de
@@ -452,6 +469,26 @@ class ObligacionFormDialog(FormDialogBase):
             "Calcula el interes sobre el capital ya indexado, en vez de sobre el capital "
             "historico (algoritmo de Suma Unica, Ley 80 de 1993)."
         )
+        # Sprint 131, bloque E: pagos anticipados (respuesta del despacho del 27/11/2026,
+        # Sprint 118 P4, Art. 1552 C.C.). Por defecto el abono anticipado se imputa a la
+        # cuota mas proxima; el abogado puede dejarlo como saldo a favor.
+        self.combo_pago_anticipado_modo = QComboBox()
+        self.combo_pago_anticipado_modo.addItem(
+            "Imputar a la cuota más próxima (por defecto)", "IMPUTAR"
+        )
+        self.combo_pago_anticipado_modo.addItem(
+            "Saldo a favor, aplicado en la fecha de vencimiento", "SALDO_A_FAVOR"
+        )
+        self.combo_pago_anticipado_modo.setToolTip(
+            "Qué hacer con un abono hecho antes de que haya algo exigible (Art. 1552 C.C.)."
+        )
+        self.check_mutuo_con_intereses_pactados = QCheckBox(
+            "Mutuo con intereses pactados (alerta de pago anticipado)"
+        )
+        self.check_mutuo_con_intereses_pactados.setToolTip(
+            "Si es un mutuo con intereses remuneratorios, un pago anticipado puede perjudicar "
+            "al acreedor (Art. 1554 y 2229 C.C.): se agrega una alerta y usted decide."
+        )
         # pacto_expreso_indexacion (Sprint 43, solo Comercial): habilita el modo (b) de
         # la regla XOR del despacho -- capital indexado por IPC + interes civil puro 6%
         # anual, EN VEZ DE la tasa comercial (que ya incorpora inflacion). Sin este
@@ -490,9 +527,9 @@ class ObligacionFormDialog(FormDialogBase):
         )
         self.check_demanda_contenciosa.setToolTip(
             "Marca si la obligacion esta en discusion ante lo contencioso "
-            "administrativo: a los 24 meses de admitida la demanda el interes "
-            "moratorio deja de causarse hasta 11 dias despues de notificada la "
-            "sentencia."
+            "administrativo: desde el dia siguiente al mes 24 de admitida la demanda "
+            "el interes moratorio se suspende hasta la ejecutoria de la providencia "
+            "que pone fin al proceso (art. 634, par. 2 E.T.)."
         )
         self.campo_fecha_admision_demanda = crear_campo_fecha()
         self.campo_fecha_admision_demanda.setCalendarPopup(True)
@@ -504,15 +541,20 @@ class ObligacionFormDialog(FormDialogBase):
             "Calculada: fecha de admision de la demanda + 24 meses. Desde el dia "
             "siguiente deja de causarse el interes moratorio."
         )
-        self.campo_fecha_notificacion_sentencia = crear_campo_fecha()
-        self.campo_fecha_notificacion_sentencia.setCalendarPopup(True)
+        self.campo_fecha_notificacion_sentencia = CampoFechaOpcional()
         self.campo_fecha_notificacion_sentencia.setToolTip(
-            "Fecha de notificacion de la sentencia que resolvio la demanda."
+            "Fecha de notificacion de la sentencia que resolvio la demanda. Opcional: "
+            "sin sentencia la suspension queda en curso."
+        )
+        self.campo_fecha_ejecutoria = CampoFechaOpcional()
+        self.campo_fecha_ejecutoria.setToolTip(
+            "Fecha de ejecutoria de la constancia secretarial. Opcional: si falta y hay "
+            "notificacion, se estima (10 dias habiles de apelacion mas un dia habil)."
         )
         self.label_fecha_reanudacion_interes = QLabel()
         self.label_fecha_reanudacion_interes.setToolTip(
-            "Calculada: fecha de notificacion de la sentencia + 11 dias. Desde ese dia "
-            "el interes moratorio vuelve a causarse."
+            "Calculada: el dia siguiente a la ejecutoria (constancia o estimada). "
+            "Desde ese dia el interes moratorio vuelve a causarse."
         )
 
         self.campo_base_sancion = QLineEdit()
@@ -773,8 +815,9 @@ class ObligacionFormDialog(FormDialogBase):
         self.layout_datos_basicos.addRow(
             "Reajuste anual (Recurrente, Civil/Familia)", self.combo_tipo_reajuste_anual
         )
+        self.layout_datos_basicos.addRow("Tipo de proceso", self.combo_tipo_accion_proceso)
         self.layout_datos_basicos.addRow(
-            "Tipo de acción/proceso", self.combo_tipo_accion_proceso
+            "Término que aplica el sistema", self.etiqueta_termino_aplicable
         )
         self.layout_datos_basicos.addRow(
             "Tipo de recurrencia (Recurrente, Civil/Familia)", self.combo_tipo_recurrencia
@@ -839,6 +882,8 @@ class ObligacionFormDialog(FormDialogBase):
         )
         self.layout_tasas_intereses.addRow(self.check_aplica_indexacion_ipc)
         self.layout_tasas_intereses.addRow(self.check_interes_sobre_capital_indexado)
+        self.layout_tasas_intereses.addRow("Pago anticipado", self.combo_pago_anticipado_modo)
+        self.layout_tasas_intereses.addRow(self.check_mutuo_con_intereses_pactados)
         self.layout_tasas_intereses.addRow(self.check_pacto_expreso_indexacion)
         # check_protegida_inflacion_uvr va en "Datos basicos", no en "Tasas e
         # intereses": ese grupo completo queda oculto para TRIBUTARIO (ver
@@ -856,6 +901,7 @@ class ObligacionFormDialog(FormDialogBase):
         self.layout_datos_basicos.addRow(
             "Fecha de notificacion de la sentencia", self.campo_fecha_notificacion_sentencia
         )
+        self.layout_datos_basicos.addRow("Fecha de ejecutoria", self.campo_fecha_ejecutoria)
         self.layout_datos_basicos.addRow(
             "Reanudacion del interes (calculada)", self.label_fecha_reanudacion_interes
         )
@@ -992,6 +1038,7 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_admision_demanda: False,
                 self.label_fecha_tope_24m: False,
                 self.campo_fecha_notificacion_sentencia: False,
+                self.campo_fecha_ejecutoria: False,
                 self.label_fecha_reanudacion_interes: False,
             },
         )
@@ -1002,6 +1049,7 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_vencimiento: es_comercial,
                 self.campo_ibc_vigente: es_comercial,
                 self.combo_moneda: es_comercial,
+                self.combo_pago_anticipado_modo: self._area in ("CIVIL_FAMILIA", "COMERCIAL"),
                 self._contenedor_campo_tasa: not es_laboral and not es_tributario,
             },
         )
@@ -1031,6 +1079,8 @@ class ObligacionFormDialog(FormDialogBase):
             in ("CIVIL_FAMILIA", "COMERCIAL", "LABORAL", "SANCIONATORIO", "HONORARIOS")
         )
         self.check_interes_sobre_capital_indexado.setVisible(self._area == "CIVIL_FAMILIA")
+        pagos_anticipados = self._area in ("CIVIL_FAMILIA", "COMERCIAL")
+        self.check_mutuo_con_intereses_pactados.setVisible(pagos_anticipados)
         self.check_pacto_expreso_indexacion.setVisible(es_comercial)
         self.check_protegida_inflacion_uvr.setVisible(es_tributario)
         self.check_demanda_contenciosa.setVisible(es_tributario)
@@ -1088,9 +1138,14 @@ class ObligacionFormDialog(FormDialogBase):
         self.campo_fecha_admision_demanda.dateChanged.connect(
             self._actualizar_fechas_calculadas_demanda
         )
-        self.campo_fecha_notificacion_sentencia.dateChanged.connect(
-            self._actualizar_fechas_calculadas_demanda
-        )
+        for campo_opcional in (
+            self.campo_fecha_notificacion_sentencia,
+            self.campo_fecha_ejecutoria,
+        ):
+            campo_opcional.check.toggled.connect(self._actualizar_fechas_calculadas_demanda)
+            campo_opcional.campo_fecha.dateChanged.connect(
+                self._actualizar_fechas_calculadas_demanda
+            )
         # Sprint 93: la categoria SALARIOS_DEJADOS_DE_PERCIBIR (unica categoria
         # de Laboral que muestra el reajuste anual/oculta despido injustificado
         # y seguridad social) se elige con el mismo combo_categoria -- sin este
@@ -1099,6 +1154,11 @@ class ObligacionFormDialog(FormDialogBase):
         # _actualizar_campos_visibles (ej. tocar otro control).
         self.combo_categoria.currentIndexChanged.connect(self._actualizar_campos_visibles)
         self.campo_fecha_origen.dateChanged.connect(self._actualizar_indicador_unidad_smlmv_uvt)
+        self.campo_fecha_origen.dateChanged.connect(self._actualizar_termino_aplicable)
+        self.combo_tipo_accion_proceso.currentIndexChanged.connect(
+            self._actualizar_termino_aplicable
+        )
+        self._actualizar_termino_aplicable()
         # Beneficiario (Sprint 74): la fila de estudia/discapacidad_permanente
         # cambia segun el tipo elegido, y la vista previa de vigencia se
         # recalcula en vivo con cualquier campo que la afecte.
@@ -1235,6 +1295,13 @@ class ObligacionFormDialog(FormDialogBase):
             self.check_interes_sobre_capital_indexado.setChecked(
                 obligacion.interes_sobre_capital_indexado
             )
+            indice_modo = self.combo_pago_anticipado_modo.findData(
+                obligacion.pago_anticipado_modo or "IMPUTAR"
+            )
+            self.combo_pago_anticipado_modo.setCurrentIndex(max(indice_modo, 0))
+            self.check_mutuo_con_intereses_pactados.setChecked(
+                bool(obligacion.mutuo_con_intereses_pactados)
+            )
 
             if self._area == "COMERCIAL":
                 if obligacion.tasa_moratoria_anual is not None:
@@ -1350,10 +1417,10 @@ class ObligacionFormDialog(FormDialogBase):
                     self.campo_fecha_admision_demanda.setDate(
                         _qdate(obligacion.fecha_admision_demanda)
                     )
-                    if obligacion.fecha_notificacion_sentencia is not None:
-                        self.campo_fecha_notificacion_sentencia.setDate(
-                            _qdate(obligacion.fecha_notificacion_sentencia)
-                        )
+                    self.campo_fecha_notificacion_sentencia.establecer_fecha(
+                        obligacion.fecha_notificacion_sentencia
+                    )
+                    self.campo_fecha_ejecutoria.establecer_fecha(obligacion.fecha_ejecutoria)
 
             # Beneficiario (Sprint 74): precarga si esta obligacion ya tiene uno
             # persistido -- fuera del elif de arriba, aplica a cualquier area
@@ -1451,11 +1518,16 @@ class ObligacionFormDialog(FormDialogBase):
             self.campo_trm_fecha_referencia,
             self.check_aplica_indexacion_ipc,
             self.check_interes_sobre_capital_indexado,
+            self.combo_pago_anticipado_modo,
+            self.check_mutuo_con_intereses_pactados,
             self.check_pacto_expreso_indexacion,
             self.check_protegida_inflacion_uvr,
             self.check_demanda_contenciosa,
             self.campo_fecha_admision_demanda,
-            self.campo_fecha_notificacion_sentencia,
+            self.campo_fecha_notificacion_sentencia.check,
+            self.campo_fecha_notificacion_sentencia.campo_fecha,
+            self.campo_fecha_ejecutoria.check,
+            self.campo_fecha_ejecutoria.campo_fecha,
             self.campo_honorarios_fijos,
             self.campo_cuota_litis_pct,
             self.campo_beneficio_obtenido,
@@ -1500,6 +1572,15 @@ class ObligacionFormDialog(FormDialogBase):
         unidad = "UVT" if fecha_origen >= FECHA_CORTE_SMLMV_A_UVT else "SMLMV"
         self.label_unidad_smlmv_uvt.setText(f"Se aplicará como: {unidad}")
 
+    def _actualizar_termino_aplicable(self, *_args) -> None:
+        """Muestra el término de prescripción o caducidad que el sistema deduce del
+        tipo de proceso elegido y de la fecha de origen (exigibilidad)."""
+        qdate_origen = self.campo_fecha_origen.date()
+        fecha_origen = date(qdate_origen.year(), qdate_origen.month(), qdate_origen.day())
+        self.etiqueta_termino_aplicable.setText(
+            descripcion_termino(self.combo_tipo_accion_proceso.currentData(), fecha_origen)
+        )
+
     def _actualizar_campos_tributario(self) -> None:
         if self._area != "TRIBUTARIO":
             return
@@ -1538,6 +1619,7 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_admision_demanda: con_demanda,
                 self.label_fecha_tope_24m: con_demanda,
                 self.campo_fecha_notificacion_sentencia: con_demanda,
+                self.campo_fecha_ejecutoria: con_demanda,
                 self.label_fecha_reanudacion_interes: con_demanda,
             },
         )
@@ -1548,14 +1630,23 @@ class ObligacionFormDialog(FormDialogBase):
         return date(qdate.year(), qdate.month(), qdate.day())
 
     def _actualizar_fechas_calculadas_demanda(self) -> None:
-        """Muestra en vivo fecha_tope_24m (admision + 24 meses) y
-        fecha_reanudacion_interes (notificacion + 11 dias) -- Sprint 84
-        (seguimiento). Solo lectura: se recalculan siempre en el motor."""
+        """Muestra en vivo el mes 24 de la admision y la reanudacion del interes (dia
+        siguiente a la ejecutoria; estimada si solo hay notificacion) -- art. 634 par.
+        2 E.T., Sprint 131 bloque G. Solo lectura: se recalculan siempre en el motor."""
         admision = self._qdate_a_date(self.campo_fecha_admision_demanda.date())
-        notificacion = self._qdate_a_date(self.campo_fecha_notificacion_sentencia.date())
         self.label_fecha_tope_24m.setText(formatear_fecha(calcular_fecha_tope_24m(admision)))
+        ejecutoria = self.campo_fecha_ejecutoria.fecha()
+        estimada = False
+        notificacion = self.campo_fecha_notificacion_sentencia.fecha()
+        if ejecutoria is None and notificacion is not None:
+            ejecutoria = estimar_fecha_ejecutoria(notificacion)
+            estimada = True
+        if ejecutoria is None:
+            self.label_fecha_reanudacion_interes.setText("Suspension en curso (sin ejecutoria)")
+            return
+        texto = formatear_fecha(calcular_fecha_reanudacion_interes(ejecutoria))
         self.label_fecha_reanudacion_interes.setText(
-            formatear_fecha(calcular_fecha_reanudacion_interes(notificacion))
+            f"{texto} (ejecutoria estimada)" if estimada else texto
         )
 
     def _actualizar_campos_beneficiario(self) -> None:
@@ -1856,6 +1947,8 @@ class ObligacionFormDialog(FormDialogBase):
             and not es_fruto_civil,
             interes_sobre_capital_indexado=self.check_interes_sobre_capital_indexado.isChecked()
             and not es_fruto_civil,
+            pago_anticipado_modo=self.combo_pago_anticipado_modo.currentData() or "IMPUTAR",
+            mutuo_con_intereses_pactados=self.check_mutuo_con_intereses_pactados.isChecked(),
             dia_pago=self.campo_dia_pago.value() if tipo == TipoObligacion.RECURRENTE else None,
             fecha_inicio=fecha_inicio if tipo == TipoObligacion.RECURRENTE else None,
             fecha_fin=fecha_fin,
@@ -2447,27 +2540,43 @@ class ObligacionFormDialog(FormDialogBase):
                 if campo_valor < Decimal("0"):
                     raise ValueError(f"{nombre_campo} no puede ser negativo.")
 
-        # Tope suspensivo (Sprint 84 seguimiento): ambas fechas obligatorias
-        # cuando hay demanda contenciosa (casilla marcada); sin demanda se
-        # guardan nulas. RENTA_LIQUIDA nunca las lleva (no es una deuda).
+        # Suspension art. 634 par. 2 E.T. (Sprint 131, bloque G): con demanda
+        # contenciosa (casilla marcada) la admision es obligatoria; notificacion y
+        # ejecutoria son opcionales. Sin demanda se guardan nulas. RENTA_LIQUIDA
+        # nunca las lleva (no es una deuda).
         fecha_admision_demanda = None
         fecha_notificacion_sentencia = None
+        fecha_ejecutoria = None
         if categoria != "RENTA_LIQUIDA" and self.check_demanda_contenciosa.isChecked():
             fecha_admision_demanda = self._qdate_a_date(self.campo_fecha_admision_demanda.date())
-            fecha_notificacion_sentencia = self._qdate_a_date(
-                self.campo_fecha_notificacion_sentencia.date()
-            )
-            if fecha_notificacion_sentencia < fecha_admision_demanda:
+            fecha_notificacion_sentencia = self.campo_fecha_notificacion_sentencia.fecha()
+            fecha_ejecutoria = self.campo_fecha_ejecutoria.fecha()
+            if (
+                fecha_notificacion_sentencia is not None
+                and fecha_notificacion_sentencia < fecha_admision_demanda
+            ):
                 raise ValueError(
                     "La fecha de notificacion de la sentencia no puede ser anterior a la "
                     "fecha de admision de la demanda."
                 )
+            if fecha_ejecutoria is not None and fecha_ejecutoria < (
+                fecha_notificacion_sentencia or fecha_admision_demanda
+            ):
+                raise ValueError(
+                    "La fecha de ejecutoria no puede ser anterior a la de notificacion de "
+                    "la sentencia ni a la de admision de la demanda."
+                )
             self._validar_fecha_no_posterior_a_corte(
                 fecha_admision_demanda, "La fecha de admision de la demanda"
             )
-            self._validar_fecha_no_posterior_a_corte(
-                fecha_notificacion_sentencia, "La fecha de notificacion de la sentencia"
-            )
+            if fecha_notificacion_sentencia is not None:
+                self._validar_fecha_no_posterior_a_corte(
+                    fecha_notificacion_sentencia, "La fecha de notificacion de la sentencia"
+                )
+            if fecha_ejecutoria is not None:
+                self._validar_fecha_no_posterior_a_corte(
+                    fecha_ejecutoria, "La fecha de ejecutoria"
+                )
 
         session = session_module.get_session()
         obligacion_id = guardar_o_actualizar(
@@ -2495,6 +2604,7 @@ class ObligacionFormDialog(FormDialogBase):
             protegida_inflacion_uvr=self.check_protegida_inflacion_uvr.isChecked(),
             fecha_admision_demanda=fecha_admision_demanda,
             fecha_notificacion_sentencia=fecha_notificacion_sentencia,
+            fecha_ejecutoria=fecha_ejecutoria,
         )
         session.close()
         return obligacion_id

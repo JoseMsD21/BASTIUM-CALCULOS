@@ -5,7 +5,7 @@ pieza (p.ej. desde una futura vista de GUI). Toda la logica de negocio real
 vive en app/services/recalculo_historico.py y app/engine/reports/memoriales.py
 -- este script solo encadena esas piezas contra la base de datos real
 (bastium.db) en el orden que exige el protocolo del despacho
-(docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 47):
+(docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 47):
 
 1. Identificar todas las liquidaciones (AuditLog) generadas antes del
    cierre del Sprint 30 que todavia no se marcaron obsoletas.

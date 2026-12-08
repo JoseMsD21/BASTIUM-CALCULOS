@@ -1,6 +1,6 @@
 """Sprint 93: salarios y prestaciones sociales dejadas de percibir, con
 reajuste anual IPC o SMMLV -- reabre la exclusion que el Sprint 75 dejo
-explicita para el area Laboral (docs/Pendientes.md, Sprint 93).
+explicita para el area Laboral (docs/plan/Pendientes.md, Sprint 93).
 
 Contexto (ver el propio sprint para el detalle completo): las plantillas del
 despacho `L5...(incrementoinflacion).md`/`L6...(incremento-salario-minimo).md`

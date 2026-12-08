@@ -1,13 +1,13 @@
 """
 Series historicas de indicadores economicos colombianos, transcritas y verificadas
-contra REQUERIMIENTOS DE CALCULO Y REGLAS LOGICAS - BASTIUM.pdf (paginas 55-62).
+contra REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf (paginas 55-62).
 
 Excepcion: la serie UVT NO viene de ese PDF -- el documento solo describe el
 mecanismo y cita un valor aislado que en realidad corresponde a otro año (ver
 el comentario junto a _UVT_POR_ANIO). Esa serie se verifico cruzando 3 fuentes
 externas independientes en su lugar.
 
-Ver docs/superpowers/specs/2026-07-15-carga-datos-historicos-design.md para el
+Ver docs/historico/superpowers/specs/2026-07-15-carga-datos-historicos-design.md para el
 detalle de como se extrajo y verifico cada serie (en particular, por que la tabla
 de IBC/Usura requirio extraccion de tabla con reconocimiento de grilla en vez de
 lectura de texto lineal).
@@ -251,7 +251,8 @@ def get_ipc_interpolado_for_date(fecha: date) -> Decimal:
 # IPC MENSUAL (Sprint 8, correccion 2026-08-01): el despacho calificó la
 # interpolacion por cierre de año (arriba) de "juridicamente invalida" y exige
 # el indice mensual real del DANE con interpolacion lineal de dias entre
-# meses -- ver docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 8 (respuesta 27/07/2026).
+# meses -- ver docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 8 (respuesta
+# 27/07/2026).
 #
 # Sprint 80 (2026-08-19): tabla poblada con la serie real, transcrita
 # programaticamente (no a mano, ver scripts de una sola vez usados durante el
@@ -266,10 +267,10 @@ def get_ipc_interpolado_for_date(fecha: date) -> Decimal:
 # 100.00). Es una sola base ya enlazada por el DANE, no las dos bases
 # (dic-2008/dic-2018) que el software habia anticipado pedir -- pregunta de
 # seguimiento sobre si esta base unica es aceptable, agregada a
-# docs/Preguntas-Para-Abogado-Abiertas.md (Sprint 80).
+# docs/despacho/Preguntas-Para-Abogado-Abiertas.md (Sprint 80).
 #
 # Sprint 8 (respuesta del despacho 22/08/2026, "Sprint 8 (seguimiento 2)" en
-# docs/Preguntas-Para-Abogado-Abiertas.md): el despacho aporto la formula de
+# docs/despacho/Preguntas-Para-Abogado-Abiertas.md): el despacho aporto la formula de
 # "Estimacion Futura" para meses que el DANE todavia no certifica (media
 # geometrica de la variacion mensual de los ultimos 12 meses conocidos, ver
 # _tasa_mensual_estimada_ipc) y un "limite de vacio absoluto" para fechas
@@ -286,7 +287,7 @@ def get_ipc_interpolado_for_date(fecha: date) -> Decimal:
 # del rango cargado da exactamente el mismo resultado -- no hay nada que
 # cambiar ahi. Los valores mensuales reales anteriores a 2003 que el despacho
 # da por existentes en su fuente siguen sin estar disponibles en el
-# repositorio (no viven en docs/datos_publicos_fuente/ ni en ningun archivo
+# repositorio (no viven en docs/datos/ ni en ningun archivo
 # commiteado) -- bloqueo de infraestructura, documentado en Sprint 8 de
 # Pendientes.md, no una decision pendiente.
 #
@@ -644,7 +645,7 @@ def get_ipc_mensual_for_month(anio: int, mes: int) -> Decimal:
         raise IPCMensualNoDisponibleError(
             f"No hay indice IPC mensual cargado para {anio}-{mes:02d}. La tabla mensual "
             "del DANE todavia no se ha cargado (Sprint 8, pendiente de que el despacho "
-            "aporte la fuente -- ver docs/Preguntas-Para-Abogado-Respondidas.md)."
+            "aporte la fuente -- ver docs/despacho/Preguntas-Para-Abogado-Respondidas.md)."
         ) from err
 
 
@@ -1099,7 +1100,7 @@ def get_tramos_ibc_usura_between(inicio: date, fin: date) -> list[TramoIBCUsura]
 
 # ---------------------------------------------------------------------------
 # Sprint 110 -- limite de certificacion de la usura (respuesta del despacho,
-# docs/Preguntas-Para-Abogado-Abiertas.md, Sprint 110, 26/08/2026): "NUNCA
+# docs/despacho/Preguntas-Para-Abogado-Abiertas.md, Sprint 110, 26/08/2026): "NUNCA
 # extrapolar. Opcion (b). El sistema debe calcular intereses moratorios con
 # precision quirurgica unicamente hasta el ultimo dia calendario con tasa de
 # usura oficialmente certificada por la Superfinanciera. Para el periodo
@@ -1160,7 +1161,7 @@ def mensaje_pendiente_certificacion_usura(rubro: str, ultima_fecha_certificada: 
 # y cita un valor aislado (pagina 69, "UVT 2023 ~ $38.004") que en realidad
 # corresponde al valor oficial de 2022, no 2023. Serie verificada cruzando 3
 # fuentes externas independientes -- ver
-# docs/superpowers/specs/2026-07-21-tabla-historica-uvt-design.md para la
+# docs/historico/superpowers/specs/2026-07-21-tabla-historica-uvt-design.md para la
 # tabla completa con resolucion DIAN por año y las URLs consultadas.
 # ---------------------------------------------------------------------------
 

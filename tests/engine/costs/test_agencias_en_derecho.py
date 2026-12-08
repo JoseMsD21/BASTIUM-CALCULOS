@@ -487,7 +487,8 @@ def test_recurso_extraordinario_calcula_punto_medio_del_rango_smlmv():
 
 # --- Sprint 18 (ultraactividad CPC->CGP, Art. 624 CGP) ---
 #
-# El despacho confirmo (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 18) que rige la Regla de
+# El despacho confirmo (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 18) que rige
+# la Regla de
 # Aplicacion Inmediata: si la providencia que impone costas es posterior a la
 # entrada en vigencia del CGP (1/1/2016, gradualidad por distrito no modelada),
 # aplica la tabla granular nueva (ya implementada arriba); si es anterior, rige

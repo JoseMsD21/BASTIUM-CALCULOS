@@ -61,6 +61,9 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     from scripts.migrate_dismissal_indemnity_sprint92 import (
         migrar as migrar_dismissal_indemnity_sprint92,
     )
+    from scripts.migrate_ejecutoria_tributario_sprint131 import (
+        migrar as migrar_ejecutoria_tributario_sprint131,
+    )
     from scripts.migrate_es_smmlv_laboral import migrar as migrar_es_smmlv
     from scripts.migrate_fecha_providencia_costas import (
         migrar as migrar_fecha_providencia_costas,
@@ -76,6 +79,7 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     )
     from scripts.migrate_ipc_variacion_anual import migrar as migrar_ipc_variacion_anual
     from scripts.migrate_moneda_trm import migrar as migrar_moneda_trm
+    from scripts.migrate_pago_anticipado_obligaciones import migrar as migrar_pago_anticipado
     from scripts.migrate_parametros_area_unidad import migrar as migrar_parametros_area_unidad
     from scripts.migrate_parametros_legales import migrar as migrar_parametros_legales
     from scripts.migrate_reajuste_anual_familia import migrar as migrar_reajuste_anual_familia
@@ -109,6 +113,8 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     migrar_fecha_providencia_costas(ruta)
     migrar_interes_capital_indexado(ruta)
     migrar_reajuste_anual_familia(ruta)
+    # Sprint 131, bloque E: pago_anticipado_modo/mutuo_con_intereses_pactados en obligaciones.
+    migrar_pago_anticipado(ruta)
     # Sprint 73: agrega tipo_recurrencia/fechas_anuales_fijas a obligaciones --
     # sin dependencia de orden con migrar_reajuste_anual_familia (columnas
     # nuevas independientes en la misma tabla, ninguna de las dos siembra
@@ -135,6 +141,8 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     # fecha_notificacion_sentencia a obligaciones (tope suspensivo tributario)
     # -- columnas nuevas independientes, sin dependencia de orden.
     migrar_tope_suspensivo_tributario_sprint84(ruta)
+    # Sprint 131, bloque G: agrega fecha_ejecutoria a obligaciones.
+    migrar_ejecutoria_tributario_sprint131(ruta)
     # Sprint 106: datos del titulo ejecutivo en expedientes -- columnas nuevas
     # independientes, sin dependencia de orden.
     migrar_titulo_ejecutivo_sprint106(ruta)

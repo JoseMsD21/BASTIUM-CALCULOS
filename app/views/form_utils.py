@@ -7,7 +7,7 @@ visible sin su campo editable al lado). Este bug se reprodujo de forma
 sistematica en `ObligacionFormDialog`, `EventoLaboralFormDialog` y
 `ParametroFormDialog` cada vez que un campo condicional se ocultaba con
 `widget.setVisible(False)` suelto (ver
-docs/superpowers/plans/2026-08-06-sprint39-labels-huerfanas-qformlayout.md).
+docs/historico/superpowers/plans/2026-08-06-sprint39-labels-huerfanas-qformlayout.md).
 
 `set_row_visible` centraliza el patron correcto para que no vuelva a
 reaparecer al agregar un campo condicional nuevo: los dialogos deben llamarla

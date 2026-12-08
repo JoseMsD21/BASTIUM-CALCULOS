@@ -130,7 +130,7 @@ class EstadoProcesal(enum.Enum):
     """Estado procesal de un Expediente (Sprint 47) -- no existia ningun campo
     de estado procesal en el modelo antes de este sprint. Se agrega como
     columna aditiva minima con los 3 valores que exige el protocolo de
-    recalculo historico del despacho (docs/Preguntas-Para-Abogado-Respondidas.md,
+    recalculo historico del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md,
     Sprint 47): EN_TRAMITE dispara recalculo obligatorio + "Memorial de
     Actualizacion/Correccion"; PRESENTADO_JUZGADO_CPACA dispara recalculo +
     memorial de correccion de error aritmetico (Art. 151 CPACA);
@@ -160,7 +160,7 @@ class TipoBeneficiario(enum.Enum):
     -- determina el arbol de decision de vigencia (ver
     app/services/vigencia_alimentos.py::calcular_vigencia_alimentos). Reglas
     confirmadas como hecho conocido segun el reporte del usuario (2026-08-13, ver
-    docs/Pendientes.md, Sprint 74) -- NO son la pregunta abierta del sprint:
+    docs/plan/Pendientes.md, Sprint 74) -- NO son la pregunta abierta del sprint:
 
     - NINO (sin discapacidad): vigente hasta los 18 anos si no estudia, o hasta los
       25 si estudia una carrera profesional/tecnica/tecnologica.
@@ -170,7 +170,7 @@ class TipoBeneficiario(enum.Enum):
     CONYUGE, PADRES y OTRO **no** tienen ningun criterio operacional/numerico
     confirmado para calcular su vigencia automaticamente -- esa es justamente la
     pregunta abierta sin responder del despacho (ver
-    docs/Preguntas-Para-Abogado-Abiertas.md, seccion Sprint 74: como se prueba que
+    docs/despacho/Preguntas-Para-Abogado-Abiertas.md, seccion Sprint 74: como se prueba que
     un conyuge "supero su condicion de vulnerabilidad", que reglas puntuales
     aplican a "otro" beneficiario, etc.). Para estos tipos (y para
     NINO_DISCAPACIDAD sin marcar permanente) el sistema NUNCA aplica el limite de
@@ -187,7 +187,7 @@ class TipoBeneficiario(enum.Enum):
 
 class TipoTituloEjecutivo(enum.Enum):
     """Tipo del titulo ejecutivo de un Expediente (Sprint 106). Lista
-    confirmada por el despacho (docs/Preguntas-Para-Abogado-Respondidas.md,
+    confirmada por el despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md,
     Sprint 106: "tipo_titulo (Enum: Sentencia, Acta, Laudo, etc.)") mas
     RESOLUCION, mencionada en la misma pregunta, y OTRO para cubrir el "etc."
     sin inventar tipos adicionales. ACTA cubre el acta de conciliacion y
@@ -232,7 +232,7 @@ class Expediente(Base):
     # expediente en vez de repetirse en cada obligacion. Todos opcionales
     # (nullable, sin default) para no romper expedientes existentes -- NULL
     # significa "no capturado". Campos exactos confirmados por el despacho
-    # (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 106).
+    # (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 106).
     # fecha_limite_prescripcion NO se guarda: se calcula (propiedad de abajo).
     tipo_titulo: Mapped[TipoTituloEjecutivo | None] = mapped_column(
         SAEnum(TipoTituloEjecutivo), nullable=True
@@ -301,6 +301,15 @@ class Obligacion(Base):
     fecha_providencia_costas: Mapped[date | None] = mapped_column(Date, nullable=True)
     aplica_indexacion_ipc: Mapped[bool] = mapped_column(Boolean, default=False)
     interes_sobre_capital_indexado: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Sprint 131, bloque E: que hacer con un abono anticipado (IMPUTAR por defecto o
+    # SALDO_A_FAVOR) y si la obligacion es un mutuo con intereses pactados (alerta del
+    # Art. 1554/2229 C.C.).
+    pago_anticipado_modo: Mapped[str] = mapped_column(
+        String(20), default="IMPUTAR", server_default="IMPUTAR"
+    )
+    mutuo_con_intereses_pactados: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="0"
+    )
     moneda: Mapped[str] = mapped_column(String(3), default="COP")
     trm_aplicable: Mapped[Decimal | None] = mapped_column(Numeric(9, 4), nullable=True)
     trm_fecha_referencia: Mapped[date | None] = mapped_column(Date, nullable=True)
@@ -363,7 +372,7 @@ class Obligacion(Base):
     fechas_anuales_fijas: Mapped[str | None] = mapped_column(String(300), nullable=True)
     # pacto_expreso_indexacion / protegida_inflacion_uvr (Sprint 43, indexacion IPC en
     # Comercial/Laboral/Honorarios/Sancionatorio/Tributario -- ver
-    # docs/Preguntas-Para-Abogado-Respondidas.md, seccion Sprint 43):
+    # docs/despacho/Preguntas-Para-Abogado-Respondidas.md, seccion Sprint 43):
     #
     # pacto_expreso_indexacion: solo relevante en COMERCIAL. El despacho exige que el
     # modo "(b) capital indexado + interes civil puro 6% anual" (en vez de la tasa
@@ -414,12 +423,17 @@ class Obligacion(Base):
     # fecha_admision_demanda/fecha_notificacion_sentencia (Sprint 84, seguimiento):
     # solo relevantes en TRIBUTARIO, cuando hay demanda ante lo contencioso
     # administrativo. Tope suspensivo del interes moratorio: el interes deja de
-    # causarse despues de fecha_tope_24m (admision + 24 meses) y se reanuda en
-    # fecha_reanudacion_interes (notificacion + 11 dias). Esas dos fechas se
+    # causarse despues de fecha_tope_24m (admision + 24 meses) y se reanuda el dia
+    # siguiente a la ejecutoria. Esas dos fechas se
     # CALCULAN (app/engine/tax/tope_suspensivo.py), no se guardan. Nulas = sin
     # demanda contenciosa (comportamiento identico al anterior).
     fecha_admision_demanda: Mapped[date | None] = mapped_column(Date, nullable=True)
     fecha_notificacion_sentencia: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # fecha_ejecutoria (Sprint 131, bloque G): constancia secretarial de la ejecutoria de
+    # la providencia que pone fin al proceso contencioso; opcional. Sin ella, se estima
+    # desde fecha_notificacion_sentencia (art. 634 par. 2 E.T.; el "+ 11 dias" del Sprint
+    # 84 ya no aplica: la reanudacion es el dia siguiente a la ejecutoria).
+    fecha_ejecutoria: Mapped[date | None] = mapped_column(Date, nullable=True)
 
     # salario_diario/dias_laborados_semana (Sprint 96): captura de un salario
     # pactado por dia (trabajo domestico por dias/jornada parcial, comun con
@@ -659,7 +673,7 @@ class AuditLog(Base):
         Boolean, nullable=False, default=False, server_default="0"
     )
     # liquidacion_anterior_id: mecanismo tecnico ya decidido con el usuario
-    # (ver docs/Pendientes.md, Sprint 47) -- una liquidacion recalculada NUNCA
+    # (ver docs/plan/Pendientes.md, Sprint 47) -- una liquidacion recalculada NUNCA
     # sobrescribe la fila obsoleta, se guarda como una fila AuditLog nueva que
     # apunta a la anterior via este campo (misma AuditLog, auto-referencial).
     # Deliberadamente SIN sqlalchemy.ForeignKey(): mismo motivo documentado en

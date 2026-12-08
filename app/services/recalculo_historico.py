@@ -1,6 +1,6 @@
 """Recalculo historico de liquidaciones afectadas por las correcciones del
-Sprint 30 (Sprint 47). Ver docs/Pendientes.md, seccion "Sprint 47", y
-docs/Preguntas-Para-Abogado-Respondidas.md, misma seccion, para el fraseo
+Sprint 30 (Sprint 47). Ver docs/plan/Pendientes.md, seccion "Sprint 47", y
+docs/despacho/Preguntas-Para-Abogado-Respondidas.md, misma seccion, para el fraseo
 legal exacto y el protocolo completo confirmado por el despacho.
 
 Contexto (no repetir en cada docstring de abajo): el Sprint 30 corrigio dos
@@ -44,13 +44,13 @@ from database.models import AuditLog, EstadoProcesal, Expediente
 # Cierre del Sprint 30 en main: commit 5c4cc9a ("merge: Sprint 30 - corrige
 # error de un dia en prescripcion y prestaciones"), 2026-08-04 17:15:23-05:00
 # (hora de Bogota, igual que el resto de fechas de cierre de sprint en
-# docs/Pendientes.md). Cualquier AuditLog.fecha_ejecucion anterior a esta
+# docs/plan/Pendientes.md). Cualquier AuditLog.fecha_ejecucion anterior a esta
 # marca pudo calcularse con la logica defectuosa -- ver
 # identificar_liquidaciones_pre_sprint30.
 SPRINT_30_CIERRE_COMMIT = "5c4cc9a"
 SPRINT_30_CIERRE = datetime(2026, 8, 4, 17, 15, 23)
 
-# Flag literal exigido por el despacho (docs/Preguntas-Para-Abogado-Respondidas.md,
+# Flag literal exigido por el despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md,
 # Sprint 47): "marcar con flag 'OBSOLETO - REQUIERE RECÁLCULO' todas las
 # liquidaciones generadas antes del cierre del Sprint 30".
 FLAG_OBSOLETO = "OBSOLETO - REQUIERE RECÁLCULO"
@@ -76,7 +76,7 @@ _ACCION_POR_ESTADO = {
 class CosaJuzgadaNoRecalculableError(Exception):
     """Se lanza al intentar recalcular (o generar un memorial para) un
     expediente en EstadoProcesal.COSA_JUZGADA. Instruccion explicita del
-    despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 47): NO se
+    despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 47): NO se
     recalcula, se mantiene el valor por seguridad juridica, salvo recurso de
     revision por error de hecho manifiesto (ese recurso, de haber lugar, es
     un tramite manual del abogado -- fuera del alcance automatizado de este

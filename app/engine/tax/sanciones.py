@@ -4,7 +4,7 @@ inexactitud y error aritmetico. Las tres comparten un piso legal -- ninguna
 sancion puede ser inferior a 10 UVT (aplicar_piso_sancion_minima) -- que se
 aplica una sola vez, aqui, en vez de repetir la logica en cada funcion.
 
-Ver docs/superpowers/specs/2026-07-24-sprint15-tributario-11b-design.md.
+Ver docs/historico/superpowers/specs/2026-07-24-sprint15-tributario-11b-design.md.
 """
 
 from datetime import date

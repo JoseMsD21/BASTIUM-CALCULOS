@@ -230,7 +230,7 @@ def test_liquidar_area_civil_con_indexacion_ipc_incluye_evento_de_indexacion(qtb
 def test_liquidar_area_comercial_con_tasa_usuraria_no_muestra_advertencia_y_aplica_sancion(
     qtbot, monkeypatch
 ):
-    # Respuesta del despacho (docs/Preguntas-Para-Abogado-Respondidas.md, Sprint 2): una
+    # Respuesta del despacho (docs/despacho/Preguntas-Para-Abogado-Respondidas.md, Sprint 2): una
     # tasa por encima de la usura ya no rechaza la liquidacion -- se liquida igual y se
     # aplica la sancion legal (perdida doblada del exceso) como un rubro mas del resultado.
     expediente_id = _expediente_comercial_con_obligacion_usuraria(monkeypatch)
@@ -2560,8 +2560,9 @@ def test_eliminar_hora_extra_la_quita_de_la_tabla(qtbot, monkeypatch):
 
 
 def test_liquidar_laboral_con_horas_extra_las_suma_como_rubro_propio(qtbot, monkeypatch):
-    # Contrato 2020 (prestaciones 7.860.000,00) + HED 10 h x 10.000 x 1,25 =
-    # 125.000,00. Corte el mismo dia de terminacion: sin mora.
+    # Contrato 2020 + HED 10 h x 10.000 x 1,25 = 125.000,00. Su promedio mensual
+    # (125.000 / 12 = 10.416,67) entra en la base de cesantias y prima: prestaciones
+    # 7.882.083,35 (en vez de 7.860.000,00). Corte el mismo dia de terminacion: sin mora.
     expediente_id = _expediente_laboral_sin_mora(monkeypatch)
     _agregar_hora_extra_hed(expediente_id)
 
@@ -2580,7 +2581,7 @@ def test_liquidar_laboral_con_horas_extra_las_suma_como_rubro_propio(qtbot, monk
     filas = [item for item in resultado.items if item.balance.event_type == "HORAS_EXTRA"]
     assert len(filas) == 1
     assert filas[0].concept.startswith("Horas extra HED")
-    assert resultado.final_balance().principal == Decimal("7985000.00")
+    assert resultado.final_balance().principal == Decimal("8007083.35")
 
 
 def test_monto_de_la_obligacion_se_alinea_a_la_derecha(qtbot, monkeypatch):

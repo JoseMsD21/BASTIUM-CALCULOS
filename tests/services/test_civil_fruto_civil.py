@@ -11,7 +11,7 @@ abr = 102,12. Canon 1.000.000, gasto de conservacion 100.000/mes:
   abr-2019: 1.015.109,34 - 100.000 = 915.109,34
   total = 2.731.013,92
 
-Decision (no confirmada por el despacho, ver docs/Pendientes.md Sprint 100):
+Decision (no confirmada por el despacho, ver docs/plan/Pendientes.md Sprint 100):
 el fruto civil NO genera interes despues de su causacion -- se suma "en seco".
 """
 

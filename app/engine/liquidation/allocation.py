@@ -108,7 +108,7 @@ class AllocationEngine:
         allocate() de arriba. Los intereses no cubiertos quedan "congelados" (no
         se les aplica el pago, pero tampoco se les suma nada nuevo aqui -- eso lo
         decide quien acumula interes despues, no este metodo). Ver
-        docs/superpowers/specs/2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md,
+        docs/historico/superpowers/specs/2026-08-14-sprint75-cuotas-recurrentes-cascada-design.md,
         decisiones 2 y 5.
 
         Sprint 79: aun en esta cascada, las costas procesales se pagan antes que

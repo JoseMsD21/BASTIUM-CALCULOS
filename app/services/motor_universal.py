@@ -11,7 +11,7 @@ from app.engine.interest.provider import RateProvider
 from app.engine.liquidation.allocation import AllocationEngine
 from app.engine.liquidation.engine import LiquidationCore
 from app.engine.liquidation.models import PaymentAllocation, PendingDebt
-from app.engine.liquidation.politica import PoliticaCausacion
+from app.engine.liquidation.politica import PagoAnticipadoModo, PoliticaCausacion
 from app.engine.liquidation.result import LiquidationResult
 from app.engine.temporal.prescripcion import TipoAccion, filtrar_cuotas_prescritas
 from app.engine.temporal.schedulers.base import Event
@@ -41,8 +41,10 @@ class UniversalLiquidationService:
         estrategia_imputacion: Callable[
             [Decimal, PendingDebt, date], tuple[PaymentAllocation, PendingDebt, Decimal]
         ] = AllocationEngine.allocate,
-        politica_causacion: PoliticaCausacion = PoliticaCausacion.LEGADA_DIARIA_REDONDEADA,
+        politica_causacion: PoliticaCausacion = PoliticaCausacion.EXACTA_POR_PERIODO,
         causacion_tramo_a_tramo: CausacionTramoATramo | None = None,
+        pago_anticipado_modo: PagoAnticipadoModo = PagoAnticipadoModo.IMPUTAR,
+        mutuo_con_intereses_pactados: bool = False,
     ) -> LiquidationResult:
 
         # 1. Configurar la política de mora
@@ -76,6 +78,8 @@ class UniversalLiquidationService:
             estrategia_imputacion=estrategia_imputacion,
             politica_causacion=politica_causacion,
             causacion_tramo_a_tramo=causacion_tramo_a_tramo,
+            pago_anticipado_modo=pago_anticipado_modo,
+            mutuo_con_intereses_pactados=mutuo_con_intereses_pactados,
         )
 
         # 5. Ejecución del procesamiento temporal implacable
@@ -86,7 +90,7 @@ class UniversalLiquidationService:
         # 6. Sprint 42: marcar (sin excluir) las filas cuya obligacion de origen ya
         # vencio su plazo de prescripcion/caducidad a la fecha de corte. Decision del
         # despacho (ver
-        # docs/superpowers/plans/2026-08-07-sprint42-prescripcion-caducidad-wiring.md):
+        # docs/historico/superpowers/plans/2026-08-07-sprint42-prescripcion-caducidad-wiring.md):
         # la obligacion prescrita se sigue calculando exactamente igual (el total NO
         # cambia), solo se marca informativamente para que el abogado decida.
         return self._marcar_obligaciones_prescritas(

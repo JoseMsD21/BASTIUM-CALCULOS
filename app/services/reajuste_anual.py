@@ -9,7 +9,7 @@ calendario y, cuando hay reajuste activo, reajustado el 1 de enero de cada año
 siguiente al de origen, segun el indice elegido.
 
 Ver la seccion "Architecture" del plan
-(docs/superpowers/plans/2026-08-07-sprint41-familia-cuotas-reajuste-anual.md)
+(docs/historico/superpowers/plans/2026-08-07-sprint41-familia-cuotas-reajuste-anual.md)
 para el razonamiento completo -- en particular, punto 4: por que dejar que
 estas cuotas, ya persistidas como Obligacion reales, corran por el motor de
 liquidacion consolidado existente (via CivilFamiliaStrategy.liquidar(), Task 4)
