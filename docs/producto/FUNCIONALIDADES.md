@@ -42,8 +42,8 @@ Sprint 134):
   prima e indemnizaciones (no en vacaciones); **Civil:** fruto civil (beneficio
   dejado de percibir) y Suma Única con abonos liquidada tramo a tramo, como pidió el despacho.
 - **Motores nuevos (aún sin pantalla):** cálculo actuarial (Decreto 1296/2022), retroactivo pensional, contrato
-  realidad, fruto civil y prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada
-  2 años).
+  realidad, fruto civil, prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada
+  2 años) y valor de la hora ordinaria con las horas mensuales de la Ley 2101 (235, 230, 220 y 210).
 - **Precisión:** redondeo `ROUND_HALF_UP` garantizado en todos los hilos y `Decimal` en vez de `float` en PDF.
 - **Interés redondeado una vez por tramo** (Sprint 131, bloque B): reproducible a mano; puede variar centavos frente
   a liquidaciones anteriores (respuesta del despacho del 27/11/2026).

@@ -85,6 +85,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar](#sprint-131-bloque-h--retroactivo-pensional-dos-supuestos-por-confirmar)
 - [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
 - [Sprint 131, bloque F — Prescripción laboral de la Ley 2452: dos supuestos por confirmar](#sprint-131-bloque-f--prescripción-laboral-de-la-ley-2452-dos-supuestos-por-confirmar)
+- [Sprint 131, bloque F — Valor de la hora antes de la Ley 2101: ¿240 horas?](#sprint-131-bloque-f--valor-de-la-hora-antes-de-la-ley-2101-240-horas)
 - [Sprint 88 — Indemnización sustitutiva: qué porcentaje de cotización se usa en cada período](#sprint-88--indemnización-sustitutiva-qué-porcentaje-de-cotización-se-usa-en-cada-período)
 - [Sprint 131, bloque K — Tabla de mortalidad de inválidos: validar la extracción](#sprint-131-bloque-k--tabla-de-mortalidad-de-inválidos-validar-la-extracción)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
@@ -251,6 +252,27 @@ cambia.
 
 **Qué necesito exactamente:** (1) si el reclamo escrito reinicia el plazo completo desde su recepción o de otra
 forma; (2) si la suspensión se modela como días que se suman al vencimiento, con la norma o sentencia que lo respalde.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque F — Valor de la hora antes de la Ley 2101: ¿240 horas?
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 122) el valor de la hora ordinaria se calcula dividiendo el
+salario mensual entre las horas de la Ley 2101 de 2021: 235 desde el 15/07/2023, 230 desde el 15/07/2024, 220 desde el
+15/07/2025 y 210 desde el 15/07/2026 (PR #126, tarjeta #80). La respuesta no dice qué divisor usar para hechos
+anteriores al 15/07/2023.
+
+**Pregunta 1 — ¿Antes del 15/07/2023 se divide entre 240?** *Por qué:* hoy el motor usa 240 horas (jornada de 48 horas
+semanales previa a la reducción gradual). Ejemplo: salario de $1.160.000 (SMMLV 2023) con hecho del 10/07/2023 →
+$4.833,33 por hora (÷ 240). Si el despacho usa otro divisor para esos años, cambia el valor de la hora y, con él, las
+horas extra y los recargos de hechos anteriores a julio de 2023.
+
+**Qué necesito exactamente:** "240" o el divisor que corresponda antes del 15/07/2023, con su norma.
 
 **Respuesta del despacho:**
 
