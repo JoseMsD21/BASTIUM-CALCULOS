@@ -414,12 +414,17 @@ class Obligacion(Base):
     # fecha_admision_demanda/fecha_notificacion_sentencia (Sprint 84, seguimiento):
     # solo relevantes en TRIBUTARIO, cuando hay demanda ante lo contencioso
     # administrativo. Tope suspensivo del interes moratorio: el interes deja de
-    # causarse despues de fecha_tope_24m (admision + 24 meses) y se reanuda en
-    # fecha_reanudacion_interes (notificacion + 11 dias). Esas dos fechas se
+    # causarse despues de fecha_tope_24m (admision + 24 meses) y se reanuda el dia
+    # siguiente a la ejecutoria. Esas dos fechas se
     # CALCULAN (app/engine/tax/tope_suspensivo.py), no se guardan. Nulas = sin
     # demanda contenciosa (comportamiento identico al anterior).
     fecha_admision_demanda: Mapped[date | None] = mapped_column(Date, nullable=True)
     fecha_notificacion_sentencia: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # fecha_ejecutoria (Sprint 131, bloque G): constancia secretarial de la ejecutoria de
+    # la providencia que pone fin al proceso contencioso; opcional. Sin ella, se estima
+    # desde fecha_notificacion_sentencia (art. 634 par. 2 E.T.; el "+ 11 dias" del Sprint
+    # 84 ya no aplica: la reanudacion es el dia siguiente a la ejecutoria).
+    fecha_ejecutoria: Mapped[date | None] = mapped_column(Date, nullable=True)
 
     # salario_diario/dias_laborados_semana (Sprint 96): captura de un salario
     # pactado por dia (trabajo domestico por dias/jornada parcial, comun con

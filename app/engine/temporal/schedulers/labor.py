@@ -23,6 +23,12 @@ class LaborScheduler(Scheduler):
     servicios". Vacaciones siguen liquidandose sobre el salario solo (la
     respuesta no las menciona). Con auxilio 0 los eventos son identicos a
     los de antes de este cambio (sin etiqueta extra).
+
+    `horas_extra_promedio` (Sprint 131, bloque F; opcional, 0 por defecto):
+    promedio mensual de horas extra y recargos del contrato. Respuesta del
+    despacho (27/11/2026, Sprint 121 P1): entra en la base de cesantias (y sus
+    intereses) y de la prima de servicios, y NO en vacaciones (art. 192
+    num. 1 CST). Sin indicador de habitualidad: si el valor existe, entra.
     """
 
     def __init__(
@@ -31,11 +37,15 @@ class LaborScheduler(Scheduler):
         dias_trabajados: int,
         fecha_liquidacion: date,
         auxilio_transporte: Decimal = Decimal("0.00"),
+        horas_extra_promedio: Decimal = Decimal("0.00"),
     ):
         self.salario = salario_base
         self.auxilio_transporte = Decimal(str(auxilio_transporte))
         if self.auxilio_transporte < 0:
             raise ValueError("El auxilio de transporte no puede ser negativo.")
+        self.horas_extra_promedio = Decimal(str(horas_extra_promedio))
+        if self.horas_extra_promedio < 0:
+            raise ValueError("El promedio de horas extra no puede ser negativo.")
         self.dias = Decimal(str(dias_trabajados))
         self.fecha_liquidacion = fecha_liquidacion
         self.base_anual = Decimal("360")
@@ -44,19 +54,18 @@ class LaborScheduler(Scheduler):
         """Payload de cesantias/prima: con auxilio de transporte agrega una
         etiqueta que deja visible en la liquidacion que la base lo incluye
         (rastro de auditoria); sin auxilio, solo el monto (igual que antes)."""
-        if self.auxilio_transporte <= Decimal("0.00"):
+        if self.auxilio_transporte <= 0 and self.horas_extra_promedio <= 0:
             return {"amount": monto}
-        return {
-            "amount": monto,
-            "label": (
-                f"{concepto} (base: salario {formatear_moneda(self.salario)} + auxilio de "
-                f"transporte {formatear_moneda(self.auxilio_transporte)})"
-            ),
-        }
+        base = f"salario {formatear_moneda(self.salario)}"
+        if self.auxilio_transporte > 0:
+            base += f" + auxilio de transporte {formatear_moneda(self.auxilio_transporte)}"
+        if self.horas_extra_promedio > 0:
+            base += f" + promedio de horas extra {formatear_moneda(self.horas_extra_promedio)}"
+        return {"amount": monto, "label": f"{concepto} (base: {base})"}
 
     def generate(self, start: date = None, end: date = None) -> list[Event]:
         events = []
-        base_cesantias_prima = self.salario + self.auxilio_transporte
+        base_cesantias_prima = self.salario + self.auxilio_transporte + self.horas_extra_promedio
 
         # 1. Cesantias: 30 dias de salario por año laborado o proporcional.
         monto_cesantias = Rounding.money((base_cesantias_prima * self.dias) / self.base_anual)
