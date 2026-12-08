@@ -2898,6 +2898,8 @@ Son solo rangos: el juez fija el punto exacto, así que el motor no puede devolv
 - Transcribir la tabla del art. 5 del PSAA16-10554 (ejecutivos, monitorio, jurisdicción voluntaria, liquidatorios)
   desde el PDF oficial a `tarifas.csv`, con una prueba por fila. **Hasta entonces esas filas bloquean** con "Tabla
   oficial pendiente de carga". Guardar copia del PDF del Consejo Superior en `docs/fuentes/` con su huella SHA-256.
+  *(Nota del 08/12/2026: en el repositorio las fuentes oficiales y sus copias van en `docs/datos/`, con su
+  descripción en `docs/datos/README.md`; `docs/fuentes/` no existe.)*
 
 *Ejemplo:* juzgado administrativo, pretensiones $200.000.000, SMMLV 2026 $1.750.905. Mínimo: 4 % = $8.000.000.
 Máximo: min(10 % = $20.000.000; 6 × 1.750.905 = $10.505.430) = $10.505.430. Rango mostrado: $8.000.000 a $10.505.430.

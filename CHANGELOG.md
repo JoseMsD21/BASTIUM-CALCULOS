@@ -16,6 +16,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 - Sin ninguna salida hacia afuera: una prueba de arquitectura impide que el gestor use red, correo o IA externa
   hasta el Sprint 131, bloque P. Los números en letras salen de `app.core.letras` (una sola pieza por función).
 - Todavía no tiene pantalla ni interfaz: no cambia nada de lo que el despacho usa hoy.
+### Cierre de la reorganización del repositorio (2026-12-08)
+
+- Última pasada de rutas en la documentación vigente: el ADR-002 dice dónde viven hoy las migraciones
+  (`database/migraciones/`), una ruta vieja de pruebas en Pendientes apunta a `tests/casos`, y una nota aclara que
+  las fuentes oficiales se guardan en `docs/datos/`.
+- El índice de `docs/` enlaza el mapa de "dónde va cada archivo" de `CONTRIBUTING.md`.
 
 ### Formato de código uniforme (2026-12-08)
 
