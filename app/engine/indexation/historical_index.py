@@ -87,7 +87,7 @@ def get_smlmv_for_year(anio: int) -> Decimal:
     consultando la tabla parametros_legales (clave SMLMV, editable desde la
     GUI). Antes de la migracion de este sprint, el año debia existir en
     _SMLMV_POR_ANIO (que sigue siendo la referencia congelada de origen, ver
-    scripts/migrate_parametros_legales.py)."""
+    database/migraciones/migrate_parametros_legales.py)."""
     try:
         return get_parametro("SMLMV", date(anio, 1, 1))
     except ParametroNoDisponibleError as error:
@@ -701,8 +701,8 @@ def get_ipc_interpolado_mensual_for_date(fecha: date) -> Decimal:
 # existentes desde 1997 (invariante de la ley -- ver test
 # test_usura_es_1_5_veces_ibc_en_todos_los_tramos -- no una aproximacion
 # nueva de este sprint). Estos ~50 tramos pre-1997 solo estan sembrados en
-# parametros_legales via scripts/migrate_ibc_usura_1971_1997.py (necesario
-# porque scripts/migrate_parametros_legales.py es idempotente por clave
+# parametros_legales via database/migraciones/migrate_ibc_usura_1971_1997.py (necesario
+# porque database/migraciones/migrate_parametros_legales.py es idempotente por clave
 # completa y esas dos claves ya tenian filas desde 1997 -- ver docstring de
 # ese script nuevo para el detalle completo).
 #
@@ -1194,7 +1194,7 @@ def get_uvt_for_year(anio: int) -> Decimal:
     """Retorna la Unidad de Valor Tributario (UVT) vigente para el año dado,
     consultando la tabla parametros_legales (clave UVT, editable desde la
     GUI). _UVT_POR_ANIO sigue siendo la referencia congelada de origen (ver
-    scripts/migrate_parametros_legales.py)."""
+    database/migraciones/migrate_parametros_legales.py)."""
     try:
         return get_parametro("UVT", date(anio, 1, 1))
     except ParametroNoDisponibleError as error:
@@ -1242,7 +1242,7 @@ def get_auxilio_transporte_for_year(anio: int) -> Decimal:
     """Retorna el auxilio de transporte mensual vigente para el año dado,
     consultando la tabla parametros_legales (clave AUXILIO_TRANSPORTE,
     editable desde la GUI). _AUXILIO_TRANSPORTE_POR_ANIO es la referencia
-    congelada de origen (ver scripts/migrate_parametros_legales.py)."""
+    congelada de origen (ver database/migraciones/migrate_parametros_legales.py)."""
     try:
         return get_parametro("AUXILIO_TRANSPORTE", date(anio, 1, 1))
     except ParametroNoDisponibleError as error:

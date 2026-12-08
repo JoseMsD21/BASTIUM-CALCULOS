@@ -11,7 +11,7 @@ class LegalRates:
     """
     # Articulo 1617 Codigo Civil: 6% anual -- constante conservada como
     # referencia congelada y fuente de siembra de
-    # scripts/migrate_parametros_legales.py; get_civil_daily_rate ya no la lee
+    # database/migraciones/migrate_parametros_legales.py; get_civil_daily_rate ya no la lee
     # directamente, consulta parametro_service (clave CIVIL_ANNUAL_RATE).
     CIVIL_ANNUAL_RATE = Decimal("0.06")
 

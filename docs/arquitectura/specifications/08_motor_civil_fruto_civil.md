@@ -74,7 +74,7 @@ Supuestos de las convenciones 6 a 9 por confirmar: Preguntas Abiertas, Sprint 13
 ## Integracion en el area Civil/Familia (Sprint 100, wiring)
 - **Modelo:** nueva categoria `FRUTO_CIVIL` ("Fruto civil (beneficio dejado de percibir)") en
   `CATEGORIAS_CIVIL_FAMILIA`, siempre `TipoObligacion.PUNTUAL`. Reutiliza columnas existentes y agrega
-  dos nuevas (`scripts/migrate_fruto_civil_sprint100.py`, registrada en
+  dos nuevas (`database/migraciones/migrate_fruto_civil_sprint100.py`, registrada en
   `aplicar_migraciones_pendientes()`):
   - `valor` = canon mensual del activo; `fecha_origen` = inicio del periodo de privacion;
     `fecha_fin` = final del periodo (ambas inclusive);

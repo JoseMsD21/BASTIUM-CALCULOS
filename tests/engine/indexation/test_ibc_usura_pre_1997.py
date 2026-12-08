@@ -3,7 +3,7 @@ rango 1971-10-29 a 1997-06-30, agregado a partir de docs/Archivos de
 referencia abogado/_markdown/Historicocertificacionsuperfinancieratasasdeinteres.md
 (columna "BANCARIO CORRIENTE" -- ver decision de mapeo documentada en el
 bloque de comentarios que precede a _TRAMOS_IBC_USURA en historical_index.py
-y en el docstring de scripts/migrate_ibc_usura_1971_1997.py).
+y en el docstring de database/migraciones/migrate_ibc_usura_1971_1997.py).
 
 Los tests de continuidad genericos (sin_vacios_ni_solapes, usura ==
 1.5x ibc en TODOS los tramos) ya viven en tests/engine/indexation/test_historical_index.py
@@ -29,7 +29,7 @@ def _parametros_legales_en_memoria():
     # memoria completamente nueva, migrate_parametros_legales.migrar() siembra
     # la clave entera desde cero -- incluye los tramos pre-1997 porque ya
     # estan en _TRAMOS_IBC_USURA al momento de la migracion.
-    from scripts.migrate_parametros_legales import migrar
+    from database.migraciones.migrate_parametros_legales import migrar
 
     migrar()
 

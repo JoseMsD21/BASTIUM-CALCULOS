@@ -27,7 +27,7 @@ def _parametros_legales_en_memoria():
     # El engine en memoria y los parches de database_module.engine /
     # session_module.SessionLocal ya los deja listos el conftest.py raiz
     # (Sprint 28) antes de que esta fixture arranque.
-    from scripts.migrate_parametros_legales import migrar
+    from database.migraciones.migrate_parametros_legales import migrar
 
     migrar()
 

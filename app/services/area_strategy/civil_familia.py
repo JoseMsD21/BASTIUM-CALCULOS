@@ -485,7 +485,8 @@ class CivilFamiliaStrategy(AreaStrategy):
         # en el Sprint 24). Sin UI nueva: el campo de tasa del formulario ya
         # acepta guardar 0 explicitamente hoy. Reutiliza _tasa_civil_anual_pct
         # (Sprint 43, AreaStrategy) en vez de leer get_parametro directo: esa
-        # clave se guarda como fraccion (0.06, ver scripts/migrate_parametros_legales.py)
+        # clave se guarda como fraccion (0.06, ver
+        # database/migraciones/migrate_parametros_legales.py)
         # y _tasa_civil_anual_pct ya hace la conversion x100 a forma porcentual
         # que espera _rate_provider_tasa_plana -- llamar get_parametro aqui
         # directo habria sido un error de unidades de 100x (bug real encontrado

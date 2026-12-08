@@ -645,10 +645,10 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   **"Mutuo con intereses pactados"**. En las demás áreas no se muestran. Se guardan y se recargan al editar.
 - Base de datos: columnas `obligaciones.pago_anticipado_modo` (`IMPUTAR` por defecto) y
   `obligaciones.mutuo_con_intereses_pactados` (falso por defecto), con la migración idempotente
-  `scripts/migrate_pago_anticipado_obligaciones.py` al arrancar. Las obligaciones existentes quedan con los valores
+  `database/migraciones/migrate_pago_anticipado_obligaciones.py` al arrancar. Las obligaciones existentes quedan con los valores
   por defecto: **ninguna cifra cambia** si el usuario no toca los campos.
 - `_liquidar_por_obligacion` pasa ambos valores al motor de cada obligación; las alertas ya salen en el resultado.
-- Pruebas: `tests/services/test_pago_anticipado_obligacion.py`, `tests/scripts/test_migrate_pago_anticipado_obligaciones.py`
+- Pruebas: `tests/services/test_pago_anticipado_obligacion.py`, `tests/database/migraciones/test_migrate_pago_anticipado_obligaciones.py`
   y casos nuevos en `tests/views/obligaciones/`.
 
 **Bloque H, parte del motor — ✅ Hecho (2026-12-03, PR #110, tarjeta #82 sigue abierta):**
@@ -691,7 +691,7 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   **inclusive**; queda suspendido desde el día siguiente hasta la **ejecutoria**, inclusive, y se reanuda el día
   siguiente. Fuente: respuesta del despacho del 27/11/2026, Sprint 120 P1 y Sprint 121 P4.
 - La ejecutoria sale de la constancia secretarial (campo nuevo `fecha_ejecutoria`, opcional; columna
-  `obligaciones.fecha_ejecutoria` con migración idempotente `scripts/migrate_ejecutoria_tributario_sprint131.py`).
+  `obligaciones.fecha_ejecutoria` con migración idempotente `database/migraciones/migrate_ejecutoria_tributario_sprint131.py`).
   Sin constancia pero con sentencia notificada se **estima** (`estimar_fecha_ejecutoria`): 10 días hábiles de
   apelación desde la notificación más un día hábil, con el perfil de calendario `ADMINISTRATIVO`, y el formulario y la
   alerta dicen "ejecutoria estimada". Demanda sin sentencia: se liquida hasta el mes 24 y queda "suspensión en curso".

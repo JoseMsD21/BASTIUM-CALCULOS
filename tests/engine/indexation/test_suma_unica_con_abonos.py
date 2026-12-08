@@ -13,7 +13,7 @@ TASA_MENSUAL_6_EA = Decimal("0.0048676")
 
 @pytest.fixture(autouse=True)
 def _parametros_legales_en_memoria():
-    from scripts.migrate_parametros_legales import migrar
+    from database.migraciones.migrate_parametros_legales import migrar
 
     migrar()
 

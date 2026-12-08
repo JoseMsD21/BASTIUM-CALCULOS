@@ -5,7 +5,7 @@ from app.services.parametro_service import get_parametro
 
 TOPE_MULTIPLICADOR = Decimal("1.5")
 # NOTA: constante conservada como referencia congelada (Ley 45/1990, art. 72) y
-# como fuente de siembra de scripts/migrate_parametros_legales.py -- ya no la
+# como fuente de siembra de database/migraciones/migrate_parametros_legales.py -- ya no la
 # lee calcular_tope_usura, que consulta el valor vigente por fecha via
 # parametro_service (clave USURA_MULTIPLICADOR).
 
