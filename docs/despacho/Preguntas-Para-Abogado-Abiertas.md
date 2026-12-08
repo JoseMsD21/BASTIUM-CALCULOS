@@ -86,6 +86,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
 - [Sprint 131, bloque F — Prescripción laboral de la Ley 2452: dos supuestos por confirmar](#sprint-131-bloque-f--prescripción-laboral-de-la-ley-2452-dos-supuestos-por-confirmar)
 - [Sprint 131, bloque F — Valor de la hora antes de la Ley 2101: ¿240 horas?](#sprint-131-bloque-f--valor-de-la-hora-antes-de-la-ley-2101-240-horas)
+- [Sprint 131, bloque F — Aportes por período: proporción empleador / trabajador](#sprint-131-bloque-f--aportes-por-período-proporción-empleador--trabajador)
 - [Sprint 88 — Indemnización sustitutiva: qué porcentaje de cotización se usa en cada período](#sprint-88--indemnización-sustitutiva-qué-porcentaje-de-cotización-se-usa-en-cada-período)
 - [Sprint 131, bloque K — Tabla de mortalidad de inválidos: validar la extracción](#sprint-131-bloque-k--tabla-de-mortalidad-de-inválidos-validar-la-extracción)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
@@ -273,6 +274,36 @@ $4.833,33 por hora (÷ 240). Si el despacho usa otro divisor para esos años, ca
 horas extra y los recargos de hechos anteriores a julio de 2023.
 
 **Qué necesito exactamente:** "240" o el divisor que corresponda antes del 15/07/2023, con su norma.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque F — Aportes por período: proporción empleador / trabajador
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 119 P3) los aportes a pensión y salud se calculan con la tarifa
+del período de causación (PR #131, tarjeta #80). La respuesta dice que empleador y trabajador se calculan por separado
+"con la proporción de la ley vigente en el período", pero no da las cifras. El motor usa:
+- Pensión: 75 % de la tarifa a cargo del empleador y 25 % del trabajador (Ley 100, art. 20, modificado por la Ley 797).
+- Salud: 4 % del IBC a cargo del trabajador y el resto del empleador (8 % hasta 2006 y 8,5 % desde 2007, Ley 1122,
+  art. 10).
+
+Ejemplo: IBC $1.000.000, mes completo de 2007 → pensión $155.000,00 (empleador $116.250,00; trabajador $38.750,00) y
+salud $125.000,00 (empleador $85.000,00; trabajador $40.000,00).
+
+**Pregunta 1 — ¿Es correcta esa proporción para todos los años desde 2003?** *Por qué:* si en algún período la
+proporción fue otra, cambia lo que se le cobra a cada parte aunque el total sea el mismo.
+
+**Pregunta 2 — ¿Se aplica la exoneración de aportes a salud del empleador (art. 114-1 E.T., Ley 1607 de 2012) desde
+2014?** *Por qué:* para trabajadores que devengan menos de 10 SMMLV, los empleadores contribuyentes del impuesto de
+renta quedaron exonerados de su 8,5 % de salud; hoy el motor no la tiene en cuenta y cobra al empleador el 8,5 %
+siempre. Si aplica, habría que preguntar en cada caso si el empleador era sujeto de la exoneración.
+
+**Qué necesito exactamente:** "sí" o la proporción correcta por período, con su norma; y si la exoneración del
+art. 114-1 E.T. debe considerarse (y cuándo).
 
 **Respuesta del despacho:**
 

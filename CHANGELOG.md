@@ -86,6 +86,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 - 18 módulos que hoy no se alcanzan desde la aplicación quedan anotados en `SIN_CONECTAR` para revisarlos en la
   reorganización de `app/`; la lista solo puede achicarse.
 
+### Aportes a pensión y salud con la tarifa del período (Sprint 131, bloque F; PR #131)
+
+- Nuevo cálculo de los aportes a pensión y salud con la tarifa del año en que se causó el aporte (no la del pago):
+  pensión 13,5 % (2003) hasta 16 % (desde 2008); salud 12 % hasta 2006 y 12,5 % desde 2007. Empleador y trabajador
+  por separado; antes de 2003 el período queda bloqueado con una alerta. Respuesta del despacho del 27/11/2026.
+- El motor aún no está en ninguna pantalla; ninguna cifra cambia.
+
 ### Valor de la hora con las horas de la Ley 2101 (Sprint 131, bloque F; PR #126)
 
 - Nuevo cálculo del valor de la hora ordinaria: salario mensual entre 235 (desde el 15/07/2023), 230 (desde el
