@@ -1,7 +1,10 @@
 """Prescripción de las acciones laborales según la Ley 2452 de 2025 (nuevo CPT).
 
-Fuente: respuesta del despacho del 27/11/2026, Sprint 79 P3
-(docs/despacho/Preguntas-Para-Abogado-Respondidas.md).
+Fuentes (docs/despacho/Preguntas-Para-Abogado-Respondidas.md), respuesta del 27/11/2026:
+- Sprint 122, P3 ("Prescripción laboral en el nuevo Código Procesal del Trabajo"): arts. 274,
+  298, 300 y 317 a 323, con los plazos y la interrupción que se detallan abajo.
+- Sprint 79, P3: art. 330 y STL9085-2026 (ley procesal en el tiempo), que fija el régimen
+  según la fecha de radicación.
 - Art. 317: 3 años desde que la obligación se hizo exigible.
 - Art. 318: la demanda interrumpe si el auto admisorio o el mandamiento se notifica al
   demandado dentro del año siguiente a su notificación al demandante; si no, interrumpe desde
@@ -20,7 +23,6 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
 
-from app.engine.temporal.prescripcion import fecha_interrupcion_efectiva
 from app.engine.time.calendar import CalendarUtils
 from app.engine.time.ley_aplicable import LeyProcesalLaboral, ley_aplicable
 
@@ -69,16 +71,28 @@ def calcular_prescripcion_laboral(
     dias_suspension: int = 0,
     fecha_radicacion_demanda: date | None = None,
     fecha_notificacion_demandado: date | None = None,
+    fecha_notificacion_demandante: date | None = None,
 ) -> ResultadoPrescripcionLaboral:
     """Fecha de prescripción de una acción laboral.
 
     `fecha_referencia` es la fecha de radicación (o estimada) de la demanda: define el régimen.
+    `fecha_notificacion_demandante` es la notificación del auto admisorio o del mandamiento al
+    demandante; el año del art. 318 se cuenta desde ella (si falta, se usa la radicación como
+    aproximación).
     """
     if dias_suspension < 0:
         raise ValueError("dias_suspension no puede ser negativo")
     ley = ley_aplicable(fecha_referencia).ley
     anterior, nuevo = PLAZOS_MESES[accion]
     meses = nuevo if ley is LeyProcesalLaboral.NUEVO_CPT else anterior
+
+    def con_suspension(base: date) -> date:
+        # Arts. 321 y 322: la suspensión se suma al término y, si cae en día inhábil,
+        # corre al siguiente hábil (igual que la prescripción ordinaria).
+        fecha = base + timedelta(days=dias_suspension)
+        while not CalendarUtils.es_dia_habil(fecha):
+            fecha += timedelta(days=1)
+        return fecha
 
     vencimiento = CalendarUtils.vencimiento_calendario(fecha_exigibilidad, meses)
     eventos = sorted(
@@ -94,24 +108,31 @@ def calcular_prescripcion_laboral(
     )
     reclamo_usado = False
     for tipo, fecha in eventos:
-        if fecha > vencimiento:
+        if fecha > con_suspension(vencimiento):
             continue  # ya había prescrito: la interrupción no revive la acción
         if tipo == "reclamo":
             if reclamo_usado:
                 continue
             reclamo_usado = True
         vencimiento = CalendarUtils.vencimiento_calendario(fecha, meses)
-    vencimiento += timedelta(days=dias_suspension)
+    vencimiento = con_suspension(vencimiento)
 
     alertas: list[str] = []
     interrupcion: date | None = None
     interrumpida = False
     if fecha_radicacion_demanda is not None and fecha_notificacion_demandado is not None:
-        interrupcion = fecha_interrupcion_efectiva(
-            fecha_radicacion_demanda, fecha_notificacion_demandado
-        )
+        base_anio = fecha_notificacion_demandante or fecha_radicacion_demanda
+        if base_anio < fecha_radicacion_demanda:
+            raise ValueError("notificación al demandante anterior a la radicación")
+        if fecha_notificacion_demandado < base_anio:
+            raise ValueError("notificación al demandado anterior a la del demandante")
+        limite = CalendarUtils.vencimiento_calendario(base_anio, 12)
+        if fecha_notificacion_demandado <= limite:
+            interrupcion = fecha_radicacion_demanda
+        else:
+            interrupcion = fecha_notificacion_demandado
         interrumpida = interrupcion <= vencimiento
-        if interrupcion == fecha_notificacion_demandado != fecha_radicacion_demanda:
+        if interrupcion != fecha_radicacion_demanda:
             alertas.append(ALERTA_DEMANDA_NO_INTERRUMPE)
     return ResultadoPrescripcionLaboral(
         ley, meses, vencimiento, interrupcion, interrumpida, tuple(alertas)

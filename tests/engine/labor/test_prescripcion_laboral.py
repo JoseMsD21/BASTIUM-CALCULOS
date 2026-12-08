@@ -75,7 +75,7 @@ def test_reconocimiento_reinicia_el_conteo():
 
 def test_suspension_suma_los_dias():
     r = calcular_prescripcion_laboral(date(2024, 2, 5), NUEVA, dias_suspension=30)
-    assert r.fecha_vencimiento == date(2027, 3, 7)
+    assert r.fecha_vencimiento == date(2027, 3, 8)  # 07/03/2027 es domingo: lunes hábil
 
 
 def test_suspension_negativa_es_error():
@@ -107,3 +107,39 @@ def test_demanda_notificada_tarde_interrumpe_desde_la_notificacion():
     assert not r.interrumpida_por_demanda
     assert r.esta_prescrita(date(2028, 6, 1))
     assert r.alertas == (ALERTA_DEMANDA_NO_INTERRUMPE,)
+
+
+def test_reclamo_dentro_de_la_prorroga_por_suspension_cuenta():
+    sin_reclamo = calcular_prescripcion_laboral(date(2024, 2, 5), NUEVA, dias_suspension=30)
+    r = calcular_prescripcion_laboral(
+        date(2024, 2, 5),
+        NUEVA,
+        dias_suspension=30,
+        fecha_reclamo_escrito=date(2027, 2, 20),
+    )
+    assert sin_reclamo.fecha_vencimiento == date(2027, 3, 8)
+    assert r.fecha_vencimiento > date(2030, 2, 19)
+
+
+def test_anio_del_art_318_se_cuenta_desde_la_notificacion_al_demandante():
+    r = calcular_prescripcion_laboral(
+        date(2024, 2, 5),
+        NUEVA,
+        fecha_radicacion_demanda=date(2027, 1, 20),
+        fecha_notificacion_demandante=date(2027, 3, 15),
+        fecha_notificacion_demandado=date(2028, 3, 10),
+    )
+    assert r.fecha_interrupcion_demanda == date(2027, 1, 20)
+    assert r.interrumpida_por_demanda
+    assert r.alertas == ()
+
+
+def test_notificacion_al_demandante_anterior_a_la_radicacion_es_error():
+    with pytest.raises(ValueError):
+        calcular_prescripcion_laboral(
+            date(2024, 2, 5),
+            NUEVA,
+            fecha_radicacion_demanda=date(2027, 1, 20),
+            fecha_notificacion_demandante=date(2027, 1, 10),
+            fecha_notificacion_demandado=date(2027, 3, 1),
+        )
