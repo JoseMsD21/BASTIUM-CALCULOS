@@ -4,7 +4,7 @@ Python si falta, descarga solo lo necesario y crea el acceso directo sin consola
 import py_compile
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 INSTALADOR = RAIZ / "instalador" / "instalar-bastium.ps1"
 
 
