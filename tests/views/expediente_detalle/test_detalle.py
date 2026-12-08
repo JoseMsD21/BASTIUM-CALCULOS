@@ -117,10 +117,12 @@ def test_reconstruir_desde_historial_con_mora_e_indexacion_ipc_muestra_toast_de_
 
     page._reconstruir_desde_historial(0, 0)
 
-    assert len(toasts_mostrados) == 1
-    mensaje, tipo = toasts_mostrados[0]
-    assert "Doble Actualización Prohibida" in mensaje
-    assert tipo == "warning"
+    # Un contrato con salario mensual de hasta 2 SMMLV ahora también causa auxilio de
+    # transporte (Sprint 131, bloque F): sin ese parámetro sembrado en la prueba, sale
+    # además su alerta; aquí solo importa la de doble actualización.
+    dobles = [t for t in toasts_mostrados if "Doble Actualización Prohibida" in t[0]]
+    assert len(dobles) == 1
+    assert dobles[0][1] == "warning"
 
 
 def test_cargar_expediente_muestra_historial_de_auditoria_existente(qtbot, monkeypatch):

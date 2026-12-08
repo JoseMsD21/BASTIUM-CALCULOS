@@ -46,6 +46,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 - 18 módulos que hoy no se alcanzan desde la aplicación quedan anotados en `SIN_CONECTAR` para revisarlos en la
   reorganización de `app/`; la lista solo puede achicarse.
 
+### Auxilio de transporte con salario mensual (Sprint 131, bloque F; PR #121)
+
+- El auxilio de transporte ahora también se suma en contratos laborales con **salario mensual** de hasta 2 SMMLV
+  (antes solo con salario pactado por día): entra en cesantías, intereses a las cesantías y prima, no en vacaciones.
+  **Cambia cifras:** contrato 2020 con salario $1.000.000 pasa de $2.620.000,00 a $2.838.050,48.
+- En trabajo por días, el tope de 2 SMMLV se compara con el salario devengado en el mes (por defecto) y, si la
+  lectura por tiempo completo daría otro resultado, aparece una alerta. Respuesta del despacho del 27/11/2026.
+
 ### Prescripción laboral de la Ley 2452 (Sprint 131, bloque F; PR #116)
 
 - Nuevo cálculo de la prescripción de las acciones laborales con el nuevo Código Procesal del Trabajo: acción

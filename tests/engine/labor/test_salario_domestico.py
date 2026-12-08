@@ -3,6 +3,8 @@ from decimal import Decimal
 import pytest
 
 from app.engine.labor.salario_domestico import (
+    TopeAuxilioBase,
+    auxilio_transporte_con_alerta,
     auxilio_transporte_domestico,
     calcular_ibc_seguridad_social_domestico,
     salario_diario_a_mensual,
@@ -165,3 +167,62 @@ class TestAuxilioTransporteDomestico:
                 salario_mensual_equivalente=Decimal("600000"),
                 smmlv_mensual=Decimal("0"),
             )
+
+
+class TestTopeAuxilioBase:
+    """Sprint 131, bloque F (respuesta del despacho del 27/11/2026, Sprint 122 P2 a):
+    el tope de 2 SMMLV se compara por defecto con el salario devengado en el mes;
+    la lectura alternativa usa el salario de tiempo completo (diario x 30)."""
+
+    # SMMLV 2026 = 1.750.905 -> 2 SMMLV = 3.501.810. Salario diario 150.000 x 3 dias/semana:
+    # devengado 150.000 x 3 / 7 x 30 = 1.928.571,43; tiempo completo 150.000 x 30 = 4.500.000.
+    COMUNES = dict(
+        auxilio_mensual=Decimal("249095"),
+        dias_laborados_semana=3,
+        salario_mensual_equivalente=Decimal("1928571.43"),
+        smmlv_mensual=Decimal("1750905"),
+        salario_tiempo_completo=Decimal("4500000"),
+    )
+
+    def test_por_defecto_compara_con_el_devengado_y_causa_auxilio(self):
+        # 249.095 x 3 / 7 = 106.755,00
+        assert auxilio_transporte_domestico(**self.COMUNES) == Decimal("106755.00")
+
+    def test_tiempo_completo_supera_el_tope_y_no_causa_auxilio(self):
+        resultado = auxilio_transporte_domestico(
+            **self.COMUNES, tope_base=TopeAuxilioBase.TIEMPO_COMPLETO
+        )
+        assert resultado == Decimal("0.00")
+
+    def test_tiempo_completo_sin_salario_completo_usa_el_devengado(self):
+        comunes = {**self.COMUNES, "salario_tiempo_completo": None}
+        resultado = auxilio_transporte_domestico(
+            **comunes, tope_base=TopeAuxilioBase.TIEMPO_COMPLETO
+        )
+        assert resultado == Decimal("106755.00")
+
+    def test_con_alerta_por_defecto_avisa_de_la_lectura_alterna(self):
+        auxilio, alerta = auxilio_transporte_con_alerta(**self.COMUNES)
+        assert auxilio == Decimal("106755.00")
+        assert alerta == (
+            "Auxilio calculado con base devengada en el mes. Existe una lectura alternativa "
+            "por tiempo completo."
+        )
+
+    def test_con_alerta_tiempo_completo_avisa_de_la_otra_lectura(self):
+        auxilio, alerta = auxilio_transporte_con_alerta(
+            **self.COMUNES, tope_base=TopeAuxilioBase.TIEMPO_COMPLETO
+        )
+        assert auxilio == Decimal("0.00")
+        assert "tiempo completo" in alerta and "devengado" in alerta
+
+    def test_sin_diferencia_entre_lecturas_no_hay_alerta(self):
+        comunes = {**self.COMUNES, "salario_tiempo_completo": Decimal("3000000")}
+        auxilio, alerta = auxilio_transporte_con_alerta(**comunes)
+        assert auxilio == Decimal("106755.00")
+        assert alerta is None
+
+    def test_salario_tiempo_completo_negativo_lanza_error(self):
+        comunes = {**self.COMUNES, "salario_tiempo_completo": Decimal("-1")}
+        with pytest.raises(ValueError):
+            auxilio_transporte_domestico(**comunes, tope_base=TopeAuxilioBase.TIEMPO_COMPLETO)

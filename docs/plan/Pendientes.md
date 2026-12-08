@@ -372,7 +372,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | — (respondida el 29/11/2026: costas primero **por defecto**) | #15 |
 | D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 a 5 hechas (PR #92, #94, #95, #96 y #97); lo que falta, 🔵 bloqueado a la espera del despacho (repregunta 131 P6, PR #98) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P6 (`modo_cierre_plazo`); la P3 se respondió el 29/11/2026: Chiquinquirá se mantiene | #8, #12 |
 | E | **Pagos anticipados** (118 P4) — ✅ motor (PR #100) y captura en pantalla (PR #112) | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
-| F | **Laboral** (118, 119, 121, 122) — 🟡 partes 1, 2 y 3 hechas (PR #102, #108 y #116) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | — (respondida el 29/11/2026: Decreto 1573 de 2024 para 2025 y Decreto 1470 de 2025 para 2026) | #80 |
+| F | **Laboral** (118, 119, 121, 122) — 🟡 partes 1, 2, 3 y 4 hechas (PR #102, #108, #116 y #121) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | — (respondida el 29/11/2026: Decreto 1573 de 2024 para 2025 y Decreto 1470 de 2025 para 2026) | #80 |
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) — ✅ Hecho (PR #109) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
 | H | **Retroactivo pensional** (118, 120 P2) — 🟡 motor hecho (PR #110); falta en pantalla | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
 | I | **Agencias en derecho** (18) | Override manual con alerta no bloqueante; rango [mín, máx] (nunca un punto) sin porcentaje del juez; numeral 11 del PCSJA25-12355 con tope de 6 SMMLV; ejecutivos según sentido de la sentencia; disparadores por oposición; transcribir el art. 5 del PSAA16-10554 a `tarifas.csv` con prueba por fila (hasta entonces esas filas bloquean); `fecha_corte_tarifa` | **Sí** (sugerencias de agencias) | Transcripción por una persona | #49 |
@@ -582,9 +582,30 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Pruebas: `tests/engine/labor/test_prescripcion_laboral.py` (15); suite completa en verde (2244) y `ruff` limpio.
 - **Supuestos por confirmar** (Preguntas Abiertas, Sprint 131, bloque F, prescripción laboral): el reclamo escrito
   reinicia un plazo completo desde su recepción, y la suspensión se modela como días que se suman al vencimiento.
-- **Falta del bloque F:** auxilio doméstico (`tope_auxilio_base`, salario mensual, fuera de vacaciones); horas
-  mensuales de la Ley 2101; jornada nocturna desde las 7 p. m. (25/12/2025); aportes pensión/salud por período;
-  conectar la prescripción laboral a la pantalla.
+- Lo que faltaba del bloque F sigue en la parte 4 (abajo).
+
+**Bloque F, parte 4 — ✅ Hecho (2026-12-08, PR #121, tarjeta #80 sigue abierta):**
+- Auxilio de transporte también con **salario mensual** (antes solo con salario pactado por día), si el salario no
+  supera 2 SMMLV: mes completo, auxilio mensual del año de terminación. Entra en cesantías, intereses a las cesantías y
+  prima; no en vacaciones. Fuente: respuesta del despacho del 27/11/2026, Sprint 122 P2 (b) y (c) (Ley 15/1959;
+  art. 192 CST).
+- Parámetro `TopeAuxilioBase` (`app/engine/labor/salario_domestico.py`): `DEVENGADO_MES` por defecto (tope de
+  2 SMMLV contra el salario devengado en el mes) y `TIEMPO_COMPLETO` (salario diario × 30), con
+  `auxilio_transporte_con_alerta`. Si las dos lecturas dan distinto, alerta visible "Auxilio calculado con base
+  devengada en el mes. Existe una lectura alternativa por tiempo completo." (o la inversa). Fuente: Sprint 122 P2 (a).
+  Aún no tiene columna ni pantalla: `LaboralStrategy` lee `tope_auxilio_base` con `DEVENGADO_MES` por defecto.
+- Cifras (`cambia-cifras`), solo contratos laborales con salario mensual ≤ 2 SMMLV (contrato 01/01–31/12/2020,
+  auxilio 2020 $102.854, suma 102.854 × 2,12 = $218.050,48): salario $1.000.000, de $2.620.000,00 a $2.838.050,48;
+  salario = SMMLV 2020, de $2.299.843,86 a $2.517.894,34; salario $3.000.000 (> 2 SMMLV), sin cambio
+  ($7.860.000,00). Doméstico por días 2026 (diario $150.000, 3 días/semana): devengado $1.928.571,43 → auxilio
+  $106.755,00 y alerta; con tiempo completo ($4.500.000 > $3.501.810) no hay auxilio. Reproducido en la revisión:
+  1.000.000 × 2,62 + 102.854 × 2,12 = $2.838.050,48 y 249.095 × 3 / 7 = $106.755,00.
+- Pruebas: `tests/engine/labor/test_salario_domestico.py`, `tests/services/area_strategy/test_laboral.py` y
+  `tests/views/expediente_detalle/`; suite completa en verde (2254) y `ruff` limpio.
+- La serie anual del auxilio 2010–2024 (punto d) no se toca: sigue pendiente de cargar y probar contra cada decreto.
+- **Falta del bloque F:** horas mensuales de la Ley 2101; jornada nocturna desde las 7 p. m. (25/12/2025); aportes
+  pensión/salud por período; pantalla del parámetro `tope_auxilio_base`; conectar la prescripción laboral a la
+  pantalla.
 
 **Bloque E, parte del motor — ✅ Hecho (2026-12-02, PR #100, tarjeta #11 sigue abierta):**
 - Un abono que llega cuando no hay nada exigible queda pendiente y se imputa a la(s) cuota(s) siguientes por orden de

@@ -3345,6 +3345,10 @@ quitó la entrada manual del porcentaje.*
 - (b) **Sí aplica a salario mensual:** el derecho depende de ganar hasta 2 SMMLV, no de cómo se pacte el pago (Ley
   15/1959). Quitar la restricción "solo salario por día". Regla: `auxilio = valor_mensual / 30 × días_laborados`.
 - (c) **No entra en vacaciones;** sí en cesantías y prima (confirmar con el art. 192 CST).
+
+  *(a), (b) y (c) aplicadas el 2026-12-08 (Sprint 131, bloque F, parte 4; PR #121): parámetro `TopeAuxilioBase`
+  (`DEVENGADO_MES` por defecto, aún sin pantalla) con su alerta, auxilio también con salario mensual ≤ 2 SMMLV y fuera
+  de vacaciones. El punto (d) sigue pendiente.*
 - (d) Serie anual **no verificada**: solo tienen respaldo 2025 = $200.000 y 2026 = $249.095 (Decreto 1470/2025; 2 SMMLV =
   $3.501.810 con SMMLV 2026 = $1.750.905). Los valores 2010–2024 deben cargarse desde cada decreto, con prueba que compare
   cada celda contra el PDF. Los números del archivo "DATOS" (decretos 2011–2025) y el "Decreto 0159/2026" como fuente
