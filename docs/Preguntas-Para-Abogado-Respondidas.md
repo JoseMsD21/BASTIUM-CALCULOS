@@ -2071,6 +2071,10 @@ sobre la vigencia actual del incremento 14%/7%, con la norma/sentencia que lo re
 
 **Estado en el código:** ver `Pendientes.md`, Sprint 85 (fuente de verdad del avance) y su tarjeta en el tablero Kanban.
 
+**Estado en el código (2026-12-03):** implementados en el motor (PR #110, Sprint 131 bloque H) la tasa del art. 141
+vigente al pago (`modo_tasa_art141`, con `POR_PERIODO` como alterno), la mora desde el vencimiento del plazo para
+reconocer, el reajuste por IPC con piso del SMMLV y las 13/14 mesadas del A.L. 01/2005. Falta la pantalla.
+
 ---
 
 ## Sprint 86/87 (seguimiento) — Tabla actuarial completa (FAC1/FAC2), serie DTF Pensional, y cuál fórmula de FAC3 es la correcta
@@ -3527,6 +3531,11 @@ fenómeno; no se suman salvo orden expresa de la providencia". Si la providencia
 sentencias que sostienen la incompatibilidad. *(Ver la repregunta del Sprint 131 sobre el interés civil puro del 6 %.)*
 
 **Fecha:** 27/11/2026
+
+**Estado en el código (2026-12-06):** la P5 (fruto civil: buena o mala fe, gastos ordinarios, expensas necesarias,
+mejoras útiles y descuento de equidad del 15 %) está implementada en el motor (PR #111, Sprint 131 bloque J), junto con
+`base_costas_frutos` de la P2 del Sprint 121. Falta llevarla a la estrategia Civil y a la pantalla; cuatro supuestos
+quedan en Preguntas Abiertas (Sprint 131, bloque J).
 
 ---
 

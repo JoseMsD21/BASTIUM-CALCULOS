@@ -212,3 +212,170 @@ def test_validaciones(kwargs):
     base.update(kwargs)
     with pytest.raises(ValueError):
         calcular_fruto_civil(**base)
+
+
+# --- Sprint 131, bloque J (respuesta del despacho del 27/11/2026, Sprint 120 P5 y 121 P2) ---
+
+from app.engine.civil.fruto_civil import (  # noqa: E402
+    BaseCostasFrutos,
+    ExpensaNecesaria,
+    MejoraUtil,
+    ModoBuenaFeFrutos,
+)
+
+_PERIODO = {
+    "canon_mensual": CANON,
+    "fecha_referencia": date(2019, 1, 31),
+    "fecha_inicial": date(2019, 2, 1),
+    "fecha_final": date(2019, 4, 30),
+}
+
+
+def test_por_defecto_es_mala_fe_desde_la_posesion_y_no_cambia_el_total():
+    resultado = calcular_fruto_civil(**_PERIODO, gasto_conservacion_mensual=Decimal("100000"))
+
+    assert resultado.modo_buena_fe_frutos is ModoBuenaFeFrutos.MALA_FE
+    assert resultado.fecha_inicio_frutos == date(2019, 2, 1)
+    assert resultado.total_fruto_civil == Decimal("2731013.92")
+    assert resultado.base_costas_frutos is BaseCostasFrutos.TOTAL_FRUTOS
+    assert resultado.base_costas == Decimal("2731013.92")
+
+
+def test_buena_fe_restituye_frutos_desde_la_contestacion():
+    # Contestacion el 15/03/2019: marzo prorrateado 17/31 y abril completo.
+    resultado = calcular_fruto_civil(
+        **_PERIODO,
+        modo_buena_fe_frutos=ModoBuenaFeFrutos.BUENA_FE,
+        fecha_buena_fe_hasta=date(2019, 3, 15),
+    )
+
+    assert resultado.fecha_inicio_frutos == date(2019, 3, 15)
+    assert [(m.anio, m.mes) for m in resultado.meses] == [(2019, 3), (2019, 4)]
+    assert resultado.meses[0].dias == 17
+    # 1.010.139,17 x 17/31 = 553.947,2868 -> 553.947,29
+    assert resultado.meses[0].canon_periodo == Decimal("553947.29")
+    assert resultado.total_canon == Decimal("553947.29") + Decimal("1015109.34")
+
+
+def test_buena_fe_exige_la_fecha_de_contestacion():
+    with pytest.raises(ValueError, match="contestacion"):
+        calcular_fruto_civil(**_PERIODO, modo_buena_fe_frutos=ModoBuenaFeFrutos.BUENA_FE)
+
+
+def test_buena_fe_contestacion_posterior_al_periodo_no_causa_frutos():
+    resultado = calcular_fruto_civil(
+        **_PERIODO,
+        modo_buena_fe_frutos=ModoBuenaFeFrutos.BUENA_FE,
+        fecha_buena_fe_hasta=date(2019, 6, 1),
+    )
+    assert resultado.meses == []
+    assert resultado.total_fruto_civil == Decimal("0.00")
+
+
+def test_buena_fe_no_descuenta_gastos_anteriores_a_la_contestacion():
+    resultado = calcular_fruto_civil(
+        **_PERIODO,
+        gastos_conservacion=[
+            GastoConservacion(fecha=date(2019, 2, 10), monto=Decimal("50000")),
+            GastoConservacion(fecha=date(2019, 4, 10), monto=Decimal("70000")),
+        ],
+        modo_buena_fe_frutos=ModoBuenaFeFrutos.BUENA_FE,
+        fecha_buena_fe_hasta=date(2019, 3, 15),
+    )
+    assert resultado.total_gastos_conservacion == Decimal("70000.00")
+    assert resultado.gastos_no_abonados == Decimal("50000.00")
+
+
+def test_descuento_equidad_15_por_ciento_cuando_no_se_prueban_gastos():
+    resultado = calcular_fruto_civil(**_PERIODO, descuento_equidad_sin_gastos=True)
+    assert resultado.total_canon == Decimal("3031013.92")
+    # 15 % por mes, redondeado a centavos: 150.864,81 + 151.520,88 + 152.266,40
+    assert resultado.total_gastos_conservacion == Decimal("454652.09")
+    assert resultado.total_fruto_civil == Decimal("2576361.83")
+    assert resultado.descuento_equidad_aplicado is True
+
+
+def test_descuento_equidad_no_se_combina_con_gastos_probados():
+    with pytest.raises(ValueError, match="equidad"):
+        calcular_fruto_civil(
+            **_PERIODO,
+            gasto_conservacion_mensual=Decimal("1000"),
+            descuento_equidad_sin_gastos=True,
+        )
+
+
+def test_expensas_necesarias_se_abonan_siempre_y_reducen_el_saldo():
+    resultado = calcular_fruto_civil(
+        **_PERIODO,
+        expensas_necesarias=[
+            ExpensaNecesaria(fecha=date(2019, 2, 20), monto=Decimal("200000"), concepto="Predial"),
+        ],
+        modo_buena_fe_frutos=ModoBuenaFeFrutos.BUENA_FE,
+        fecha_buena_fe_hasta=date(2019, 3, 15),
+    )
+    assert resultado.total_expensas_necesarias == Decimal("200000.00")
+    assert resultado.saldo_neto_frutos == resultado.total_fruto_civil - Decimal("200000.00")
+
+
+def test_mejoras_utiles_buena_fe_solo_las_anteriores_a_la_contestacion():
+    mejoras = [
+        MejoraUtil(
+            fecha=date(2019, 2, 20),
+            valor_obras=Decimal("500000"),
+            mayor_valor_venal=Decimal("800000"),
+        ),
+        MejoraUtil(
+            fecha=date(2019, 4, 1),
+            valor_obras=Decimal("300000"),
+            mayor_valor_venal=Decimal("100000"),
+        ),
+    ]
+    buena = calcular_fruto_civil(
+        **_PERIODO,
+        mejoras_utiles=mejoras,
+        modo_buena_fe_frutos=ModoBuenaFeFrutos.BUENA_FE,
+        fecha_buena_fe_hasta=date(2019, 3, 15),
+    )
+    assert buena.total_mejoras_utiles == Decimal("500000.00")
+
+    mala = calcular_fruto_civil(**_PERIODO, mejoras_utiles=mejoras)
+    # Mala fe: sin pago en dinero (solo retirar materiales separables).
+    assert mala.total_mejoras_utiles == Decimal("0.00")
+
+
+def test_mejoras_criterio_mayor_valor_venal_alterno():
+    resultado = calcular_fruto_civil(
+        **_PERIODO,
+        mejoras_utiles=[
+            MejoraUtil(
+                fecha=date(2019, 2, 20),
+                valor_obras=Decimal("500000"),
+                mayor_valor_venal=Decimal("800000"),
+            ),
+        ],
+        criterio_mejoras="MAYOR_VALOR_VENAL",
+        modo_buena_fe_frutos=ModoBuenaFeFrutos.BUENA_FE,
+        fecha_buena_fe_hasta=date(2019, 3, 15),
+    )
+    assert resultado.total_mejoras_utiles == Decimal("800000.00")
+
+
+def test_base_costas_alterna_sobre_el_valor_del_derecho():
+    sin_frutos = calcular_fruto_civil(
+        **_PERIODO,
+        base_costas_frutos=BaseCostasFrutos.DERECHO_DISPUTADO,
+        avaluo_derecho=Decimal("200000000"),
+    )
+    assert sin_frutos.base_costas == Decimal("200000000.00")
+
+    con_frutos = calcular_fruto_civil(
+        **_PERIODO,
+        base_costas_frutos=BaseCostasFrutos.DERECHO_DISPUTADO_MAS_FRUTOS,
+        avaluo_derecho=Decimal("200000000"),
+    )
+    assert con_frutos.base_costas == Decimal("200000000.00") + con_frutos.total_fruto_civil
+
+
+def test_base_costas_derecho_exige_avaluo():
+    with pytest.raises(ValueError, match="avaluo"):
+        calcular_fruto_civil(**_PERIODO, base_costas_frutos=BaseCostasFrutos.DERECHO_DISPUTADO)

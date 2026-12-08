@@ -6483,6 +6483,8 @@ el estado ⚠️ Parcial en vez de ✅ Completado.
 
 ## Sprint 85 — Retroactivo y reliquidación pensional: mesada por mesada, incrementos e intereses de mora (Art. 141 Ley 100) ✅ Hecho (lo que falta sigue en #19)
 
+**Actualización 2026-12-03 (Sprint 131, bloque H, PR #110):** tasa del art. 141 vigente al pago por defecto (`POR_PERIODO` como alterno, con el total alterno en el mismo resultado), mora desde el vencimiento del plazo para reconocer (4 meses Ley 797; 2 meses Ley 717), reajuste por IPC con piso del SMMLV y 13/14 mesadas según el A.L. 01/2005. Sigue sin pantalla. Ver Sprint 131.
+
 **Actualización 2026-11-22 (Sprint 120):** Motor `app/engine/labor/retroactivo_pensional.py` (PR #51): mesadas 12/13/14 desde la causación, mora Art. 141 a la usura certificada de cada día (con el corte del Sprint 110) o solo IPC por buena fe; sin incremento 14 %/7 %. Falta conectarlo a la UI y las dudas del Sprint 120.
 
 **Actualización 2026-11-19 (Sprint 119):** Tasa de mora del Art. 141 = usura certificada (salvo buena fe probada: solo IPC); incremento 14 %/7 % no vigente (SU-140/2019). Ver Respondidas, Sprint 85.
@@ -9126,9 +9128,9 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | E | **Pagos anticipados** (118 P4) — 🟡 motor hecho (PR #100); falta la captura en pantalla | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
 | F | **Laboral** (118, 119, 121, 122) — 🟡 parte 1 hecha (PR #102) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | — (respondida el 29/11/2026: Decreto 1573 de 2024 para 2025 y Decreto 1470 de 2025 para 2026) | #80 |
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
-| H | **Retroactivo pensional** (118, 120 P2) | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
+| H | **Retroactivo pensional** (118, 120 P2) — 🟡 motor hecho (PR #110); falta en pantalla | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
 | I | **Agencias en derecho** (18) | Override manual con alerta no bloqueante; rango [mín, máx] (nunca un punto) sin porcentaje del juez; numeral 11 del PCSJA25-12355 con tope de 6 SMMLV; ejecutivos según sentido de la sentencia; disparadores por oposición; transcribir el art. 5 del PSAA16-10554 a `tarifas.csv` con prueba por fila (hasta entonces esas filas bloquean); `fecha_corte_tarifa` | **Sí** (sugerencias de agencias) | Transcripción por una persona | #49 |
-| J | **Fruto civil** (120 P5, 121 P2) | `modo_buena_fe_frutos` (buena fe desde la contestación; mala fe desde el inicio de la posesión); gastos ordinarios, expensas y mejoras según arts. 964-966; costas sobre el total de frutos con `base_costas_frutos` alterno | **Sí** (Civil) | — | #83 |
+| J | **Fruto civil** (120 P5, 121 P2) — 🟡 motor hecho (PR #111); falta en la estrategia Civil y en pantalla | `modo_buena_fe_frutos` (buena fe desde la contestación; mala fe desde el inicio de la posesión); gastos ordinarios, expensas y mejoras según arts. 964-966; costas sobre el total de frutos con `base_costas_frutos` alterno | **Sí** (Civil) | — | #83 |
 | K | **Cálculo actuarial y mortalidad de inválidos** (97/98, 120 P3) | Transcribir con doble digitación la tabla de inválidos de la Resolución 0585 de 1994 (hombres y mujeres) y la fórmula literal del Decreto 1296 de 2022; PR entra desde la resolución; prueba contra un ejemplo oficial de Colpensiones/UGPP; bloqueo con alerta mientras falten las tablas; la tabla FAC1/SMN anterior no se acepta | **Sí** (cuando se habilite) | Transcripción por una persona | #29 |
 | L | **Identidad en documentos** (122, 124) | Gráficas del juzgado: tinta #18181B sobre hueso #FAF9F6, sin trazo a mano, tabla de datos al pie, sin ejes truncados; semáforo de estado del cálculo (Verificado / Revise advertencias / Dato faltante); borgoña #AE1C21 en documentos; ladrillo #C82E2E solo en acentos grandes de la interfaz; "huella de verificación" (no "sello") | No | — | #65 |
 | M | **Vistas con/sin indexación** (120 P8) | Dos vistas no sumables con banner; `permitir_suma_indexacion_intereses` | Depende | — (respondida el 29/11/2026: no se suman en laboral, pensional y comercial; el 6 % civil sí, sobre el capital indexado) | #84 |
@@ -9317,6 +9319,69 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - **Falta del bloque E:** exponer `pago_anticipado_modo` y la casilla "mutuo con intereses pactados" en las pantallas
   de captura del expediente (hoy se usa el valor por defecto `IMPUTAR` y la alerta de mutuo no se activa desde la
   interfaz).
+
+**Bloque H, parte del motor — ✅ Hecho (2026-12-03, PR #110, tarjeta #82 sigue abierta):**
+- `app/engine/labor/retroactivo_pensional.py`. **Tasa del art. 141** (`modo_tasa_art141`): `VIGENTE_AL_PAGO` por
+  defecto (una sola tasa de usura, la vigente en la fecha de corte/pago, sobre todos los días de mora) y
+  `POR_PERIODO` (la tasa certificada de cada día) como alterno. Si la tasa del corte aún no está certificada no se
+  extrapola: toda la mora queda "Pendiente de Certificación Oficial" (Sprint 110). El resultado trae siempre el total
+  alterno (`modo_tasa_alterno`, `total_intereses_alterno`, `total_alterno`), calculado en la misma corrida con el otro
+  modo; con criterio de buena fe (solo IPC) quedan en `None`. Fuente: respuesta del despacho del 27/11/2026 (Sprint 118
+  P2 y Sprint 120 P2): tasa "vigente en el momento en que se efectúe el pago", interruptor `POR_PERIODO` y total
+  alterno siempre visible.
+- **Inicio de la mora:** con `fecha_solicitud_completa`, las mesadas atrasadas corren desde el vencimiento del plazo
+  para reconocer (`plazo_reconocimiento_meses`: 4 por la Ley 797 art. 9 par. 1, por defecto; 2 por la Ley 717/2001),
+  y las posteriores desde el día siguiente a su exigibilidad (`fecha_vencimiento_plazo` en el resultado). Sin esa
+  fecha se mantiene el comportamiento anterior.
+- **Reajuste anual:** nuevo modo `IPC_CON_PISO_SMMLV` (IPC del año anterior con piso del SMMLV del año; art. 14 Ley
+  100). Se conservan `SALARIO_MINIMO` y `PORCENTAJE`.
+- **Mesadas adicionales:** con `mesadas_por_anio=None` se deducen del Acto Legislativo 01 de 2005
+  (`mesadas_por_anio_aplicables`): 14 si la pensión se causó antes del 31/07/2011 y no supera 3 SMMLV; 13 en los
+  demás casos. Pasar 12, 13 o 14 sigue funcionando.
+- Cifras (`cambia-cifras`), solo cuando hay más de un tramo de usura entre la exigibilidad y el corte: 1.000.000
+  exigible el 30/04/2026 con corte 30/06/2026 (61 días) pasa de 41.888,89 (por período) a 42.299,02 (28,79 % EA del
+  30/06, 0,000693426569 diario), con el alterno 41.888,89 en el mismo resultado; mora con corte 25/08/2026 (tasa no
+  certificada) pasa de 21.496,22 a 0,00 con 56 días pendientes de certificación. Con solicitud completa el
+  15/03/2026, causación 01/05/2026 y corte 31/07/2026, el plazo vence el 15/07/2026 y las mesadas de mayo y junio
+  causan 11.094,83 cada una (16 días). Reproducido en la revisión: 1.000.000 × 0,000693426569 × 61 = 42.299,02 y
+  × 16 = 11.094,83. El motor no está conectado a ninguna pantalla, así que ningún documento ya emitido cambia.
+- Pruebas: `tests/engine/labor/test_retroactivo_pensional.py` (las que fijaban la tasa por período ahora la piden
+  explícita); suite completa en verde (2212), CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
+- **Supuestos por confirmar** (Preguntas Abiertas, Sprint 131, bloque H): la mora de las mesadas atrasadas empieza el
+  día siguiente al vencimiento del plazo; y una pensión causada antes del 25/07/2005 por encima de 3 SMMLV queda con
+  13 mesadas cuando no se indica el número.
+- **Falta del bloque H:** cablear el retroactivo pensional a una pantalla, con el interruptor `modo_tasa_art141` y el
+  total alterno visible en el documento.
+
+**Bloque J, parte del motor — ✅ Hecho (2026-12-06, PR #111, tarjeta #83 sigue abierta):**
+- `app/engine/civil/fruto_civil.py` (convenciones 6 a 10 del módulo), todos los parámetros nuevos con valor por
+  defecto que conserva el comportamiento anterior. **Buena o mala fe** (`modo_buena_fe_frutos`): `MALA_FE` por
+  defecto (frutos desde el inicio de la posesión, `fecha_inicial`); `BUENA_FE` desde la contestación de la demanda
+  (`fecha_buena_fe_hasta`, obligatoria en ese modo; el día de la contestación es el primero con frutos). En buena fe
+  los gastos ordinarios puntuales anteriores a la contestación no se descuentan y se informan en `gastos_no_abonados`.
+- **Descuento de equidad** (`descuento_equidad_sin_gastos`): 15 % del valor bruto de cada mes cuando no se prueban
+  gastos ordinarios; no se combina con gastos probados (error si se pasan ambos).
+- **Expensas necesarias** (art. 965, `ExpensaNecesaria`): siempre se abonan, por el monto que fija el usuario, sin
+  indexar. **Mejoras útiles** (art. 966, `MejoraUtil`): solo en buena fe y solo las hechas antes de contestar;
+  `criterio_mejoras` = `VALOR_OBRAS` (por defecto) o `MAYOR_VALOR_VENAL`. El resultado trae `saldo_neto_frutos`
+  (frutos − expensas − mejoras; positivo = el poseedor debe al dueño).
+- **Base de costas** (`base_costas_frutos`): `TOTAL_FRUTOS` (por defecto), `DERECHO_DISPUTADO` o
+  `DERECHO_DISPUTADO_MAS_FRUTOS` (con `avaluo_derecho`, art. 26 CGP); el resultado trae `base_costas`, separada del
+  capital de frutos. Fuente: respuesta del despacho del 27/11/2026, Sprint 120 P5 y Sprint 121 P2.
+- Cifras: con los valores por defecto ninguna cifra existente cambia (valor de oro del caso base 2.731.013,92). Casos
+  nuevos (canon 1.000.000 con referencia 31/01/2019, privación 01/02/2019 a 30/04/2019): buena fe con contestación el
+  15/03/2019 da 1.569.056,63 (marzo 17/31 = 553.947,29 + abril 1.015.109,34; en mala fe, 3.031.013,92 desde
+  febrero); descuento de equidad: gastos 454.652,09 y fruto 2.576.361,83. Reproducidos en la revisión los tres
+  valores; con contestación posterior al fin de la privación el fruto es 0,00 sin meses.
+- Pruebas: `tests/engine/civil/test_fruto_civil.py` (ampliada); suite completa en verde (2224), CI en verde en 3.13,
+  3.14 y 3.15 y `ruff` limpio.
+- **Supuestos por confirmar** (Preguntas Abiertas, Sprint 131, bloque J): el día de la contestación es el primero con
+  frutos; las expensas necesarias no se indexan; el criterio de mejoras por defecto es el valor de las obras; el 15 %
+  se aplica mes a mes sobre el canon del período.
+- **Falta del bloque J:** el fruto civil ya está en la estrategia Civil/Familia desde el Sprint 100, pero con los
+  valores por defecto: hay que llevar a `CivilFamiliaStrategy` y al formulario de la obligación el modo de buena o mala
+  fe con la fecha de contestación, el descuento de equidad, las expensas, las mejoras y la base de costas, y mostrar
+  `saldo_neto_frutos` y `base_costas` en el resultado y en los documentos.
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por

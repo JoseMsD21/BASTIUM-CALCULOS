@@ -80,6 +80,8 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 ## Índice
 
 - [Sprint 131 — Repregunta pendiente: cierre del plazo (`modo_cierre_plazo`)](#sprint-131--repregunta-pendiente-cierre-del-plazo-modo_cierre_plazo)
+- [Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar](#sprint-131-bloque-h--retroactivo-pensional-dos-supuestos-por-confirmar)
+- [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -98,6 +100,69 @@ se ofrecen (por ejemplo, "medianoche" y "hora de cierre del despacho") y cuál e
 calendario?
 
 **Qué necesito exactamente:** las opciones de cierre del plazo y la predeterminada por perfil de calendario.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 118 P2 y Sprint 120 P2) el retroactivo pensional liquida la
+mora del art. 141 con la tasa vigente al pago y la hace correr desde el vencimiento del plazo para reconocer la
+pensión (4 meses, Ley 797; 2 meses, Ley 717). Al programarlo (PR #110, tarjeta #82) quedaron dos puntos que la
+respuesta no cubre; el motor usa un supuesto en cada uno, que conviene confirmar antes de llevarlo a pantalla.
+
+**Pregunta 1 — ¿Qué día empieza la mora de las mesadas atrasadas?** *Por qué:* hoy los intereses corren desde el día
+**siguiente** al vencimiento del plazo (solicitud completa el 15/03/2026 → plazo vence el 15/07/2026 → mora desde el
+16/07/2026). Si el día del vencimiento ya cuenta, cada mesada atrasada suma un día más de intereses.
+
+**Pregunta 2 — Pensión causada antes del 25/07/2005 por encima de 3 SMMLV: ¿13 o 14 mesadas?** *Por qué:* si no se
+indica el número de mesadas, el motor aplica el Acto Legislativo 01 de 2005: 14 si la pensión se causó antes del
+31/07/2011 y no supera 3 SMMLV; 13 en los demás casos. Pero el inciso 8 del Acto limita a 13 solo las pensiones
+causadas "a partir de la vigencia" del acto (25/07/2005); una pensión causada antes, aunque supere 3 SMMLV, podría
+conservar la mesada 14. Hoy el motor le da 13.
+
+**Qué necesito exactamente:** (1) "día siguiente al vencimiento" o "el mismo día del vencimiento"; (2) 13 o 14
+mesadas para una pensión causada antes del 25/07/2005 que supere 3 SMMLV, con la norma o sentencia que lo respalde.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 120 P5 y Sprint 121 P2) el fruto civil distingue al poseedor de
+buena y de mala fe (arts. 964 a 966 C.C.), abona expensas necesarias y mejoras útiles, aplica el descuento de equidad
+del 15 % y separa la base de las costas. Al programarlo (PR #111, tarjeta #83) quedaron cuatro puntos que la respuesta
+no precisa; el motor usa un supuesto en cada uno, que conviene confirmar antes de llevarlo a pantalla.
+
+**Pregunta 1 — ¿El día de la contestación de la demanda ya genera frutos para el poseedor de buena fe?** *Por qué:*
+hoy el motor cuenta frutos desde el mismo día de la contestación (contestación el 15/03/2019 → marzo con 17 de 31
+días). Si se cuentan desde el día siguiente, cada caso de buena fe pierde un día de frutos.
+
+**Pregunta 2 — ¿Las expensas necesarias se indexan?** *Por qué:* la respuesta dice que las obras materiales se pagan
+"por lo que valgan al restituir" y que los impuestos prediales, valorizaciones y expensas de propiedad horizontal se
+reembolsan "indexados". El motor no indexa ninguna expensa: toma el monto que digita el usuario, que debe ponerlo ya
+al valor que corresponda. Si el despacho prefiere que el sistema indexe esos reembolsos por IPC desde su fecha, el
+saldo a favor del poseedor sube.
+
+**Pregunta 3 — Mejoras útiles: ¿qué criterio va por defecto?** *Por qué:* la respuesta dice que el dueño elige entre
+el valor de las obras al restituir y el mayor valor venal del bien, pero no cuál se muestra si no se indica. El motor
+usa por defecto el valor de las obras (`VALOR_OBRAS`).
+
+**Pregunta 4 — Descuento de equidad del 15 %: ¿sobre el total o mes a mes?** *Por qué:* el motor descuenta el 15 % del
+canon de cada mes y redondea por mes; aplicarlo una sola vez sobre el total bruto puede dar unos centavos de
+diferencia.
+
+**Qué necesito exactamente:** (1) "desde el día de la contestación" o "desde el día siguiente"; (2) si las expensas
+necesarias (o solo prediales, valorizaciones y propiedad horizontal) se indexan, y desde qué fecha; (3) el criterio de
+mejoras por defecto; (4) "mes a mes" o "sobre el total".
 
 **Respuesta del despacho:**
 
