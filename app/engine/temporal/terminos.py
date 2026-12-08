@@ -14,7 +14,7 @@ evento mal fechado).
 from dataclasses import dataclass, replace
 from datetime import date
 
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 
 
 @dataclass(frozen=True)

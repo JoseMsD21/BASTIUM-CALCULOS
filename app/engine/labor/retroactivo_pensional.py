@@ -79,7 +79,7 @@ from app.engine.indexation.historical_index import (
 from app.engine.indexation.ipc import IPCIndexation
 from app.engine.interest.rate_conversion import EffectiveRateConverter
 from app.engine.math.rounding import Rounding
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 
 RUBRO_MORA_ART_141 = "Intereses moratorios de mesadas pensionales (Art. 141 Ley 100 de 1993)"
 

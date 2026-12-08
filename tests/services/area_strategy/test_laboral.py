@@ -634,7 +634,7 @@ class TestLaboralStrategy:
         # trazabilidad. dias_trabajados usa la misma formula comercial de
         # 360 dias que produccion (Sprint 30) -- ver CalendarUtils.
         # dias_comerciales_360.
-        from app.engine.time.calendar import CalendarUtils
+        from app.engine.temporal.calendar import CalendarUtils
 
         dias_trabajados = CalendarUtils.dias_comerciales_360(
             obligacion.fecha_inicio, obligacion.fecha_fin

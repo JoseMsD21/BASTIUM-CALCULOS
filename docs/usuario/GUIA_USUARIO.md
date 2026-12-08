@@ -1662,7 +1662,7 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
   programa asume **proceso ejecutivo** (5 años, art. 2536 C.C.), igual que antes.
 - 🚧 **Calendario de días hábiles y términos procesales** — el motor ya existe y está probado
   (`CalendarUtils.es_dia_habil/sumar_dias_habiles/dias_habiles_entre/notificacion_surtida_el/
-  vencimiento_calendario` en `app/engine/time/calendar.py`, y el modelador de términos con
+  vencimiento_calendario` en `app/engine/temporal/calendar.py`, y el modelador de términos con
   interrupción/suspensión/reanudación en `app/engine/temporal/terminos.py`), pero todavía no está
   conectado a ninguna pantalla — hoy sirve como base interna para el motor de prescripción y caducidad
   del Sprint 7 (`Pendientes.md`, Sprint 6). La vacancia judicial de fin de año va del 20 de diciembre al

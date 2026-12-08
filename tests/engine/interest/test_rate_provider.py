@@ -3,8 +3,8 @@ from decimal import Decimal
 
 import pytest
 
-from app.engine.financial.rate import Rate
 from app.engine.interest.provider import MemoryRateProvider, RateProvider
+from app.engine.interest.rate import Rate
 
 
 def test_memory_rate_provider_resolves_historical_rates():

@@ -7,6 +7,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### `app/` ordenada (2026-12-08)
+
+- Las fechas del motor quedan en una sola carpeta: `app/engine/time/` (calendario judicial, ley aplicable y
+  notificación por mensaje de datos) se une a `app/engine/temporal/`.
+- La clase de tasas pasa de `app/engine/financial/rate.py` a `app/engine/interest/rate.py`; `financial/` desaparece.
+- Se quita código que nada usaba: `app/engine/payments/` (vacío), `app/engine/math/parsers.py` y las pantallas de
+  marcador "Acerca de" y "Reportes", que nunca se implementaron ni estaban en el menú.
+- Cada cálculo del motor que todavía no tiene pantalla queda anotado con su tarjeta en
+  `tests/proyecto/test_codigo_alcanzable.py`.
+- Mapa de lo que va en cada carpeta de `app/` en [CONTRIBUTING.md](CONTRIBUTING.md#dónde-va-cada-archivo).
+
 ### Raíz del repositorio ordenada (2026-12-08)
 
 - Los íconos y los temas claro y oscuro pasan de `resources/` a `app/assets/iconos/` y `app/assets/temas/`: todo lo

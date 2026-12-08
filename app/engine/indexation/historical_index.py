@@ -25,7 +25,7 @@ from sqlalchemy import func
 
 import database.session as session_module
 from app.core.exceptions import IPCMensualNoDisponibleError, ParametroNoDisponibleError
-from app.engine.time.calendar import CalendarUtils
+from app.engine.temporal.calendar import CalendarUtils
 from app.services.parametro_service import get_parametro, ultimo_anio_disponible
 from database.models import ParametroLegal
 

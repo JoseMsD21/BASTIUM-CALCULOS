@@ -1,7 +1,7 @@
 from decimal import Decimal
 
-from app.engine.financial.rate import Rate
 from app.engine.interest.daily_interest import DailyInterest
+from app.engine.interest.rate import Rate
 
 
 def test_daily_interest_calculation():

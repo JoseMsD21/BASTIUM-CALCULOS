@@ -5,8 +5,8 @@ from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
 
-from app.engine.financial.rate import Rate
 from app.engine.interest.provider import MemoryRateProvider
+from app.engine.interest.rate import Rate
 from app.engine.temporal.schedulers.base import Event
 from app.services.area_strategy import _liquidar_por_obligacion
 

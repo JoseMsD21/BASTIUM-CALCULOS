@@ -51,9 +51,9 @@ from decimal import Decimal
 
 from app.engine.indexation.historical_index import get_smlmv_for_year
 from app.engine.math.rounding import Rounding
+from app.engine.temporal.calendar import CalendarUtils
 from app.engine.temporal.schedulers.base import Event
 from app.engine.temporal.schedulers.labor import LaborScheduler
-from app.engine.time.calendar import CalendarUtils
 from app.services.reajuste_anual import reajustar_capital_anual
 from database.models import TipoReajusteAnual
 

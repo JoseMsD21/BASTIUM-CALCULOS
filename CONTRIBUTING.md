@@ -55,7 +55,7 @@ correr `pytest`.
 | Código | Prueba |
 |---|---|
 | `app/engine/liquidation/engine.py` | `tests/engine/liquidation/test_engine.py` |
-| `app/engine/time/calendar.py` | `tests/engine/time/test_calendar.py` |
+| `app/engine/temporal/calendar.py` | `tests/engine/temporal/test_calendar.py` |
 | `app/services/reajuste_anual.py` | `tests/services/test_reajuste_anual.py` |
 | `app/views/abonos.py` | `tests/views/test_abonos.py` |
 | `database/…`, `scripts/…`, `config/…` | `tests/database/`, `tests/scripts/`, `tests/config/` |
@@ -89,6 +89,18 @@ Qué hay en la raíz del repositorio:
 | `Iniciar BASTIUM.bat`, `Instalar BASTIUM.bat` | Abrir la aplicación e instalarla en el equipo del despacho |
 | `requirements-app.txt`, `requirements.txt` | Componentes de la aplicación; los de desarrollo incluyen los de la aplicación más pruebas y ruff |
 | `pyproject.toml` | Configuración de ruff y de pytest |
+
+Dentro de `app/`:
+
+| Carpeta | Qué va ahí |
+|---|---|
+| `engine/` | El motor de cálculo puro (sin base de datos ni pantallas, ADR-008), por tema: `temporal/` (fechas, calendario judicial, términos, prescripción y generadores de cuotas), `interest/` (tasas e intereses), `indexation/`, `liquidation/`, `labor/`, `civil/`, `tax/`, `costs/`, `currency/`, `audit/`, `math/` (redondeo) y `reports/` (los datos de los reportes: tablas y resúmenes, sin formato) |
+| `reports/` | Los documentos que se entregan: PDF, Word, gráficas y textos explicativos, armados con los datos de `engine/reports/` |
+| `services/` | Lo que une el motor con la base de datos: reglas por área, parámetros legales, recálculos |
+| `views/` | Las pantallas (PySide6) |
+| `domain/` | Tipos del dominio jurídico compartidos (radicado, abonos) |
+| `core/` | Piezas transversales: formato de cifras, montos en letras, apariencia, constantes |
+| `assets/` | Fuentes, logos, íconos y temas |
 
 El orden del repositorio lo vigilan pruebas en `tests/proyecto/`; si una falla, el mensaje dice qué mover:
 

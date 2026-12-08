@@ -18,8 +18,8 @@
 
 ## Estructura de la suite
 
-`tests/` es un espejo de `app/` (la prueba de `app/engine/time/calendar.py` está en
-`tests/engine/time/test_calendar.py`), más `tests/casos/` para casos completos y `tests/proyecto/` para reglas del
+`tests/` es un espejo de `app/` (la prueba de `app/engine/temporal/calendar.py` está en
+`tests/engine/temporal/test_calendar.py`), más `tests/casos/` para casos completos y `tests/proyecto/` para reglas del
 proyecto. La convención completa, con ejemplos, está en [CONTRIBUTING.md](../../CONTRIBUTING.md#dónde-va-cada-prueba).
 
 Reglas que la suite hace cumplir sola:

@@ -23,8 +23,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
 
-from app.engine.time.calendar import CalendarUtils
-from app.engine.time.ley_aplicable import LeyProcesalLaboral, ley_aplicable
+from app.engine.temporal.calendar import CalendarUtils
+from app.engine.temporal.ley_aplicable import LeyProcesalLaboral, ley_aplicable
 
 
 class AccionLaboral(StrEnum):

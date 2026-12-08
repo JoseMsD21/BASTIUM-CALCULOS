@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import date
 
-from app.engine.financial.rate import Rate
+from app.engine.interest.rate import Rate
 
 
 class RateProvider(ABC):
