@@ -127,9 +127,7 @@ def identificar_liquidaciones_pre_sprint30(
     )
 
 
-def marcar_obsoletas(
-    session: Session, logs: list[AuditLog] | None = None
-) -> list[AuditLog]:
+def marcar_obsoletas(session: Session, logs: list[AuditLog] | None = None) -> list[AuditLog]:
     """Marca `logs` (o el resultado de identificar_liquidaciones_pre_sprint30
     si no se pasa nada) con el flag literal que exige el despacho. No toca
     resultado_json -- el marcado es aditivo, la fila obsoleta se preserva tal

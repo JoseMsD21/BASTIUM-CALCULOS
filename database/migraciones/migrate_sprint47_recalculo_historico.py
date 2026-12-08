@@ -35,9 +35,7 @@ def migrar(db_path: Path = DB_PATH) -> bool:
     try:
         aplico_algo = False
 
-        columnas_expedientes = {
-            fila[1] for fila in con.execute("PRAGMA table_info(expedientes)")
-        }
+        columnas_expedientes = {fila[1] for fila in con.execute("PRAGMA table_info(expedientes)")}
         if "estado_procesal" not in columnas_expedientes:
             con.execute(
                 "ALTER TABLE expedientes ADD COLUMN estado_procesal "
@@ -45,9 +43,7 @@ def migrar(db_path: Path = DB_PATH) -> bool:
             )
             aplico_algo = True
 
-        columnas_audit_logs = {
-            fila[1] for fila in con.execute("PRAGMA table_info(audit_logs)")
-        }
+        columnas_audit_logs = {fila[1] for fila in con.execute("PRAGMA table_info(audit_logs)")}
         if "obsoleto_requiere_recalculo" not in columnas_audit_logs:
             con.execute(
                 "ALTER TABLE audit_logs ADD COLUMN obsoleto_requiere_recalculo "
@@ -55,9 +51,7 @@ def migrar(db_path: Path = DB_PATH) -> bool:
             )
             aplico_algo = True
         if "liquidacion_anterior_id" not in columnas_audit_logs:
-            con.execute(
-                "ALTER TABLE audit_logs ADD COLUMN liquidacion_anterior_id INTEGER"
-            )
+            con.execute("ALTER TABLE audit_logs ADD COLUMN liquidacion_anterior_id INTEGER")
             aplico_algo = True
         if "motivo_recalculo" not in columnas_audit_logs:
             con.execute("ALTER TABLE audit_logs ADD COLUMN motivo_recalculo TEXT")

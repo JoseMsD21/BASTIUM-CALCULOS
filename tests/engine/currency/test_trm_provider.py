@@ -41,10 +41,16 @@ class _RespuestaFalsa:
 
 
 def test_sfc_trm_provider_parsea_el_valor_de_la_respuesta_json(monkeypatch):
-    payload = json.dumps([{
-        "valor": "4150.25", "unidad": "COP",
-        "vigenciadesde": "2026-01-01T00:00:00.000", "vigenciahasta": "2026-01-01T00:00:00.000",
-    }]).encode("utf-8")
+    payload = json.dumps(
+        [
+            {
+                "valor": "4150.25",
+                "unidad": "COP",
+                "vigenciadesde": "2026-01-01T00:00:00.000",
+                "vigenciahasta": "2026-01-01T00:00:00.000",
+            }
+        ]
+    ).encode("utf-8")
 
     monkeypatch.setattr(
         "app.engine.currency.trm_provider.urllib.request.urlopen",

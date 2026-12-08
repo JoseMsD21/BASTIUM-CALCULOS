@@ -17,7 +17,7 @@ class SMMLVCalculator:
         """
         if smmlv_quantity <= Decimal("0.00") or current_year_smmlv <= Decimal("0.00"):
             return Decimal("0.00")
-            
+
         raw_value = smmlv_quantity * current_year_smmlv
-        
+
         return Rounding.money(raw_value)

@@ -45,18 +45,32 @@ def _parametros_en_memoria():
         2025: Decimal("200"),
     }
     for anio, valor in indices.items():
-        session.add(ParametroLegal(
-            clave="IPC_INDICE_ACUMULADO", valor=valor, vigente_desde=date(anio, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
+        session.add(
+            ParametroLegal(
+                clave="IPC_INDICE_ACUMULADO",
+                valor=valor,
+                vigente_desde=date(anio, 1, 1),
+                vigente_hasta=None,
+                usuario="test",
+                motivo=None,
+                creado_en=_dt.now(),
+            )
+        )
     for clave, valor in {
         "SS_PENSION_PCT": Decimal("0.16"),
         "SS_SALUD_PCT": Decimal("0.125"),
     }.items():
-        session.add(ParametroLegal(
-            clave=clave, valor=valor, vigente_desde=date(1900, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
+        session.add(
+            ParametroLegal(
+                clave=clave,
+                valor=valor,
+                vigente_desde=date(1900, 1, 1),
+                vigente_hasta=None,
+                usuario="test",
+                motivo=None,
+                creado_en=_dt.now(),
+            )
+        )
     session.commit()
     session.close()
 
@@ -258,7 +272,9 @@ def _fila_publico_2021():
 
 def test_publico_fila_patron_l8():
     liq = liquidar_contrato_realidad_publico(
-        [_fila_publico_2021()], anio_final=2022, dias_vacaciones=Decimal("15"),
+        [_fila_publico_2021()],
+        anio_final=2022,
+        dias_vacaciones=Decimal("15"),
         porcentaje_bonificacion_servicio=Decimal("50"),
     )
     f = liq.filas[0]
@@ -298,7 +314,9 @@ def test_publico_fila_patron_l8():
 
 def test_publico_consolidado_patron_l8():
     liq = liquidar_contrato_realidad_publico(
-        [_fila_publico_2021()], anio_final=2022, dias_vacaciones=Decimal("15"),
+        [_fila_publico_2021()],
+        anio_final=2022,
+        dias_vacaciones=Decimal("15"),
         porcentaje_bonificacion_servicio=Decimal("50"),
     )
     # 110.000 + 220.000 + 4.126.766,49 + 495.211,98 + 2.475.000 + 3.809.322,92
@@ -326,7 +344,10 @@ def test_publico_2026_aplica_decreto_0320():
 def test_publico_2026_bonificacion_sobre_asignacion_mas_gastos_representacion():
     # 2.500.000 + 500.000 = 3.000.000 > tope -> 38 % x 3.000.000 = 1.140.000.
     fila = AnioContratoRealidadPublico(
-        anio=2026, dias=Decimal("360"), meses=Decimal("12"), salario_mensual=Decimal("2500000"),
+        anio=2026,
+        dias=Decimal("360"),
+        meses=Decimal("12"),
+        salario_mensual=Decimal("2500000"),
         gastos_representacion=Decimal("500000"),
     )
     f = liquidar_contrato_realidad_publico(
@@ -345,7 +366,9 @@ def test_publico_antes_de_2026_sin_porcentaje_lanza_error():
 
 def test_publico_pension_por_calculo_actuarial():
     liq = liquidar_contrato_realidad_publico(
-        [_fila_publico_2021()], anio_final=2022, dias_vacaciones=Decimal("15"),
+        [_fila_publico_2021()],
+        anio_final=2022,
+        dias_vacaciones=Decimal("15"),
         porcentaje_bonificacion_servicio=Decimal("50"),
         calculo_actuarial_pension=Decimal("20000000"),
     )

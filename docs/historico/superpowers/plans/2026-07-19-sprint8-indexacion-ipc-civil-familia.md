@@ -284,7 +284,9 @@ def test_migrar_preserva_las_filas_existentes(db_sin_columna):
     migrar(db_sin_columna)
 
     con = sqlite3.connect(db_sin_columna)
-    fila = con.execute("SELECT concepto, aplica_indexacion_ipc FROM obligaciones WHERE id = 1").fetchone()
+    fila = con.execute(
+        "SELECT concepto, aplica_indexacion_ipc FROM obligaciones WHERE id = 1"
+    ).fetchone()
     con.close()
     assert fila == ("Gastos medicos", 0)
 
@@ -412,7 +414,9 @@ def test_civil_familia_puntual_con_indexacion_genera_evento_indexation_con_monto
         obligaciones=[obligacion], abonos=[], fecha_corte=date(2025, 12, 31)
     )
 
-    eventos_indexacion = [item for item in resultado.items if item.balance.event_type == "INDEXATION"]
+    eventos_indexacion = [
+        item for item in resultado.items if item.balance.event_type == "INDEXATION"
+    ]
     assert len(eventos_indexacion) == 1
     # Calculado manualmente con get_ipc_interpolado_for_date(2024-07-01) y
     # get_ipc_interpolado_for_date(2025-12-31) via IPCIndexation.calculate (ver
@@ -466,65 +470,66 @@ class CivilFamiliaStrategy(AreaStrategy):
 3. Reemplazar `_eventos_de_obligacion` (líneas 62-81) por:
 
 ```python
-    def _eventos_de_obligacion(self, obligacion, fecha_corte: date) -> List[Event]:
-        if obligacion.tipo.value == "PUNTUAL":
-            eventos = [
-                Event(
-                    date=obligacion.fecha_origen,
-                    payload={"amount": obligacion.valor, "label": obligacion.concepto},
-                    event_type=obligacion.categoria,
-                )
-            ]
-            if obligacion.aplica_indexacion_ipc:
-                eventos.append(
-                    self._evento_indexacion(
-                        fecha_causacion=obligacion.fecha_origen,
-                        capital=obligacion.valor,
-                        concepto=obligacion.concepto,
-                        fecha_corte=fecha_corte,
-                    )
-                )
-            return eventos
-
-        # RECURRENTE
-        scheduler = FamilyScheduler()
-        scheduler.add_monthly_obligation(
-            amount=obligacion.valor,
-            concept=obligacion.concepto,
-            due_day=obligacion.dia_pago,
-            category=obligacion.categoria,
-        )
-        fin = obligacion.fecha_fin or fecha_corte
-        eventos_capital = scheduler.generate(start=obligacion.fecha_inicio, end=fin)
-
-        if not obligacion.aplica_indexacion_ipc:
-            return eventos_capital
-
-        eventos = list(eventos_capital)
-        for cuota in eventos_capital:
+def _eventos_de_obligacion(self, obligacion, fecha_corte: date) -> List[Event]:
+    if obligacion.tipo.value == "PUNTUAL":
+        eventos = [
+            Event(
+                date=obligacion.fecha_origen,
+                payload={"amount": obligacion.valor, "label": obligacion.concepto},
+                event_type=obligacion.categoria,
+            )
+        ]
+        if obligacion.aplica_indexacion_ipc:
             eventos.append(
                 self._evento_indexacion(
-                    fecha_causacion=cuota.date,
-                    capital=cuota.payload["amount"],
+                    fecha_causacion=obligacion.fecha_origen,
+                    capital=obligacion.valor,
                     concepto=obligacion.concepto,
                     fecha_corte=fecha_corte,
                 )
             )
         return eventos
 
-    def _evento_indexacion(
-        self, fecha_causacion: date, capital: Decimal, concepto: str, fecha_corte: date
-    ) -> Event:
-        monto = IPCIndexation.calculate(
-            capital=capital,
-            initial_index=get_ipc_interpolado_for_date(fecha_causacion),
-            final_index=get_ipc_interpolado_for_date(fecha_corte),
+    # RECURRENTE
+    scheduler = FamilyScheduler()
+    scheduler.add_monthly_obligation(
+        amount=obligacion.valor,
+        concept=obligacion.concepto,
+        due_day=obligacion.dia_pago,
+        category=obligacion.categoria,
+    )
+    fin = obligacion.fecha_fin or fecha_corte
+    eventos_capital = scheduler.generate(start=obligacion.fecha_inicio, end=fin)
+
+    if not obligacion.aplica_indexacion_ipc:
+        return eventos_capital
+
+    eventos = list(eventos_capital)
+    for cuota in eventos_capital:
+        eventos.append(
+            self._evento_indexacion(
+                fecha_causacion=cuota.date,
+                capital=cuota.payload["amount"],
+                concepto=obligacion.concepto,
+                fecha_corte=fecha_corte,
+            )
         )
-        return Event(
-            date=fecha_causacion,
-            payload={"amount": monto, "label": f"Indexación IPC — {concepto}"},
-            event_type="INDEXATION",
-        )
+    return eventos
+
+
+def _evento_indexacion(
+    self, fecha_causacion: date, capital: Decimal, concepto: str, fecha_corte: date
+) -> Event:
+    monto = IPCIndexation.calculate(
+        capital=capital,
+        initial_index=get_ipc_interpolado_for_date(fecha_causacion),
+        final_index=get_ipc_interpolado_for_date(fecha_corte),
+    )
+    return Event(
+        date=fecha_causacion,
+        payload={"amount": monto, "label": f"Indexación IPC — {concepto}"},
+        event_type="INDEXATION",
+    )
 ```
 
 - [ ] **Step 4: Correr los tests para confirmar que pasan**
@@ -632,7 +637,9 @@ def test_check_indexacion_visible_solo_en_civil_familia(qtbot, monkeypatch):
     assert dialog_civil.check_aplica_indexacion_ipc.isVisible() is True
 
     expediente_id_comercial = _expediente_de_prueba(monkeypatch, area=AreaDerecho.COMERCIAL)
-    dialog_comercial = ObligacionFormDialog(expediente_id=expediente_id_comercial, area="COMERCIAL")
+    dialog_comercial = ObligacionFormDialog(
+        expediente_id=expediente_id_comercial, area="COMERCIAL"
+    )
     qtbot.addWidget(dialog_comercial)
     dialog_comercial.show()
     assert dialog_comercial.check_aplica_indexacion_ipc.isVisible() is False
@@ -710,7 +717,7 @@ En `app/views/obligaciones.py`:
    agregar el kwarg:
 
 ```python
-            aplica_indexacion_ipc=self.check_aplica_indexacion_ipc.isChecked(),
+aplica_indexacion_ipc = (self.check_aplica_indexacion_ipc.isChecked(),)
 ```
 
 - [ ] **Step 4: Correr los tests para confirmar que pasan**

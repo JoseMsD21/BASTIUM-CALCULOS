@@ -102,9 +102,7 @@ class CausacionTramoATramo:
         "meses comerciales 30/360)"
     )
 
-    def causar(
-        self, capital_base: Decimal, desde: date, hasta: date
-    ) -> tuple[Decimal, Decimal]:
+    def causar(self, capital_base: Decimal, desde: date, hasta: date) -> tuple[Decimal, Decimal]:
         """Retorna `(indexacion_del_tramo, interes_del_tramo)`, ambos redondeados
         a centavos. El interes se calcula sobre el capital YA indexado del tramo."""
         if hasta <= desde or capital_base <= Decimal("0.00"):

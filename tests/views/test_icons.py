@@ -4,7 +4,15 @@ from PySide6.QtGui import QIcon
 from app.views.icons import ICONOS_DISPONIBLES, icon, icono_aplicacion
 
 _NOMBRES_ICONOS_SPRINT_34 = {
-    "home", "back", "settings", "save", "cancel", "delete", "export", "info", "warning",
+    "home",
+    "back",
+    "settings",
+    "save",
+    "cancel",
+    "delete",
+    "export",
+    "info",
+    "warning",
 }
 
 

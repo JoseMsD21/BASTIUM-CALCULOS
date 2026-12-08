@@ -26,29 +26,16 @@ from app.core.formato import formatear_porcentaje
 
 @dataclass(frozen=True)
 class Rate:
-
     value: Decimal
 
     @classmethod
     def from_percent(cls, percent):
 
-        return cls(
-
-            Decimal(str(percent))
-
-            / Decimal("100")
-
-        )
+        return cls(Decimal(str(percent)) / Decimal("100"))
 
     def decimal(self):
 
-        return self.value.quantize(
-
-            Decimal("0.000000000001"),
-
-            rounding=ROUND_HALF_UP
-
-        )
+        return self.value.quantize(Decimal("0.000000000001"), rounding=ROUND_HALF_UP)
 
     def percent(self):
 
@@ -58,19 +45,7 @@ class Rate:
 
         amount = Decimal(str(amount))
 
-        return (
-
-            amount
-
-            * self.decimal()
-
-        ).quantize(
-
-            Decimal("0.01"),
-
-            rounding=ROUND_HALF_UP
-
-        )
+        return (amount * self.decimal()).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     def __str__(self):
 

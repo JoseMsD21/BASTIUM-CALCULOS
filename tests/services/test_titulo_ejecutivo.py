@@ -39,8 +39,6 @@ def test_fecha_limite_es_none_sin_exigibilidad_o_sin_termino():
 
 
 def test_expediente_expone_fecha_limite_prescripcion_calculada():
-    expediente = Expediente(
-        fecha_exigibilidad=date(2021, 6, 1), termino_prescripcion_anos=5
-    )
+    expediente = Expediente(fecha_exigibilidad=date(2021, 6, 1), termino_prescripcion_anos=5)
     assert expediente.fecha_limite_prescripcion == date(2026, 6, 1)
     assert Expediente().fecha_limite_prescripcion is None

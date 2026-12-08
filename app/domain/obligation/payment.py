@@ -5,7 +5,6 @@ from decimal import Decimal
 
 @dataclass
 class Payment:
-
     date: date
 
     amount: Decimal

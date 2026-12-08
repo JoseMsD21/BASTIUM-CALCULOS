@@ -82,10 +82,12 @@ class TRMProvider(ABC):
     @abstractmethod
     def get_trm(self, fecha_referencia: date) -> Decimal: ...
 
+
 class ManualTRMProvider(TRMProvider):
     """La TRM viene decidida por el abogado (Obligacion.trm_aplicable) -- no se
     busca en ninguna serie historica. Reemplazable por un HistoricalTRMProvider
     sin tocar ComercialStrategy el dia que exista una serie real."""
+
     def __init__(self, trm: Decimal):
         self._trm = trm
 

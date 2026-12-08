@@ -38,8 +38,7 @@ class AbonoFormDialog(FormDialogBase):
         )
         self.campo_referencia = QLineEdit()
         self.campo_referencia.setToolTip(
-            "Referencia de pago opcional (ej. numero de consignacion, cheque o "
-            "transaccion)."
+            "Referencia de pago opcional (ej. numero de consignacion, cheque o transaccion)."
         )
 
         self.boton_guardar = QPushButton("Guardar")

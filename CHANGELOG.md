@@ -7,6 +7,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Formato de código uniforme (2026-12-08)
+
+- Todo el código Python queda con el formato de ruff (145 archivos reformateados, sin cambios de lógica: el árbol
+  de sintaxis de cada archivo es el mismo, salvo espacios sobrantes al final de 3 comentarios).
+- El CI ahora revisa el formato (`ruff format --check`): un archivo sin formatear hace fallar el PR.
+
 ### Migraciones junto a la base de datos (2026-12-08)
 
 - Las 28 migraciones pasan de `scripts/` a `database/migraciones/` (mismos nombres) y sus pruebas a

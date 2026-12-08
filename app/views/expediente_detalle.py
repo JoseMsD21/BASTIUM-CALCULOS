@@ -73,10 +73,7 @@ def _texto_titulo_ejecutivo(expediente: Expediente) -> str:
         expediente.termino_prescripcion_anos,
     )
     if all(valor is None for valor in valores):
-        return (
-            "Sin datos del título ejecutivo (se capturan una sola vez en "
-            "'Editar expediente')."
-        )
+        return "Sin datos del título ejecutivo (se capturan una sola vez en 'Editar expediente')."
     if expediente.es_primera_copia_ejecutiva is None:
         primera_copia = "—"
     else:
@@ -90,8 +87,7 @@ def _texto_titulo_ejecutivo(expediente: Expediente) -> str:
         "Tipo: "
         + (ETIQUETAS_TIPO_TITULO[expediente.tipo_titulo] if expediente.tipo_titulo else "—"),
         f"Número / identificador: {expediente.numero_identificador_titulo or '—'}",
-        "Expedición u otorgamiento: "
-        + formatear_fecha(expediente.fecha_expedicion_otorgamiento),
+        "Expedición u otorgamiento: " + formatear_fecha(expediente.fecha_expedicion_otorgamiento),
         f"Ejecutoria: {formatear_fecha(expediente.fecha_ejecutoria)}",
         f"Exigibilidad: {formatear_fecha(expediente.fecha_exigibilidad)}",
         f"Primera copia que presta mérito ejecutivo: {primera_copia}",
@@ -196,7 +192,9 @@ class ExpedienteDetallePage(QWidget):
         self.tabla_obligaciones.setSelectionMode(
             QAbstractItemView.SelectionMode.ContiguousSelection
         )
-        self.tabla_obligaciones.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.tabla_obligaciones.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectRows
+        )
         self.tabla_obligaciones.itemSelectionChanged.connect(
             self._actualizar_boton_pagar_cuotas_seleccionadas
         )
@@ -540,9 +538,7 @@ class ExpedienteDetallePage(QWidget):
             self.tabla_descuentos_laborales.setItem(
                 fila, 0, QTableWidgetItem(formatear_fecha(descuento.fecha))
             )
-            self.tabla_descuentos_laborales.setItem(
-                fila, 1, celda_moneda(descuento.monto)
-            )
+            self.tabla_descuentos_laborales.setItem(fila, 1, celda_moneda(descuento.monto))
             self.tabla_descuentos_laborales.setItem(
                 fila, 2, QTableWidgetItem("Legal" if descuento.es_legal else "Ilegal")
             )
@@ -680,9 +676,7 @@ class ExpedienteDetallePage(QWidget):
             self._refrescar_obligaciones()
             return
         hijas = (
-            session.query(Obligacion)
-            .filter(Obligacion.obligacion_padre_id == obligacion_id)
-            .all()
+            session.query(Obligacion).filter(Obligacion.obligacion_padre_id == obligacion_id).all()
         )
         mensaje = "¿Eliminar esta obligación? Esta acción no se puede deshacer."
         if hijas:

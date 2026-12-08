@@ -74,7 +74,7 @@ def _texto_areas(fila: ParametroLegal | None) -> str:
         return ", ".join(
             _ETIQUETA_POR_AREA[area] for area in deserializar_areas(fila.areas_derecho)
         )
-    except (ValueError, KeyError):
+    except ValueError, KeyError:
         return "?"
 
 
@@ -435,6 +435,7 @@ class ParametroFormDialog(FormDialogBase):
             vigente_hasta=vigente_hasta,
         )
 
+
 class HistorialParametroDialog(QDialog):
     # Sprint 58: etiqueta de columna + nota de formula por CADA clave
     # calculada que tiene un dato crudo asociado (CLAVE_CRUDA_DE,
@@ -658,11 +659,13 @@ class ParametrosView(QWidget):
                     texto_valor = f"{texto_valor} — Ver {n_historicas} valores históricos"
             self.tabla.setItem(fila_idx, 2, QTableWidgetItem(texto_valor))
             self.tabla.setItem(
-                fila_idx, 3,
+                fila_idx,
+                3,
                 QTableWidgetItem(vigente.vigente_desde.isoformat() if vigente else ""),
             )
             self.tabla.setItem(
-                fila_idx, 4,
+                fila_idx,
+                4,
                 QTableWidgetItem(vigencia_hasta_mostrar(vigente, info) if vigente else ""),
             )
             self.tabla.setItem(fila_idx, 5, QTableWidgetItem(_texto_areas(vigente)))

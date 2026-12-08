@@ -74,9 +74,7 @@ def test_suspende_estrictamente_entre_el_tope_y_la_reanudacion():
     assert provider.get_rate_source(date(2024, 3, 6)) == FUENTE_TOPE_SUSPENSIVO
     assert provider.get_rate_source(date(2024, 3, 21)) == "Tasa base"
     dias_suspendidos = sum(
-        1
-        for dia in range(1, 32)
-        if provider.get_rate(date(2024, 3, dia)).value == Decimal("0")
+        1 for dia in range(1, 32) if provider.get_rate(date(2024, 3, dia)).value == Decimal("0")
     )
     assert dias_suspendidos == 15
 

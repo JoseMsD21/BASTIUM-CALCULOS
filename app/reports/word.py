@@ -68,6 +68,7 @@ def _escribir_celda(
     if font_name is not None:
         run.font.name = font_name
 
+
 # Peso relativo de cada columna de la tabla de cronologia -- mismo criterio y
 # mismos pesos que _PESO_COLUMNA_CRONOLOGIA en app/reports/pdf.py (mantener
 # ambos en sync si se ajusta uno). "Concepto" pesa mas por ser la unica columna
@@ -422,9 +423,7 @@ class WordReportGenerator:
         # causa real del desborde). `autofit = False` cambia la tabla a layout
         # fijo para que los anchos de abajo se respeten.
         tabla_cronologia.autofit = False
-        anchos_cronologia = self._anchos_columnas_cronologia(
-            columnas_cronologia, ancho_disponible
-        )
+        anchos_cronologia = self._anchos_columnas_cronologia(columnas_cronologia, ancho_disponible)
         for indice, ancho in enumerate(anchos_cronologia):
             self._fijar_ancho_columna(tabla_cronologia, indice, ancho)
 

@@ -6,9 +6,7 @@ _HEX = re.compile(r"^#[0-9A-F]{6}$")
 
 
 def test_todas_las_constantes_de_color_son_hex_de_6_digitos_en_mayusculas():
-    valores = [
-        v for k, v in vars(colores).items() if k.isupper() and isinstance(v, str)
-    ]
+    valores = [v for k, v in vars(colores).items() if k.isupper() and isinstance(v, str)]
     assert len(valores) >= 20
     for valor in valores:
         assert _HEX.match(valor), f"{valor!r} no es un hex #RRGGBB en mayusculas"

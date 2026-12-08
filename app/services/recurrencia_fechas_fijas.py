@@ -70,9 +70,7 @@ _ANIO_BISIESTO_REFERENCIA = 2000
 
 def _validar_formato_mm_dd(fecha_mm_dd: str) -> None:
     if not _PATRON_MM_DD.match(fecha_mm_dd):
-        raise ValueError(
-            f"Fecha '{fecha_mm_dd}' invalida -- use el formato MM-DD (ej. '06-15')."
-        )
+        raise ValueError(f"Fecha '{fecha_mm_dd}' invalida -- use el formato MM-DD (ej. '06-15').")
     mes, dia = (int(parte) for parte in fecha_mm_dd.split("-"))
     if not 1 <= mes <= 12:
         raise ValueError(f"Fecha '{fecha_mm_dd}' invalida -- el mes debe estar entre 01 y 12.")

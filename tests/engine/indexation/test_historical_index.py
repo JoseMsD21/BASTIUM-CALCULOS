@@ -295,9 +295,7 @@ def test_ipc_mensual_futuro_se_estima_con_media_geometrica_de_ultimos_12_meses()
 
     # 2 meses adelante: la tasa se compone (no se suma linealmente).
     anio_2, mes_2 = (
-        (siguiente_anio, siguiente_mes + 1)
-        if siguiente_mes < 12
-        else (siguiente_anio + 1, 1)
+        (siguiente_anio, siguiente_mes + 1) if siguiente_mes < 12 else (siguiente_anio + 1, 1)
     )
     esperado_2_meses = ultimo_valor * (Decimal("1") + tasa_esperada) ** 2
     assert get_ipc_mensual_for_month(anio_2, mes_2) == esperado_2_meses

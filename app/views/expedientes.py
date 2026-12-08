@@ -341,6 +341,7 @@ class ExpedienteFormDialog(FormDialogBase):
         expediente.fecha_exigibilidad = self.campo_fecha_exigibilidad.fecha()
         expediente.es_primera_copia_ejecutiva = self.check_primera_copia.isChecked()
         expediente.termino_prescripcion_anos = self.spin_termino_prescripcion.value() or None
+
     def _poblar_tipos_proceso(self) -> None:
         """Repuebla el combo de tipo de proceso con los tipos del area elegida
         (Sprint 105). Al cambiar de area se vuelve a "(Sin especificar)": un

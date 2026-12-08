@@ -29,7 +29,7 @@ def ejecutar_prueba_maestra():
     # 1. Definición del Escenario Jurídico
     fecha_inicio = date(2024, 1, 1)
     fecha_corte = date(2025, 3, 15)
-    tasa_mora = Rate.from_percent(Decimal("0.1")) # 0.1% diario
+    tasa_mora = Rate.from_percent(Decimal("0.1"))  # 0.1% diario
 
     # 2. Generación Cronológica (Obligación de $800,000 mensuales los días 5)
     scheduler = FamilyScheduler()
@@ -38,9 +38,7 @@ def ejecutar_prueba_maestra():
 
     # 3. Inyección de Hechos Externos (El demandado consignó $2,000,000 en diciembre)
     abono = Event(
-        date=date(2024, 12, 10),
-        payload={"amount": Decimal("2000000.00")},
-        event_type="PAYMENT"
+        date=date(2024, 12, 10), payload={"amount": Decimal("2000000.00")}, event_type="PAYMENT"
     )
     eventos_historicos = eventos_deuda + [abono]
 
@@ -60,16 +58,17 @@ def ejecutar_prueba_maestra():
     export_dir = os.path.join(raiz, "salidas")
     os.makedirs(export_dir, exist_ok=True)
     pdf_path = os.path.join(export_dir, "Dictamen_Liquidacion_001.pdf")
-    
+
     print(f"Renderizando documento tipográfico en: {pdf_path}")
     pdf_generator = JudicialPDFGenerator(pdf_path)
     pdf_generator.generate(
         title="Liquidación Judicial de Obligaciones Alimentarias",
         summary=resumen,
-        table_data=tabla
+        table_data=tabla,
     )
-    
+
     print("✓ Proceso completado con éxito. El sistema es operativo.")
+
 
 if __name__ == "__main__":
     ejecutar_prueba_maestra()

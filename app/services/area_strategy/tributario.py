@@ -241,8 +241,10 @@ class TributarioStrategy(AreaStrategy):
         if reanudacion is not None and reanudacion <= primer_dia:
             return None
         en_curso = reanudacion is None or reanudacion > fecha_corte
-        ultimo_dia = fecha_corte if reanudacion is None else min(
-            reanudacion - timedelta(days=1), fecha_corte
+        ultimo_dia = (
+            fecha_corte
+            if reanudacion is None
+            else min(reanudacion - timedelta(days=1), fecha_corte)
         )
         notas = [f"fecha del mes 24: {tope.isoformat()}"]
         if estimada:
@@ -484,9 +486,7 @@ class TributarioStrategy(AreaStrategy):
         tope, reanudacion, _estimada = fechas
         return RateProviderConTopeSuspensivo(provider, tope, reanudacion)
 
-    def _construir_rate_provider_base(
-        self, obligacion, fecha_corte: date
-    ) -> MemoryRateProvider:
+    def _construir_rate_provider_base(self, obligacion, fecha_corte: date) -> MemoryRateProvider:
         provider = MemoryRateProvider()
 
         if obligacion.categoria != "IMPUESTO_A_CARGO" and aplica_actualizacion_867_1(

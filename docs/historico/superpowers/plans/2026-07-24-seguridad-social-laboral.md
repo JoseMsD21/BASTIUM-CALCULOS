@@ -114,8 +114,16 @@ Update the import line at the top of the file:
 
 ```python
 from database.models import (
-    Base, Expediente, Obligacion, Abono, AuditLog, AreaDerecho, TipoObligacion,
-    EventoLaboral, TipoEventoLaboral, MotivoSuspension,
+    Base,
+    Expediente,
+    Obligacion,
+    Abono,
+    AuditLog,
+    AreaDerecho,
+    TipoObligacion,
+    EventoLaboral,
+    TipoEventoLaboral,
+    MotivoSuspension,
 )
 ```
 
@@ -158,6 +166,7 @@ class EventoLaboral(Base):
     contrato puede tener varios eventos de cualquier tipo. `motivo_suspension`
     solo se llena cuando `tipo == SUSPENSION` (validado en
     LaboralStrategy, no aqui)."""
+
     __tablename__ = "eventos_laborales"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -333,7 +342,9 @@ def test_migrar_es_idempotente_segunda_corrida_retorna_false(db_sin_columnas):
 
 def test_migrar_es_idempotente_si_ya_existe_solo_una_de_las_dos_columnas(db_sin_columnas):
     con = sqlite3.connect(db_sin_columnas)
-    con.execute("ALTER TABLE obligaciones ADD COLUMN incluir_seguridad_social BOOLEAN NOT NULL DEFAULT 0")
+    con.execute(
+        "ALTER TABLE obligaciones ADD COLUMN incluir_seguridad_social BOOLEAN NOT NULL DEFAULT 0"
+    )
     con.commit()
     con.close()
 
@@ -442,12 +453,21 @@ def _parametros_seguridad_social_en_memoria(monkeypatch):
     # criterio que tests/engine/labor/test_moratory_indemnity.py.
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="SMLMV", valor=Decimal("877803.00"), vigente_desde=date(2020, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="SMLMV",
+            valor=Decimal("877803.00"),
+            vigente_desde=date(2020, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
     valores_abiertos = {
         "SS_PENSION_PCT": Decimal("0.16"),
         "SS_SALUD_PCT": Decimal("0.125"),
@@ -464,10 +484,17 @@ def _parametros_seguridad_social_en_memoria(monkeypatch):
         "SS_FSP_TRAMO_6_PCT": Decimal("0.02"),
     }
     for clave, valor in valores_abiertos.items():
-        session.add(ParametroLegal(
-            clave=clave, valor=valor, vigente_desde=date(1900, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
+        session.add(
+            ParametroLegal(
+                clave=clave,
+                valor=valor,
+                vigente_desde=date(1900, 1, 1),
+                vigente_hasta=None,
+                usuario="test",
+                motivo=None,
+                creado_en=_dt.now(),
+            )
+        )
     session.commit()
     session.close()
 
@@ -476,8 +503,11 @@ def test_cotizacion_basica_sin_suspension_ni_fsp():
     from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 
     resultado = SeguridadSocialCalculator.calcular(
-        salario_base=Decimal("3000000.00"), dias_trabajados=30, dias_suspension=0,
-        nivel_riesgo_arl="I", fecha_referencia=date(2020, 12, 31),
+        salario_base=Decimal("3000000.00"),
+        dias_trabajados=30,
+        dias_suspension=0,
+        nivel_riesgo_arl="I",
+        fecha_referencia=date(2020, 12, 31),
     )
 
     assert resultado.ibc_mensual == Decimal("3000000.00")
@@ -492,8 +522,11 @@ def test_suspension_parcial_excluye_solo_arl_de_esos_dias():
     from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 
     resultado = SeguridadSocialCalculator.calcular(
-        salario_base=Decimal("3000000.00"), dias_trabajados=30, dias_suspension=15,
-        nivel_riesgo_arl="I", fecha_referencia=date(2020, 12, 31),
+        salario_base=Decimal("3000000.00"),
+        dias_trabajados=30,
+        dias_suspension=15,
+        nivel_riesgo_arl="I",
+        fecha_referencia=date(2020, 12, 31),
     )
 
     assert resultado.monto_pension == Decimal("480000.00")  # sin cambio
@@ -502,19 +535,25 @@ def test_suspension_parcial_excluye_solo_arl_de_esos_dias():
     assert resultado.total == Decimal("862830.00")
 
 
-@pytest.mark.parametrize("nivel,arl_esperado,total_esperado", [
-    ("I", Decimal("15660.00"), Decimal("870660.00")),
-    ("II", Decimal("31320.00"), Decimal("886320.00")),
-    ("III", Decimal("73080.00"), Decimal("928080.00")),
-    ("IV", Decimal("130500.00"), Decimal("985500.00")),
-    ("V", Decimal("208800.00"), Decimal("1063800.00")),
-])
+@pytest.mark.parametrize(
+    "nivel,arl_esperado,total_esperado",
+    [
+        ("I", Decimal("15660.00"), Decimal("870660.00")),
+        ("II", Decimal("31320.00"), Decimal("886320.00")),
+        ("III", Decimal("73080.00"), Decimal("928080.00")),
+        ("IV", Decimal("130500.00"), Decimal("985500.00")),
+        ("V", Decimal("208800.00"), Decimal("1063800.00")),
+    ],
+)
 def test_cada_nivel_de_riesgo_arl(nivel, arl_esperado, total_esperado):
     from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 
     resultado = SeguridadSocialCalculator.calcular(
-        salario_base=Decimal("3000000.00"), dias_trabajados=30, dias_suspension=0,
-        nivel_riesgo_arl=nivel, fecha_referencia=date(2020, 12, 31),
+        salario_base=Decimal("3000000.00"),
+        dias_trabajados=30,
+        dias_suspension=0,
+        nivel_riesgo_arl=nivel,
+        fecha_referencia=date(2020, 12, 31),
     )
 
     assert resultado.monto_arl == arl_esperado
@@ -525,8 +564,11 @@ def test_ibc_se_ajusta_al_piso_de_1_smmlv():
     from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 
     resultado = SeguridadSocialCalculator.calcular(
-        salario_base=Decimal("500000.00"), dias_trabajados=30, dias_suspension=0,
-        nivel_riesgo_arl="I", fecha_referencia=date(2020, 12, 31),
+        salario_base=Decimal("500000.00"),
+        dias_trabajados=30,
+        dias_suspension=0,
+        nivel_riesgo_arl="I",
+        fecha_referencia=date(2020, 12, 31),
     )
 
     assert resultado.ibc_mensual == Decimal("877803.00")
@@ -540,8 +582,11 @@ def test_ibc_se_ajusta_al_techo_de_25_smmlv():
     from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 
     resultado = SeguridadSocialCalculator.calcular(
-        salario_base=Decimal("30000000.00"), dias_trabajados=30, dias_suspension=0,
-        nivel_riesgo_arl="I", fecha_referencia=date(2020, 12, 31),
+        salario_base=Decimal("30000000.00"),
+        dias_trabajados=30,
+        dias_suspension=0,
+        nivel_riesgo_arl="I",
+        fecha_referencia=date(2020, 12, 31),
     )
 
     assert resultado.ibc_mensual == Decimal("21945075.00")
@@ -621,8 +666,12 @@ class SeguridadSocialCalculator:
 
         total = monto_pension + monto_salud + monto_arl + monto_fsp
         return CotizacionesResult(
-            ibc_mensual=ibc, monto_pension=monto_pension, monto_salud=monto_salud,
-            monto_arl=monto_arl, monto_fsp=monto_fsp, total=total,
+            ibc_mensual=ibc,
+            monto_pension=monto_pension,
+            monto_salud=monto_salud,
+            monto_arl=monto_arl,
+            monto_fsp=monto_fsp,
+            total=total,
         )
 
 
@@ -631,11 +680,11 @@ def _resolver_tramo_fsp(ibc: Decimal, smmlv: Decimal, fecha: date) -> Decimal:
     # multiplos de SMMLV del IBC (el PDF solo describe "escala progresiva
     # desde 1% hasta 2%", sin tramos exactos -- ver spec del Sprint 16).
     tramos = [
-        (Decimal("16"), "SS_FSP_TRAMO_1_PCT"),   # 4  - 16 SMMLV
-        (Decimal("17"), "SS_FSP_TRAMO_2_PCT"),   # 16 - 17 SMMLV
-        (Decimal("18"), "SS_FSP_TRAMO_3_PCT"),   # 17 - 18 SMMLV
-        (Decimal("19"), "SS_FSP_TRAMO_4_PCT"),   # 18 - 19 SMMLV
-        (Decimal("20"), "SS_FSP_TRAMO_5_PCT"),   # 19 - 20 SMMLV
+        (Decimal("16"), "SS_FSP_TRAMO_1_PCT"),  # 4  - 16 SMMLV
+        (Decimal("17"), "SS_FSP_TRAMO_2_PCT"),  # 16 - 17 SMMLV
+        (Decimal("18"), "SS_FSP_TRAMO_3_PCT"),  # 17 - 18 SMMLV
+        (Decimal("19"), "SS_FSP_TRAMO_4_PCT"),  # 18 - 19 SMMLV
+        (Decimal("20"), "SS_FSP_TRAMO_5_PCT"),  # 19 - 20 SMMLV
     ]
     for limite_superior, clave in tramos:
         if ibc < smmlv * limite_superior:
@@ -674,8 +723,11 @@ def test_fsp_no_aplica_justo_debajo_del_umbral_de_4_smmlv():
     from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 
     resultado = SeguridadSocialCalculator.calcular(
-        salario_base=Decimal("3511211.00"), dias_trabajados=30, dias_suspension=0,
-        nivel_riesgo_arl="I", fecha_referencia=date(2020, 12, 31),
+        salario_base=Decimal("3511211.00"),
+        dias_trabajados=30,
+        dias_suspension=0,
+        nivel_riesgo_arl="I",
+        fecha_referencia=date(2020, 12, 31),
     )
 
     assert resultado.monto_fsp == Decimal("0.00")
@@ -685,22 +737,28 @@ def test_fsp_aplica_justo_en_el_umbral_exacto_de_4_smmlv():
     from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 
     resultado = SeguridadSocialCalculator.calcular(
-        salario_base=Decimal("3511212.00"), dias_trabajados=30, dias_suspension=0,
-        nivel_riesgo_arl="I", fecha_referencia=date(2020, 12, 31),
+        salario_base=Decimal("3511212.00"),
+        dias_trabajados=30,
+        dias_suspension=0,
+        nivel_riesgo_arl="I",
+        fecha_referencia=date(2020, 12, 31),
     )
 
     assert resultado.monto_fsp == Decimal("35112.12")  # 3511212.00 * 1% (tramo 1)
 
 
-@pytest.mark.parametrize("multiplo_smmlv,tramo_pct_esperado", [
-    (Decimal("4"), Decimal("0.01")),
-    (Decimal("16"), Decimal("0.012")),
-    (Decimal("17"), Decimal("0.014")),
-    (Decimal("18"), Decimal("0.016")),
-    (Decimal("19"), Decimal("0.018")),
-    (Decimal("20"), Decimal("0.02")),
-    (Decimal("25"), Decimal("0.02")),
-])
+@pytest.mark.parametrize(
+    "multiplo_smmlv,tramo_pct_esperado",
+    [
+        (Decimal("4"), Decimal("0.01")),
+        (Decimal("16"), Decimal("0.012")),
+        (Decimal("17"), Decimal("0.014")),
+        (Decimal("18"), Decimal("0.016")),
+        (Decimal("19"), Decimal("0.018")),
+        (Decimal("20"), Decimal("0.02")),
+        (Decimal("25"), Decimal("0.02")),
+    ],
+)
 def test_resolver_tramo_fsp_en_cada_frontera(multiplo_smmlv, tramo_pct_esperado):
     from app.engine.labor.seguridad_social import _resolver_tramo_fsp
 
@@ -760,7 +818,9 @@ from database.models import TipoEventoLaboral
 
 def test_incapacidad_comun_un_dia_solo_empleador():
     resultado = IncapacidadCalculator.calcular(
-        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN, ibc_mensual=Decimal("3000000.00"), dias_incapacidad=1,
+        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+        ibc_mensual=Decimal("3000000.00"),
+        dias_incapacidad=1,
     )
 
     assert resultado.monto_a_cargo_empleador == Decimal("66670.00")
@@ -771,7 +831,9 @@ def test_incapacidad_comun_un_dia_solo_empleador():
 
 def test_incapacidad_comun_dos_dias_solo_empleador():
     resultado = IncapacidadCalculator.calcular(
-        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN, ibc_mensual=Decimal("3000000.00"), dias_incapacidad=2,
+        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+        ibc_mensual=Decimal("3000000.00"),
+        dias_incapacidad=2,
     )
 
     assert resultado.monto_a_cargo_empleador == Decimal("133340.00")
@@ -781,7 +843,9 @@ def test_incapacidad_comun_dos_dias_solo_empleador():
 
 def test_incapacidad_comun_tres_dias_cruza_a_eps():
     resultado = IncapacidadCalculator.calcular(
-        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN, ibc_mensual=Decimal("3000000.00"), dias_incapacidad=3,
+        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+        ibc_mensual=Decimal("3000000.00"),
+        dias_incapacidad=3,
     )
 
     assert resultado.monto_a_cargo_empleador == Decimal("133340.00")  # solo dias 1-2
@@ -793,7 +857,9 @@ def test_incapacidad_comun_tres_dias_cruza_a_eps():
 
 def test_incapacidad_comun_dia_90_ultimo_dia_del_tramo_eps_66pct():
     resultado = IncapacidadCalculator.calcular(
-        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN, ibc_mensual=Decimal("3000000.00"), dias_incapacidad=90,
+        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+        ibc_mensual=Decimal("3000000.00"),
+        dias_incapacidad=90,
     )
 
     assert resultado.monto_a_cargo_empleador == Decimal("133340.00")
@@ -804,7 +870,9 @@ def test_incapacidad_comun_dia_90_ultimo_dia_del_tramo_eps_66pct():
 
 def test_incapacidad_comun_dia_91_entra_tramo_eps_50pct():
     resultado = IncapacidadCalculator.calcular(
-        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN, ibc_mensual=Decimal("3000000.00"), dias_incapacidad=91,
+        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+        ibc_mensual=Decimal("3000000.00"),
+        dias_incapacidad=91,
     )
 
     assert resultado.monto_a_cargo_empleador == Decimal("133340.00")
@@ -817,7 +885,9 @@ def test_incapacidad_comun_dia_91_entra_tramo_eps_50pct():
 
 def test_incapacidad_comun_dia_180_ultimo_dia_modelado():
     resultado = IncapacidadCalculator.calcular(
-        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN, ibc_mensual=Decimal("3000000.00"), dias_incapacidad=180,
+        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+        ibc_mensual=Decimal("3000000.00"),
+        dias_incapacidad=180,
     )
 
     assert resultado.monto_a_cargo_empleador == Decimal("133340.00")
@@ -828,7 +898,9 @@ def test_incapacidad_comun_dia_180_ultimo_dia_modelado():
 
 def test_incapacidad_laboral_arl_paga_100pct_desde_dia_1_nada_a_cargo_empleador():
     resultado = IncapacidadCalculator.calcular(
-        tipo=TipoEventoLaboral.INCAPACIDAD_LABORAL, ibc_mensual=Decimal("3000000.00"), dias_incapacidad=10,
+        tipo=TipoEventoLaboral.INCAPACIDAD_LABORAL,
+        ibc_mensual=Decimal("3000000.00"),
+        dias_incapacidad=10,
     )
 
     assert resultado.monto_a_cargo_empleador == Decimal("0.00")
@@ -949,20 +1021,36 @@ def test_migrar_siembra_las_29_claves_del_catalogo():
     claves = {fila.clave for fila in session.query(ParametroLegal).all()}
     session.close()
     assert claves == {
-        "USURA_MULTIPLICADOR", "CUOTA_LITIS_INDIVIDUAL_PCT", "HONORARIOS_TOTAL_PCT",
-        "ET635_PUNTOS_DESCUENTO", "CIVIL_ANNUAL_RATE",
-        "PRESCRIPCION_EJECUTIVA_MESES", "PRESCRIPCION_ORDINARIA_MESES",
-        "PRESCRIPCION_HONORARIOS_MESES", "PRESCRIPCION_CAMBIARIA_DIRECTA_MESES",
+        "USURA_MULTIPLICADOR",
+        "CUOTA_LITIS_INDIVIDUAL_PCT",
+        "HONORARIOS_TOTAL_PCT",
+        "ET635_PUNTOS_DESCUENTO",
+        "CIVIL_ANNUAL_RATE",
+        "PRESCRIPCION_EJECUTIVA_MESES",
+        "PRESCRIPCION_ORDINARIA_MESES",
+        "PRESCRIPCION_HONORARIOS_MESES",
+        "PRESCRIPCION_CAMBIARIA_DIRECTA_MESES",
         "PRESCRIPCION_CAMBIARIA_REGRESO_TENEDOR_MESES",
         "PRESCRIPCION_CAMBIARIA_REGRESO_ENTRE_OBLIGADOS_MESES",
         "CADUCIDAD_IMPUGNACION_INEFICACIA_SOCIETARIA_MESES",
-        "SMLMV", "IPC_INDICE_ACUMULADO", "IBC_CONSUMO_ORDINARIO", "USURA_CONSUMO_ORDINARIO",
+        "SMLMV",
+        "IPC_INDICE_ACUMULADO",
+        "IBC_CONSUMO_ORDINARIO",
+        "USURA_CONSUMO_ORDINARIO",
         "UVT",
-        "SS_PENSION_PCT", "SS_SALUD_PCT",
-        "SS_ARL_NIVEL_I_PCT", "SS_ARL_NIVEL_II_PCT", "SS_ARL_NIVEL_III_PCT",
-        "SS_ARL_NIVEL_IV_PCT", "SS_ARL_NIVEL_V_PCT",
-        "SS_FSP_TRAMO_1_PCT", "SS_FSP_TRAMO_2_PCT", "SS_FSP_TRAMO_3_PCT",
-        "SS_FSP_TRAMO_4_PCT", "SS_FSP_TRAMO_5_PCT", "SS_FSP_TRAMO_6_PCT",
+        "SS_PENSION_PCT",
+        "SS_SALUD_PCT",
+        "SS_ARL_NIVEL_I_PCT",
+        "SS_ARL_NIVEL_II_PCT",
+        "SS_ARL_NIVEL_III_PCT",
+        "SS_ARL_NIVEL_IV_PCT",
+        "SS_ARL_NIVEL_V_PCT",
+        "SS_FSP_TRAMO_1_PCT",
+        "SS_FSP_TRAMO_2_PCT",
+        "SS_FSP_TRAMO_3_PCT",
+        "SS_FSP_TRAMO_4_PCT",
+        "SS_FSP_TRAMO_5_PCT",
+        "SS_FSP_TRAMO_6_PCT",
     }
 ```
 
@@ -1050,19 +1138,19 @@ In `app/services/parametro_service.py`, add before the closing `}` of `CATALOGO_
 Add to the `valores_unicos` list inside `migrar()` (after `("CIVIL_ANNUAL_RATE", ...)`):
 
 ```python
-            ("SS_PENSION_PCT", Decimal("0.16"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_SALUD_PCT", Decimal("0.125"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_ARL_NIVEL_I_PCT", Decimal("0.00522"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_ARL_NIVEL_II_PCT", Decimal("0.01044"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_ARL_NIVEL_III_PCT", Decimal("0.02436"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_ARL_NIVEL_IV_PCT", Decimal("0.04350"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_ARL_NIVEL_V_PCT", Decimal("0.06960"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_FSP_TRAMO_1_PCT", Decimal("0.01"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_FSP_TRAMO_2_PCT", Decimal("0.012"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_FSP_TRAMO_3_PCT", Decimal("0.014"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_FSP_TRAMO_4_PCT", Decimal("0.016"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_FSP_TRAMO_5_PCT", Decimal("0.018"), ANCLA_SIN_FECHA_NORMA),
-            ("SS_FSP_TRAMO_6_PCT", Decimal("0.02"), ANCLA_SIN_FECHA_NORMA),
+(("SS_PENSION_PCT", Decimal("0.16"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_SALUD_PCT", Decimal("0.125"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_ARL_NIVEL_I_PCT", Decimal("0.00522"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_ARL_NIVEL_II_PCT", Decimal("0.01044"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_ARL_NIVEL_III_PCT", Decimal("0.02436"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_ARL_NIVEL_IV_PCT", Decimal("0.04350"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_ARL_NIVEL_V_PCT", Decimal("0.06960"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_FSP_TRAMO_1_PCT", Decimal("0.01"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_FSP_TRAMO_2_PCT", Decimal("0.012"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_FSP_TRAMO_3_PCT", Decimal("0.014"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_FSP_TRAMO_4_PCT", Decimal("0.016"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_FSP_TRAMO_5_PCT", Decimal("0.018"), ANCLA_SIN_FECHA_NORMA),)
+(("SS_FSP_TRAMO_6_PCT", Decimal("0.02"), ANCLA_SIN_FECHA_NORMA),)
 ```
 
 - [ ] **Step 5: Run tests to verify they pass**
@@ -1121,11 +1209,10 @@ In `app/services/area_strategy.py`, inside `_validar_obligacion_laboral` (around
 `pagada`/`fecha_pago_total` check), add:
 
 ```python
-        if obligacion.incluir_seguridad_social and not obligacion.nivel_riesgo_arl:
-            raise ValueError(
-                "Si se incluyen cotizaciones de seguridad social, 'nivel_riesgo_arl' "
-                "(I-V) es obligatorio."
-            )
+if obligacion.incluir_seguridad_social and not obligacion.nivel_riesgo_arl:
+    raise ValueError(
+        "Si se incluyen cotizaciones de seguridad social, 'nivel_riesgo_arl' (I-V) es obligatorio."
+    )
 ```
 
 - [ ] **Step 4: Run tests to verify they pass**
@@ -1138,15 +1225,35 @@ Expected: PASS (all `TestLaboralStrategy` tests, including the new one)
 In `app/engine/liquidation/engine.py`, update the `_capital_concepts` set (line ~28-34):
 
 ```python
-        self._capital_concepts = {
-            "INSTALLMENT", "CHILD_SUPPORT", "CLOTHING", "MULTA",
-            "CESANTIAS", "INTERESES_CESANTIAS", "PRIMA_JUNIO", "PRIMA_DICIEMBRE", "SANCION_MORATORIA",
-            "DANO_EMERGENTE", "LUCRO_CESANTE_CONSOLIDADO", "DANOS_MORALES", "CAPITAL_PAGARE",
-            "CAPITAL_LETRA_CAMBIO", "CAPITAL_CHEQUE", "CAPITAL_FACTURA",
-            "MULTA_SANCIONATORIA", "HONORARIOS_PROFESIONALES", "COSTAS_PROCESALES", "VACACIONES",
-            "COTIZACION_PENSION", "COTIZACION_SALUD", "COTIZACION_ARL", "COTIZACION_FSP",
-            "INCAPACIDAD_EMPLEADOR", "SUSPENSION_INFORMATIVA", "INCAPACIDAD_INFORMATIVA",
-        }
+self._capital_concepts = {
+    "INSTALLMENT",
+    "CHILD_SUPPORT",
+    "CLOTHING",
+    "MULTA",
+    "CESANTIAS",
+    "INTERESES_CESANTIAS",
+    "PRIMA_JUNIO",
+    "PRIMA_DICIEMBRE",
+    "SANCION_MORATORIA",
+    "DANO_EMERGENTE",
+    "LUCRO_CESANTE_CONSOLIDADO",
+    "DANOS_MORALES",
+    "CAPITAL_PAGARE",
+    "CAPITAL_LETRA_CAMBIO",
+    "CAPITAL_CHEQUE",
+    "CAPITAL_FACTURA",
+    "MULTA_SANCIONATORIA",
+    "HONORARIOS_PROFESIONALES",
+    "COSTAS_PROCESALES",
+    "VACACIONES",
+    "COTIZACION_PENSION",
+    "COTIZACION_SALUD",
+    "COTIZACION_ARL",
+    "COTIZACION_FSP",
+    "INCAPACIDAD_EMPLEADOR",
+    "SUSPENSION_INFORMATIVA",
+    "INCAPACIDAD_INFORMATIVA",
+}
 ```
 
 (`SUSPENSION_INFORMATIVA`/`INCAPACIDAD_INFORMATIVA` always carry `amount=0.00` — they land in
@@ -1178,37 +1285,38 @@ git commit -m "feat: recognize seguridad social/incapacidad event types, validat
 Append inside `class TestLaboralStrategy:`:
 
 ```python
-    def test_incluir_seguridad_social_agrega_cotizaciones_a_la_deuda(self):
-        obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
-        obligacion.incluir_seguridad_social = True
-        obligacion.nivel_riesgo_arl = "I"
+def test_incluir_seguridad_social_agrega_cotizaciones_a_la_deuda(self):
+    obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
+    obligacion.incluir_seguridad_social = True
+    obligacion.nivel_riesgo_arl = "I"
 
-        resultado = LaboralStrategy().liquidar(
-            obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
-        )
+    resultado = LaboralStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
+    )
 
-        tipos_evento = {item.balance.event_type for item in resultado.items}
-        assert "COTIZACION_PENSION" in tipos_evento
-        assert "COTIZACION_SALUD" in tipos_evento
-        assert "COTIZACION_ARL" in tipos_evento
-        # 7974236.10 (prestaciones existentes) + cotizaciones sobre 365 dias,
-        # IBC 3000000.00, nivel I, sin suspension ni FSP (ver SeguridadSocialCalculator):
-        # pension = 3000000*0.16*365/30 = 5840000.00
-        # salud   = 3000000*0.125*365/30 = 4562500.00
-        # arl     = 3000000*0.00522*365/30 = 190530.00
-        assert resultado.final_balance().principal == Decimal("18567266.10")
+    tipos_evento = {item.balance.event_type for item in resultado.items}
+    assert "COTIZACION_PENSION" in tipos_evento
+    assert "COTIZACION_SALUD" in tipos_evento
+    assert "COTIZACION_ARL" in tipos_evento
+    # 7974236.10 (prestaciones existentes) + cotizaciones sobre 365 dias,
+    # IBC 3000000.00, nivel I, sin suspension ni FSP (ver SeguridadSocialCalculator):
+    # pension = 3000000*0.16*365/30 = 5840000.00
+    # salud   = 3000000*0.125*365/30 = 4562500.00
+    # arl     = 3000000*0.00522*365/30 = 190530.00
+    assert resultado.final_balance().principal == Decimal("18567266.10")
 
-    def test_sin_incluir_seguridad_social_no_hay_regresion(self):
-        obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
-        # incluir_seguridad_social queda en su default (False)
 
-        resultado = LaboralStrategy().liquidar(
-            obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
-        )
+def test_sin_incluir_seguridad_social_no_hay_regresion(self):
+    obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
+    # incluir_seguridad_social queda en su default (False)
 
-        tipos_evento = {item.balance.event_type for item in resultado.items}
-        assert "COTIZACION_PENSION" not in tipos_evento
-        assert resultado.final_balance().principal == Decimal("7974236.10")
+    resultado = LaboralStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
+    )
+
+    tipos_evento = {item.balance.event_type for item in resultado.items}
+    assert "COTIZACION_PENSION" not in tipos_evento
+    assert resultado.final_balance().principal == Decimal("7974236.10")
 ```
 
 Also, near the top of `tests/services/test_area_strategy.py`, extend the autouse
@@ -1216,30 +1324,68 @@ Also, near the top of `tests/services/test_area_strategy.py`, extend the autouse
 cases need the SS_* keys seeded too) — add right before the final `session.commit()`:
 
 ```python
-    session.add(ParametroLegal(
-        clave="SS_PENSION_PCT", valor=_Decimal("0.16"), vigente_desde=_date(1900, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
-    session.add(ParametroLegal(
-        clave="SS_SALUD_PCT", valor=_Decimal("0.125"), vigente_desde=_date(1900, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-    ))
-    for nivel, valor in {
-        "I": _Decimal("0.00522"), "II": _Decimal("0.01044"), "III": _Decimal("0.02436"),
-        "IV": _Decimal("0.04350"), "V": _Decimal("0.06960"),
-    }.items():
-        session.add(ParametroLegal(
-            clave=f"SS_ARL_NIVEL_{nivel}_PCT", valor=valor, vigente_desde=_date(1900, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
-    for i, valor in enumerate(
-        [_Decimal("0.01"), _Decimal("0.012"), _Decimal("0.014"), _Decimal("0.016"),
-         _Decimal("0.018"), _Decimal("0.02")], start=1
-    ):
-        session.add(ParametroLegal(
-            clave=f"SS_FSP_TRAMO_{i}_PCT", valor=valor, vigente_desde=_date(1900, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
+session.add(
+    ParametroLegal(
+        clave="SS_PENSION_PCT",
+        valor=_Decimal("0.16"),
+        vigente_desde=_date(1900, 1, 1),
+        vigente_hasta=None,
+        usuario="test",
+        motivo=None,
+        creado_en=_dt.now(),
+    )
+)
+session.add(
+    ParametroLegal(
+        clave="SS_SALUD_PCT",
+        valor=_Decimal("0.125"),
+        vigente_desde=_date(1900, 1, 1),
+        vigente_hasta=None,
+        usuario="test",
+        motivo=None,
+        creado_en=_dt.now(),
+    )
+)
+for nivel, valor in {
+    "I": _Decimal("0.00522"),
+    "II": _Decimal("0.01044"),
+    "III": _Decimal("0.02436"),
+    "IV": _Decimal("0.04350"),
+    "V": _Decimal("0.06960"),
+}.items():
+    session.add(
+        ParametroLegal(
+            clave=f"SS_ARL_NIVEL_{nivel}_PCT",
+            valor=valor,
+            vigente_desde=_date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
+for i, valor in enumerate(
+    [
+        _Decimal("0.01"),
+        _Decimal("0.012"),
+        _Decimal("0.014"),
+        _Decimal("0.016"),
+        _Decimal("0.018"),
+        _Decimal("0.02"),
+    ],
+    start=1,
+):
+    session.add(
+        ParametroLegal(
+            clave=f"SS_FSP_TRAMO_{i}_PCT",
+            valor=valor,
+            vigente_desde=_date(1900, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -1261,29 +1407,33 @@ Inside `LaboralStrategy.liquidar`, after the existing `eventos = LaborScheduler(
 before the `fecha_referencia_mora` block, add:
 
 ```python
-        if obligacion.incluir_seguridad_social:
-            dias_suspension = sum(
-                (evento.fecha_fin - evento.fecha_inicio).days
-                for evento in obligacion.eventos_laborales
-                if evento.tipo.value == "SUSPENSION"
+if obligacion.incluir_seguridad_social:
+    dias_suspension = sum(
+        (evento.fecha_fin - evento.fecha_inicio).days
+        for evento in obligacion.eventos_laborales
+        if evento.tipo.value == "SUSPENSION"
+    )
+    cotizaciones = SeguridadSocialCalculator.calcular(
+        salario_base=obligacion.valor,
+        dias_trabajados=dias_trabajados,
+        dias_suspension=dias_suspension,
+        nivel_riesgo_arl=obligacion.nivel_riesgo_arl,
+        fecha_referencia=obligacion.fecha_fin,
+    )
+    for concepto, monto in [
+        ("COTIZACION_PENSION", cotizaciones.monto_pension),
+        ("COTIZACION_SALUD", cotizaciones.monto_salud),
+        ("COTIZACION_ARL", cotizaciones.monto_arl),
+        ("COTIZACION_FSP", cotizaciones.monto_fsp),
+    ]:
+        if monto > Decimal("0.00"):
+            eventos.append(
+                Event(
+                    date=obligacion.fecha_fin,
+                    payload={"amount": monto},
+                    event_type=concepto,
+                )
             )
-            cotizaciones = SeguridadSocialCalculator.calcular(
-                salario_base=obligacion.valor,
-                dias_trabajados=dias_trabajados,
-                dias_suspension=dias_suspension,
-                nivel_riesgo_arl=obligacion.nivel_riesgo_arl,
-                fecha_referencia=obligacion.fecha_fin,
-            )
-            for concepto, monto in [
-                ("COTIZACION_PENSION", cotizaciones.monto_pension),
-                ("COTIZACION_SALUD", cotizaciones.monto_salud),
-                ("COTIZACION_ARL", cotizaciones.monto_arl),
-                ("COTIZACION_FSP", cotizaciones.monto_fsp),
-            ]:
-                if monto > Decimal("0.00"):
-                    eventos.append(Event(
-                        date=obligacion.fecha_fin, payload={"amount": monto}, event_type=concepto,
-                    ))
 ```
 
 - [ ] **Step 4: Run tests to verify they pass**
@@ -1317,72 +1467,86 @@ git commit -m "feat: wire SeguridadSocialCalculator into LaboralStrategy.liquida
 Append inside `class TestLaboralStrategy:`:
 
 ```python
-    def test_incapacidad_comun_agrega_solo_el_monto_del_empleador_a_la_deuda(self):
-        from database.models import EventoLaboral, TipoEventoLaboral
+def test_incapacidad_comun_agrega_solo_el_monto_del_empleador_a_la_deuda(self):
+    from database.models import EventoLaboral, TipoEventoLaboral
 
-        obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
-        obligacion.incluir_seguridad_social = True
-        obligacion.nivel_riesgo_arl = "I"
-        obligacion.eventos_laborales = [EventoLaboral(
-            obligacion_id=1, tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
-            fecha_inicio=date(2020, 5, 1), fecha_fin=date(2020, 5, 4),  # 3 dias
-        )]
-
-        resultado = LaboralStrategy().liquidar(
-            obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
+    obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
+    obligacion.incluir_seguridad_social = True
+    obligacion.nivel_riesgo_arl = "I"
+    obligacion.eventos_laborales = [
+        EventoLaboral(
+            obligacion_id=1,
+            tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+            fecha_inicio=date(2020, 5, 1),
+            fecha_fin=date(2020, 5, 4),  # 3 dias
         )
+    ]
 
-        tipos_evento = {item.balance.event_type for item in resultado.items}
-        assert "INCAPACIDAD_EMPLEADOR" in tipos_evento
-        assert "INCAPACIDAD_INFORMATIVA" in tipos_evento
-        # IBC = 3000000.00 (sin suspension, sin FSP); dias 1-2 empleador
-        # 66.67% = 133340.00; dia 3 EPS 66.67% = 66670.00 (informativo, no suma).
-        eventos_incapacidad_empleador = [
-            item for item in resultado.items if item.balance.event_type == "INCAPACIDAD_EMPLEADOR"
-        ]
-        assert eventos_incapacidad_empleador[0].capital_base >= Decimal("133340.00")
+    resultado = LaboralStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
+    )
 
-    def test_incapacidad_laboral_no_agrega_nada_a_la_deuda_pero_deja_traza(self):
-        from database.models import EventoLaboral, TipoEventoLaboral
+    tipos_evento = {item.balance.event_type for item in resultado.items}
+    assert "INCAPACIDAD_EMPLEADOR" in tipos_evento
+    assert "INCAPACIDAD_INFORMATIVA" in tipos_evento
+    # IBC = 3000000.00 (sin suspension, sin FSP); dias 1-2 empleador
+    # 66.67% = 133340.00; dia 3 EPS 66.67% = 66670.00 (informativo, no suma).
+    eventos_incapacidad_empleador = [
+        item for item in resultado.items if item.balance.event_type == "INCAPACIDAD_EMPLEADOR"
+    ]
+    assert eventos_incapacidad_empleador[0].capital_base >= Decimal("133340.00")
 
-        obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
-        obligacion.incluir_seguridad_social = True
-        obligacion.nivel_riesgo_arl = "I"
-        obligacion.eventos_laborales = [EventoLaboral(
-            obligacion_id=1, tipo=TipoEventoLaboral.INCAPACIDAD_LABORAL,
-            fecha_inicio=date(2020, 5, 1), fecha_fin=date(2020, 5, 11),  # 10 dias
-        )]
 
-        resultado = LaboralStrategy().liquidar(
-            obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
+def test_incapacidad_laboral_no_agrega_nada_a_la_deuda_pero_deja_traza(self):
+    from database.models import EventoLaboral, TipoEventoLaboral
+
+    obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
+    obligacion.incluir_seguridad_social = True
+    obligacion.nivel_riesgo_arl = "I"
+    obligacion.eventos_laborales = [
+        EventoLaboral(
+            obligacion_id=1,
+            tipo=TipoEventoLaboral.INCAPACIDAD_LABORAL,
+            fecha_inicio=date(2020, 5, 1),
+            fecha_fin=date(2020, 5, 11),  # 10 dias
         )
+    ]
 
-        tipos_evento = {item.balance.event_type for item in resultado.items}
-        assert "INCAPACIDAD_INFORMATIVA" in tipos_evento
-        assert "INCAPACIDAD_EMPLEADOR" not in tipos_evento
+    resultado = LaboralStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
+    )
 
-    def test_suspension_excluye_arl_de_esos_dias_y_deja_traza(self):
-        from database.models import EventoLaboral, MotivoSuspension, TipoEventoLaboral
+    tipos_evento = {item.balance.event_type for item in resultado.items}
+    assert "INCAPACIDAD_INFORMATIVA" in tipos_evento
+    assert "INCAPACIDAD_EMPLEADOR" not in tipos_evento
 
-        obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
-        obligacion.incluir_seguridad_social = True
-        obligacion.nivel_riesgo_arl = "I"
-        obligacion.eventos_laborales = [EventoLaboral(
-            obligacion_id=1, tipo=TipoEventoLaboral.SUSPENSION,
-            fecha_inicio=date(2020, 3, 1), fecha_fin=date(2020, 3, 31),  # 30 dias
+
+def test_suspension_excluye_arl_de_esos_dias_y_deja_traza(self):
+    from database.models import EventoLaboral, MotivoSuspension, TipoEventoLaboral
+
+    obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
+    obligacion.incluir_seguridad_social = True
+    obligacion.nivel_riesgo_arl = "I"
+    obligacion.eventos_laborales = [
+        EventoLaboral(
+            obligacion_id=1,
+            tipo=TipoEventoLaboral.SUSPENSION,
+            fecha_inicio=date(2020, 3, 1),
+            fecha_fin=date(2020, 3, 31),  # 30 dias
             motivo_suspension=MotivoSuspension.HUELGA,
-        )]
-
-        resultado = LaboralStrategy().liquidar(
-            obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
         )
+    ]
 
-        tipos_evento = {item.balance.event_type for item in resultado.items}
-        assert "SUSPENSION_INFORMATIVA" in tipos_evento
-        assert "COTIZACION_ARL" in tipos_evento
-        eventos_arl = [item for item in resultado.items if item.balance.event_type == "COTIZACION_ARL"]
-        # dias_trabajados=365, dias_suspension=30: arl = 3000000*0.00522*(365-30)/30
-        assert eventos_arl[0].capital_base > Decimal("0.00")
+    resultado = LaboralStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
+    )
+
+    tipos_evento = {item.balance.event_type for item in resultado.items}
+    assert "SUSPENSION_INFORMATIVA" in tipos_evento
+    assert "COTIZACION_ARL" in tipos_evento
+    eventos_arl = [item for item in resultado.items if item.balance.event_type == "COTIZACION_ARL"]
+    # dias_trabajados=365, dias_suspension=30: arl = 3000000*0.00522*(365-30)/30
+    assert eventos_arl[0].capital_base > Decimal("0.00")
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -1403,38 +1567,45 @@ Immediately after the `COTIZACION_*` block added in Task 8 (still inside the
 `if obligacion.incluir_seguridad_social:` block), add:
 
 ```python
-            for evento in obligacion.eventos_laborales:
-                if evento.tipo.value == "SUSPENSION":
-                    eventos.append(Event(
-                        date=evento.fecha_fin,
-                        payload={
-                            "amount": Decimal("0.00"),
-                            "label": (
-                                f"Suspension ({evento.motivo_suspension.value}) "
-                                f"{evento.fecha_inicio}-{evento.fecha_fin}: no causa ARL"
-                            ),
-                        },
-                        event_type="SUSPENSION_INFORMATIVA",
-                    ))
-                else:
-                    dias_incapacidad = (evento.fecha_fin - evento.fecha_inicio).days
-                    desglose = IncapacidadCalculator.calcular(
-                        tipo=evento.tipo, ibc_mensual=cotizaciones.ibc_mensual,
-                        dias_incapacidad=dias_incapacidad,
-                    )
-                    for tramo in desglose.tramos:
-                        es_empleador = tramo.pagador == "EMPLEADOR"
-                        eventos.append(Event(
-                            date=evento.fecha_fin,
-                            payload={
-                                "amount": tramo.monto if es_empleador else Decimal("0.00"),
-                                "label": (
-                                    f"Incapacidad {evento.tipo.value} dias {tramo.dias} - "
-                                    f"{tramo.pagador} ({tramo.porcentaje:.2%}): ${tramo.monto}"
-                                ),
-                            },
-                            event_type="INCAPACIDAD_EMPLEADOR" if es_empleador else "INCAPACIDAD_INFORMATIVA",
-                        ))
+for evento in obligacion.eventos_laborales:
+    if evento.tipo.value == "SUSPENSION":
+        eventos.append(
+            Event(
+                date=evento.fecha_fin,
+                payload={
+                    "amount": Decimal("0.00"),
+                    "label": (
+                        f"Suspension ({evento.motivo_suspension.value}) "
+                        f"{evento.fecha_inicio}-{evento.fecha_fin}: no causa ARL"
+                    ),
+                },
+                event_type="SUSPENSION_INFORMATIVA",
+            )
+        )
+    else:
+        dias_incapacidad = (evento.fecha_fin - evento.fecha_inicio).days
+        desglose = IncapacidadCalculator.calcular(
+            tipo=evento.tipo,
+            ibc_mensual=cotizaciones.ibc_mensual,
+            dias_incapacidad=dias_incapacidad,
+        )
+        for tramo in desglose.tramos:
+            es_empleador = tramo.pagador == "EMPLEADOR"
+            eventos.append(
+                Event(
+                    date=evento.fecha_fin,
+                    payload={
+                        "amount": tramo.monto if es_empleador else Decimal("0.00"),
+                        "label": (
+                            f"Incapacidad {evento.tipo.value} dias {tramo.dias} - "
+                            f"{tramo.pagador} ({tramo.porcentaje:.2%}): ${tramo.monto}"
+                        ),
+                    },
+                    event_type="INCAPACIDAD_EMPLEADOR"
+                    if es_empleador
+                    else "INCAPACIDAD_INFORMATIVA",
+                )
+            )
 ```
 
 Note this loop lives inside the `if obligacion.incluir_seguridad_social:` block because it depends on
@@ -1535,10 +1706,12 @@ In `app/views/obligaciones.py`, add `QCheckBox` and `QComboBox` are already impo
 `self.check_pagada = QCheckBox("Prestaciones pagadas")` (line 90), add:
 
 ```python
-        self.check_incluir_seguridad_social = QCheckBox("Incluir cotizaciones de seguridad social no pagadas")
-        self.combo_nivel_riesgo_arl = QComboBox()
-        for nivel in ("I", "II", "III", "IV", "V"):
-            self.combo_nivel_riesgo_arl.addItem(f"Nivel {nivel}", userData=nivel)
+self.check_incluir_seguridad_social = QCheckBox(
+    "Incluir cotizaciones de seguridad social no pagadas"
+)
+self.combo_nivel_riesgo_arl = QComboBox()
+for nivel in ("I", "II", "III", "IV", "V"):
+    self.combo_nivel_riesgo_arl.addItem(f"Nivel {nivel}", userData=nivel)
 ```
 
 After `self.layout_formulario.addRow("Fecha de pago real", self.campo_fecha_pago_total)` (line 121), add:
@@ -1581,8 +1754,8 @@ In `_guardar_laboral`, before `session = session_module.get_session()`, add:
 In the `Obligacion(...)` constructor call inside `_guardar_laboral`, add two new keyword arguments:
 
 ```python
-            incluir_seguridad_social=incluir_seguridad_social,
-            nivel_riesgo_arl=nivel_riesgo_arl,
+incluir_seguridad_social = (incluir_seguridad_social,)
+nivel_riesgo_arl = (nivel_riesgo_arl,)
 ```
 
 - [ ] **Step 5: Run tests to verify they pass**
@@ -1619,27 +1792,43 @@ from sqlalchemy.orm import sessionmaker
 import database.session as session_module
 from app.views.eventos_laborales import EventoLaboralFormDialog
 from database.models import (
-    AreaDerecho, Base, Expediente, MotivoSuspension, Obligacion, TipoEventoLaboral, TipoObligacion,
+    AreaDerecho,
+    Base,
+    Expediente,
+    MotivoSuspension,
+    Obligacion,
+    TipoEventoLaboral,
+    TipoObligacion,
 )
 
 
 def _obligacion_laboral_de_prueba(monkeypatch) -> int:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 
     session = session_module.get_session()
     expediente = Expediente(
-        radicado="2026-020", demandante="Ana", demandado="Luis",
-        area_derecho=AreaDerecho.LABORAL, fecha_corte_default=date(2026, 6, 1),
+        radicado="2026-020",
+        demandante="Ana",
+        demandado="Luis",
+        area_derecho=AreaDerecho.LABORAL,
+        fecha_corte_default=date(2026, 6, 1),
     )
     session.add(expediente)
     session.flush()
     obligacion = Obligacion(
-        expediente_id=expediente.id, tipo=TipoObligacion.PUNTUAL,
-        concepto="Liquidacion de contrato", categoria="LIQUIDACION_CONTRATO_LABORAL",
-        fecha_origen=date(2020, 1, 1), valor=Decimal("3000000.00"),
-        tasa_efectiva_anual=Decimal("0.00"), fecha_inicio=date(2020, 1, 1), fecha_fin=date(2020, 12, 31),
+        expediente_id=expediente.id,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Liquidacion de contrato",
+        categoria="LIQUIDACION_CONTRATO_LABORAL",
+        fecha_origen=date(2020, 1, 1),
+        valor=Decimal("3000000.00"),
+        tasa_efectiva_anual=Decimal("0.00"),
+        fecha_inicio=date(2020, 1, 1),
+        fecha_fin=date(2020, 12, 31),
     )
     session.add(obligacion)
     session.commit()
@@ -1739,7 +1928,9 @@ class EventoLaboralFormDialog(QDialog):
         self.combo_tipo = QComboBox()
         self.combo_tipo.addItem("Suspension", userData=TipoEventoLaboral.SUSPENSION)
         self.combo_tipo.addItem("Incapacidad comun", userData=TipoEventoLaboral.INCAPACIDAD_COMUN)
-        self.combo_tipo.addItem("Incapacidad laboral", userData=TipoEventoLaboral.INCAPACIDAD_LABORAL)
+        self.combo_tipo.addItem(
+            "Incapacidad laboral", userData=TipoEventoLaboral.INCAPACIDAD_LABORAL
+        )
 
         self.campo_fecha_inicio = QDateEdit(QDate.currentDate())
         self.campo_fecha_inicio.setCalendarPopup(True)
@@ -1748,7 +1939,9 @@ class EventoLaboralFormDialog(QDialog):
 
         self.combo_motivo = QComboBox()
         self.combo_motivo.addItem("Huelga", userData=MotivoSuspension.HUELGA)
-        self.combo_motivo.addItem("Licencia no remunerada", userData=MotivoSuspension.LICENCIA_NO_REMUNERADA)
+        self.combo_motivo.addItem(
+            "Licencia no remunerada", userData=MotivoSuspension.LICENCIA_NO_REMUNERADA
+        )
         self.combo_motivo.addItem("Disciplinaria", userData=MotivoSuspension.DISCIPLINARIA)
 
         boton_guardar = QPushButton("Guardar")
@@ -1833,20 +2026,30 @@ Append to the end of `tests/views/test_expediente_detalle.py`:
 def _expediente_laboral_sin_mora(monkeypatch) -> int:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 
     session = session_module.get_session()
     expediente = Expediente(
-        radicado="2026-070", demandante="Trabajador", demandado="Empleador SAS",
-        area_derecho=AreaDerecho.LABORAL, fecha_corte_default=date(2026, 6, 1),
+        radicado="2026-070",
+        demandante="Trabajador",
+        demandado="Empleador SAS",
+        area_derecho=AreaDerecho.LABORAL,
+        fecha_corte_default=date(2026, 6, 1),
     )
     session.add(expediente)
     session.flush()
     obligacion = Obligacion(
-        expediente_id=expediente.id, tipo=TipoObligacion.PUNTUAL,
-        concepto="Liquidacion de contrato", categoria="LIQUIDACION_CONTRATO_LABORAL",
-        fecha_origen=date(2020, 1, 1), valor=Decimal("3000000.00"),
-        tasa_efectiva_anual=Decimal("0.00"), fecha_inicio=date(2020, 1, 1), fecha_fin=date(2020, 12, 31),
+        expediente_id=expediente.id,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Liquidacion de contrato",
+        categoria="LIQUIDACION_CONTRATO_LABORAL",
+        fecha_origen=date(2020, 1, 1),
+        valor=Decimal("3000000.00"),
+        tasa_efectiva_anual=Decimal("0.00"),
+        fecha_inicio=date(2020, 1, 1),
+        fecha_fin=date(2020, 12, 31),
     )
     session.add(obligacion)
     session.commit()
@@ -1867,7 +2070,9 @@ def test_grupo_eventos_contractuales_visible_solo_para_area_laboral(qtbot, monke
 
 
 def test_grupo_eventos_contractuales_oculto_para_area_civil_familia(qtbot, monkeypatch):
-    expediente_id = _expediente_con_obligacion(monkeypatch)  # CIVIL_FAMILIA, ya existe en este archivo
+    expediente_id = _expediente_con_obligacion(
+        monkeypatch
+    )  # CIVIL_FAMILIA, ya existe en este archivo
 
     pagina = ExpedienteDetallePage()
     qtbot.addWidget(pagina)
@@ -1877,16 +2082,22 @@ def test_grupo_eventos_contractuales_oculto_para_area_civil_familia(qtbot, monke
     assert pagina.grupo_eventos_laborales.isVisible() is False
 
 
-def test_refrescar_eventos_laborales_lista_los_eventos_de_todas_las_obligaciones(qtbot, monkeypatch):
+def test_refrescar_eventos_laborales_lista_los_eventos_de_todas_las_obligaciones(
+    qtbot, monkeypatch
+):
     from database.models import EventoLaboral, TipoEventoLaboral
 
     expediente_id = _expediente_laboral_sin_mora(monkeypatch)
     session = session_module.get_session()
     obligacion = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
-    session.add(EventoLaboral(
-        obligacion_id=obligacion.id, tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
-        fecha_inicio=date(2020, 5, 1), fecha_fin=date(2020, 5, 4),
-    ))
+    session.add(
+        EventoLaboral(
+            obligacion_id=obligacion.id,
+            tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+            fecha_inicio=date(2020, 5, 1),
+            fecha_fin=date(2020, 5, 4),
+        )
+    )
     session.commit()
     session.close()
 
@@ -1961,37 +2172,42 @@ from database.models import AreaDerecho, Expediente
 Add the refresh method (after `_refrescar_abonos`):
 
 ```python
-    def _refrescar_eventos_laborales(self) -> None:
-        session = session_module.get_session()
-        expediente = session.get(Expediente, self._expediente_id)
-        eventos = [
-            evento for obligacion in expediente.obligaciones for evento in obligacion.eventos_laborales
-        ]
+def _refrescar_eventos_laborales(self) -> None:
+    session = session_module.get_session()
+    expediente = session.get(Expediente, self._expediente_id)
+    eventos = [
+        evento for obligacion in expediente.obligaciones for evento in obligacion.eventos_laborales
+    ]
 
-        self.tabla_eventos_laborales.setRowCount(len(eventos))
-        for fila, evento in enumerate(eventos):
-            self.tabla_eventos_laborales.setItem(fila, 0, QTableWidgetItem(evento.tipo.value))
-            self.tabla_eventos_laborales.setItem(fila, 1, QTableWidgetItem(evento.fecha_inicio.isoformat()))
-            self.tabla_eventos_laborales.setItem(fila, 2, QTableWidgetItem(evento.fecha_fin.isoformat()))
-        session.close()
+    self.tabla_eventos_laborales.setRowCount(len(eventos))
+    for fila, evento in enumerate(eventos):
+        self.tabla_eventos_laborales.setItem(fila, 0, QTableWidgetItem(evento.tipo.value))
+        self.tabla_eventos_laborales.setItem(
+            fila, 1, QTableWidgetItem(evento.fecha_inicio.isoformat())
+        )
+        self.tabla_eventos_laborales.setItem(
+            fila, 2, QTableWidgetItem(evento.fecha_fin.isoformat())
+        )
+    session.close()
 ```
 
 Add the dialog-opening method (after `_abrir_dialogo_abono`):
 
 ```python
-    def _abrir_dialogo_evento_laboral(self) -> None:
-        fila_seleccionada = self.tabla_obligaciones.currentRow()
-        if fila_seleccionada < 0:
-            QMessageBox.warning(
-                self, "Seleccion requerida",
-                "Selecciona una obligacion antes de agregar un evento contractual.",
-            )
-            return
+def _abrir_dialogo_evento_laboral(self) -> None:
+    fila_seleccionada = self.tabla_obligaciones.currentRow()
+    if fila_seleccionada < 0:
+        QMessageBox.warning(
+            self,
+            "Seleccion requerida",
+            "Selecciona una obligacion antes de agregar un evento contractual.",
+        )
+        return
 
-        obligacion_id = self._obligacion_ids_por_fila[fila_seleccionada]
-        dialogo = EventoLaboralFormDialog(obligacion_id=obligacion_id, parent=self)
-        if dialogo.exec():
-            self._refrescar_eventos_laborales()
+    obligacion_id = self._obligacion_ids_por_fila[fila_seleccionada]
+    dialogo = EventoLaboralFormDialog(obligacion_id=obligacion_id, parent=self)
+    if dialogo.exec():
+        self._refrescar_eventos_laborales()
 ```
 
 - [ ] **Step 4: Run tests to verify they pass**

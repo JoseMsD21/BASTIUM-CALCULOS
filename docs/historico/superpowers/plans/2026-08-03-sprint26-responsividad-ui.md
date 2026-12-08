@@ -439,54 +439,57 @@ El método `_liquidar` (líneas 215-266 del archivo original) pasa de su impleme
 actual a:
 
 ```python
-    def _liquidar(self) -> None:
-        if not self.boton_liquidar.isEnabled():
-            return  # ya hay una liquidacion en curso: evita doble liquidacion concurrente
-        self.boton_liquidar.setEnabled(False)
+def _liquidar(self) -> None:
+    if not self.boton_liquidar.isEnabled():
+        return  # ya hay una liquidacion en curso: evita doble liquidacion concurrente
+    self.boton_liquidar.setEnabled(False)
 
-        self._dialogo_progreso_liquidar = QProgressDialog("Liquidando...", None, 0, 0, self)
-        self._dialogo_progreso_liquidar.setWindowModality(Qt.WindowModality.WindowModal)
-        self._dialogo_progreso_liquidar.setCancelButton(None)
-        self._dialogo_progreso_liquidar.setMinimumDuration(0)
-        self._dialogo_progreso_liquidar.show()
+    self._dialogo_progreso_liquidar = QProgressDialog("Liquidando...", None, 0, 0, self)
+    self._dialogo_progreso_liquidar.setWindowModality(Qt.WindowModality.WindowModal)
+    self._dialogo_progreso_liquidar.setCancelButton(None)
+    self._dialogo_progreso_liquidar.setMinimumDuration(0)
+    self._dialogo_progreso_liquidar.show()
 
-        self._tarea_liquidar = TareaEnHilo(_liquidar_en_hilo_de_fondo, self._expediente_id)
-        self._tarea_liquidar.senales.completada.connect(self._on_liquidar_completado)
-        self._tarea_liquidar.senales.fallo.connect(self._on_liquidar_fallo)
-        QThreadPool.globalInstance().start(self._tarea_liquidar)
+    self._tarea_liquidar = TareaEnHilo(_liquidar_en_hilo_de_fondo, self._expediente_id)
+    self._tarea_liquidar.senales.completada.connect(self._on_liquidar_completado)
+    self._tarea_liquidar.senales.fallo.connect(self._on_liquidar_fallo)
+    QThreadPool.globalInstance().start(self._tarea_liquidar)
 
-    def _finalizar_liquidacion_en_curso(self) -> None:
-        self._dialogo_progreso_liquidar.close()
-        self.boton_liquidar.setEnabled(True)
 
-    def _on_liquidar_completado(self, resultado) -> None:
-        self._finalizar_liquidacion_en_curso()
-        self._refrescar_historial()
-        if self._on_liquidado:
-            self._on_liquidado(resultado, self._expediente_id)
-        self.liquidacion_finalizada.emit()
+def _finalizar_liquidacion_en_curso(self) -> None:
+    self._dialogo_progreso_liquidar.close()
+    self.boton_liquidar.setEnabled(True)
 
-    def _on_liquidar_fallo(self, error: Exception) -> None:
-        self._finalizar_liquidacion_en_curso()
-        titulos_por_error = {
-            AreaNoImplementadaError: "Area no implementada",
-            CuotaLitisExcedeTopeError: "Cuota litis excede el tope",
-            CostasFueraDeRangoError: "Costas fuera de rango",
-            TarifaNoDisponibleError: "Tarifa de costas no disponible",
-            UVTNoDisponibleError: "UVT no disponible",
-            TRMNoDisponibleError: "TRM no disponible",
-            ParametroNoDisponibleError: "Parámetro legal no configurado",
-        }
-        for tipo_error, titulo in titulos_por_error.items():
-            if isinstance(error, tipo_error):
-                QMessageBox.warning(self, titulo, str(error))
-                self.liquidacion_finalizada.emit()
-                return
-        if isinstance(error, ValueError):
-            QMessageBox.warning(self, "No se pudo liquidar", str(error))
+
+def _on_liquidar_completado(self, resultado) -> None:
+    self._finalizar_liquidacion_en_curso()
+    self._refrescar_historial()
+    if self._on_liquidado:
+        self._on_liquidado(resultado, self._expediente_id)
+    self.liquidacion_finalizada.emit()
+
+
+def _on_liquidar_fallo(self, error: Exception) -> None:
+    self._finalizar_liquidacion_en_curso()
+    titulos_por_error = {
+        AreaNoImplementadaError: "Area no implementada",
+        CuotaLitisExcedeTopeError: "Cuota litis excede el tope",
+        CostasFueraDeRangoError: "Costas fuera de rango",
+        TarifaNoDisponibleError: "Tarifa de costas no disponible",
+        UVTNoDisponibleError: "UVT no disponible",
+        TRMNoDisponibleError: "TRM no disponible",
+        ParametroNoDisponibleError: "Parámetro legal no configurado",
+    }
+    for tipo_error, titulo in titulos_por_error.items():
+        if isinstance(error, tipo_error):
+            QMessageBox.warning(self, titulo, str(error))
             self.liquidacion_finalizada.emit()
             return
-        raise error
+    if isinstance(error, ValueError):
+        QMessageBox.warning(self, "No se pudo liquidar", str(error))
+        self.liquidacion_finalizada.emit()
+        return
+    raise error
 ```
 
 (el orden de `titulos_por_error` importa: `CuotaLitisExcedeTopeError` y `CostasFueraDeRangoError`
@@ -667,7 +670,9 @@ def test_exportar_pdf_crea_archivo_en_la_ruta_elegida(qtbot, monkeypatch, tmp_pa
         "app.views.liquidaciones.QFileDialog.getSaveFileName",
         lambda *args, **kwargs: (str(ruta_destino), "PDF (*.pdf)"),
     )
-    monkeypatch.setattr("app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        "app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None
+    )
 
     view = ResultadoLiquidacionView()
     qtbot.addWidget(view)
@@ -689,7 +694,9 @@ def test_exportar_pdf_crea_archivo_en_la_ruta_elegida(qtbot, monkeypatch, tmp_pa
         "app.views.liquidaciones.QFileDialog.getSaveFileName",
         lambda *args, **kwargs: (str(ruta_destino), "PDF (*.pdf)"),
     )
-    monkeypatch.setattr("app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        "app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None
+    )
 
     view = ResultadoLiquidacionView()
     qtbot.addWidget(view)
@@ -722,7 +729,9 @@ def test_exportar_pdf_deshabilita_ambos_botones_mientras_esta_en_curso(
         "app.views.liquidaciones.QFileDialog.getSaveFileName",
         lambda *args, **kwargs: (str(ruta_destino), "PDF (*.pdf)"),
     )
-    monkeypatch.setattr("app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        "app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None
+    )
 
     view = ResultadoLiquidacionView()
     qtbot.addWidget(view)
@@ -752,7 +761,9 @@ def test_exportar_pdf_ignora_llamada_concurrente_mientras_hay_una_en_curso(
         return str(ruta_destino), "PDF (*.pdf)"
 
     monkeypatch.setattr("app.views.liquidaciones.QFileDialog.getSaveFileName", _dialogo_falso)
-    monkeypatch.setattr("app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        "app.views.liquidaciones.QMessageBox.information", lambda *args, **kwargs: None
+    )
 
     view = ResultadoLiquidacionView()
     qtbot.addWidget(view)
@@ -896,74 +907,80 @@ el Step 4). Reemplazar `_exportar_pdf` y `_exportar_word` (líneas 137-167 del a
 por:
 
 ```python
-    def _obtener_radicado(self) -> str:
-        session = session_module.get_session()
-        expediente = session.get(Expediente, self._expediente_id)
-        radicado = expediente.radicado
-        session.close()
-        return radicado
+def _obtener_radicado(self) -> str:
+    session = session_module.get_session()
+    expediente = session.get(Expediente, self._expediente_id)
+    radicado = expediente.radicado
+    session.close()
+    return radicado
 
-    def _exportar_pdf(self) -> None:
-        if not self.boton_exportar_pdf.isEnabled():
-            return
-        nombre_sugerido = f"Liquidacion_{_sanitizar_nombre_archivo(self._obtener_radicado())}.pdf"
 
-        ruta, _filtro = QFileDialog.getSaveFileName(
-            self, "Exportar a PDF", nombre_sugerido, "PDF (*.pdf)"
-        )
-        if not ruta:
-            return
+def _exportar_pdf(self) -> None:
+    if not self.boton_exportar_pdf.isEnabled():
+        return
+    nombre_sugerido = f"Liquidacion_{_sanitizar_nombre_archivo(self._obtener_radicado())}.pdf"
 
-        self._iniciar_exportacion(_generar_pdf_en_hilo_de_fondo, ruta, "PDF")
+    ruta, _filtro = QFileDialog.getSaveFileName(
+        self, "Exportar a PDF", nombre_sugerido, "PDF (*.pdf)"
+    )
+    if not ruta:
+        return
 
-    def _exportar_word(self) -> None:
-        if not self.boton_exportar_word.isEnabled():
-            return
-        nombre_sugerido = f"Liquidacion_{_sanitizar_nombre_archivo(self._obtener_radicado())}.docx"
+    self._iniciar_exportacion(_generar_pdf_en_hilo_de_fondo, ruta, "PDF")
 
-        ruta, _filtro = QFileDialog.getSaveFileName(
-            self, "Exportar a Word", nombre_sugerido, "Word (*.docx)"
-        )
-        if not ruta:
-            return
 
-        self._iniciar_exportacion(_generar_word_en_hilo_de_fondo, ruta, "Word")
+def _exportar_word(self) -> None:
+    if not self.boton_exportar_word.isEnabled():
+        return
+    nombre_sugerido = f"Liquidacion_{_sanitizar_nombre_archivo(self._obtener_radicado())}.docx"
 
-    def _iniciar_exportacion(self, funcion_generadora, ruta: str, etiqueta: str) -> None:
-        self.boton_exportar_pdf.setEnabled(False)
-        self.boton_exportar_word.setEnabled(False)
+    ruta, _filtro = QFileDialog.getSaveFileName(
+        self, "Exportar a Word", nombre_sugerido, "Word (*.docx)"
+    )
+    if not ruta:
+        return
 
-        self._dialogo_progreso_exportar = QProgressDialog(
-            f"Exportando a {etiqueta}...", None, 0, 0, self
-        )
-        self._dialogo_progreso_exportar.setWindowModality(Qt.WindowModality.WindowModal)
-        self._dialogo_progreso_exportar.setCancelButton(None)
-        self._dialogo_progreso_exportar.setMinimumDuration(0)
-        self._dialogo_progreso_exportar.show()
+    self._iniciar_exportacion(_generar_word_en_hilo_de_fondo, ruta, "Word")
 
-        self._tarea_exportar = TareaEnHilo(
-            funcion_generadora, self._resultado, self._expediente_id, ruta
-        )
-        self._tarea_exportar.senales.completada.connect(
-            lambda ruta_generada: self._on_exportar_completado(ruta_generada, etiqueta)
-        )
-        self._tarea_exportar.senales.fallo.connect(self._on_exportar_fallo)
-        QThreadPool.globalInstance().start(self._tarea_exportar)
 
-    def _finalizar_exportacion_en_curso(self) -> None:
-        self._dialogo_progreso_exportar.close()
-        self.boton_exportar_pdf.setEnabled(True)
-        self.boton_exportar_word.setEnabled(True)
+def _iniciar_exportacion(self, funcion_generadora, ruta: str, etiqueta: str) -> None:
+    self.boton_exportar_pdf.setEnabled(False)
+    self.boton_exportar_word.setEnabled(False)
 
-    def _on_exportar_completado(self, ruta: str, etiqueta: str) -> None:
-        self._finalizar_exportacion_en_curso()
-        QMessageBox.information(self, "Exportación completa", f"{etiqueta} guardado en: {ruta}")
-        self.exportacion_finalizada.emit()
+    self._dialogo_progreso_exportar = QProgressDialog(
+        f"Exportando a {etiqueta}...", None, 0, 0, self
+    )
+    self._dialogo_progreso_exportar.setWindowModality(Qt.WindowModality.WindowModal)
+    self._dialogo_progreso_exportar.setCancelButton(None)
+    self._dialogo_progreso_exportar.setMinimumDuration(0)
+    self._dialogo_progreso_exportar.show()
 
-    def _on_exportar_fallo(self, error: Exception) -> None:
-        self._finalizar_exportacion_en_curso()
-        QMessageBox.critical(self, "No se pudo exportar", str(error))
-        self.exportacion_finalizada.emit()
+    self._tarea_exportar = TareaEnHilo(
+        funcion_generadora, self._resultado, self._expediente_id, ruta
+    )
+    self._tarea_exportar.senales.completada.connect(
+        lambda ruta_generada: self._on_exportar_completado(ruta_generada, etiqueta)
+    )
+    self._tarea_exportar.senales.fallo.connect(self._on_exportar_fallo)
+    QThreadPool.globalInstance().start(self._tarea_exportar)
+
+
+def _finalizar_exportacion_en_curso(self) -> None:
+    self._dialogo_progreso_exportar.close()
+    self.boton_exportar_pdf.setEnabled(True)
+    self.boton_exportar_word.setEnabled(True)
+
+
+def _on_exportar_completado(self, ruta: str, etiqueta: str) -> None:
+    self._finalizar_exportacion_en_curso()
+    QMessageBox.information(self, "Exportación completa", f"{etiqueta} guardado en: {ruta}")
+    self.exportacion_finalizada.emit()
+
+
+def _on_exportar_fallo(self, error: Exception) -> None:
+    self._finalizar_exportacion_en_curso()
+    QMessageBox.critical(self, "No se pudo exportar", str(error))
+    self.exportacion_finalizada.emit()
 ```
 
 - [ ] **Step 6: Correr el test del Step 1 para verificar que pasa**

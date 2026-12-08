@@ -282,7 +282,9 @@ def test_borrar_expediente_borra_en_cascada_obligaciones_y_abonos(session):
     )
     session.add(obligacion)
     session.flush()
-    session.add(Abono(obligacion_id=obligacion.id, fecha=date(2026, 1, 15), monto=Decimal("100000.00")))
+    session.add(
+        Abono(obligacion_id=obligacion.id, fecha=date(2026, 1, 15), monto=Decimal("100000.00"))
+    )
     session.commit()
 
     session.delete(expediente)
@@ -554,7 +556,9 @@ class EffectiveRateConverter:
     @staticmethod
     def annual_to_daily(annual_percent: Decimal) -> Rate:
         annual_fraction = Decimal(str(annual_percent)) / Decimal("100")
-        daily_fraction = (Decimal("1") + annual_fraction) ** (Decimal("1") / Decimal("365")) - Decimal("1")
+        daily_fraction = (Decimal("1") + annual_fraction) ** (
+            Decimal("1") / Decimal("365")
+        ) - Decimal("1")
         return Rate(daily_fraction)
 ```
 
@@ -743,9 +747,15 @@ def _register_default_areas():
     AreaRegistry.register(
         "CIVIL_FAMILIA", "Obligaciones Civiles y de Familia (Art. 1617 C.C.)", CivilFamiliaStrategy
     )
-    AreaRegistry.register("COMERCIAL", "Obligaciones Comerciales (Art. 884 C.Co.)", ComercialStrategy)
-    AreaRegistry.register("LABORAL", "Obligaciones Laborales (Cesantias, Art. 65 CST)", LaboralStrategy)
-    AreaRegistry.register("SANCIONATORIO", "Sanciones administrativas (SMLMV / UVT)", SancionatorioStrategy)
+    AreaRegistry.register(
+        "COMERCIAL", "Obligaciones Comerciales (Art. 884 C.Co.)", ComercialStrategy
+    )
+    AreaRegistry.register(
+        "LABORAL", "Obligaciones Laborales (Cesantias, Art. 65 CST)", LaboralStrategy
+    )
+    AreaRegistry.register(
+        "SANCIONATORIO", "Sanciones administrativas (SMLMV / UVT)", SancionatorioStrategy
+    )
     AreaRegistry.register("HONORARIOS", "Cobro de honorarios y cuota litis", HonorariosStrategy)
 
 
@@ -820,7 +830,11 @@ def test_civil_familia_aplica_un_abono_reduciendo_el_saldo():
     strategy = CivilFamiliaStrategy()
     obligacion = _obligacion_puntual()
     abono = Abono(
-        id=1, obligacion_id=1, fecha=date(2025, 12, 1), monto=Decimal("100000.00"), referencia="ref-1"
+        id=1,
+        obligacion_id=1,
+        fecha=date(2025, 12, 1),
+        monto=Decimal("100000.00"),
+        referencia="ref-1",
     )
 
     resultado = strategy.liquidar(
@@ -933,7 +947,9 @@ class CivilFamiliaStrategy(AreaStrategy):
         fin = obligacion.fecha_fin or fecha_corte
         return scheduler.generate(start=obligacion.fecha_inicio, end=fin)
 
-    def _construir_rate_provider(self, obligaciones: List, fecha_corte: date) -> MemoryRateProvider:
+    def _construir_rate_provider(
+        self, obligaciones: List, fecha_corte: date
+    ) -> MemoryRateProvider:
         fecha_mas_antigua = min(
             o.fecha_origen if o.tipo.value == "PUNTUAL" else o.fecha_inicio for o in obligaciones
         )
@@ -1200,7 +1216,9 @@ from app.views.expedientes import ExpedientesListView, NuevoExpedienteDialog
 def _sesion_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 
 
 def test_lista_muestra_expedientes_existentes(qtbot, monkeypatch):
@@ -1438,7 +1456,9 @@ from app.views.obligaciones import ObligacionFormDialog
 def _expediente_de_prueba(monkeypatch) -> int:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 
     session = session_module.get_session()
     expediente = Expediente(
@@ -1507,6 +1527,7 @@ def test_valor_negativo_lanza_error_de_validacion(qtbot, monkeypatch):
     dialog.campo_fecha_origen.setDate(date(2025, 11, 20))
 
     import pytest
+
     with pytest.raises(ValueError):
         dialog.guardar()
 ```
@@ -1675,7 +1696,9 @@ from app.views.abonos import AbonoFormDialog
 def _obligacion_de_prueba(monkeypatch) -> int:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 
     session = session_module.get_session()
     expediente = Expediente(
@@ -1845,7 +1868,9 @@ from app.views.liquidaciones import ResultadoLiquidacionView
 
 
 def _resultado_de_prueba() -> LiquidationResult:
-    debt = PendingDebt(principal=Decimal("427900.00"), interest=Decimal("1200.50"), indexation=Decimal("0.00"))
+    debt = PendingDebt(
+        principal=Decimal("427900.00"), interest=Decimal("1200.50"), indexation=Decimal("0.00")
+    )
     balance = RunningBalance(date=date(2026, 1, 1), debt=debt, event_type="LIQUIDATION_CUTOFF")
     item = LiquidationItem(
         date=date(2026, 1, 1),
@@ -1927,7 +1952,9 @@ class ResultadoLiquidacionView(QWidget):
             self.tabla.setItem(fila, 5, QTableWidgetItem(str(item.payment_amount)))
             self.tabla.setItem(fila, 6, QTableWidgetItem(str(item.balance.debt.total())))
 
-        self.etiqueta_interes_total.setText(f"Interes acumulado: {resultado.total_interest_accrued()}")
+        self.etiqueta_interes_total.setText(
+            f"Interes acumulado: {resultado.total_interest_accrued()}"
+        )
         self.etiqueta_pagos_total.setText(f"Pagos aplicados: {resultado.total_payments_applied()}")
         self.etiqueta_saldo_final.setText(f"Saldo final: {resultado.final_balance().total()}")
 ```
@@ -1971,7 +1998,9 @@ from app.views.expediente_detalle import ExpedienteDetallePage
 def _expediente_con_obligacion(monkeypatch) -> int:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
 
     session = session_module.get_session()
     expediente = Expediente(
@@ -2140,7 +2169,9 @@ class ExpedienteDetallePage(QWidget):
     def _abrir_dialogo_abono(self) -> None:
         fila_seleccionada = self.tabla_obligaciones.currentRow()
         if fila_seleccionada < 0:
-            QMessageBox.warning(self, "Seleccion requerida", "Selecciona una obligacion antes de agregar un abono.")
+            QMessageBox.warning(
+                self, "Seleccion requerida", "Selecciona una obligacion antes de agregar un abono."
+            )
             return
 
         obligacion_id = self._obligacion_ids_por_fila[fila_seleccionada]
@@ -2159,7 +2190,9 @@ class ExpedienteDetallePage(QWidget):
 
         try:
             estrategia = AreaRegistry.get_strategy(area)
-            resultado = estrategia.liquidar(obligaciones=obligaciones, abonos=abonos, fecha_corte=fecha_corte)
+            resultado = estrategia.liquidar(
+                obligaciones=obligaciones, abonos=abonos, fecha_corte=fecha_corte
+            )
         except AreaNoImplementadaError as error:
             QMessageBox.warning(self, "Area no implementada", str(error))
             return

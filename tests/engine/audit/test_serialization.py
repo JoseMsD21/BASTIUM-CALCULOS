@@ -169,18 +169,32 @@ def test_deserializar_snapshot_antiguo_sin_clave_renta_liquida_no_lanza_keyerror
     # no tienen la clave "renta_liquida" en el JSON. deserializar_resultado debe seguir
     # funcionando (regresion equivalente a la ya conocida en Sprint 23 con otras claves).
     import json
-    snapshot_antiguo = json.dumps({"items": [
+
+    snapshot_antiguo = json.dumps(
         {
-            "date": "2026-01-01", "concept": "Abono a capital", "capital_base": "1000000.00",
-            "interest_rate": "0.00", "interest_amount": "0.00", "indexation_amount": "0.00",
-            "payment_amount": "0.00", "rate_source": "N/A",
-            "balance": {
-                "date": "2026-01-01",
-                "debt": {"principal": "1000000.00", "interest": "0.00", "indexation": "0.00"},
-                "event_type": "IMPUESTO_A_CARGO",
-            },
+            "items": [
+                {
+                    "date": "2026-01-01",
+                    "concept": "Abono a capital",
+                    "capital_base": "1000000.00",
+                    "interest_rate": "0.00",
+                    "interest_amount": "0.00",
+                    "indexation_amount": "0.00",
+                    "payment_amount": "0.00",
+                    "rate_source": "N/A",
+                    "balance": {
+                        "date": "2026-01-01",
+                        "debt": {
+                            "principal": "1000000.00",
+                            "interest": "0.00",
+                            "indexation": "0.00",
+                        },
+                        "event_type": "IMPUESTO_A_CARGO",
+                    },
+                }
+            ]
         }
-    ]})
+    )
 
     reconstruido = deserializar_resultado(snapshot_antiguo)
 
@@ -195,18 +209,31 @@ def test_deserializar_snapshot_antiguo_sin_clave_rate_source_no_lanza_keyerror()
     # rate_source="N/A" (mismo default que usa el motor sin rate_provider) en vez de
     # lanzar KeyError. Bug real de Sprint 23.
     import json
-    snapshot_antiguo = json.dumps({"items": [
+
+    snapshot_antiguo = json.dumps(
         {
-            "date": "2026-01-01", "concept": "Abono a capital", "capital_base": "1000000.00",
-            "interest_rate": "0.00", "interest_amount": "0.00", "indexation_amount": "0.00",
-            "payment_amount": "0.00",
-            "balance": {
-                "date": "2026-01-01",
-                "debt": {"principal": "1000000.00", "interest": "0.00", "indexation": "0.00"},
-                "event_type": "IMPUESTO_A_CARGO",
-            },
+            "items": [
+                {
+                    "date": "2026-01-01",
+                    "concept": "Abono a capital",
+                    "capital_base": "1000000.00",
+                    "interest_rate": "0.00",
+                    "interest_amount": "0.00",
+                    "indexation_amount": "0.00",
+                    "payment_amount": "0.00",
+                    "balance": {
+                        "date": "2026-01-01",
+                        "debt": {
+                            "principal": "1000000.00",
+                            "interest": "0.00",
+                            "indexation": "0.00",
+                        },
+                        "event_type": "IMPUESTO_A_CARGO",
+                    },
+                }
+            ]
         }
-    ]})
+    )
 
     reconstruido = deserializar_resultado(snapshot_antiguo)
 
@@ -220,18 +247,32 @@ def test_deserializar_snapshot_antiguo_sin_clave_saldo_a_favor_no_lanza_keyerror
     # saldo_a_favor=Decimal("0.00") (mismo default del dataclass) en vez de lanzar
     # KeyError.
     import json
-    snapshot_antiguo = json.dumps({"items": [
+
+    snapshot_antiguo = json.dumps(
         {
-            "date": "2026-01-01", "concept": "Abono a capital", "capital_base": "1000000.00",
-            "interest_rate": "0.00", "interest_amount": "0.00", "indexation_amount": "0.00",
-            "payment_amount": "0.00", "rate_source": "N/A",
-            "balance": {
-                "date": "2026-01-01",
-                "debt": {"principal": "1000000.00", "interest": "0.00", "indexation": "0.00"},
-                "event_type": "IMPUESTO_A_CARGO",
-            },
+            "items": [
+                {
+                    "date": "2026-01-01",
+                    "concept": "Abono a capital",
+                    "capital_base": "1000000.00",
+                    "interest_rate": "0.00",
+                    "interest_amount": "0.00",
+                    "indexation_amount": "0.00",
+                    "payment_amount": "0.00",
+                    "rate_source": "N/A",
+                    "balance": {
+                        "date": "2026-01-01",
+                        "debt": {
+                            "principal": "1000000.00",
+                            "interest": "0.00",
+                            "indexation": "0.00",
+                        },
+                        "event_type": "IMPUESTO_A_CARGO",
+                    },
+                }
+            ]
         }
-    ]})
+    )
 
     reconstruido = deserializar_resultado(snapshot_antiguo)
 

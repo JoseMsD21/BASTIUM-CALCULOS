@@ -91,8 +91,6 @@ Append this new section at the end of `app/engine/indexation/historical_index.py
 `get_tramos_ibc_usura_between` function, i.e. after line 575):
 
 ```python
-
-
 # ---------------------------------------------------------------------------
 # UVT (Unidad de Valor Tributario), 2006-2026.
 # El PDF de requisitos NO trae una tabla completa para esta serie (a diferencia
@@ -160,11 +158,10 @@ Then add this seeding block right after the `USURA_CONSUMO_ORDINARIO` block (aft
 before `session.commit()`):
 
 ```python
-
-        if not _clave_ya_sembrada(session, "UVT"):
-            for anio, valor in _UVT_POR_ANIO.items():
-                session.add(_fila("UVT", valor, date(anio, 1, 1)))
-            sembradas += 1
+if not _clave_ya_sembrada(session, "UVT"):
+    for anio, valor in _UVT_POR_ANIO.items():
+        session.add(_fila("UVT", valor, date(anio, 1, 1)))
+    sembradas += 1
 ```
 
 - [ ] **Step 6: Update the module docstring in the migration script**
@@ -231,17 +228,33 @@ from database.models import Base, ParametroLegal
 def _db_en_memoria(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    monkeypatch.setattr(session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(
+        session_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False)
+    )
     session = session_module.get_session()
-    session.add(ParametroLegal(
-        clave="SMLMV", valor=Decimal("828116.00"), vigente_desde=date(2019, 1, 1),
-        vigente_hasta=None, usuario="test", motivo=None, creado_en=datetime.now(),
-    ))
+    session.add(
+        ParametroLegal(
+            clave="SMLMV",
+            valor=Decimal("828116.00"),
+            vigente_desde=date(2019, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=datetime.now(),
+        )
+    )
     for anio, valor in _UVT_POR_ANIO.items():
-        session.add(ParametroLegal(
-            clave="UVT", valor=valor, vigente_desde=date(anio, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=datetime.now(),
-        ))
+        session.add(
+            ParametroLegal(
+                clave="UVT",
+                valor=valor,
+                vigente_desde=date(anio, 1, 1),
+                vigente_hasta=None,
+                usuario="test",
+                motivo=None,
+                creado_en=datetime.now(),
+            )
+        )
     session.commit()
     session.close()
 
@@ -295,11 +308,18 @@ line 71, before the `_IPC_INDICE_ACUMULADO` loop — order doesn't matter, just 
 other annual series):
 
 ```python
-    for anio, valor in _UVT_POR_ANIO.items():
-        session.add(ParametroLegal(
-            clave="UVT", valor=valor, vigente_desde=_date(anio, 1, 1),
-            vigente_hasta=None, usuario="test", motivo=None, creado_en=_dt.now(),
-        ))
+for anio, valor in _UVT_POR_ANIO.items():
+    session.add(
+        ParametroLegal(
+            clave="UVT",
+            valor=valor,
+            vigente_desde=_date(anio, 1, 1),
+            vigente_hasta=None,
+            usuario="test",
+            motivo=None,
+            creado_en=_dt.now(),
+        )
+    )
 ```
 
 Replace `test_liquida_multa_posterior_a_2020_lanza_uvt_no_disponible_error` (lines 557-563) with:

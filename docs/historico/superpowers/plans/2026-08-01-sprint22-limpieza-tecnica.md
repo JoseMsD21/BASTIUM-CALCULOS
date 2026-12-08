@@ -189,7 +189,10 @@ class AreaStrategy(ABC):
         tasa_diaria = EffectiveRateConverter.annual_to_daily(tasa_efectiva_anual)
         provider = MemoryRateProvider()
         provider.add_rate_period(
-            start=fecha_inicio - timedelta(days=1), end=fecha_corte, rate=tasa_diaria, source=source,
+            start=fecha_inicio - timedelta(days=1),
+            end=fecha_corte,
+            rate=tasa_diaria,
+            source=source,
         )
         return provider
 ```
@@ -216,14 +219,16 @@ Replace:
 
 With:
 ```python
-    def _construir_rate_provider_obligacion(self, obligacion, fecha_corte: date) -> MemoryRateProvider:
-        fecha_inicio = (
-            obligacion.fecha_origen if obligacion.tipo.value == "PUNTUAL" else obligacion.fecha_inicio
-        )
-        return self._rate_provider_tasa_plana(
-            fecha_inicio, fecha_corte, obligacion.tasa_efectiva_anual,
-            source="Tasa pactada en la obligación (Art. 1617 C.C.)",
-        )
+def _construir_rate_provider_obligacion(self, obligacion, fecha_corte: date) -> MemoryRateProvider:
+    fecha_inicio = (
+        obligacion.fecha_origen if obligacion.tipo.value == "PUNTUAL" else obligacion.fecha_inicio
+    )
+    return self._rate_provider_tasa_plana(
+        fecha_inicio,
+        fecha_corte,
+        obligacion.tasa_efectiva_anual,
+        source="Tasa pactada en la obligación (Art. 1617 C.C.)",
+    )
 ```
 
 - [ ] **Step 3: Update `SancionatorioStrategy`**
@@ -489,138 +494,143 @@ Replace the entire current `guardar()` method:
 
 With:
 ```python
-    def guardar(self) -> int:
-        if self._area == "LABORAL":
-            return self._guardar_laboral()
-        if self._area == "TRIBUTARIO":
-            return self._guardar_tributario()
+def guardar(self) -> int:
+    if self._area == "LABORAL":
+        return self._guardar_laboral()
+    if self._area == "TRIBUTARIO":
+        return self._guardar_tributario()
 
-        es_sancionatorio = self._area == "SANCIONATORIO"
-        es_honorarios = self._area == "HONORARIOS"
+    es_sancionatorio = self._area == "SANCIONATORIO"
+    es_honorarios = self._area == "HONORARIOS"
 
-        try:
-            tasa = Decimal(self.campo_tasa.text())
-            if es_sancionatorio or es_honorarios:
-                # No se usa: el motor calcula el monto desde cantidad_smlmv_uvt o
-                # honorarios_fijos_pactados/cuota_litis_pactada_pct/beneficio_obtenido.
-                valor = Decimal("0.00")
-            else:
-                valor = Decimal(self.campo_valor.text())
-        except InvalidOperation as error:
-            raise ValueError("Valor y tasa deben ser numeros validos.") from error
+    try:
+        tasa = Decimal(self.campo_tasa.text())
+        if es_sancionatorio or es_honorarios:
+            # No se usa: el motor calcula el monto desde cantidad_smlmv_uvt o
+            # honorarios_fijos_pactados/cuota_litis_pactada_pct/beneficio_obtenido.
+            valor = Decimal("0.00")
+        else:
+            valor = Decimal(self.campo_valor.text())
+    except InvalidOperation as error:
+        raise ValueError("Valor y tasa deben ser numeros validos.") from error
 
-        if not es_sancionatorio and not es_honorarios and valor <= Decimal("0"):
-            raise ValueError("El valor de la obligacion debe ser mayor que cero.")
+    if not es_sancionatorio and not es_honorarios and valor <= Decimal("0"):
+        raise ValueError("El valor de la obligacion debe ser mayor que cero.")
 
-        parseo_por_area = {
-            "SANCIONATORIO": self._parse_campos_sancionatorio,
-            "HONORARIOS": self._parse_campos_honorarios,
-            "COMERCIAL": self._parse_campos_comercial,
-        }.get(self._area, self._parse_campos_civil_familia)
-        campos_area = {**self._CAMPOS_AREA_POR_DEFECTO, **parseo_por_area()}
+    parseo_por_area = {
+        "SANCIONATORIO": self._parse_campos_sancionatorio,
+        "HONORARIOS": self._parse_campos_honorarios,
+        "COMERCIAL": self._parse_campos_comercial,
+    }.get(self._area, self._parse_campos_civil_familia)
+    campos_area = {**self._CAMPOS_AREA_POR_DEFECTO, **parseo_por_area()}
 
-        tipo = TipoObligacion(self.combo_tipo.currentData())
-        qdate_origen = self.campo_fecha_origen.date()
-        fecha_origen = date(qdate_origen.year(), qdate_origen.month(), qdate_origen.day())
-        qdate_inicio = self.campo_fecha_inicio.date()
-        fecha_inicio = date(qdate_inicio.year(), qdate_inicio.month(), qdate_inicio.day())
+    tipo = TipoObligacion(self.combo_tipo.currentData())
+    qdate_origen = self.campo_fecha_origen.date()
+    fecha_origen = date(qdate_origen.year(), qdate_origen.month(), qdate_origen.day())
+    qdate_inicio = self.campo_fecha_inicio.date()
+    fecha_inicio = date(qdate_inicio.year(), qdate_inicio.month(), qdate_inicio.day())
 
-        session = session_module.get_session()
-        obligacion = Obligacion(
-            expediente_id=self._expediente_id,
-            tipo=tipo,
-            concepto=self.campo_concepto.text().strip(),
-            categoria=self.combo_categoria.currentData(),
-            fecha_origen=fecha_origen if tipo == TipoObligacion.PUNTUAL else fecha_inicio,
-            valor=valor,
-            tasa_efectiva_anual=tasa,
-            aplica_indexacion_ipc=self.check_aplica_indexacion_ipc.isChecked(),
-            interes_sobre_capital_indexado=self.check_interes_sobre_capital_indexado.isChecked(),
-            dia_pago=self.campo_dia_pago.value() if tipo == TipoObligacion.RECURRENTE else None,
-            fecha_inicio=fecha_inicio if tipo == TipoObligacion.RECURRENTE else None,
-            fecha_fin=None,
-            **campos_area,
+    session = session_module.get_session()
+    obligacion = Obligacion(
+        expediente_id=self._expediente_id,
+        tipo=tipo,
+        concepto=self.campo_concepto.text().strip(),
+        categoria=self.combo_categoria.currentData(),
+        fecha_origen=fecha_origen if tipo == TipoObligacion.PUNTUAL else fecha_inicio,
+        valor=valor,
+        tasa_efectiva_anual=tasa,
+        aplica_indexacion_ipc=self.check_aplica_indexacion_ipc.isChecked(),
+        interes_sobre_capital_indexado=self.check_interes_sobre_capital_indexado.isChecked(),
+        dia_pago=self.campo_dia_pago.value() if tipo == TipoObligacion.RECURRENTE else None,
+        fecha_inicio=fecha_inicio if tipo == TipoObligacion.RECURRENTE else None,
+        fecha_fin=None,
+        **campos_area,
+    )
+    session.add(obligacion)
+    session.commit()
+    obligacion_id = obligacion.id
+    session.close()
+    return obligacion_id
+
+
+def _parse_decimales(self, campos: List[QLineEdit], mensaje_error: str) -> List[Decimal]:
+    """Parsea 1+ QLineEdit a Decimal bajo un solo mensaje de error compartido --
+    replica el try/except conjunto que ya usaban los bloques por area de guardar()
+    (ej. tasa moratoria + IBC bajo un mismo mensaje)."""
+    try:
+        return [Decimal(campo.text()) for campo in campos]
+    except InvalidOperation as error:
+        raise ValueError(mensaje_error) from error
+
+
+def _parse_campos_civil_familia(self) -> dict:
+    return {}
+
+
+def _parse_campos_sancionatorio(self) -> dict:
+    (cantidad_smlmv_uvt,) = self._parse_decimales(
+        [self.campo_cantidad_smlmv_uvt], "Cantidad SMLMV/UVT debe ser un numero valido."
+    )
+    return {"cantidad_smlmv_uvt": cantidad_smlmv_uvt}
+
+
+def _parse_campos_honorarios(self) -> dict:
+    honorarios_fijos, cuota_litis_pct, beneficio_obtenido = self._parse_decimales(
+        [self.campo_honorarios_fijos, self.campo_cuota_litis_pct, self.campo_beneficio_obtenido],
+        "Honorarios fijos, % cuota litis y beneficio obtenido deben ser numeros validos.",
+    )
+    costas_pct = None
+    texto_costas = self.campo_costas_pct.text().strip()
+    if texto_costas:
+        (costas_pct,) = self._parse_decimales(
+            [self.campo_costas_pct], "% Costas judiciales debe ser un numero valido."
         )
-        session.add(obligacion)
-        session.commit()
-        obligacion_id = obligacion.id
-        session.close()
-        return obligacion_id
+    return {
+        "honorarios_fijos_pactados": honorarios_fijos,
+        "cuota_litis_pactada_pct": cuota_litis_pct,
+        "beneficio_obtenido": beneficio_obtenido,
+        "costas_pct_manual": costas_pct,
+    }
 
-    def _parse_decimales(self, campos: List[QLineEdit], mensaje_error: str) -> List[Decimal]:
-        """Parsea 1+ QLineEdit a Decimal bajo un solo mensaje de error compartido --
-        replica el try/except conjunto que ya usaban los bloques por area de guardar()
-        (ej. tasa moratoria + IBC bajo un mismo mensaje)."""
-        try:
-            return [Decimal(campo.text()) for campo in campos]
-        except InvalidOperation as error:
-            raise ValueError(mensaje_error) from error
 
-    def _parse_campos_civil_familia(self) -> dict:
-        return {}
+def _parse_campos_comercial(self) -> dict:
+    tasa_moratoria, ibc_vigente = self._parse_decimales(
+        [self.campo_tasa_moratoria, self.campo_ibc_vigente],
+        "Tasa moratoria e IBC vigente deben ser numeros validos.",
+    )
+    qdate_vencimiento = self.campo_fecha_vencimiento.date()
+    fecha_vencimiento = date(
+        qdate_vencimiento.year(), qdate_vencimiento.month(), qdate_vencimiento.day()
+    )
 
-    def _parse_campos_sancionatorio(self) -> dict:
-        (cantidad_smlmv_uvt,) = self._parse_decimales(
-            [self.campo_cantidad_smlmv_uvt], "Cantidad SMLMV/UVT debe ser un numero valido."
+    moneda = self.combo_moneda.currentData()
+    trm_aplicable = None
+    trm_fecha_referencia = None
+    if moneda == "USD":
+        (trm_aplicable,) = self._parse_decimales(
+            [self.campo_trm_aplicable], "La TRM aplicable debe ser un numero valido."
         )
-        return {"cantidad_smlmv_uvt": cantidad_smlmv_uvt}
+        qdate_trm = self.campo_trm_fecha_referencia.date()
+        trm_fecha_referencia = date(qdate_trm.year(), qdate_trm.month(), qdate_trm.day())
 
-    def _parse_campos_honorarios(self) -> dict:
-        honorarios_fijos, cuota_litis_pct, beneficio_obtenido = self._parse_decimales(
-            [self.campo_honorarios_fijos, self.campo_cuota_litis_pct, self.campo_beneficio_obtenido],
-            "Honorarios fijos, % cuota litis y beneficio obtenido deben ser numeros validos.",
-        )
-        costas_pct = None
-        texto_costas = self.campo_costas_pct.text().strip()
-        if texto_costas:
-            (costas_pct,) = self._parse_decimales(
-                [self.campo_costas_pct], "% Costas judiciales debe ser un numero valido."
-            )
-        return {
-            "honorarios_fijos_pactados": honorarios_fijos,
-            "cuota_litis_pactada_pct": cuota_litis_pct,
-            "beneficio_obtenido": beneficio_obtenido,
-            "costas_pct_manual": costas_pct,
-        }
-
-    def _parse_campos_comercial(self) -> dict:
-        tasa_moratoria, ibc_vigente = self._parse_decimales(
-            [self.campo_tasa_moratoria, self.campo_ibc_vigente],
-            "Tasa moratoria e IBC vigente deben ser numeros validos.",
-        )
-        qdate_vencimiento = self.campo_fecha_vencimiento.date()
-        fecha_vencimiento = date(
-            qdate_vencimiento.year(), qdate_vencimiento.month(), qdate_vencimiento.day()
+    anatocismo_demanda_judicial = self.check_anatocismo_demanda_judicial.isChecked()
+    anatocismo_fecha_acuerdo = None
+    if self.check_anatocismo_acuerdo.isChecked():
+        qdate_acuerdo = self.campo_anatocismo_fecha_acuerdo.date()
+        anatocismo_fecha_acuerdo = date(
+            qdate_acuerdo.year(), qdate_acuerdo.month(), qdate_acuerdo.day()
         )
 
-        moneda = self.combo_moneda.currentData()
-        trm_aplicable = None
-        trm_fecha_referencia = None
-        if moneda == "USD":
-            (trm_aplicable,) = self._parse_decimales(
-                [self.campo_trm_aplicable], "La TRM aplicable debe ser un numero valido."
-            )
-            qdate_trm = self.campo_trm_fecha_referencia.date()
-            trm_fecha_referencia = date(qdate_trm.year(), qdate_trm.month(), qdate_trm.day())
-
-        anatocismo_demanda_judicial = self.check_anatocismo_demanda_judicial.isChecked()
-        anatocismo_fecha_acuerdo = None
-        if self.check_anatocismo_acuerdo.isChecked():
-            qdate_acuerdo = self.campo_anatocismo_fecha_acuerdo.date()
-            anatocismo_fecha_acuerdo = date(
-                qdate_acuerdo.year(), qdate_acuerdo.month(), qdate_acuerdo.day()
-            )
-
-        return {
-            "tasa_moratoria_anual": tasa_moratoria,
-            "fecha_vencimiento": fecha_vencimiento,
-            "ibc_vigente_anual": ibc_vigente,
-            "moneda": moneda,
-            "trm_aplicable": trm_aplicable,
-            "trm_fecha_referencia": trm_fecha_referencia,
-            "anatocismo_demanda_judicial": anatocismo_demanda_judicial,
-            "anatocismo_fecha_acuerdo": anatocismo_fecha_acuerdo,
-        }
+    return {
+        "tasa_moratoria_anual": tasa_moratoria,
+        "fecha_vencimiento": fecha_vencimiento,
+        "ibc_vigente_anual": ibc_vigente,
+        "moneda": moneda,
+        "trm_aplicable": trm_aplicable,
+        "trm_fecha_referencia": trm_fecha_referencia,
+        "anatocismo_demanda_judicial": anatocismo_demanda_judicial,
+        "anatocismo_fecha_acuerdo": anatocismo_fecha_acuerdo,
+    }
 ```
 
 - [ ] **Step 4: Run the obligaciones view suite in isolation first**

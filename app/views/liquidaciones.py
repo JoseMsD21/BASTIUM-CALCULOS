@@ -441,9 +441,7 @@ class ResultadoLiquidacionView(QWidget):
         if solicitud == self._solicitud_sensibilidad and self._en_vista_sensibilidad():
             # Vuelve a la vista oficial (setChecked dispara _on_interruptor_sensibilidad).
             self.check_vista_sensibilidad.setChecked(False)
-            QMessageBox.warning(
-                self, "No se pudo calcular la vista de sensibilidad", str(error)
-            )
+            QMessageBox.warning(self, "No se pudo calcular la vista de sensibilidad", str(error))
         self.vista_sensibilidad_actualizada.emit()
 
     def _obtener_radicado(self) -> str:

@@ -161,9 +161,7 @@ class LiquidationCore:
             # Solo distinto de cero con causacion tramo a tramo (Sprint 104): en el
             # modo de siempre la indexacion entra unicamente por eventos INDEXATION.
             indexacion_causada_periodo = self._current_debt.indexation - indexacion_antes
-            item = self._process_event(
-                event, interes_causado_periodo, indexacion_causada_periodo
-            )
+            item = self._process_event(event, interes_causado_periodo, indexacion_causada_periodo)
             self._history.append(item)
             self._last_event_date = event.date
 

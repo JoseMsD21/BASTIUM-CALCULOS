@@ -277,7 +277,9 @@ class ExpedientesListView(QWidget):
         )
         if not ok or texto.strip() != radicado:
             QMessageBox.warning(
-                self, "Eliminacion cancelada", "El radicado no coincide. No se elimino el expediente."
+                self,
+                "Eliminacion cancelada",
+                "El radicado no coincide. No se elimino el expediente.",
             )
             return
 
@@ -607,9 +609,7 @@ class ExpedientesListView(QWidget):
         self._on_expediente_abierto = on_expediente_abierto
 
         self.campo_busqueda = QLineEdit()
-        self.campo_busqueda.setPlaceholderText(
-            "Buscar por radicado, demandante o demandado..."
-        )
+        self.campo_busqueda.setPlaceholderText("Buscar por radicado, demandante o demandado...")
         self.campo_busqueda.textChanged.connect(self.refrescar)
 
         self.combo_filtro_area = QComboBox()
@@ -686,51 +686,52 @@ Cambiar:
 a:
 
 ```python
-    def refrescar(self) -> None:
-        session = session_module.get_session()
-        expedientes = session.query(Expediente).all()
+def refrescar(self) -> None:
+    session = session_module.get_session()
+    expedientes = session.query(Expediente).all()
 
-        expedientes_filtrados = self._filtrar(expedientes)
+    expedientes_filtrados = self._filtrar(expedientes)
 
-        self.tabla.setRowCount(len(expedientes_filtrados))
-        self._expediente_ids_por_fila = []
-        for fila, expediente in enumerate(expedientes_filtrados):
-            self.tabla.setItem(fila, 0, QTableWidgetItem(expediente.radicado))
-            self.tabla.setItem(fila, 1, QTableWidgetItem(expediente.demandante))
-            self.tabla.setItem(fila, 2, QTableWidgetItem(expediente.demandado))
-            self.tabla.setItem(fila, 3, QTableWidgetItem(expediente.area_derecho.value))
+    self.tabla.setRowCount(len(expedientes_filtrados))
+    self._expediente_ids_por_fila = []
+    for fila, expediente in enumerate(expedientes_filtrados):
+        self.tabla.setItem(fila, 0, QTableWidgetItem(expediente.radicado))
+        self.tabla.setItem(fila, 1, QTableWidgetItem(expediente.demandante))
+        self.tabla.setItem(fila, 2, QTableWidgetItem(expediente.demandado))
+        self.tabla.setItem(fila, 3, QTableWidgetItem(expediente.area_derecho.value))
 
-            boton_editar = QPushButton("Editar")
-            boton_editar.clicked.connect(
-                lambda _checked=False, id_=expediente.id: self._editar_expediente(id_)
-            )
-            self.tabla.setCellWidget(fila, 4, boton_editar)
+        boton_editar = QPushButton("Editar")
+        boton_editar.clicked.connect(
+            lambda _checked=False, id_=expediente.id: self._editar_expediente(id_)
+        )
+        self.tabla.setCellWidget(fila, 4, boton_editar)
 
-            boton_eliminar = QPushButton("Eliminar")
-            boton_eliminar.setIcon(icon("delete"))
-            boton_eliminar.setProperty("class", "destructive")
-            boton_eliminar.clicked.connect(
-                lambda _checked=False, id_=expediente.id: self._eliminar_expediente(id_)
-            )
-            self.tabla.setCellWidget(fila, 5, boton_eliminar)
+        boton_eliminar = QPushButton("Eliminar")
+        boton_eliminar.setIcon(icon("delete"))
+        boton_eliminar.setProperty("class", "destructive")
+        boton_eliminar.clicked.connect(
+            lambda _checked=False, id_=expediente.id: self._eliminar_expediente(id_)
+        )
+        self.tabla.setCellWidget(fila, 5, boton_eliminar)
 
-            self._expediente_ids_por_fila.append(expediente.id)
-        session.close()
+        self._expediente_ids_por_fila.append(expediente.id)
+    session.close()
 
-    def _filtrar(self, expedientes: list[Expediente]) -> list[Expediente]:
-        texto_busqueda = self.campo_busqueda.text().strip().lower()
-        area_seleccionada = self.combo_filtro_area.currentData()
 
-        def _coincide(expediente: Expediente) -> bool:
-            if area_seleccionada and expediente.area_derecho.value != area_seleccionada:
+def _filtrar(self, expedientes: list[Expediente]) -> list[Expediente]:
+    texto_busqueda = self.campo_busqueda.text().strip().lower()
+    area_seleccionada = self.combo_filtro_area.currentData()
+
+    def _coincide(expediente: Expediente) -> bool:
+        if area_seleccionada and expediente.area_derecho.value != area_seleccionada:
+            return False
+        if texto_busqueda:
+            campos = (expediente.radicado, expediente.demandante, expediente.demandado)
+            if not any(texto_busqueda in (campo or "").lower() for campo in campos):
                 return False
-            if texto_busqueda:
-                campos = (expediente.radicado, expediente.demandante, expediente.demandado)
-                if not any(texto_busqueda in (campo or "").lower() for campo in campos):
-                    return False
-            return True
+        return True
 
-        return [expediente for expediente in expedientes if _coincide(expediente)]
+    return [expediente for expediente in expedientes if _coincide(expediente)]
 ```
 
 (`_filtrar` se extrae como método aparte, no inline, porque la Task 3 lo reutiliza para decidir el
@@ -1173,9 +1174,7 @@ class ExpedientesListView(QWidget):
         self._on_expediente_abierto = on_expediente_abierto
 
         self.campo_busqueda = QLineEdit()
-        self.campo_busqueda.setPlaceholderText(
-            "Buscar por radicado, demandante o demandado..."
-        )
+        self.campo_busqueda.setPlaceholderText("Buscar por radicado, demandante o demandado...")
         self.campo_busqueda.textChanged.connect(self.refrescar)
 
         self.combo_filtro_area = QComboBox()
@@ -1218,9 +1217,7 @@ class ExpedientesListView(QWidget):
         self._estado_vacio_es_por_filtros = False
 
         self.campo_busqueda = QLineEdit()
-        self.campo_busqueda.setPlaceholderText(
-            "Buscar por radicado, demandante o demandado..."
-        )
+        self.campo_busqueda.setPlaceholderText("Buscar por radicado, demandante o demandado...")
         self.campo_busqueda.textChanged.connect(self.refrescar)
 
         self.combo_filtro_area = QComboBox()

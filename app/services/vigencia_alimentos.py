@@ -81,9 +81,7 @@ def calcular_edad(fecha_nacimiento: date, fecha_referencia: date) -> int:
     """Edad en anos cumplidos de una persona con `fecha_nacimiento`, a
     `fecha_referencia`."""
     if fecha_nacimiento > fecha_referencia:
-        raise ValueError(
-            "La fecha de nacimiento no puede ser posterior a la fecha de referencia."
-        )
+        raise ValueError("La fecha de nacimiento no puede ser posterior a la fecha de referencia.")
     edad = fecha_referencia.year - fecha_nacimiento.year
     if (fecha_referencia.month, fecha_referencia.day) < (
         fecha_nacimiento.month,

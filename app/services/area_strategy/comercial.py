@@ -137,9 +137,7 @@ class ComercialStrategy(AreaStrategy):
         clase y `_validar_obligacion_comercial`, que bloquea la combinacion
         aplica_indexacion_ipc=True sin pacto_expreso_indexacion=True antes de
         llegar aqui)."""
-        return bool(obligacion.aplica_indexacion_ipc) and bool(
-            obligacion.pacto_expreso_indexacion
-        )
+        return bool(obligacion.aplica_indexacion_ipc) and bool(obligacion.pacto_expreso_indexacion)
 
     def _calcular_sancion_usura(
         self,
@@ -390,8 +388,7 @@ class ComercialStrategy(AreaStrategy):
                     date=fecha_evento,
                     payload={
                         "label": (
-                            "Capitalización de intereses "
-                            "(Art. 886 C.Co. — anatocismo comercial)"
+                            "Capitalización de intereses (Art. 886 C.Co. — anatocismo comercial)"
                         )
                     },
                     event_type="CAPITALIZACION_INTERESES_ANATOCISMO",

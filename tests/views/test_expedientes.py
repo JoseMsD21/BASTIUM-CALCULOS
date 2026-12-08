@@ -69,9 +69,7 @@ def test_fecha_de_corte_muestra_icono_informativo(qtbot, monkeypatch):
     iconos_info = [
         hijo
         for hijo in dialog._contenedor_campo_fecha_corte.findChildren(QLabel)
-        if hijo.toolTip().startswith(
-            "Fecha hasta la que se calculan los intereses por defecto"
-        )
+        if hijo.toolTip().startswith("Fecha hasta la que se calculan los intereses por defecto")
     ]
     assert len(iconos_info) == 1
 

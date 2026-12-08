@@ -41,6 +41,11 @@ jobs:
       - name: Correr ruff (lint)
         run: python -m ruff check .
 
+      - name: Revisar formato (ruff format)
+        # Desde 2026-12-08 todo el codigo sigue el formato de ruff; un archivo sin formatear hace
+        # fallar el CI. Arreglo: correr `python -m ruff format .` y subir el cambio.
+        run: python -m ruff format --check .
+
       - name: Correr pytest con cobertura
         env:
           QT_QPA_PLATFORM: offscreen

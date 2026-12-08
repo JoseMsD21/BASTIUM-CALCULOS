@@ -249,31 +249,33 @@ Add a call to `self._crear_barra_navegacion()` right before `self.show_page("exp
 Add the new method and update `show_page` to refresh button visibility (insert `_crear_barra_navegacion` right after `__init__`, and add the call to `_actualizar_botones_navegacion` at the end of `show_page`):
 
 ```python
-    def _crear_barra_navegacion(self) -> None:
-        barra = QToolBar("Navegacion")
-        barra.setMovable(False)
+def _crear_barra_navegacion(self) -> None:
+    barra = QToolBar("Navegacion")
+    barra.setMovable(False)
 
-        self.boton_volver = QPushButton("← Volver")
-        self.boton_volver.clicked.connect(self._volver)
-        barra.addWidget(self.boton_volver)
+    self.boton_volver = QPushButton("← Volver")
+    self.boton_volver.clicked.connect(self._volver)
+    barra.addWidget(self.boton_volver)
 
-        self.boton_inicio = QPushButton("\U0001F3E0 Inicio")
-        self.boton_inicio.clicked.connect(self._ir_inicio)
-        barra.addWidget(self.boton_inicio)
+    self.boton_inicio = QPushButton("\U0001f3e0 Inicio")
+    self.boton_inicio.clicked.connect(self._ir_inicio)
+    barra.addWidget(self.boton_inicio)
 
-        self.addToolBar(barra)
-        self._actualizar_botones_navegacion()
+    self.addToolBar(barra)
+    self._actualizar_botones_navegacion()
 
-    def show_page(self, name: str, add_to_history: bool = True) -> None:
-        if add_to_history and self._current_page_name != name:
-            self._history.append(self._current_page_name)
-        self.stacked_widget.setCurrentWidget(self._pages[name])
-        self._current_page_name = name
-        self._actualizar_botones_navegacion()
 
-    def _actualizar_botones_navegacion(self) -> None:
-        self.boton_volver.setVisible(bool(self._history))
-        self.boton_inicio.setVisible(self._current_page_name != "expedientes")
+def show_page(self, name: str, add_to_history: bool = True) -> None:
+    if add_to_history and self._current_page_name != name:
+        self._history.append(self._current_page_name)
+    self.stacked_widget.setCurrentWidget(self._pages[name])
+    self._current_page_name = name
+    self._actualizar_botones_navegacion()
+
+
+def _actualizar_botones_navegacion(self) -> None:
+    self.boton_volver.setVisible(bool(self._history))
+    self.boton_inicio.setVisible(self._current_page_name != "expedientes")
 ```
 
 `_actualizar_botones_navegacion` is called both from `_crear_barra_navegacion` (to set the correct initial hidden state before the first `show_page` call) and from every `show_page` call thereafter. Since `_crear_barra_navegacion` runs before the first `show_page("expedientes")` call, and `show_page` itself also calls `_actualizar_botones_navegacion`, the buttons stay correctly hidden/shown after that first call too — no ordering issue.
@@ -558,40 +560,41 @@ In `app/views/expedientes.py`, inside `ExpedientesListView.__init__`, change the
 Replace `refrescar` with:
 
 ```python
-    def refrescar(self) -> None:
-        session = session_module.get_session()
-        expedientes = session.query(Expediente).all()
+def refrescar(self) -> None:
+    session = session_module.get_session()
+    expedientes = session.query(Expediente).all()
 
-        self.tabla.setRowCount(len(expedientes))
-        self._expediente_ids_por_fila = []
-        for fila, expediente in enumerate(expedientes):
-            self.tabla.setItem(fila, 0, QTableWidgetItem(expediente.radicado))
-            self.tabla.setItem(fila, 1, QTableWidgetItem(expediente.demandante))
-            self.tabla.setItem(fila, 2, QTableWidgetItem(expediente.demandado))
-            self.tabla.setItem(fila, 3, QTableWidgetItem(expediente.area_derecho.value))
+    self.tabla.setRowCount(len(expedientes))
+    self._expediente_ids_por_fila = []
+    for fila, expediente in enumerate(expedientes):
+        self.tabla.setItem(fila, 0, QTableWidgetItem(expediente.radicado))
+        self.tabla.setItem(fila, 1, QTableWidgetItem(expediente.demandante))
+        self.tabla.setItem(fila, 2, QTableWidgetItem(expediente.demandado))
+        self.tabla.setItem(fila, 3, QTableWidgetItem(expediente.area_derecho.value))
 
-            boton_editar = QPushButton("Editar")
-            boton_editar.clicked.connect(
-                lambda _checked=False, id_=expediente.id: self._editar_expediente(id_)
-            )
-            self.tabla.setCellWidget(fila, 4, boton_editar)
+        boton_editar = QPushButton("Editar")
+        boton_editar.clicked.connect(
+            lambda _checked=False, id_=expediente.id: self._editar_expediente(id_)
+        )
+        self.tabla.setCellWidget(fila, 4, boton_editar)
 
-            boton_eliminar = QPushButton("Eliminar")
-            boton_eliminar.clicked.connect(
-                lambda _checked=False, id_=expediente.id: self._eliminar_expediente(id_)
-            )
-            self.tabla.setCellWidget(fila, 5, boton_eliminar)
+        boton_eliminar = QPushButton("Eliminar")
+        boton_eliminar.clicked.connect(
+            lambda _checked=False, id_=expediente.id: self._eliminar_expediente(id_)
+        )
+        self.tabla.setCellWidget(fila, 5, boton_eliminar)
 
-            self._expediente_ids_por_fila.append(expediente.id)
-        session.close()
+        self._expediente_ids_por_fila.append(expediente.id)
+    session.close()
 
-    def _editar_expediente(self, expediente_id: int) -> None:
-        session = session_module.get_session()
-        expediente = session.get(Expediente, expediente_id)
-        dialogo = ExpedienteFormDialog(self, expediente=expediente)
-        session.close()
-        if dialogo.exec():
-            self.refrescar()
+
+def _editar_expediente(self, expediente_id: int) -> None:
+    session = session_module.get_session()
+    expediente = session.get(Expediente, expediente_id)
+    dialogo = ExpedienteFormDialog(self, expediente=expediente)
+    session.close()
+    if dialogo.exec():
+        self.refrescar()
 ```
 
 `_eliminar_expediente` is referenced by the button wiring above but implemented in Task 5 — add a placeholder-free minimal stub now so this task's tests (which don't touch delete) still pass and the file stays valid Python:

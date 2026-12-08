@@ -53,8 +53,7 @@ def test_civil_familia_es_la_unica_area_operable():
 
 @pytest.mark.parametrize(
     "area_name,strategy_cls",
-    [
-    ],
+    [],
 )
 def test_areas_no_implementadas_lanzan_error_claro_al_liquidar(area_name, strategy_cls):
     strategy = AreaRegistry.get_strategy(area_name)
@@ -320,70 +319,70 @@ Expected: `test_parse_money_formato_us_solo_punto_decimal_no_se_infla_100x` FAIL
 
 Replace:
 ```python
-    @staticmethod
-    def parse_money(text: str) -> Decimal:
-        # Remueve símbolos de moneda y separadores de miles (puntos), cambia coma decimal a punto
-        clean_text = text.replace('$', '').replace(' ', '')
-        # Si el formato colombiano es 5.000.000,00 -> removemos puntos y cambiamos coma a punto
-        clean_text = clean_text.replace('.', '').replace(',', '.')
-        try:
-            return Decimal(clean_text)
-        except InvalidOperation:
-            raise ValueError(f"Monto financiero inválido: {text}")
+@staticmethod
+def parse_money(text: str) -> Decimal:
+    # Remueve símbolos de moneda y separadores de miles (puntos), cambia coma decimal a punto
+    clean_text = text.replace("$", "").replace(" ", "")
+    # Si el formato colombiano es 5.000.000,00 -> removemos puntos y cambiamos coma a punto
+    clean_text = clean_text.replace(".", "").replace(",", ".")
+    try:
+        return Decimal(clean_text)
+    except InvalidOperation:
+        raise ValueError(f"Monto financiero inválido: {text}")
 ```
 
 With:
 ```python
-    @staticmethod
-    def parse_money(text: str) -> Decimal:
-        """Convierte un monto en texto a Decimal exacto.
+@staticmethod
+def parse_money(text: str) -> Decimal:
+    """Convierte un monto en texto a Decimal exacto.
 
-        Detecta el separador decimal en vez de asumir siempre el formato
-        colombiano de forma incondicional (bug corregido en el Sprint 27: un
-        monto en formato US como "5000000.00" se interpretaba 100x más
-        grande al remover el punto como si fuera separador de miles).
-        Reglas de detección (formato colombiano como valor por defecto en
-        los casos ambiguos, igual que antes):
+    Detecta el separador decimal en vez de asumir siempre el formato
+    colombiano de forma incondicional (bug corregido en el Sprint 27: un
+    monto en formato US como "5000000.00" se interpretaba 100x más
+    grande al remover el punto como si fuera separador de miles).
+    Reglas de detección (formato colombiano como valor por defecto en
+    los casos ambiguos, igual que antes):
 
-        - Si el texto trae punto Y coma, el que aparece más a la derecha es
-          el separador decimal (ej. "5.000.000,50" -> colombiano;
-          "5,000,000.50" -> US).
-        - Si solo trae coma, se asume coma decimal (formato colombiano,
-          ej. "5000000,50").
-        - Si solo trae punto:
-            - más de un punto -> son separadores de miles colombianos
-              (ej. "5.000.000" -> 5000000).
-            - un solo punto con exactamente 3 dígitos después -> separador
-              de miles colombiano sin parte decimal (ej. "5.000" -> 5000).
-            - un solo punto con 1, 2 o 4+ dígitos después -> punto decimal
-              (ej. "5000000.00" -> 5000000.00).
-        - Sin punto ni coma -> el texto ya es un número plano.
-        """
-        clean_text = text.replace('$', '').replace(' ', '').strip()
+    - Si el texto trae punto Y coma, el que aparece más a la derecha es
+      el separador decimal (ej. "5.000.000,50" -> colombiano;
+      "5,000,000.50" -> US).
+    - Si solo trae coma, se asume coma decimal (formato colombiano,
+      ej. "5000000,50").
+    - Si solo trae punto:
+        - más de un punto -> son separadores de miles colombianos
+          (ej. "5.000.000" -> 5000000).
+        - un solo punto con exactamente 3 dígitos después -> separador
+          de miles colombiano sin parte decimal (ej. "5.000" -> 5000).
+        - un solo punto con 1, 2 o 4+ dígitos después -> punto decimal
+          (ej. "5000000.00" -> 5000000.00).
+    - Sin punto ni coma -> el texto ya es un número plano.
+    """
+    clean_text = text.replace("$", "").replace(" ", "").strip()
 
-        has_dot = '.' in clean_text
-        has_comma = ',' in clean_text
+    has_dot = "." in clean_text
+    has_comma = "," in clean_text
 
-        if has_dot and has_comma:
-            if clean_text.rfind(',') > clean_text.rfind('.'):
-                normalized = clean_text.replace('.', '').replace(',', '.')
-            else:
-                normalized = clean_text.replace(',', '')
-        elif has_comma:
-            normalized = clean_text.replace(',', '.')
-        elif has_dot:
-            partes = clean_text.split('.')
-            if len(partes) > 2 or len(partes[-1]) == 3:
-                normalized = clean_text.replace('.', '')
-            else:
-                normalized = clean_text
+    if has_dot and has_comma:
+        if clean_text.rfind(",") > clean_text.rfind("."):
+            normalized = clean_text.replace(".", "").replace(",", ".")
+        else:
+            normalized = clean_text.replace(",", "")
+    elif has_comma:
+        normalized = clean_text.replace(",", ".")
+    elif has_dot:
+        partes = clean_text.split(".")
+        if len(partes) > 2 or len(partes[-1]) == 3:
+            normalized = clean_text.replace(".", "")
         else:
             normalized = clean_text
+    else:
+        normalized = clean_text
 
-        try:
-            return Decimal(normalized)
-        except InvalidOperation as error:
-            raise ValueError(f"Monto financiero inválido: {text}") from error
+    try:
+        return Decimal(normalized)
+    except InvalidOperation as error:
+        raise ValueError(f"Monto financiero inválido: {text}") from error
 ```
 
 - [ ] **Step 4: Run the tests again and confirm all pass**
@@ -434,8 +433,6 @@ Per the project's convention, all custom exceptions live in `app/core/exceptions
 
 Append to the end of the file:
 ```python
-
-
 class DatoFaltanteError(ValueError):
     """Se lanza cuando LegalTextExtractor.validate_and_fill necesita un dato
     faltante (capital o fecha de exigibilidad) pero no hay una forma segura
@@ -571,8 +568,8 @@ class LegalTextExtractor:
 
     def __init__(self):
         # Patrones para buscar dinero y fechas
-        self.money_pattern = r'\$\s*[\d\.\,]+'
-        self.date_pattern = r'(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})'
+        self.money_pattern = r"\$\s*[\d\.\,]+"
+        self.date_pattern = r"(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})"
 
     def extract_facts(self, natural_text: str) -> dict:
         facts = {
@@ -590,7 +587,7 @@ class LegalTextExtractor:
         date_matches = re.findall(self.date_pattern, natural_text)
         if date_matches:
             # Intentamos parsear la fecha (asumiendo formato DD/MM/YYYY)
-            raw_date = date_matches[0].replace('-', '/')
+            raw_date = date_matches[0].replace("-", "/")
             try:
                 facts["fecha_exigibilidad"] = datetime.strptime(raw_date, "%d/%m/%Y").date()
             except ValueError:
@@ -744,22 +741,25 @@ class BastiumChartGenerator:
                 ancho + (total_capital * 0.02),
                 barra.get_y() + barra.get_height() / 2,
                 etiqueta,
-                va='center', ha='left', color=self.color_burgundy,
-                fontsize=10, fontweight='bold',
+                va="center",
+                ha="left",
+                color=self.color_burgundy,
+                fontsize=10,
+                fontweight="bold",
             )
 
         # Limpiar bordes innecesarios para un look elegante
-        ax.spines['top'].set_visible(False)
-        ax.spines['right'].set_visible(False)
-        ax.spines['bottom'].set_color(self.color_black)
-        ax.spines['left'].set_color(self.color_black)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["bottom"].set_color(self.color_black)
+        ax.spines["left"].set_color(self.color_black)
 
         # Invertir el eje Y para que el rubro mayor quede arriba
         ax.invert_yaxis()
         plt.tight_layout()
 
         ruta_grafica = Path.cwd() / output_filename
-        plt.savefig(ruta_grafica, dpi=300, bbox_inches='tight', facecolor=fig.get_facecolor())
+        plt.savefig(ruta_grafica, dpi=300, bbox_inches="tight", facecolor=fig.get_facecolor())
         plt.close()
 
         return ruta_grafica

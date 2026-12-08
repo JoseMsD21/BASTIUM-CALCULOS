@@ -109,9 +109,7 @@ def calcular_interes_usura_plena(
         # comun: fecha_corte = hoy, tabla desactualizada), `tasa_por_dia` queda
         # sin esos dias y este indexado lanzaba un KeyError crudo sin mensaje.
         if dia not in tasa_por_dia:
-            raise ValueError(
-                f"No hay tramo de IBC/Usura configurado para la fecha {dia}."
-            )
+            raise ValueError(f"No hay tramo de IBC/Usura configurado para la fecha {dia}.")
         total += DailyInterest.calculate(capital=capital, daily_rate=tasa_por_dia[dia], days=1)
         dia += timedelta(days=1)
     return total

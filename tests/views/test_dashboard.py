@@ -102,9 +102,7 @@ def test_dashboard_muestra_el_total_y_el_conteo_por_area(qtbot, monkeypatch):
     assert view.etiqueta_total_expedientes.text() == "Total de expedientes: 3"
 
     fila_civil = next(
-        fila
-        for fila, (codigo, _et, _hab) in enumerate(AREAS_DERECHO)
-        if codigo == "CIVIL_FAMILIA"
+        fila for fila, (codigo, _et, _hab) in enumerate(AREAS_DERECHO) if codigo == "CIVIL_FAMILIA"
     )
     fila_comercial = next(
         fila for fila, (codigo, _et, _hab) in enumerate(AREAS_DERECHO) if codigo == "COMERCIAL"
@@ -161,9 +159,7 @@ def test_dashboard_alerta_prescripcion_ordinaria_no_solo_ejecutiva(qtbot, monkey
     session = session_module.get_session()
     _sembrar_parametro(session, "PRESCRIPCION_ORDINARIA_MESES", Decimal("120"))
     expediente = _crear_expediente(session, "2026-020", AreaDerecho.CIVIL_FAMILIA)
-    _crear_obligacion(
-        session, expediente.id, date(2016, 1, 4), tipo_accion_proceso="ordinaria"
-    )
+    _crear_obligacion(session, expediente.id, date(2016, 1, 4), tipo_accion_proceso="ordinaria")
 
     fecha_limite = calcular_prescripcion(date(2016, 1, 4), TipoAccion.ORDINARIA)
     hoy = fecha_limite - timedelta(days=30)
@@ -184,9 +180,7 @@ def test_dashboard_alerta_caducidad_cheques(qtbot, monkeypatch):
     session = session_module.get_session()
     _sembrar_parametro(session, "CADUCIDAD_CHEQUES_MESES", Decimal("6"))
     expediente = _crear_expediente(session, "2026-021", AreaDerecho.COMERCIAL)
-    _crear_obligacion(
-        session, expediente.id, date(2026, 3, 1), tipo_accion_proceso="CHEQUES"
-    )
+    _crear_obligacion(session, expediente.id, date(2026, 3, 1), tipo_accion_proceso="CHEQUES")
 
     fecha_limite = calcular_caducidad(date(2026, 3, 1), "CHEQUES")
     hoy = fecha_limite - timedelta(days=10)
@@ -315,9 +309,7 @@ def test_dashboard_muestra_liquidaciones_recientes_de_todos_los_expedientes(qtbo
     assert view.tabla_actividad.item(0, 2).text() == "Civil / Familia"
 
 
-def test_dashboard_actividad_reciente_ordena_recientes_primero_y_recorta_a_10(
-    qtbot, monkeypatch
-):
+def test_dashboard_actividad_reciente_ordena_recientes_primero_y_recorta_a_10(qtbot, monkeypatch):
     _sesion_en_memoria(monkeypatch)
     session = session_module.get_session()
     expediente = _crear_expediente(session, "2026-021", AreaDerecho.CIVIL_FAMILIA)

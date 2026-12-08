@@ -189,8 +189,12 @@ Agregar al final de `tests/liquidation/test_engine.py`:
 ```python
 def test_engine_usar_suma_unica_false_interes_solo_sobre_principal():
     events = [
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"
+        ),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"
+        ),
     ]
     rate = Rate.from_percent(Decimal("1.00"))  # 1% diario plano, tasa de control
     engine = LiquidationCore(default_daily_rate=rate, usar_suma_unica=False)
@@ -206,8 +210,12 @@ def test_engine_usar_suma_unica_false_interes_solo_sobre_principal():
 
 def test_engine_usar_suma_unica_true_interes_sobre_principal_mas_indexation():
     events = [
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"
+        ),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"
+        ),
     ]
     rate = Rate.from_percent(Decimal("1.00"))
     engine = LiquidationCore(default_daily_rate=rate, usar_suma_unica=True)
@@ -223,8 +231,12 @@ def test_engine_usar_suma_unica_true_interes_sobre_principal_mas_indexation():
 
 def test_engine_usar_suma_unica_default_es_false():
     events = [
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"
+        ),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"
+        ),
     ]
     rate = Rate.from_percent(Decimal("1.00"))
     engine = LiquidationCore(default_daily_rate=rate)  # sin pasar usar_suma_unica
@@ -262,21 +274,17 @@ Y modificar `_accrue_time_passage` (líneas 88-109), la llamada a `DailyInterest
 100-104):
 
 ```python
-        current_day = self._last_event_date + timedelta(days=1)
-        total_interest_accumulated = Decimal("0.00")
-        capital_base = self._current_debt.principal + (
-            self._current_debt.indexation if self._usar_suma_unica else Decimal("0.00")
-        )
+current_day = self._last_event_date + timedelta(days=1)
+total_interest_accumulated = Decimal("0.00")
+capital_base = self._current_debt.principal + (
+    self._current_debt.indexation if self._usar_suma_unica else Decimal("0.00")
+)
 
-        while current_day <= target_date:
-            daily_rate = self._get_rate_for_date(current_day)
-            daily_interest = DailyInterest.calculate(
-                capital=capital_base,
-                daily_rate=daily_rate,
-                days=1
-            )
-            total_interest_accumulated += daily_interest
-            current_day += timedelta(days=1)
+while current_day <= target_date:
+    daily_rate = self._get_rate_for_date(current_day)
+    daily_interest = DailyInterest.calculate(capital=capital_base, daily_rate=daily_rate, days=1)
+    total_interest_accumulated += daily_interest
+    current_day += timedelta(days=1)
 ```
 
 Nota: `capital_base` se calcula **una sola vez antes del loop**, no dentro de él — igual que antes, el
@@ -323,17 +331,27 @@ from app.services.motor_universal import UniversalLiquidationService
 
 def test_liquidar_reenvia_usar_suma_unica_al_motor_core():
     eventos = [
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"
+        ),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"
+        ),
     ]
 
     resultado_legado = UniversalLiquidationService().liquidar(
-        eventos_causacion=eventos, pagos=[], fecha_corte=date(2026, 1, 11),
-        tasa_estatica=Decimal("1.00"), usar_suma_unica=False,
+        eventos_causacion=eventos,
+        pagos=[],
+        fecha_corte=date(2026, 1, 11),
+        tasa_estatica=Decimal("1.00"),
+        usar_suma_unica=False,
     )
     resultado_suma_unica = UniversalLiquidationService().liquidar(
-        eventos_causacion=eventos, pagos=[], fecha_corte=date(2026, 1, 11),
-        tasa_estatica=Decimal("1.00"), usar_suma_unica=True,
+        eventos_causacion=eventos,
+        pagos=[],
+        fecha_corte=date(2026, 1, 11),
+        tasa_estatica=Decimal("1.00"),
+        usar_suma_unica=True,
     )
 
     assert resultado_legado.final_balance().interest == Decimal("100.00")
@@ -342,12 +360,18 @@ def test_liquidar_reenvia_usar_suma_unica_al_motor_core():
 
 def test_liquidar_usar_suma_unica_default_es_false():
     eventos = [
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"),
-        Event(date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("1000.00")}, event_type="INSTALLMENT"
+        ),
+        Event(
+            date=date(2026, 1, 1), payload={"amount": Decimal("500.00")}, event_type="INDEXATION"
+        ),
     ]
 
     resultado = UniversalLiquidationService().liquidar(
-        eventos_causacion=eventos, pagos=[], fecha_corte=date(2026, 1, 11),
+        eventos_causacion=eventos,
+        pagos=[],
+        fecha_corte=date(2026, 1, 11),
         tasa_estatica=Decimal("1.00"),
     )
 
@@ -415,15 +439,27 @@ Agregar al final de `tests/services/test_area_strategy.py`:
 ```python
 def test_civil_familia_suma_unica_activa_interes_es_mayor_que_legado():
     obligacion_legado = Obligacion(
-        id=6, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Dano emergente",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2024, 7, 1), valor=Decimal("1000000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), aplica_indexacion_ipc=True,
+        id=6,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Dano emergente",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2024, 7, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        aplica_indexacion_ipc=True,
         interes_sobre_capital_indexado=False,
     )
     obligacion_suma_unica = Obligacion(
-        id=7, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Dano emergente",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2024, 7, 1), valor=Decimal("1000000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), aplica_indexacion_ipc=True,
+        id=7,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Dano emergente",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2024, 7, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        aplica_indexacion_ipc=True,
         interes_sobre_capital_indexado=True,
     )
 
@@ -440,20 +476,34 @@ def test_civil_familia_suma_unica_activa_interes_es_mayor_que_legado():
     assert resultado_suma_unica.final_balance().indexation == Decimal("77633.53")
     assert resultado_legado.final_balance().interest == Decimal("87488.20")
     assert resultado_suma_unica.final_balance().interest == Decimal("94283.40")
-    assert resultado_suma_unica.final_balance().interest > resultado_legado.final_balance().interest
+    assert (
+        resultado_suma_unica.final_balance().interest > resultado_legado.final_balance().interest
+    )
 
 
 def test_civil_familia_suma_unica_mezclada_en_el_expediente_lanza_value_error():
     obligacion_a = Obligacion(
-        id=8, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Dano emergente A",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2024, 7, 1), valor=Decimal("1000000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), aplica_indexacion_ipc=True,
+        id=8,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Dano emergente A",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2024, 7, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        aplica_indexacion_ipc=True,
         interes_sobre_capital_indexado=True,
     )
     obligacion_b = Obligacion(
-        id=9, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Dano emergente B",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2024, 7, 1), valor=Decimal("500000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), aplica_indexacion_ipc=True,
+        id=9,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Dano emergente B",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2024, 7, 1),
+        valor=Decimal("500000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        aplica_indexacion_ipc=True,
         interes_sobre_capital_indexado=False,
     )
 
@@ -465,22 +515,36 @@ def test_civil_familia_suma_unica_mezclada_en_el_expediente_lanza_value_error():
 
 def test_civil_familia_suma_unica_ignora_obligaciones_sin_indexacion_activa():
     obligacion_indexada = Obligacion(
-        id=10, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Dano emergente",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2024, 7, 1), valor=Decimal("1000000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), aplica_indexacion_ipc=True,
+        id=10,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Dano emergente",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2024, 7, 1),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        aplica_indexacion_ipc=True,
         interes_sobre_capital_indexado=True,
     )
     obligacion_sin_indexar = Obligacion(
-        id=11, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Otro concepto",
-        categoria="DANOS_MORALES", fecha_origen=date(2024, 7, 1), valor=Decimal("200000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), aplica_indexacion_ipc=False,
+        id=11,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Otro concepto",
+        categoria="DANOS_MORALES",
+        fecha_origen=date(2024, 7, 1),
+        valor=Decimal("200000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        aplica_indexacion_ipc=False,
         interes_sobre_capital_indexado=False,
     )
 
     # No debe lanzar ValueError: la obligacion sin indexacion activa no participa
     # en la validacion de consistencia, sin importar su propio valor del flag.
     resultado = CivilFamiliaStrategy().liquidar(
-        obligaciones=[obligacion_indexada, obligacion_sin_indexar], abonos=[], fecha_corte=date(2025, 12, 31)
+        obligaciones=[obligacion_indexada, obligacion_sin_indexar],
+        abonos=[],
+        fecha_corte=date(2025, 12, 31),
     )
     assert resultado.final_balance().indexation == Decimal("77633.53")
 ```
@@ -498,54 +562,53 @@ lanza ningún `ValueError` (`DID NOT RAISE`).
 En `app/services/area_strategy.py`, dentro de `CivilFamiliaStrategy`, modificar `liquidar` (líneas 88-109):
 
 ```python
-    def liquidar(self, obligaciones: List, abonos: List, fecha_corte: date) -> LiquidationResult:
-        if not obligaciones:
-            raise ValueError("Un expediente necesita al menos una obligacion para liquidar.")
+def liquidar(self, obligaciones: List, abonos: List, fecha_corte: date) -> LiquidationResult:
+    if not obligaciones:
+        raise ValueError("Un expediente necesita al menos una obligacion para liquidar.")
 
-        usar_suma_unica = self._resolver_suma_unica(obligaciones)
+    usar_suma_unica = self._resolver_suma_unica(obligaciones)
 
-        eventos_causacion: List[Event] = []
-        for obligacion in obligaciones:
-            eventos_causacion.extend(self._eventos_de_obligacion(obligacion, fecha_corte))
+    eventos_causacion: List[Event] = []
+    for obligacion in obligaciones:
+        eventos_causacion.extend(self._eventos_de_obligacion(obligacion, fecha_corte))
 
-        pagos = [
-            Payment(date=abono.fecha, amount=abono.monto, reference=abono.referencia or "")
-            for abono in abonos
-        ]
+    pagos = [
+        Payment(date=abono.fecha, amount=abono.monto, reference=abono.referencia or "")
+        for abono in abonos
+    ]
 
-        rate_provider = self._construir_rate_provider(obligaciones, fecha_corte)
+    rate_provider = self._construir_rate_provider(obligaciones, fecha_corte)
 
-        service = UniversalLiquidationService()
-        return service.liquidar(
-            eventos_causacion=eventos_causacion,
-            pagos=pagos,
-            fecha_corte=fecha_corte,
-            rate_provider=rate_provider,
-            usar_suma_unica=usar_suma_unica,
+    service = UniversalLiquidationService()
+    return service.liquidar(
+        eventos_causacion=eventos_causacion,
+        pagos=pagos,
+        fecha_corte=fecha_corte,
+        rate_provider=rate_provider,
+        usar_suma_unica=usar_suma_unica,
+    )
+
+
+def _resolver_suma_unica(self, obligaciones: List) -> bool:
+    """Determina si el expediente completo liquida con el algoritmo "Suma
+    Única" (interes sobre capital ya indexado, PDF pag. 21-22, incluye la
+    variante Ley 80/1993 para contratos estatales -- misma mecanica, sin
+    campo propio) en vez del legado (interes solo sobre capital historico).
+    El interes se acumula sobre un unico PendingDebt para todo el
+    expediente, asi que el criterio no puede variar obligacion por
+    obligacion dentro del mismo expediente -- si dos obligaciones
+    indexadas traen valores distintos de interes_sobre_capital_indexado,
+    es un error de captura, no una combinacion valida."""
+    valores = {
+        bool(o.interes_sobre_capital_indexado) for o in obligaciones if o.aplica_indexacion_ipc
+    }
+    if len(valores) > 1:
+        raise ValueError(
+            "Todas las obligaciones con indexación IPC del expediente deben usar el mismo "
+            "criterio de interés (Suma Única o legado); no se puede mezclar dentro del mismo "
+            "expediente."
         )
-
-    def _resolver_suma_unica(self, obligaciones: List) -> bool:
-        """Determina si el expediente completo liquida con el algoritmo "Suma
-        Única" (interes sobre capital ya indexado, PDF pag. 21-22, incluye la
-        variante Ley 80/1993 para contratos estatales -- misma mecanica, sin
-        campo propio) en vez del legado (interes solo sobre capital historico).
-        El interes se acumula sobre un unico PendingDebt para todo el
-        expediente, asi que el criterio no puede variar obligacion por
-        obligacion dentro del mismo expediente -- si dos obligaciones
-        indexadas traen valores distintos de interes_sobre_capital_indexado,
-        es un error de captura, no una combinacion valida."""
-        valores = {
-            bool(o.interes_sobre_capital_indexado)
-            for o in obligaciones
-            if o.aplica_indexacion_ipc
-        }
-        if len(valores) > 1:
-            raise ValueError(
-                "Todas las obligaciones con indexación IPC del expediente deben usar el mismo "
-                "criterio de interés (Suma Única o legado); no se puede mezclar dentro del mismo "
-                "expediente."
-            )
-        return valores == {True}
+    return valores == {True}
 ```
 
 - [ ] **Step 4: Correr los tests para confirmar que pasan**
@@ -590,9 +653,15 @@ def test_pdf_pagina_69_ejemplo_credito_indexado_50_millones_2010_a_2025():
     # mismas fechas y el mismo capital, por lo que el resultado numerico es distinto
     # del ilustrativo de la pag. 69 -- ver docstring del test y spec de este sprint.
     obligacion = Obligacion(
-        id=12, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Credito indexado",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2010, 1, 1), valor=Decimal("50000000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), aplica_indexacion_ipc=True,
+        id=12,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Credito indexado",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2010, 1, 1),
+        valor=Decimal("50000000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        aplica_indexacion_ipc=True,
         interes_sobre_capital_indexado=True,
     )
 
@@ -617,9 +686,15 @@ def test_pdf_pagina_69_ejemplo_credito_indexado_50_millones_2010_a_2025():
     # el mismo caso da un interes bastante menor -- confirma que Suma Unica
     # efectivamente cambia el resultado, no solo que el motor no truena.
     obligacion_legado = Obligacion(
-        id=13, expediente_id=1, tipo=TipoObligacion.PUNTUAL, concepto="Credito indexado",
-        categoria="DANO_EMERGENTE", fecha_origen=date(2010, 1, 1), valor=Decimal("50000000.00"),
-        tasa_efectiva_anual=Decimal("6.00"), aplica_indexacion_ipc=True,
+        id=13,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Credito indexado",
+        categoria="DANO_EMERGENTE",
+        fecha_origen=date(2010, 1, 1),
+        valor=Decimal("50000000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        aplica_indexacion_ipc=True,
         interes_sobre_capital_indexado=False,
     )
     resultado_legado = CivilFamiliaStrategy().liquidar(
@@ -674,7 +749,9 @@ def test_check_interes_sobre_capital_indexado_visible_solo_en_civil_familia(qtbo
     assert dialog_civil.check_interes_sobre_capital_indexado.isVisible() is True
 
     expediente_id_comercial = _expediente_de_prueba(monkeypatch, area=AreaDerecho.COMERCIAL)
-    dialog_comercial = ObligacionFormDialog(expediente_id=expediente_id_comercial, area="COMERCIAL")
+    dialog_comercial = ObligacionFormDialog(
+        expediente_id=expediente_id_comercial, area="COMERCIAL"
+    )
     qtbot.addWidget(dialog_comercial)
     dialog_comercial.show()
     assert dialog_comercial.check_interes_sobre_capital_indexado.isVisible() is False
@@ -701,7 +778,9 @@ def test_guarda_obligacion_con_interes_sobre_capital_indexado_marcado(qtbot, mon
     session.close()
 
 
-def test_guarda_obligacion_sin_marcar_interes_sobre_capital_indexado_queda_en_false(qtbot, monkeypatch):
+def test_guarda_obligacion_sin_marcar_interes_sobre_capital_indexado_queda_en_false(
+    qtbot, monkeypatch
+):
     expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.CIVIL_FAMILIA)
 
     dialog = ObligacionFormDialog(expediente_id=expediente_id, area="CIVIL_FAMILIA")
@@ -753,7 +832,7 @@ Inmediatamente después de la línea 386 (`aplica_indexacion_ipc=self.check_apli
 dentro del constructor `Obligacion(...)` de `guardar()`):
 
 ```python
-            interes_sobre_capital_indexado=self.check_interes_sobre_capital_indexado.isChecked(),
+interes_sobre_capital_indexado = (self.check_interes_sobre_capital_indexado.isChecked(),)
 ```
 
 - [ ] **Step 4: Correr los tests para confirmar que pasan**

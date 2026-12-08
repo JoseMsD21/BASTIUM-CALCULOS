@@ -186,9 +186,7 @@ class DismissalIndemnityCalculator:
             regimen = "INDEFINIDO_PRE_LEY_50_1990"
             dias_primer_anio = Decimal("45")
             dias_por_anio_subsiguiente = (
-                DismissalIndemnityCalculator._dias_subsiguiente_decreto_2351_1965(
-                    antiguedad_anios
-                )
+                DismissalIndemnityCalculator._dias_subsiguiente_decreto_2351_1965(antiguedad_anios)
             )
         else:
             regimen = "INDEFINIDO_POST_LEY_50_1990"

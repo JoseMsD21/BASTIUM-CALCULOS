@@ -3,7 +3,6 @@ from datetime import date
 
 
 class Event:
-
     def __init__(self, date: date, payload: dict, event_type: str):
 
         self.date = date
@@ -12,7 +11,6 @@ class Event:
 
 
 class Scheduler(ABC):
-
     @abstractmethod
     def generate(self, start: date, end: date) -> list[Event]:
         pass

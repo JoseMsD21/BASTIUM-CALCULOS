@@ -19,7 +19,7 @@ Describe cómo verificaste el cambio (comandos de `pytest` corridos, pasos manua
 - [ ] Mi rama sale de un `main` actualizado y este PR tiene un solo propósito.
 - [ ] No incluí datos reales de clientes, `bastium.db`, respaldos ni secretos.
 - [ ] `python -m pytest` pasa localmente.
-- [ ] `python -m ruff check .` no agrega errores nuevos en los archivos que toqué.
+- [ ] `python -m ruff check .` no da errores y corrí `python -m ruff format .`.
 - [ ] Si el cambio afecta un cálculo legal, cité la norma/artículo relevante en la descripción o en
       comentarios del código.
 - [ ] Actualicé `docs/plan/Pendientes.md`/`CHANGELOG.md` si aplica.

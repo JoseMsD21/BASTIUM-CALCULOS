@@ -238,9 +238,7 @@ def test_generar_memorial_incluye_alertas_de_la_liquidacion_reconstruida(
     expediente, log_viejo, log_nuevo, diferencia = _preparar_recalculo(
         session, EstadoProcesal.EN_TRAMITE, radicado="2026-00907"
     )
-    resultado_con_alertas = LiquidationResult(
-        items=[], alertas=["Techo de usura alcanzado"]
-    )
+    resultado_con_alertas = LiquidationResult(items=[], alertas=["Techo de usura alcanzado"])
     monkeypatch.setattr(
         "app.engine.reports.memoriales.reconstruir_liquidacion",
         lambda session, audit_log_id: resultado_con_alertas,

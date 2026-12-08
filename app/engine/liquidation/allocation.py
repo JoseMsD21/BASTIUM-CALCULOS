@@ -168,9 +168,7 @@ class AllocationEngine:
         remainder = payment_amount
         to_costas, new_costas, remainder = _imputar(remainder, current_debt.costas)
 
-        total_conceptos = (
-            current_debt.indexation + current_debt.interest + current_debt.principal
-        )
+        total_conceptos = current_debt.indexation + current_debt.interest + current_debt.principal
         if remainder >= total_conceptos:
             to_indexation = current_debt.indexation
             to_interest = current_debt.interest

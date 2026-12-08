@@ -156,9 +156,7 @@ class JudicialPDFGenerator:
         self.styles.add(
             ParagraphStyle(name="LetrasCentro", parent=self.styles["Normal"], alignment=1)
         )
-        self.styles.add(
-            ParagraphStyle(name="Explicacion", fontSize=9, leading=12, spaceAfter=6)
-        )
+        self.styles.add(ParagraphStyle(name="Explicacion", fontSize=9, leading=12, spaceAfter=6))
 
     def _estilo_tabla_simple(self, alinear_derecha_desde: int | None = 1) -> TableStyle:
         estilo = TableStyle(
@@ -370,9 +368,7 @@ class JudicialPDFGenerator:
         # Mismo patron aditivo que cuerpo_legal/renta_liquida: solo aparece
         # cuando el llamador provee una lista no vacia.
         if alertas:
-            elementos.append(
-                Paragraph("<b>Advertencias</b>", self.styles["BastiumTitle"])
-            )
+            elementos.append(Paragraph("<b>Advertencias</b>", self.styles["BastiumTitle"]))
             for alerta in alertas:
                 elementos.append(Paragraph(f"⚠ {alerta}", self.styles["Advertencia"]))
             elementos.append(Spacer(1, 12))

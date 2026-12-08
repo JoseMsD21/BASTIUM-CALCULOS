@@ -63,11 +63,12 @@ def _liquidar_por_obligacion(
     fecha_corte: date,
     eventos_fn: Callable[[Obligacion], List[Event]],
     rate_provider_fn: Callable[[Obligacion, date], RateProvider],
-) -> LiquidationResult:
-    ...
+) -> LiquidationResult: ...
 
-def _fusionar_resultados(resultados: List[LiquidationResult], fecha_corte: date) -> LiquidationResult:
-    ...
+
+def _fusionar_resultados(
+    resultados: List[LiquidationResult], fecha_corte: date
+) -> LiquidationResult: ...
 ```
 
 Flujo por estrategia (reemplaza la construcción actual de `eventos_causacion`/`rate_provider` únicos):
