@@ -25,6 +25,7 @@ SIN_CONECTAR = {
     "app.engine.labor.calculo_actuarial",
     "app.engine.labor.contrato_realidad",
     "app.engine.labor.ibl",
+    "app.engine.labor.prescripcion_laboral",  # #80: falta su pantalla (Sprint 131-F)
     "app.engine.labor.retroactivo_pensional",
     "app.engine.labor.tablas_actuariales",
     "app.engine.labor.vigencia_pensional",
