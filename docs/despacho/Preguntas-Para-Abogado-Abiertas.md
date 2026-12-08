@@ -86,6 +86,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
 - [Sprint 131, bloque F — Horas extra en la base de prestaciones: período del promedio](#sprint-131-bloque-f--horas-extra-en-la-base-de-prestaciones-período-del-promedio)
 - [Sprint 131, bloque F — Prescripción laboral de la Ley 2452: dos supuestos por confirmar](#sprint-131-bloque-f--prescripción-laboral-de-la-ley-2452-dos-supuestos-por-confirmar)
+- [Sprint 88 — Indemnización sustitutiva: qué porcentaje de cotización se usa en cada período](#sprint-88--indemnización-sustitutiva-qué-porcentaje-de-cotización-se-usa-en-cada-período)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -271,6 +272,58 @@ cambia.
 
 **Qué necesito exactamente:** (1) si el reclamo escrito reinicia el plazo completo desde su recepción o de otra
 forma; (2) si la suspensión se modela como días que se suman al vencimiento, con la norma o sentencia que lo respalde.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 88 — Indemnización sustitutiva: qué porcentaje de cotización se usa en cada período
+
+**Contexto:** la indemnización sustitutiva se calcula como `I = SBC × SC × PPC` (Decreto 1730 de 2001, art. 3). El PPC
+es el promedio de los porcentajes de cotización de cada período, ponderado por las semanas cotizadas. La plantilla
+`P6.INDEMNIZACION-SUSTITUTIVA-DE-PENSION` trae una tabla de porcentajes por año. Al compararla con la norma y con
+fallos recientes, aparecen **dos criterios distintos para 1967–1985**. La plantilla sigue uno de ellos (tarjeta #22).
+
+| Período | Plantilla P6 | Criterio de Colpensiones (Juzgado 8.º Laboral de Medellín, sentencia 31 de 2021) |
+|---|---|---|
+| Dic/1966 – Dic/1971 | 4,5 % | 4,5 % |
+| Ene/1972 – Ene/1977 | 6,75 % | 4,5 % |
+| Feb/1977 – Feb/1982 | 9 % | 4,5 % |
+| Mar/1982 – Sep/1985 | 11,25 % | 4,5 % (hasta el 31/10/1985) |
+| Oct/1985 – Dic/1992 | 6,5 % | 6,5 % (01/11/1985 – 30/09/1992) |
+| 1993 | 8 % (desde el 01/01/1993) | 8 % (01/10/1992 – 31/03/1994) |
+| 1994 en adelante | 11,5 %, 12,5 %, 13,5 %… hasta 16 % en 2008 | Igual (Ley 100, art. 20; Ley 797, art. 7) |
+
+- **De dónde salen los valores de la plantilla para 1967–1985:** el art. 33 del Decreto 3041 de 1966 fijó una
+  cotización global del 6 % (empleador 3 %, afiliado 1,5 % y Estado 1,5 %), que subía al 9 % después de cinco años,
+  al 12 % después de diez y al 15 % después de quince. La plantilla toma el 75 % de cada escalón, es decir, sin la
+  parte del Estado: 4,5 %, 6,75 %, 9 % y 11,25 %.
+- **Criterio de Colpensiones:** como el Estado nunca pagó su parte, la cotización real se quedó en 4,5 % hasta
+  1985. El Acuerdo 029 de 1985 (Decreto 2879 de 1985) la subió a 6,5 %, y el Acuerdo 056 de 1992 (Decreto 1476 de
+  1992) al 8 % desde el 01/01/1993.
+- **Fallo que usa la escala del art. 33 por favorabilidad:** Juzgado 1.º Laboral del Circuito de Cartagena,
+  sentencia 295 del 18/10/2023 (radicado 13001410500320230022900). Su liquidación usa los mismos porcentajes que la
+  plantilla, y razona que la falta de pago del Estado no puede perjudicar al afiliado (art. 53 C.P.).
+- **Diferencias menores de fechas:** el cambio a 6,5 % es en octubre de 1985 en la plantilla y en noviembre en
+  Colpensiones; el cambio a 8 % es en enero de 1993 en la plantilla y en el decreto, y en octubre de 1992 en
+  Colpensiones.
+- **Desde 1994** hay además un fallo (Medellín, 2021) que menciona que del 13,5 % solo el 10,5 % era para vejez. La
+  plantilla y el Tribunal de Medellín (2023) usan el porcentaje total.
+
+**Pregunta 1 — 1967 a 1985: ¿escala del art. 33 sin la parte del Estado (como la plantilla) o 4,5 % fijo (como
+Colpensiones)?** *Por qué:* la diferencia es grande en quien cotizó en los años 70 y 80. Con la escala, el PPC sube y
+la indemnización también.
+
+**Pregunta 2 — Fechas de cambio:** ¿6,5 % desde octubre o desde noviembre de 1985? ¿8 % desde octubre de 1992 o desde
+enero de 1993?
+
+**Pregunta 3 — Desde 1994:** ¿porcentaje total de cotización a pensión, o solo la parte destinada a vejez?
+
+**Qué necesito exactamente:** (1) "escala del art. 33" o "4,5 % fijo", y si la escala se usa como valor por defecto
+con la otra opción como alterno; (2) las dos fechas de cambio; (3) "total" o "solo vejez".
 
 **Respuesta del despacho:**
 
