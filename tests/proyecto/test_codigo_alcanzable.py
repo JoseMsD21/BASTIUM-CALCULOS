@@ -26,11 +26,9 @@ SIN_CONECTAR = {
     "app.engine.labor.calculo_actuarial",  # #21: cálculo actuarial (Decreto 1296 de 2022)
     "app.engine.labor.contrato_realidad",  # #25: contrato realidad
     "app.engine.labor.ibl",  # #19: IBL indexado para el retroactivo pensional
-    "app.engine.labor.prescripcion_laboral",  # #80: falta su pantalla (Sprint 131-F)
     "app.engine.labor.retroactivo_pensional",  # #19: retroactivo y reliquidación pensional
     "app.engine.labor.tablas_actuariales",  # #21: tablas del Decreto 1296 de 2022
     "app.engine.labor.vigencia_pensional",  # #13: vigencia de leyes pensionales por año
-    "app.engine.temporal.ley_aplicable",  # #12: ley procesal aplicable a un término
     "app.engine.temporal.notificacion",  # #12: notificación por mensaje de datos
     "app.engine.temporal.schedulers.civil",  # #28: responsabilidad civil extracontractual
     "app.engine.temporal.terminos",  # #8: reloj de términos procesales (calendario propio)

@@ -154,3 +154,37 @@ def test_ninguna_etiqueta_le_pregunta_al_abogado_por_la_prescripcion():
         for _valor, etiqueta in opciones_tipo_accion_proceso_por_area(area):
             assert "prescripci" not in etiqueta.lower()
             assert "caducidad" not in etiqueta.lower()
+
+
+def test_laboral_ofrece_las_acciones_con_termino_propio_de_la_ley_2452():
+    from app.services.areas_parametro import opciones_tipo_accion_proceso_por_area
+
+    valores = {valor for valor, _ in opciones_tipo_accion_proceso_por_area(AreaDerecho.LABORAL)}
+    assert {
+        "LABORAL_FUERO_SINDICAL_TRABAJADOR",
+        "LABORAL_FUERO_SINDICAL_EMPLEADOR",
+        "LABORAL_ESTABILIDAD_REFORZADA",
+    } <= valores
+    otras = opciones_tipo_accion_proceso_por_area(AreaDerecho.COMERCIAL)
+    assert not any(valor.startswith("LABORAL_") for valor, _ in otras)
+
+
+def test_descripcion_termino_laboral_usa_el_regimen_de_la_fecha_de_radicacion():
+    from app.services.areas_parametro import descripcion_termino
+
+    nuevo = descripcion_termino(
+        "LABORAL_FUERO_SINDICAL_TRABAJADOR", date(2026, 5, 4), hoy=date(2026, 6, 1)
+    )
+    assert nuevo.startswith(
+        "Prescripción de 1 año (Ley 2452 de 2025, art. 298). Vence el 04/05/2027."
+    )
+    anterior = descripcion_termino(
+        "LABORAL_FUERO_SINDICAL_TRABAJADOR", date(2026, 1, 10), hoy=date(2026, 2, 1)
+    )
+    assert anterior.startswith(
+        "Prescripción de 2 meses (Ley 2452 de 2025, art. 298). Vence el 10/03/2026."
+    )
+    estabilidad = descripcion_termino(
+        "LABORAL_ESTABILIDAD_REFORZADA", date(2026, 5, 4), hoy=date(2026, 6, 1)
+    )
+    assert "2 años" in estabilidad and "art. 300" in estabilidad
