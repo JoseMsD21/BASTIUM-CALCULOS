@@ -501,6 +501,28 @@ MIGRACIONES: tuple[str, ...] = (
     ALTER TABLE actuaciones_002 RENAME TO actuaciones;
     CREATE INDEX ix_actuaciones_caso ON actuaciones(caso_id, fecha);
     """,
+    # 003 · respaldos cifrados y pruebas de restauración (Sprint 131, bloque P; despacho, P8)
+    """
+    CREATE TABLE respaldos (
+        id INTEGER PRIMARY KEY,
+        despacho_id INTEGER NOT NULL REFERENCES despachos(id),
+        creado_en TEXT NOT NULL,
+        archivo TEXT NOT NULL,
+        huella TEXT NOT NULL,
+        bytes INTEGER NOT NULL,
+        segunda_copia TEXT,
+        error_segunda_copia TEXT
+    );
+    CREATE TABLE pruebas_restauracion (
+        id INTEGER PRIMARY KEY,
+        despacho_id INTEGER NOT NULL REFERENCES despachos(id),
+        probado_en TEXT NOT NULL,
+        archivo TEXT NOT NULL,
+        huella TEXT NOT NULL,
+        resultado TEXT NOT NULL CHECK (resultado IN ('correcta','fallida')),
+        detalle TEXT NOT NULL
+    );
+    """,
 )
 
 

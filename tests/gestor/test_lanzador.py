@@ -1,5 +1,8 @@
 """Lanzador `python -m app.gestor`: hasta el bloque P solo corre en modo demostración."""
 
+import re
+import sys
+
 import pytest
 
 from app.gestor.__main__ import AVISO_SOLO_DEMO, MARCA_DEMO, es_carpeta_demo, main
@@ -67,6 +70,48 @@ def test_importar_un_archivo_que_no_existe_lo_dice(carpeta_demo, capsys):
     assert "No existe el archivo" in capsys.readouterr().out
 
 
-def test_respaldar_la_demostracion(carpeta_demo, tmp_path):
-    assert main(["respaldar", str(tmp_path), "--datos", str(carpeta_demo)]) == 0
-    assert any(tmp_path.iterdir())
+solo_windows = pytest.mark.skipif(
+    not sys.platform.startswith("win"), reason="la llave de los respaldos usa DPAPI de Windows"
+)
+
+
+@solo_windows
+def test_respaldos_cifrados_de_punta_a_punta(tmp_path, capsys, monkeypatch):
+    from app.gestor.__main__ import crear_demo
+
+    demo = crear_demo(tmp_path / "Bastium-demo")
+    datos = ["--datos", str(demo)]
+    assert main(["respaldar", *datos]) == 1
+    assert "Configure primero" in capsys.readouterr().out
+
+    assert main(["respaldos-configurar", *datos]) == 0
+    salida = capsys.readouterr().out
+    clave = re.search(r"((?:[A-Z2-7]{4}-){13}[A-Z2-7]{4})", salida).group(1)
+    assert "no se volverá a mostrar" in salida and "Respaldo:" in salida
+    assert main(["respaldos-configurar", *datos]) == 1  # la clave no se vuelve a mostrar
+    assert clave not in capsys.readouterr().out
+
+    assert main(["respaldar", *datos]) == 0
+    assert "Huella SHA-256" in capsys.readouterr().out
+    assert main(["probar-restauracion", *datos]) == 0
+    assert "Prueba de restauración correcta" in capsys.readouterr().out
+    assert main(["estado", *datos]) == 0
+    assert "próxima prueba de restauración" in capsys.readouterr().out
+
+    # Otro equipo (otra carpeta, sin la llave): restaura con la clave impresa.
+    respaldo = sorted((demo / "respaldos").glob("*.cifrado"))[-1]
+    otro = crear_demo(tmp_path / "otro-equipo")
+    monkeypatch.setattr("getpass.getpass", lambda _texto: clave.lower())
+    destino = tmp_path / "restaurado"
+    assert main(["restaurar", str(respaldo), str(destino), "--datos", str(otro)]) == 0
+    assert "Los datos en uso no se tocaron" in capsys.readouterr().out
+    assert (destino / "bastium_gestor.db").exists()
+    assert main(["restaurar", str(tmp_path / "no.cifrado"), str(destino), *datos]) == 1
+
+
+def test_estado_sin_respaldos_configurados(carpeta_demo, capsys, monkeypatch):
+    from app.gestor.plataforma import llaves
+
+    monkeypatch.setattr(llaves.sys, "platform", "linux")  # equipo sin almacén de llaves
+    assert main(["estado", "--datos", str(carpeta_demo)]) == 0
+    assert "Respaldos: sin configurar" in capsys.readouterr().out
