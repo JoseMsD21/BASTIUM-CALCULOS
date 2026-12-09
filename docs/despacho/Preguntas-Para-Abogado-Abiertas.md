@@ -85,6 +85,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque H — Retroactivo pensional: dos supuestos por confirmar](#sprint-131-bloque-h--retroactivo-pensional-dos-supuestos-por-confirmar)
 - [Sprint 131, bloque J — Fruto civil: cuatro supuestos por confirmar](#sprint-131-bloque-j--fruto-civil-cuatro-supuestos-por-confirmar)
 - [Sprint 131, bloque F — Prescripción laboral de la Ley 2452: dos supuestos por confirmar](#sprint-131-bloque-f--prescripción-laboral-de-la-ley-2452-dos-supuestos-por-confirmar)
+- [Sprint 131, bloque F — Prescripción laboral en pantalla: ¿la fecha de hoy como radicación?](#sprint-131-bloque-f--prescripción-laboral-en-pantalla-la-fecha-de-hoy-como-radicación)
 - [Sprint 131, bloque F — Valor de la hora antes de la Ley 2101: ¿240 horas?](#sprint-131-bloque-f--valor-de-la-hora-antes-de-la-ley-2101-240-horas)
 - [Sprint 131, bloque F — Aportes por período: proporción empleador / trabajador](#sprint-131-bloque-f--aportes-por-período-proporción-empleador--trabajador)
 - [Sprint 88 — Indemnización sustitutiva: qué porcentaje de cotización se usa en cada período](#sprint-88--indemnización-sustitutiva-qué-porcentaje-de-cotización-se-usa-en-cada-período)
@@ -256,6 +257,32 @@ cambia.
 
 **Qué necesito exactamente:** (1) si el reclamo escrito reinicia el plazo completo desde su recepción o de otra
 forma; (2) si la suspensión se modela como días que se suman al vencimiento, con la norma o sentencia que lo respalde.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque F — Prescripción laboral en pantalla: ¿la fecha de hoy como radicación?
+
+**Contexto:** desde el PR #160 (tarjeta #80), el "Tipo de proceso" del área Laboral ofrece el fuero sindical (acción
+del trabajador o del empleador, art. 298 de la Ley 2452 de 2025) y la estabilidad laboral reforzada (reintegro,
+art. 300), con su fecha de vencimiento en el formulario y en las alertas del Dashboard. Según la respuesta del
+27/11/2026 (Sprint 79 P3: art. 330 y STL9085-2026), el régimen se elige por la fecha de radicación de la demanda, pero
+la pantalla todavía no pide esa fecha.
+
+**Pregunta — ¿Es correcto usar la fecha de hoy como radicación estimada?** *Por qué:* mientras no se registre la
+radicación real, el programa supone que la demanda se radicaría hoy, y como hoy ya rige el nuevo CPT (desde el
+06/04/2026), siempre aplica el plazo nuevo: fuero sindical 1 año (antes 2 meses) y estabilidad reforzada 2 años (antes
+3). Ejemplo: fuero sindical con exigibilidad 10/01/2026 → con radicación de hoy (09/12/2026) vence el martes 12/01/2027
+(el 10/01 es domingo de vacancia y el 11/01 festivo); si la demanda se
+hubiera radicado el 01/02/2026 (CPT anterior), habría vencido el 10/03/2026. Si la demanda ya se radicó antes del
+06/04/2026, la alerta mostraría una fecha posterior a la real.
+
+**Qué necesito exactamente:** si la fecha de hoy sirve como radicación estimada mientras no se registre la real, o si
+el programa debe pedir la fecha de radicación (o advertir de otra forma) antes de mostrar el vencimiento.
 
 **Respuesta del despacho:**
 

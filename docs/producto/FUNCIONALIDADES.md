@@ -46,11 +46,12 @@ Sprint 134):
 - **Tributario:** imputación proporcional de abonos (Art. 804 E.T.) y suspensión del interés por demanda
   contenciosa hasta la ejecutoria (art. 634 par. 2 E.T.; ejecutoria por constancia o estimada).
 - **Laboral:** horas extra con los factores de la Ley 2466 en la pantalla y su promedio en la base de cesantías,
-  prima e indemnizaciones (no en vacaciones); **Civil:** fruto civil (beneficio
+  prima e indemnizaciones (no en vacaciones); fuero sindical (1 año) y estabilidad reforzada (2 años) de la Ley 2452
+  como tipo de proceso, con su fecha de vencimiento en el formulario y en las alertas del Dashboard; **Civil:** fruto civil (beneficio
   dejado de percibir, con posesión de buena o mala fe, descuento de equidad del 15 %, base de costas, expensas necesarias y mejoras útiles) y Suma Única con abonos liquidada tramo a tramo, como pidió el despacho.
 - **Motores nuevos (aún sin pantalla):** cálculo actuarial (Decreto 1296/2022), retroactivo pensional, contrato
-  realidad, fruto civil, prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada
-  2 años), valor de la hora ordinaria con las horas mensuales de la Ley 2101 (235, 230, 220 y 210) y aportes a
+  realidad, fruto civil, la prescripción laboral de la Ley 2452 con reclamo escrito, reconocimiento y suspensión
+  (solo el término del fuero sindical y de la estabilidad reforzada está en pantalla), valor de la hora ordinaria con las horas mensuales de la Ley 2101 (235, 230, 220 y 210) y aportes a
   pensión y salud con la tarifa del período de causación (2003 en adelante).
 - **Precisión:** redondeo `ROUND_HALF_UP` garantizado en todos los hilos y `Decimal` en vez de `float` en PDF.
 - **Interés redondeado una vez por tramo** (Sprint 131, bloque B): reproducible a mano; puede variar centavos frente

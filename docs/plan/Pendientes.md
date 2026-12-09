@@ -427,7 +427,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | C | **Imputación de abonos** (79, 118) | Civil/Comercial/Laboral/Pensional/Sancionatorio: costas → intereses → capital con su indexación (la indexación deja de ir antes que los intereses); Tributario proporcional (art. 804 E.T.) al período indicado o al más antiguo; se elimina "sanciones → intereses → impuesto"; perfiles `orden_imputacion` CIVIL/TRIBUTARIO | **Sí** (toda liquidación con abonos e indexación) | — (respondida el 29/11/2026: costas primero **por defecto**) | #15 |
 | D | **Calendario y plazos** (79, 118, 123) — 🟡 partes 1 a 5 hechas (PR #92, #94, #95, #96 y #97); lo que falta, 🔵 bloqueado a la espera del despacho (repregunta 131 P6, PR #98) | Vacancia hasta el **10** de enero; `PerfilCalendario` (JUDICIAL_ORDINARIO, TUTELA, HABEAS_CORPUS, ADMINISTRATIVO, PENAL, MERCANTIL_CONVENCIONAL) por actuación; plazos en días calendario que vencen en inhábil pasan al hábil; notificación Ley 2213 art. 8 con acuse (C-420/2020); `ley_aplicable(fecha_inicio_termino)`; `fecha_vigencia_cpt = 06/04/2026`; `borde_suspension`; `modo_cierre_plazo`; `calcular_vencimiento` con trazabilidad | **Sí** (plazos) | Repregunta 131 P6 (`modo_cierre_plazo`); la P3 se respondió el 29/11/2026: Chiquinquirá se mantiene | #8, #12 |
 | E | **Pagos anticipados** (118 P4) — ✅ motor (PR #100) y captura en pantalla (PR #112) | `pago_anticipado_modo = IMPUTAR` por defecto (a la cuota más próxima); alerta de posible perjuicio en mutuo con intereses pactados | **Sí** (casos con pagos anticipados) | — | #11 |
-| F | **Laboral** (118, 119, 121, 122) — 🟡 partes 1 a 6 hechas (PR #102, #108, #116, #121, #126 y #131) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | — (respondida el 29/11/2026: Decreto 1573 de 2024 para 2025 y Decreto 1470 de 2025 para 2026) | #80 |
+| F | **Laboral** (118, 119, 121, 122) — 🟡 partes 1 a 7 hechas (PR #102, #108, #116, #121, #126, #131 y #160) | Factores festivos 2,00/2,50 antes del 1-jul-2025 y fórmula por recargo (quitar entrada manual); horas extra en la base de cesantías, prima e indemnizaciones (no en vacaciones), sin indicador de habitualidad; auxilio doméstico: `tope_auxilio_base` (DEVENGADO_MES por defecto), aplica también a salario mensual, no entra en vacaciones; horas mensuales 235/230/220/210 (Ley 2101); jornada nocturna desde 7 p. m. (25/12/2025); aportes pensión/salud por período (2003–2008+); prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada 2 años) | **Sí** (Laboral) | — (respondida el 29/11/2026: Decreto 1573 de 2024 para 2025 y Decreto 1470 de 2025 para 2026) | #80 |
 | G | **Tributario: suspensión del art. 634 par. 2** (120 P1, 121 P4) — ✅ Hecho (PR #109) | Intereses hasta el mes 24 inclusive, suspendidos hasta la ejecutoria inclusive; demanda sin sentencia = "suspensión en curso"; ejecutoria estimada según CPACA/CGP (tabla de la respuesta); sin "11 días" | **Sí** (Tributario) | — | #81 |
 | H | **Retroactivo pensional** (118, 120 P2) — 🟡 motor hecho (PR #110); falta en pantalla | `modo_tasa_art141` (VIGENTE_AL_PAGO por defecto, POR_PERIODO alterno visible); mora desde 4 meses (Ley 797) o 2 meses (Ley 717); reajuste por IPC con piso del SMMLV; 13/14 mesadas (A.L. 01/2005) | **Sí** (Pensional) | — | #82 |
 | I | **Agencias en derecho** (18) | Override manual con alerta no bloqueante; rango [mín, máx] (nunca un punto) sin porcentaje del juez; numeral 11 del PCSJA25-12355 con tope de 6 SMMLV; ejecutivos según sentido de la sentencia; disparadores por oposición; transcribir el art. 5 del PSAA16-10554 a `tarifas.csv` con prueba por fila (hasta entonces esas filas bloquean); `fecha_corte_tarifa` | **Sí** (sugerencias de agencias) | Transcripción por una persona | #49 |
@@ -693,8 +693,31 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - **Supuesto por confirmar** (Preguntas Abiertas, Sprint 131, bloque F, aportes por período): la respuesta dice "la
   proporción de la ley vigente" sin cifras; se usa pensión 75 % empleador / 25 % trabajador (Ley 100, art. 20, mod.
   Ley 797) y salud 4 % del IBC a cargo del trabajador y el resto del empleador (8 % hasta 2006, 8,5 % desde 2007).
-- **Falta del bloque F:** pantalla del parámetro `tope_auxilio_base`; conectar a la pantalla el valor de la hora de la
-  Ley 2101, la prescripción laboral y los aportes por período.
+- Lo que faltaba del bloque F sigue en la parte 7 (abajo).
+
+**Bloque F, parte 7 — ✅ Hecho (2026-12-09, PR #160, tarjeta #80 sigue abierta):**
+- La prescripción laboral de la Ley 2452 (`calcular_prescripcion_laboral`, parte 3) llega a la pantalla. En el
+  formulario de obligaciones del área Laboral, el combo "Tipo de proceso" suma tres opciones: "Fuero sindical: acción
+  del trabajador", "Fuero sindical: acción del empleador" (art. 298) y "Estabilidad laboral reforzada (reintegro)"
+  (art. 300). Al elegirlas, el formulario muestra el término, su norma y la fecha de vencimiento, y el Dashboard usa
+  esa fecha en sus alertas (`_fecha_limite_obligacion`). El valor se guarda en `tipo_accion_proceso` (sin columnas
+  nuevas ni migraciones); la correspondencia valor → acción está en `ACCIONES_LABORALES_POR_VALOR`. La acción
+  ordinaria y la ejecutiva siguen como "proceso ejecutivo", sin cambios.
+- `prescripcion_laboral` y `ley_aplicable` salen de `SIN_CONECTAR` (ya se alcanzan desde la aplicación).
+- Fuente: respuesta del despacho del 27/11/2026, Sprint 122 P3 (arts. 298 y 300) y Sprint 79 P3 (art. 330,
+  STL9085-2026): el régimen se elige por la fecha de radicación de la demanda (vigencia del nuevo CPT: 06/04/2026).
+- Cifras: ninguna cifra de liquidación cambia; solo aparecen fechas de vencimiento para las opciones nuevas.
+  Reproducido en la revisión: fuero sindical del trabajador con exigibilidad 04/05/2026 y radicación 01/06/2026 → 1 año,
+  vence el 04/05/2027; exigibilidad 10/01/2026 y radicación 01/02/2026 (CPT anterior) → 2 meses, vence el 10/03/2026;
+  estabilidad reforzada con exigibilidad 04/05/2026 y radicación 01/06/2026 → 2 años, vence el 04/05/2028.
+- Pruebas: `tests/services/test_areas_parametro.py` (2 nuevas) y `tests/views/test_dashboard.py` (1 nueva); suite
+  completa en verde (2550) y `ruff` limpio.
+- **Supuesto por confirmar** (Preguntas Abiertas, Sprint 131, bloque F, prescripción laboral en pantalla): como la
+  pantalla aún no pide la fecha de radicación, se usa la fecha de hoy como radicación estimada para elegir el régimen,
+  y el texto en pantalla lo dice.
+- **Falta del bloque F:** reclamo escrito, reconocimiento, suspensión y radicación real de la demanda en la pantalla
+  de la prescripción laboral; pantalla del parámetro `tope_auxilio_base`; conectar a la pantalla el valor de la hora de
+  la Ley 2101 y los aportes por período.
 
 **Bloque E, parte del motor — ✅ Hecho (2026-12-02, PR #100, tarjeta #11 sigue abierta):**
 - Un abono que llega cuando no hay nada exigible queda pendiente y se imputa a la(s) cuota(s) siguientes por orden de
