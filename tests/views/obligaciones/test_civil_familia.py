@@ -23,6 +23,8 @@ from tests.views.obligaciones.ayudas import (
     _expediente_con_titulo,
     _expediente_de_prueba,
     _filas_con_etiqueta_huerfana,
+    _llenar_fruto_civil,
+    _seleccionar_fruto_civil,
 )
 
 
@@ -829,3 +831,144 @@ def test_editar_obligacion_no_sobrescribe_su_fecha_con_la_del_titulo(qtbot, monk
     qtbot.addWidget(dialog)
 
     assert dialog.campo_fecha_origen.date().toPython() == date(2025, 11, 20)
+
+
+# --- Sprint 131, bloque J: buena fe, equidad y base de costas del fruto civil -----------------
+
+
+def _dialogo_fruto_civil(qtbot, monkeypatch, **kwargs):
+    expediente_id = _expediente_de_prueba(monkeypatch)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, **kwargs)
+    qtbot.addWidget(dialog)
+    return expediente_id, dialog
+
+
+def _guardada(expediente_id):
+    session = session_module.get_session()
+    try:
+        return session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    finally:
+        session.close()
+
+
+def test_fruto_civil_muestra_los_parametros_de_fe_equidad_y_costas(qtbot, monkeypatch):
+    _, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    dialog.show()
+    assert dialog.combo_modo_buena_fe_frutos.isVisible() is False
+
+    _seleccionar_fruto_civil(dialog)
+
+    assert dialog.combo_modo_buena_fe_frutos.isVisible() is True
+    assert dialog.check_descuento_equidad_frutos.isVisible() is True
+    assert dialog.combo_base_costas_frutos.isVisible() is True
+    # Por defecto: mala fe, base de costas = total de frutos; sin contestacion ni avaluo.
+    assert dialog.combo_modo_buena_fe_frutos.currentData() == "MALA_FE"
+    assert dialog.combo_base_costas_frutos.currentData() == "TOTAL_FRUTOS"
+    assert dialog.campo_fecha_contestacion_frutos.isVisible() is False
+    assert dialog.campo_avaluo_derecho_frutos.isVisible() is False
+    assert _filas_con_etiqueta_huerfana(dialog.layout_datos_basicos) == []
+
+    dialog.combo_modo_buena_fe_frutos.setCurrentIndex(
+        dialog.combo_modo_buena_fe_frutos.findData("BUENA_FE")
+    )
+    dialog.combo_base_costas_frutos.setCurrentIndex(
+        dialog.combo_base_costas_frutos.findData("DERECHO_DISPUTADO")
+    )
+    assert dialog.campo_fecha_contestacion_frutos.isVisible() is True
+    assert dialog.campo_avaluo_derecho_frutos.isVisible() is True
+    assert _filas_con_etiqueta_huerfana(dialog.layout_datos_basicos) == []
+
+
+def test_guarda_fruto_civil_con_los_valores_por_defecto_de_fe_y_costas(qtbot, monkeypatch):
+    expediente_id, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_fruto_civil(dialog)
+
+    dialog.guardar()
+
+    guardada = _guardada(expediente_id)
+    assert guardada.modo_buena_fe_frutos == "MALA_FE"
+    assert guardada.fecha_contestacion_frutos is None
+    assert guardada.descuento_equidad_frutos is False
+    assert guardada.base_costas_frutos == "TOTAL_FRUTOS"
+    assert guardada.avaluo_derecho_frutos is None
+
+
+def test_guarda_fruto_civil_de_buena_fe_con_contestacion_equidad_y_costas(qtbot, monkeypatch):
+    expediente_id, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_fruto_civil(dialog)
+    dialog.campo_gasto_conservacion.setText("")
+    dialog.combo_modo_buena_fe_frutos.setCurrentIndex(
+        dialog.combo_modo_buena_fe_frutos.findData("BUENA_FE")
+    )
+    dialog.campo_fecha_contestacion_frutos.setDate(date(2019, 3, 15))
+    dialog.check_descuento_equidad_frutos.setChecked(True)
+    dialog.combo_base_costas_frutos.setCurrentIndex(
+        dialog.combo_base_costas_frutos.findData("DERECHO_DISPUTADO_MAS_FRUTOS")
+    )
+    dialog.campo_avaluo_derecho_frutos.setText("50000000.00")
+
+    dialog.guardar()
+
+    guardada = _guardada(expediente_id)
+    assert guardada.modo_buena_fe_frutos == "BUENA_FE"
+    assert guardada.fecha_contestacion_frutos == date(2019, 3, 15)
+    assert guardada.descuento_equidad_frutos is True
+    assert guardada.base_costas_frutos == "DERECHO_DISPUTADO_MAS_FRUTOS"
+    assert guardada.avaluo_derecho_frutos == Decimal("50000000.00")
+
+
+def test_guardar_fruto_civil_con_otra_base_de_costas_exige_el_avaluo(qtbot, monkeypatch):
+    _, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_fruto_civil(dialog)
+    dialog.combo_base_costas_frutos.setCurrentIndex(
+        dialog.combo_base_costas_frutos.findData("DERECHO_DISPUTADO")
+    )
+
+    with pytest.raises(ValueError, match="avalúo"):
+        dialog.guardar()
+
+
+def test_guardar_fruto_civil_con_equidad_y_gasto_de_conservacion_lanza_error(qtbot, monkeypatch):
+    _, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_fruto_civil(dialog)  # trae gasto de conservacion de 100.000
+    dialog.check_descuento_equidad_frutos.setChecked(True)
+
+    with pytest.raises(ValueError, match="equidad"):
+        dialog.guardar()
+
+
+def test_editar_fruto_civil_precarga_fe_equidad_y_costas(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch)
+    session = session_module.get_session()
+    obligacion = Obligacion(
+        expediente_id=expediente_id,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Frutos del apartamento 301",
+        categoria="FRUTO_CIVIL",
+        fecha_origen=date(2019, 2, 1),
+        fecha_fin=date(2019, 4, 30),
+        fecha_referencia_canon=date(2019, 1, 31),
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("0"),
+        modo_buena_fe_frutos="BUENA_FE",
+        fecha_contestacion_frutos=date(2019, 3, 15),
+        descuento_equidad_frutos=True,
+        base_costas_frutos="DERECHO_DISPUTADO",
+        avaluo_derecho_frutos=Decimal("50000000.00"),
+    )
+    session.add(obligacion)
+    session.commit()
+    obligacion_id = obligacion.id
+    session.close()
+
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, obligacion_id=obligacion_id)
+    qtbot.addWidget(dialog)
+    dialog.show()
+
+    assert dialog.combo_modo_buena_fe_frutos.currentData() == "BUENA_FE"
+    assert dialog.campo_fecha_contestacion_frutos.date().toPython() == date(2019, 3, 15)
+    assert dialog.check_descuento_equidad_frutos.isChecked() is True
+    assert dialog.combo_base_costas_frutos.currentData() == "DERECHO_DISPUTADO"
+    assert dialog.campo_avaluo_derecho_frutos.text() == "50000000.00"
+    assert dialog.campo_fecha_contestacion_frutos.isVisible() is True
+    assert dialog.campo_avaluo_derecho_frutos.isVisible() is True

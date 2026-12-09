@@ -469,6 +469,22 @@ class Obligacion(Base):
     gasto_conservacion_mensual: Mapped[Decimal | None] = mapped_column(
         Numeric(18, 2), nullable=True
     )
+    # Sprint 131, bloque J (respuesta del despacho del 27/11/2026, Sprint 120 P5 y 121 P2):
+    # parametros del fruto civil. modo_buena_fe_frutos (MALA_FE por defecto: frutos desde el
+    # inicio de la posesion; BUENA_FE: desde la contestacion, `fecha_contestacion_frutos`),
+    # descuento de equidad del 15 % cuando no se prueban gastos, y base de las costas
+    # (TOTAL_FRUTOS por defecto; con las otras dos se necesita `avaluo_derecho_frutos`).
+    modo_buena_fe_frutos: Mapped[str] = mapped_column(
+        String(10), default="MALA_FE", server_default="MALA_FE"
+    )
+    fecha_contestacion_frutos: Mapped[date | None] = mapped_column(Date, nullable=True)
+    descuento_equidad_frutos: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="0"
+    )
+    base_costas_frutos: Mapped[str] = mapped_column(
+        String(40), default="TOTAL_FRUTOS", server_default="TOTAL_FRUTOS"
+    )
+    avaluo_derecho_frutos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
 
     expediente: Mapped[Expediente] = relationship(back_populates="obligaciones")
     abonos: Mapped[list[Abono]] = relationship(

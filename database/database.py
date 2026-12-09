@@ -71,6 +71,9 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     from database.migraciones.migrate_fechas_anuales_fijas import (
         migrar as migrar_fechas_anuales_fijas,
     )
+    from database.migraciones.migrate_fruto_civil_obligaciones import (
+        migrar as migrar_fruto_civil,
+    )
     from database.migraciones.migrate_fruto_civil_sprint100 import (
         migrar as migrar_fruto_civil_sprint100,
     )
@@ -133,6 +136,8 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     migrar_reajuste_anual_familia(ruta)
     # Sprint 131, bloque E: pago_anticipado_modo/mutuo_con_intereses_pactados en obligaciones.
     migrar_pago_anticipado(ruta)
+    # Sprint 131, bloque J: parametros del fruto civil (buena fe, equidad, costas) en obligaciones.
+    migrar_fruto_civil(ruta)
     # Sprint 73: agrega tipo_recurrencia/fechas_anuales_fijas a obligaciones --
     # sin dependencia de orden con migrar_reajuste_anual_familia (columnas
     # nuevas independientes en la misma tabla, ninguna de las dos siembra
