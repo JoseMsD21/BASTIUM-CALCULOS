@@ -408,6 +408,18 @@ fila en el resultado y en el PDF/Word, y el resumen muestra "Fruto Civil Causado
 intereses)". **El fruto civil no genera intereses** (el despacho no lo ha confirmado) y si el período pasa de la
 fecha de corte, solo se liquida hasta ese día, con un aviso.
 
+Desde diciembre de 2026 el formulario del fruto civil también pide:
+- **Posesión:** de **mala fe** (por defecto: los frutos se cuentan desde el inicio de la privación) o de **buena fe**
+  (se cuentan desde la **fecha de contestación** de la demanda, que se vuelve obligatoria).
+- **Descuento de equidad del 15 %:** cuando no se probaron gastos de conservación; no se puede combinar con un gasto
+  de conservación.
+- **Base de las costas:** el total de los frutos (por defecto), el derecho disputado o el derecho disputado más los
+  frutos; en los dos últimos casos hay que escribir el **avalúo del derecho disputado**.
+
+Si usas alguna de estas opciones, al liquidar aparece un aviso que explica cómo se aplicó (desde qué fecha se
+cuentan los frutos, el valor del descuento de equidad o la base de las costas y su valor); el aviso también sale en
+el PDF/Word. Con los valores por defecto no aparece ningún aviso nuevo.
+
 ### 5.4. Agregar una obligación recurrente (una cuota que se repite cada mes)
 
 Usa este tipo para deudas que se pagan mes a mes (ej. cuota de alimentos mensual).

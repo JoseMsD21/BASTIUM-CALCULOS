@@ -34,6 +34,11 @@ from app.services.parametro_service import cache_de_liquidacion
 from app.services.recurrencia_fechas_fijas import deserializar_fechas_anuales
 from app.services.vigencia_alimentos import fecha_fin_efectiva_recurrente
 
+_NOMBRE_BASE_COSTAS = {
+    BaseCostasFrutos.DERECHO_DISPUTADO: "el derecho disputado",
+    BaseCostasFrutos.DERECHO_DISPUTADO_MAS_FRUTOS: "el derecho disputado más los frutos",
+}
+
 
 class CivilFamiliaStrategy(AreaStrategy):
     """
@@ -130,6 +135,14 @@ class CivilFamiliaStrategy(AreaStrategy):
                     f"({fecha_corte.strftime('%d/%m/%Y')}); solo se liquidan los frutos "
                     "hasta la fecha de corte.",
                 )
+        for obligacion in obligaciones:
+            if obligacion.categoria != CATEGORIA_FRUTO_CIVIL:
+                continue
+            fruto = self._calcular_fruto_civil(obligacion, fecha_corte)
+            if fruto is None:
+                continue
+            for mensaje in self._alertas_fruto_civil(obligacion, fruto):
+                resultado = self._agregar_alerta(resultado, mensaje)
         return resultado
 
     def _usa_tramo_a_tramo(self, obligacion, abonos: list, fecha_corte: date) -> bool:
@@ -374,24 +387,9 @@ class CivilFamiliaStrategy(AreaStrategy):
         (frutos desde la contestacion o desde la posesion), descuento de equidad y base de las
         costas vienen de la obligacion (Sprint 131, bloque J). Costas: si la obligacion trae costas
         configuradas, la base es el total del fruto civil liquidado."""
-        self._validar_fruto_civil(obligacion)
-        fecha_final = min(obligacion.fecha_fin, fecha_corte)
-        if fecha_final < obligacion.fecha_origen:
+        resultado = self._calcular_fruto_civil(obligacion, fecha_corte)
+        if resultado is None:
             return []
-        resultado = calcular_fruto_civil(
-            canon_mensual=obligacion.valor,
-            fecha_referencia=obligacion.fecha_referencia_canon,
-            fecha_inicial=obligacion.fecha_origen,
-            fecha_final=fecha_final,
-            gasto_conservacion_mensual=obligacion.gasto_conservacion_mensual or Decimal("0"),
-            # Sprint 131, bloque J: los None son una obligacion aun no guardada (sin los
-            # valores por defecto de la BD) y equivalen al comportamiento anterior.
-            modo_buena_fe_frutos=ModoBuenaFeFrutos(obligacion.modo_buena_fe_frutos or "MALA_FE"),
-            fecha_buena_fe_hasta=obligacion.fecha_contestacion_frutos,
-            descuento_equidad_sin_gastos=bool(obligacion.descuento_equidad_frutos),
-            base_costas_frutos=BaseCostasFrutos(obligacion.base_costas_frutos or "TOTAL_FRUTOS"),
-            avaluo_derecho=obligacion.avaluo_derecho_frutos,
-        )
         eventos = []
         for mes in resultado.meses:
             etiqueta = (
@@ -412,6 +410,54 @@ class CivilFamiliaStrategy(AreaStrategy):
         if evento_costas is not None:
             eventos.append(evento_costas)
         return eventos
+
+    def _calcular_fruto_civil(self, obligacion, fecha_corte: date):
+        """Resultado del motor del fruto civil con los parametros de la obligacion, o `None`
+        si el periodo de privacion empieza despues de la fecha de corte."""
+        self._validar_fruto_civil(obligacion)
+        fecha_final = min(obligacion.fecha_fin, fecha_corte)
+        if fecha_final < obligacion.fecha_origen:
+            return None
+        return calcular_fruto_civil(
+            canon_mensual=obligacion.valor,
+            fecha_referencia=obligacion.fecha_referencia_canon,
+            fecha_inicial=obligacion.fecha_origen,
+            fecha_final=fecha_final,
+            gasto_conservacion_mensual=obligacion.gasto_conservacion_mensual or Decimal("0"),
+            # Sprint 131, bloque J: los None son una obligacion aun no guardada (sin los
+            # valores por defecto de la BD) y equivalen al comportamiento anterior.
+            modo_buena_fe_frutos=ModoBuenaFeFrutos(obligacion.modo_buena_fe_frutos or "MALA_FE"),
+            fecha_buena_fe_hasta=obligacion.fecha_contestacion_frutos,
+            descuento_equidad_sin_gastos=bool(obligacion.descuento_equidad_frutos),
+            base_costas_frutos=BaseCostasFrutos(obligacion.base_costas_frutos or "TOTAL_FRUTOS"),
+            avaluo_derecho=obligacion.avaluo_derecho_frutos,
+        )
+
+    @staticmethod
+    def _alertas_fruto_civil(obligacion, resultado) -> list[str]:
+        """Avisos informativos de como se liquido el fruto civil (fe, equidad, base de costas).
+        Con los valores por defecto no hay ninguno."""
+        prefijo = f"Fruto civil '{obligacion.concepto}':"
+        alertas = []
+        if resultado.modo_buena_fe_frutos == ModoBuenaFeFrutos.BUENA_FE:
+            desde = resultado.fecha_inicio_frutos
+            texto = (
+                f"{prefijo} liquidado como poseedor de buena fe; los frutos se cuentan desde la "
+                f"contestación de la demanda ({desde.strftime('%d/%m/%Y')})."
+            )
+            alertas.append(texto)
+        if resultado.descuento_equidad_aplicado:
+            alertas.append(
+                f"{prefijo} se aplicó el descuento de equidad del 15 % sobre el canon (no se "
+                f"probaron gastos): {formatear_moneda(resultado.total_gastos_conservacion)}."
+            )
+        if resultado.base_costas_frutos != BaseCostasFrutos.TOTAL_FRUTOS:
+            alertas.append(
+                f"{prefijo} la base de las costas es "
+                f"{_NOMBRE_BASE_COSTAS[resultado.base_costas_frutos]} "
+                f"({formatear_moneda(resultado.base_costas)}) y no el total de los frutos."
+            )
+        return alertas
 
     @staticmethod
     def _evento_indexacion(

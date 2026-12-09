@@ -46,7 +46,7 @@ Sprint 134):
   contenciosa hasta la ejecutoria (art. 634 par. 2 E.T.; ejecutoria por constancia o estimada).
 - **Laboral:** horas extra con los factores de la Ley 2466 en la pantalla y su promedio en la base de cesantías,
   prima e indemnizaciones (no en vacaciones); **Civil:** fruto civil (beneficio
-  dejado de percibir) y Suma Única con abonos liquidada tramo a tramo, como pidió el despacho.
+  dejado de percibir, con posesión de buena o mala fe, descuento de equidad del 15 % y base de costas) y Suma Única con abonos liquidada tramo a tramo, como pidió el despacho.
 - **Motores nuevos (aún sin pantalla):** cálculo actuarial (Decreto 1296/2022), retroactivo pensional, contrato
   realidad, fruto civil, prescripción laboral de la Ley 2452 (3 años; fuero sindical 1 año; estabilidad reforzada
   2 años), valor de la hora ordinaria con las horas mensuales de la Ley 2101 (235, 230, 220 y 210) y aportes a
