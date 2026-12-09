@@ -445,6 +445,11 @@ class Obligacion(Base):
     # (salario mensual directo, sin conversion).
     salario_diario: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
     dias_laborados_semana: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Sprint 131, bloque F: salario con el que se compara el tope de 2 SMMLV del auxilio de
+    # transporte (DEVENGADO_MES por defecto o TIEMPO_COMPLETO).
+    tope_auxilio_base: Mapped[str] = mapped_column(
+        String(20), default="DEVENGADO_MES", server_default="DEVENGADO_MES"
+    )
 
     # Sprint 61: tipo de accion (prescripcion, TipoAccion.value en minuscula,
     # ej. "ordinaria") o de proceso (caducidad, clave de
