@@ -91,6 +91,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque K — Tabla de mortalidad de inválidos: validar la extracción](#sprint-131-bloque-k--tabla-de-mortalidad-de-inválidos-validar-la-extracción)
 - [Sprint 132 — Plazos de tutela en el gestor de casos: ¿días corridos o hábiles sin vacancia?](#sprint-132--plazos-de-tutela-en-el-gestor-de-casos-días-corridos-o-hábiles-sin-vacancia)
 - [Sprint 131, bloque P — Datos reales en el gestor: cifrado del equipo y permisos por rol](#sprint-131-bloque-p--datos-reales-en-el-gestor-cifrado-del-equipo-y-permisos-por-rol)
+- [Sprint 97 — Indemnización de perjuicios: ¿qué variantes litiga el despacho?](#sprint-97--indemnización-de-perjuicios-qué-variantes-litiga-el-despacho)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -481,6 +482,31 @@ cada uno. Propuesta del equipo:
 
 **Qué necesito exactamente:** (1) "A" o "B"; (2) la lista de equipos con su sistema y edición; (3) "de acuerdo con la
 tabla" o la tabla corregida.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 97 — Indemnización de perjuicios: ¿qué variantes litiga el despacho?
+
+**Contexto:** el despacho envió 8 plantillas de indemnización de perjuicios extracontractual (X1 a X6, X8 y X10). Se
+decidió construirlas dentro del área Civil, como un tipo de obligación nuevo, y en este orden: (1) daño emergente
+(X1); (2) lucro cesante de la víctima (X2 víctima incapacitada y X10 beneficio dejado de percibir); (3) lucro cesante
+de familiares por muerte (X3 cónyuge e hijos, X4 padres, X5 padres de hijo menor fallecido); (4) perjuicios al
+pensionado de fondo privado (X8). El fruto civil (X6) ya está hecho. Cada variante tiene reglas propias de reparto
+entre beneficiarios, así que conviene empezar por las que el despacho usa más.
+
+**Pregunta 1 — ¿Cuáles de estas variantes litiga el despacho, y con qué frecuencia?** *Por qué:* el orden de arriba
+va de la más simple a la más compleja; si alguna es muy frecuente (o nunca se usa), cambia el orden o se descarta.
+
+**Pregunta 2 — ¿Hay algún tipo de perjuicio que litiguen y no esté en las plantillas?** *Por qué:* por ejemplo,
+perjuicios morales o daño a la vida de relación tasados en SMMLV; hoy solo existen como un capital digitado a mano.
+
+**Qué necesito exactamente:** (1) para cada variante (X1, X2, X3, X4, X5, X8, X10): "frecuente", "a veces" o "nunca";
+(2) los tipos de perjuicio que falten, con un caso de ejemplo si lo tienen.
 
 **Respuesta del despacho:**
 
