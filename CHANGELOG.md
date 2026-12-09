@@ -7,6 +7,23 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Gestor de casos: documentos y verificador (2026-12-08)
+
+- Tercera fase de la suite del despacho en `app/gestor/` (ADR-010): escritos `.docx` desde las plantillas del
+  despacho (demandas y memoriales por área y proceso, con su diccionario de campos y lista de anexos), paquete del
+  escrito con huellas (y PDF si el equipo tiene LibreOffice) y el verificador, que coteja datos, cifras, fechas,
+  montos en letras y citas antes de entregar un borrador.
+- Montos en letras con dos estilos en una sola función (`app.core.letras.monto_en_letras`): `"liquidacion"` (el de
+  siempre, en el PDF y el Word de la liquidación, que no cambian) y `"escrito"` (el del despacho para sus escritos:
+  "DOS MILLONES DE PESOS CON CINCUENTA CENTAVOS M/CTE"); se comprobaron 20.017 montos contra la suite.
+- Todavía sin pantalla ni interfaz: no cambia nada de lo que el despacho usa hoy.
+
+### Dependencia nueva: jinja2 (2026-12-08)
+
+- `jinja2` (con `markupsafe`) en `requirements-app.txt`: lo necesitan las plantillas `.docx` de los escritos del
+  gestor de casos, que el despacho escribió con jinja2 (fase 3 de la suite, ADR-010). Es una biblioteca pura de
+  Python, sin código nativo. El lanzador todavía no la exige al abrir: el gestor aún no tiene pantalla.
+
 ### Gestor de casos: casos, clientes, conocimiento y extracción (2026-12-08)
 
 - Segunda fase de la suite del despacho en `app/gestor/` (ADR-010): puente al motor de cálculo (`motor.py`), casos

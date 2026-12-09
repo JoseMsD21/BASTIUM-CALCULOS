@@ -99,7 +99,7 @@ Dentro de `app/`:
 | `services/` | Lo que une el motor con la base de datos: reglas por área, parámetros legales, recálculos |
 | `views/` | Las pantallas (PySide6) |
 | `domain/` | Tipos del dominio jurídico compartidos (radicado, abonos) |
-| `gestor/` | El gestor de casos del despacho, que entra por fases (ADR-010): `nucleo/` (huella de verificación, reloj, texto, fechas, dinero y el calendario, que es una capa sobre `engine/temporal/`), `plataforma/` (su base SQLite, bitácora, usuarios, licencias, respaldos), `motor.py` (única puerta al motor de cálculo), `casos/`, `clientes/`, `conocimiento/`, `extraccion/` y `agentes/` (la IA, hoy sin ningún proveedor) |
+| `gestor/` | El gestor de casos del despacho, que entra por fases (ADR-010): `nucleo/` (huella de verificación, reloj, texto, fechas, dinero y el calendario, que es una capa sobre `engine/temporal/`), `plataforma/` (su base SQLite, bitácora, usuarios, licencias, respaldos), `motor.py` (única puerta al motor de cálculo), `casos/`, `clientes/`, `conocimiento/`, `extraccion/`, `documentos/` (escritos `.docx` desde plantillas), `verificador/` y `agentes/` (la IA, hoy sin ningún proveedor) |
 | `core/` | Piezas transversales: formato de cifras, montos en letras, apariencia, constantes |
 | `assets/` | Fuentes, logos, íconos y temas |
 
