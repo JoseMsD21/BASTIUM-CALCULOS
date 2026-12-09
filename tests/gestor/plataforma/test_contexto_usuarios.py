@@ -1,13 +1,10 @@
-"""Contexto (auditoría y eventos), usuarios y respaldos del gestor."""
-
-import zipfile
+"""Contexto (auditoría y eventos) y usuarios del gestor."""
 
 import pytest
 
 from app.gestor.nucleo.errores import DatoInvalido, NoEncontrado
 from app.gestor.plataforma import bitacora
 from app.gestor.plataforma.contexto import MAX_INTENTOS
-from app.gestor.plataforma.respaldo import respaldar, verificar_respaldo
 from app.gestor.plataforma.usuarios import ServicioUsuarios
 
 
@@ -60,21 +57,3 @@ def test_usuarios_roles_y_responsable(ctx):
         usuarios.asignar_responsable(1, ana)  # inactiva
     with pytest.raises(NoEncontrado):
         usuarios.asignar_responsable(12345, 1)  # el caso no existe
-
-
-def test_respaldo_con_manifiesto_de_huellas(ctx, tmp_path):
-    carpeta = ctx.config.carpeta
-    (carpeta / "casos" / "1").mkdir(parents=True)
-    (carpeta / "casos" / "1" / "demanda.txt").write_text("Señor Juez", encoding="utf-8")
-    archivo = respaldar(ctx.conexion, carpeta, tmp_path / "respaldos", ctx.reloj)
-    assert archivo.name == "bastium-respaldo-20261130-090000.zip"
-    assert verificar_respaldo(archivo) == []
-
-    alterado = tmp_path / "alterado.zip"
-    with zipfile.ZipFile(archivo) as origen, zipfile.ZipFile(alterado, "w") as destino:
-        for nombre in origen.namelist():
-            datos = origen.read(nombre)
-            if nombre == "casos/1/demanda.txt":
-                datos = b"Otro texto"
-            destino.writestr(nombre, datos)
-    assert verificar_respaldo(alterado) == ["casos/1/demanda.txt"]

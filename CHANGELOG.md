@@ -7,6 +7,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Gestor de casos: respaldos cifrados (2026-12-09)
+
+- Sprint 131, bloque P (lo pidió el despacho el 27/11/2026, Sprint 123 P8): copia diaria automática de la base, los
+  documentos y la configuración del gestor, cifrada con AES-GCM de 256 bits, con su huella SHA-256 registrada.
+- La llave se guarda con la cuenta de Windows del equipo y se entrega una sola vez como clave de recuperación para
+  imprimir; con ella se restaura en otro equipo.
+- Copia fuera del equipo en una segunda carpeta que elige el despacho (USB, disco externo o carpeta sincronizada).
+- Prueba de restauración trimestral con constancia en `registros/pruebas_restauracion.md`, y orden `restaurar`
+  que nunca escribe sobre los datos en uso. Todo desde *Ajustes → Respaldos cifrados* o el lanzador.
+- Ajustes del gestor ya no menciona llaves de IA ni el buzón judicial, que no están en esta versión.
+
 ### Dependencia nueva: cifrado de los respaldos del gestor (2026-12-09)
 
 - `cryptography` en `requirements-app.txt`, para que el gestor de casos cifre sus respaldos con AES-GCM (Sprint 131,

@@ -160,3 +160,6 @@ ol.linea li.evento-vencimiento::before, ol.linea li.evento-calidad::before {
 ol.linea .fecha { display: inline-block; min-width: 11.5rem; color: var(--tinta-suave); }
 ul.lista-variables { list-style: none; padding: 0; columns: 2; font-size: .85rem; }
 ul.lista-variables li { padding: .15rem 0; break-inside: avoid; }
+/* Clave de recuperación de los respaldos: grande, legible y fácil de copiar a mano. */
+.clave-recuperacion { font-family: ui-monospace, Consolas, monospace; font-size: 1.25rem; letter-spacing: .06em;
+  word-break: break-all; padding: .8rem 1rem; border: 2px dashed var(--tinta); border-radius: var(--radio); }
