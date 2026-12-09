@@ -324,6 +324,25 @@ arquitectura del Sprint 97 (¿área nueva o submodo de Civil/Familia?), de la qu
 
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque P.
 
+**Actualización 2026-12-09 — gestor de casos integrado, solo en demostración.** El equipo decidió el gestor
+**dentro del repositorio**, en `app/gestor/` (ADR-010). La suite que entregó el despacho (PR #93) entró por fases:
+núcleo y plataforma (#130); motor, casos, clientes, conocimiento y extracción (#132); documentos y verificador
+(#133, #134); flujo de borradores (#136); vigilancia, calidad y armado del sistema (#137); interfaz web y lanzador
+(#138, #139). Usa el calendario y los montos en letras de la aplicación (una sola pieza por función). Hoy solo abre
+una carpeta de demostración con datos ficticios (`python -m app.gestor demo`) y no envía nada hacia afuera salvo la
+consulta pública por radicado que autorizó el despacho (Sprint 123, P6).
+
+Falta, en este orden:
+1. **Bloque P del Sprint 131:** cifrado en reposo de la base del gestor, usuarios con contraseña y roles, respaldos
+   cifrados con prueba de restauración. Hoy los respaldos del gestor no van cifrados y los usuarios no tienen
+   contraseña. Con esto se quita la restricción de demostración.
+2. **IA externa** (Gemini, Claude, compatibles con OpenAI), con seudonimización y presupuesto: solo después del
+   punto 1. Tampoco entran antes el buzón judicial por IMAP ni los avisos por correo o Telegram.
+3. **Despacho:** revisar el catálogo de 23 procesos (todos con `revisado_por_despacho: false`) y las plantillas
+   base; probar la consulta de la Rama Judicial con un radicado propio (D1-2); responder el plazo de tutela
+   (Preguntas Abiertas, Sprint 132), que el gestor no calcula mientras tanto.
+4. **API `bastium_api/`** (fase 2 de la tabla, decisión #7): sigue pendiente, aparte del gestor.
+
 **Tarjeta:** #64. **Bloqueado por:** decisiones del equipo (#7 capa API, gestor dentro del repo o externo, sello con firma real) y
 respuestas del despacho (Sprint 118 preguntas 1, 3 y 6; Sprint 123 de Preguntas Abiertas si se adopta el gestor).
 
@@ -337,14 +356,13 @@ Detalle completo, pruebas y riesgos en [REVISION_PLATAFORMA_2026-11-17.md](../hi
 | 0 | `.gitignore`, `calculator.py`, `radicado.py` | — | ✅ Hecho en el Sprint 122 |
 | 1 | Cortar la dependencia del motor con SQLAlchemy/`holidays` (Sprint 104) sin cambiar cifras | — | ✅ Hecho en el Sprint 130 |
 | 2 | API `bastium_api/` con el redondeo del escritorio por defecto | Decisión #7 + fase 1 | 2-3 días |
-| 3 | Gestor `bastium/` usando `CalendarUtils` | Decisión del equipo + fase 2 | 5-8 días |
+| 3 | Gestor usando `CalendarUtils` | Decisión del equipo + fase 2 | ✅ En `app/gestor/` (PR #130 a #139), solo demostración hasta el bloque P |
 | 4 | Calendario propio en vez de `holidays` | Despacho (Sprint 118: 1, 2, 6) | 2 días |
 | 5 | Redondeo exacto por período por defecto | Despacho (Sprint 118: 3) | 2-3 días |
 
 **Decisiones abiertas** (paleta, API/gestor, sello, publicación del PDF maestro): Preguntas Abiertas, Sprint 124.
 
-**Siguiente paso:** que el equipo decida la fase 2 y la 3, y pedir al autor que rebase sobre el `main` actual y
-entregue PRs separados (API, gestor).
+**Siguiente paso:** el bloque P del Sprint 131 para el gestor; la API (fase 2) espera la decisión #7.
 
 ---
 
