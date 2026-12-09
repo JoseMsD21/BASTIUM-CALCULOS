@@ -7,6 +7,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Dependencia nueva: cifrado de los respaldos del gestor (2026-12-09)
+
+- `cryptography` en `requirements-app.txt`, para que el gestor de casos cifre sus respaldos con AES-GCM (Sprint 131,
+  bloque P: copia cifrada diaria, pedida por el despacho el 27/11/2026, P8). Trae `cffi` y `pycparser`; se instala
+  ya compilada en Windows, Mac y Linux para Python 3.13 a 3.15. Todavía ningún módulo la usa: llega en el PR de los
+  respaldos.
+
 ### Documentación del gestor de casos (2026-12-09)
 
 - Guía de usuario (sección 8), FUNCIONALIDADES y README: el gestor de casos y cómo abrir su demostración.
