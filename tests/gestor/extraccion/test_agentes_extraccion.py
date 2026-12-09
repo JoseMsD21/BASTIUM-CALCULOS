@@ -4,11 +4,12 @@ import json
 
 import pytest
 
-from app.gestor.agentes.base import ErrorProveedor, Respuesta
-from app.gestor.agentes.enrutador import Enrutador, Eslabon, SinIA, extraer_json, parsear_cadena
+from app.gestor.agentes.base import ErrorProveedor
+from app.gestor.agentes.enrutador import Eslabon, SinIA, extraer_json, parsear_cadena
 from app.gestor.agentes.tareas import CLASIFICAR_ACTUACION, EXTRAER_DATOS
 from app.gestor.extraccion import pre_extractor
 from app.gestor.extraccion.extractor import Extractor
+from tests.gestor.ayudas import ProveedorFalso, enrutador
 
 RELATO = (
     "Soy María Fernanda Gómez Ruiz, cédula 52.123.456. El papá de mi hija Sofía, Carlos Andrés "
@@ -16,26 +17,6 @@ RELATO = (
     "Comisaría Segunda de Neiva donde se comprometió a pagar $300.000 cada mes, los días 5. "
     "Desde el 5 de noviembre de 2025 no volvió a pagar. Mi celular es 300 123 4567."
 )
-
-
-class ProveedorFalso:
-    def __init__(self, nombre, respuestas, es_local=False):
-        self.nombre, self.es_local = nombre, es_local
-        self.respuestas, self.recibidos = list(respuestas), []
-
-    def generar(self, modelo, solicitud):
-        self.recibidos.append(solicitud)
-        r = self.respuestas.pop(0)
-        if isinstance(r, Exception):
-            raise r
-        return Respuesta(r, self.nombre, modelo, 100, 50)
-
-
-def enrutador(ctx, proveedores, cadena=("falso:m1",), presupuesto=10_000):
-    cadenas = {k: parsear_cadena(list(cadena)) for k in ("bajo", "medio", "alto", "verificador")}
-    return Enrutador(
-        ctx, {p.nombre: p for p in proveedores}, cadenas, presupuesto_diario=presupuesto
-    )
 
 
 def test_parsear_cadena_con_modelo_que_tiene_dos_puntos():
