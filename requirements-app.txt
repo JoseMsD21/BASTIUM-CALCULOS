@@ -10,3 +10,8 @@ holidays
 # Plantillas .docx de los escritos del gestor de casos (app/gestor/documentos; ADR-010). Trae
 # markupsafe. Biblioteca pura de Python, sin código nativo.
 jinja2>=3.1
+# Interfaz web local del gestor de casos (app/gestor/web; ADR-010). Solo escucha en 127.0.0.1.
+# Las tres son Python puro: starlette trae anyio; uvicorn trae h11 y click.
+starlette>=0.40
+python-multipart>=0.0.9
+uvicorn>=0.30

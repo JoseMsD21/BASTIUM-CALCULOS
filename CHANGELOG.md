@@ -7,6 +7,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Dependencias nuevas: interfaz web local del gestor (2026-12-08)
+
+- `starlette` (la aplicación web), `python-multipart` (formularios y carga de archivos) y `uvicorn` (el servidor,
+  que solo escucha en 127.0.0.1) en `requirements-app.txt`, para la interfaz del gestor de casos (fase 5 de la
+  suite, ADR-010). Las tres son Python puro; traen `anyio`, `h11` y `click`. El lanzador todavía no las exige al
+  abrir: el gestor solo se abrirá en modo demostración.
+
 ### Gestor de casos: vigilancia judicial, calidad y armado del sistema (2026-12-08)
 
 - Fase 4 de la suite del despacho en `app/gestor/` (ADR-010): vigilancia del expediente (consulta pública de la Rama
