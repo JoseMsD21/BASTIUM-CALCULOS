@@ -21,6 +21,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 - Mientras nadie tenga contraseña, el gestor funciona igual que antes. Sigue solo en modo demostración: faltan los
   permisos por rol y el cifrado en reposo.
 
+### Indemnización de perjuicios: arquitectura decidida (Sprint 97, 2026-12-09)
+
+- La indemnización de perjuicios extracontractual se construirá dentro del área Civil, como un tipo de obligación
+  nuevo, y no como séptima área. Orden: daño emergente (X1), lucro cesante de la víctima (X2, X10), de familiares por
+  muerte (X3 a X5) y del pensionado de fondo privado (X8). Pregunta nueva al despacho sobre qué variantes litiga.
+  Todavía no cambia código ni cifras.
+
+### Calendario de versiones (2026-12-09)
+
+- La 0.3.0 ya no espera el cierre del Sprint 131: sale en diciembre de 2026 con el gestor de casos en modo
+  demostración, la reorganización del repositorio y los bloques del Sprint 131 ya integrados. El cierre del Sprint 131
+  pasa a la 0.4.0, lo pedido por el despacho para después pasa a la 0.5.0 y las fases de la plataforma que faltan
+  empiezan en la 0.6.0 (`CONTRIBUTING.md`, sección "Versiones").
+
 ### Fruto civil en la pantalla: buena fe, equidad y base de costas (Sprint 131, bloque J, partes 2 y 3; PR #141 y #144)
 
 - El formulario del fruto civil captura la posesión de mala fe (por defecto) o de buena fe con la fecha de
