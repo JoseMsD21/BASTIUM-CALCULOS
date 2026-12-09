@@ -838,8 +838,23 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - `CivilFamiliaStrategy._calcular_fruto_civil` reúne la llamada al motor, que usan los eventos y los avisos.
 - Cifras: ninguna cambia (2.731.013,92; 1.569.056,63; 2.576.361,83). Pruebas en
   `tests/services/test_civil_fruto_civil.py`; suite completa en verde (2485) y `ruff` limpio.
-- **Falta del bloque J:** las listas de expensas necesarias y mejoras útiles por obligación (formulario y
-  estrategia), y mostrar `saldo_neto_frutos` y `base_costas` como filas en el resultado y en los documentos.
+- Lo que faltaba de esta parte sigue en la parte 4 (abajo).
+
+**Bloque J, parte 4 — ✅ Hecho (2026-12-09, PR #148, tarjeta #83 sigue abierta):**
+- Formulario y estrategia Civil/Familia: la obligación "Fruto civil" captura las **expensas necesarias** (art. 965,
+  `dd/mm/aaaa; monto; concepto`) y, solo en buena fe, las **mejoras útiles** (art. 966, `dd/mm/aaaa; valor de las
+  obras; mayor valor venal (opcional); concepto`), una por línea, con el **criterio de mejoras** (`VALOR_OBRAS` por
+  defecto o `MAYOR_VALOR_VENAL`). Se validan al guardar (`parsear_expensas` y `parsear_mejoras` en
+  `app/engine/civil/fruto_civil.py`); en mala fe las mejoras se ocultan y se guardan vacías.
+- Tres columnas nuevas en `obligaciones` (`expensas_frutos`, `mejoras_frutos`, `criterio_mejoras_frutos`) con la
+  migración idempotente `database/migraciones/migrate_fruto_civil_expensas.py`.
+- Aviso informativo con el total de expensas, el de mejoras y el **saldo neto de los frutos** (no se descuenta del
+  total liquidado); también llega al PDF/Word. Con los valores por defecto no aparece ningún aviso nuevo.
+- Cifras: ninguna existente cambia. Caso nuevo (buena fe con contestación el 15/03/2019, expensa de 100.000 y mejora
+  de 400.000): frutos 1.569.056,63 y saldo neto 1.069.056,63, reproducido en la revisión. Suite completa en verde
+  (2529) y `ruff` limpio.
+- **Falta del bloque J:** mostrar `saldo_neto_frutos` y `base_costas` como filas en el resultado y en los documentos
+  (hoy solo como avisos).
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
