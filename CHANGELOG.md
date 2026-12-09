@@ -7,6 +7,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Gestor de casos: vigilancia judicial, calidad y armado del sistema (2026-12-08)
+
+- Fase 4 de la suite del despacho en `app/gestor/` (ADR-010): vigilancia del expediente (consulta pública de la Rama
+  Judicial por radicado, página pública del juzgado, carpeta sincronizada del expediente virtual e importación
+  manual de actuaciones), con término provisional y aviso en la bandeja interna; control de calidad; y
+  `sistema.py`, que arma todos los servicios del gestor.
+- Solo sale del equipo la consulta pública que autorizó el despacho (P6): el radicado o la dirección pública del
+  juzgado, con pausa y sin credenciales; las pruebas comprueban qué se envía. No se integran el buzón judicial por
+  IMAP (el despacho pidió evitar el uso de las credenciales del correo) ni los avisos por correo o Telegram.
+
 ### Gestor de casos: flujo de borradores (2026-12-08)
 
 - Fase 3b de la suite del despacho en `app/gestor/` (ADR-010): el flujo que lleva un caso hasta el borrador

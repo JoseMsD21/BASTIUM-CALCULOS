@@ -250,3 +250,10 @@ ya confirmó). En tutela no coinciden: la app cuenta días corridos y la suite d
 una parte de la respuesta P6 del Sprint 118. Hasta que el despacho responda (Preguntas abiertas, Sprint 132), el
 gestor no calcula plazos de tutela.
 
+**Vigilancia (fase 4, 08/12/2026):** la única conexión a internet del gestor es la consulta pública por expediente
+que autorizó el despacho (Sprint 123, P6): el radicado a la API pública de la Rama Judicial y una petición GET a la
+página pública del juzgado, con pausa entre consultas y sin credenciales. Solo tres archivos pueden usar la red
+(`vigilancia/http.py`, `rama_judicial.py` y `enlace_web.py`; `tests/gestor/test_arquitectura.py`), y sus pruebas
+comprueban qué envían. El buzón judicial por IMAP (credenciales del correo del abogado, que el despacho pidió evitar)
+no se integra, y los avisos quedan solo en la bandeja interna: correo y Telegram esperan el bloque P.
+

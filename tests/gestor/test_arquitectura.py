@@ -13,6 +13,13 @@ PROHIBIDOS = {
 # Sin ninguna salida hacia afuera hasta el Sprint 131, bloque P (cifrado y roles): ni red, ni
 # correo, ni IA externa. Cuando se integren esos módulos, esta lista cambia en su propio PR.
 RED = {"socket", "ssl", "http", "urllib", "smtplib", "imaplib", "poplib", "ftplib", "telnetlib"}
+# Única excepción: la consulta pública por expediente que autorizó el despacho (Sprint 123, P6),
+# en estos archivos y nada más (sus pruebas comprueban qué envían).
+RED_PERMITIDA = {
+    "vigilancia/http.py",
+    "vigilancia/rama_judicial.py",
+    "vigilancia/enlace_web.py",
+}
 # Capas: quién puede importar a quién (el núcleo no depende de nada del gestor).
 NO_PUEDE_IMPORTAR = {
     "nucleo": (
@@ -61,7 +68,7 @@ def test_sin_salidas_hacia_afuera():
         f"{a.relative_to(RAIZ)}: {m}"
         for a in _archivos()
         for m in _modulos(a)
-        if m.split(".")[0] in RED
+        if m.split(".")[0] in RED and a.relative_to(PAQUETE).as_posix() not in RED_PERMITIDA
     ]
     assert violaciones == []
 
