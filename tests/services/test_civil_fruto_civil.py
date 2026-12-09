@@ -393,3 +393,51 @@ def test_fruto_civil_sin_expensas_ni_mejoras_no_agrega_el_aviso_de_saldo_neto():
     resultado = CivilFamiliaStrategy().liquidar([_fruto_civil()], [], date(2020, 1, 1))
 
     assert not [a for a in _alertas_fruto(resultado) if "saldo neto" in a]
+
+
+# --- Sprint 131, bloque J (parte 5): saldo neto y base de costas como filas del resultado ---
+
+
+def _filas_informativas(resultado):
+    return [i for i in resultado.items if i.balance.event_type == "FRUTO_CIVIL_INFORMATIVO"]
+
+
+def test_fruto_civil_con_expensas_y_mejoras_muestra_el_saldo_neto_como_fila_sin_sumarlo():
+    obligacion = _fruto_civil(
+        gasto_conservacion_mensual=None,
+        modo_buena_fe_frutos="BUENA_FE",
+        fecha_contestacion_frutos=date(2019, 3, 15),
+        expensas_frutos="01/03/2019; 100000",
+        mejoras_frutos="10/02/2019; 400000",
+    )
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    filas = _filas_informativas(resultado)
+    assert len(filas) == 1
+    assert "Saldo neto de los frutos" in filas[0].concept
+    assert "$1.069.056,63" in filas[0].concept
+    assert filas[0].date == date(2019, 4, 30)
+    # La fila no suma: el capital sigue siendo el de los frutos.
+    assert resultado.final_balance().principal == Decimal("1569056.63")
+
+
+def test_fruto_civil_con_otra_base_de_costas_muestra_la_base_como_fila(
+    _sin_validar_rango_de_costas,
+):
+    obligacion = _costas(
+        base_costas_frutos="DERECHO_DISPUTADO_MAS_FRUTOS",
+        avaluo_derecho_frutos=Decimal("50000000.00"),
+    )
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    filas = _filas_informativas(resultado)
+    assert len(filas) == 1
+    assert "Base de las costas" in filas[0].concept
+    assert "$52.731.013,92" in filas[0].concept
+    assert resultado.final_balance().principal == Decimal("2731013.92")
+
+
+def test_fruto_civil_con_valores_por_defecto_no_agrega_filas_informativas():
+    resultado = CivilFamiliaStrategy().liquidar([_fruto_civil()], [], date(2020, 1, 1))
+
+    assert _filas_informativas(resultado) == []

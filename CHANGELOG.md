@@ -7,6 +7,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Fruto civil: saldo neto y base de las costas como filas del resultado (Sprint 131, bloque J, parte 5; PR #159)
+
+- El saldo neto de los frutos (frutos − expensas − mejoras) y la base de las costas, cuando no es el total de los
+  frutos, salen como filas informativas al final de la tabla del fruto civil y en el PDF/Word, con importe 0,00: no se
+  suman al capital. Los avisos se mantienen. Ninguna cifra cambia y con los valores por defecto no aparece ninguna fila
+  nueva. Con esto el bloque J queda completo.
+
 ### Gestor de casos: contraseñas e inicio de sesión (2026-12-09)
 
 - Sprint 131, bloque P (lo pidió el despacho el 27/11/2026): cada usuario del gestor entra con su contraseña desde

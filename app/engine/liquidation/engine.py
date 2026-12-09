@@ -145,6 +145,9 @@ class LiquidationCore:
             "INCAPACIDAD_EMPLEADOR",
             "SUSPENSION_INFORMATIVA",
             "INCAPACIDAD_INFORMATIVA",
+            # FRUTO_CIVIL_INFORMATIVO (Sprint 131, bloque J): filas con amount=0.00 que muestran
+            # el saldo neto de los frutos y la base de las costas sin sumarlos al capital.
+            "FRUTO_CIVIL_INFORMATIVO",
         }
 
     def process(self, chronological_events: list[Event], cutoff_date: date) -> LiquidationResult:

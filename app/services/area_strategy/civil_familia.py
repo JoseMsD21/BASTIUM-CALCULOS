@@ -406,12 +406,43 @@ class CivilFamiliaStrategy(AreaStrategy):
                     event_type=CATEGORIA_FRUTO_CIVIL,
                 )
             )
+        # Sprint 131, bloque J: filas informativas (importe 0, no suman) con el saldo neto de
+        # los frutos y la base de las costas; el valor va en la descripcion de la fila.
+        fecha_filas = (
+            resultado.meses[-1].hasta
+            if resultado.meses
+            else min(obligacion.fecha_fin, fecha_corte)
+        )
+        if resultado.total_expensas_necesarias or resultado.total_mejoras_utiles:
+            eventos.append(
+                self._fila_informativa_fruto(
+                    fecha_filas,
+                    f"Saldo neto de los frutos (frutos - expensas - mejoras): "
+                    f"{formatear_moneda(resultado.saldo_neto_frutos)} — {obligacion.concepto}",
+                )
+            )
+        if resultado.base_costas_frutos != BaseCostasFrutos.TOTAL_FRUTOS:
+            eventos.append(
+                self._fila_informativa_fruto(
+                    fecha_filas,
+                    f"Base de las costas ({_NOMBRE_BASE_COSTAS[resultado.base_costas_frutos]}): "
+                    f"{formatear_moneda(resultado.base_costas)} — {obligacion.concepto}",
+                )
+            )
         evento_costas = _evento_costas_procesales(
             obligacion, pretensiones_reconocidas=resultado.base_costas
         )
         if evento_costas is not None:
             eventos.append(evento_costas)
         return eventos
+
+    @staticmethod
+    def _fila_informativa_fruto(fecha: date, etiqueta: str) -> Event:
+        return Event(
+            date=fecha,
+            payload={"amount": Decimal("0.00"), "label": etiqueta},
+            event_type="FRUTO_CIVIL_INFORMATIVO",
+        )
 
     def _calcular_fruto_civil(self, obligacion, fecha_corte: date):
         """Resultado del motor del fruto civil con los parametros de la obligacion, o `None`

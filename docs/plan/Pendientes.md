@@ -857,8 +857,24 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Cifras: ninguna existente cambia. Caso nuevo (buena fe con contestación el 15/03/2019, expensa de 100.000 y mejora
   de 400.000): frutos 1.569.056,63 y saldo neto 1.069.056,63, reproducido en la revisión. Suite completa en verde
   (2529) y `ruff` limpio.
-- **Falta del bloque J:** mostrar `saldo_neto_frutos` y `base_costas` como filas en el resultado y en los documentos
-  (hoy solo como avisos).
+- Lo que faltaba de esta parte sigue en la parte 5 (abajo).
+
+**Bloque J, parte 5 — ✅ Hecho (2026-12-09, PR #159, tarjeta #83 sigue abierta):**
+- El **saldo neto de los frutos** (frutos − expensas − mejoras) y la **base de las costas** salen además como filas
+  del resultado (tabla, PDF y Word), con importe 0,00 y la cifra en la descripción: tipo
+  `FRUTO_CIVIL_INFORMATIVO`, el mismo mecanismo de las filas informativas de suspensiones e incapacidades, así que
+  **no se suman** al capital. La fila del saldo neto aparece solo si hay expensas o mejoras; la de la base, solo si
+  es distinta del total de los frutos. Los avisos se mantienen. Fuente: respuesta del despacho del 27/11/2026
+  (Sprint 120 P5 y Sprint 121 P2).
+- Cifras: ninguna existente cambia (2.731.013,92; 1.569.056,63; 2.576.361,83). Filas nuevas: buena fe con
+  contestación el 15/03/2019, expensa de 100.000 y mejora de 400.000 → saldo neto 1.069.056,63; costas del 10 % con
+  derecho disputado de 50.000.000 más frutos → base 52.731.013,92. Reproducidas en la revisión
+  (1.569.056,63 − 100.000 − 400.000 y 50.000.000 + 2.731.013,92).
+- Pruebas: `tests/services/test_civil_fruto_civil.py` (3 nuevas); suite completa en verde (2547), CI en verde en
+  3.13, 3.14 y 3.15 y `ruff` limpio.
+- Con esta parte el bloque J queda completo en motor, formulario, avisos y filas. Siguen abiertos los **supuestos por
+  confirmar** del bloque J en Preguntas Abiertas (Sprint 131, bloque J); la tarjeta #83 queda abierta hasta decidir
+  si se cierra con ellos pendientes.
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
