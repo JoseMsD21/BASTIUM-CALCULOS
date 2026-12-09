@@ -3,6 +3,14 @@
 from app.gestor.agentes.base import Respuesta
 from app.gestor.agentes.enrutador import Enrutador, parsear_cadena
 
+APODERADO = {
+    "abogado": "Sebastián Prueba",
+    "abogado_documento": "1.075.000.111",
+    "tarjeta_profesional": "123.456",
+    "correo": "litigio@bastium.co",
+    "abogado_genero": "M",
+}
+
 CODIGO_CIVIL = """ARTÍCULO 1617. INDEMNIZACIÓN POR MORA EN OBLIGACIONES DE DINERO. Si la
 obligación es de pagar una cantidad de dinero, la indemnización de perjuicios por la mora
 está sujeta a las reglas siguientes: el interés legal se fija en seis por ciento anual.

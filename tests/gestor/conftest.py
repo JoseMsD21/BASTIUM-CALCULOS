@@ -13,15 +13,7 @@ from app.gestor.nucleo.reloj import RelojFijo
 from app.gestor.plataforma.bd import conectar, migrar
 from app.gestor.plataforma.config import cargar_config
 from app.gestor.plataforma.contexto import Contexto
-from tests.gestor.ayudas import CODIGO_CIVIL
-
-APODERADO = {
-    "abogado": "Sebastián Prueba",
-    "abogado_documento": "1.075.000.111",
-    "tarjeta_profesional": "123.456",
-    "correo": "litigio@bastium.co",
-    "abogado_genero": "M",
-}
+from tests.gestor.ayudas import APODERADO, CODIGO_CIVIL
 
 
 @pytest.fixture
