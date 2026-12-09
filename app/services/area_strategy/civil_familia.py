@@ -7,7 +7,11 @@ from decimal import Decimal
 
 from app.core.exceptions import IPCMensualNoDisponibleError
 from app.core.formato import formatear_moneda, formatear_porcentaje
-from app.engine.civil.fruto_civil import calcular_fruto_civil
+from app.engine.civil.fruto_civil import (
+    BaseCostasFrutos,
+    ModoBuenaFeFrutos,
+    calcular_fruto_civil,
+)
 from app.engine.indexation.historical_index import (
     get_ipc_interpolado_for_date,
     get_ipc_interpolado_mensual_for_date,
@@ -325,6 +329,14 @@ class CivilFamiliaStrategy(AreaStrategy):
             raise ValueError(
                 f"Fruto civil '{obligacion.concepto}': falta la fecha de referencia del canon."
             )
+        if (
+            obligacion.modo_buena_fe_frutos == "BUENA_FE"
+            and obligacion.fecha_contestacion_frutos is None
+        ):
+            raise ValueError(
+                f"Fruto civil '{obligacion.concepto}': en buena fe falta la fecha de "
+                "contestación de la demanda."
+            )
         if obligacion.fecha_fin < obligacion.fecha_origen:
             raise ValueError(
                 f"Fruto civil '{obligacion.concepto}': la fecha final del periodo de privacion "
@@ -358,8 +370,9 @@ class CivilFamiliaStrategy(AreaStrategy):
         que `aplica_indexacion_ipc` se ignora en esta categoria (el formulario
         siempre la guarda en False; la vista de sensibilidad "con indexacion"
         del Sprint 107 la fuerza en True para todo el expediente y debe seguir
-        funcionando, por eso no se rechaza con error). Tampoco distingue
-        poseedor de buena/mala fe: el usuario fija el periodo. Costas: si la obligacion trae costas
+        funcionando, por eso no se rechaza con error). Buena o mala fe
+        (frutos desde la contestacion o desde la posesion), descuento de equidad y base de las
+        costas vienen de la obligacion (Sprint 131, bloque J). Costas: si la obligacion trae costas
         configuradas, la base es el total del fruto civil liquidado."""
         self._validar_fruto_civil(obligacion)
         fecha_final = min(obligacion.fecha_fin, fecha_corte)
@@ -371,6 +384,13 @@ class CivilFamiliaStrategy(AreaStrategy):
             fecha_inicial=obligacion.fecha_origen,
             fecha_final=fecha_final,
             gasto_conservacion_mensual=obligacion.gasto_conservacion_mensual or Decimal("0"),
+            # Sprint 131, bloque J: los None son una obligacion aun no guardada (sin los
+            # valores por defecto de la BD) y equivalen al comportamiento anterior.
+            modo_buena_fe_frutos=ModoBuenaFeFrutos(obligacion.modo_buena_fe_frutos or "MALA_FE"),
+            fecha_buena_fe_hasta=obligacion.fecha_contestacion_frutos,
+            descuento_equidad_sin_gastos=bool(obligacion.descuento_equidad_frutos),
+            base_costas_frutos=BaseCostasFrutos(obligacion.base_costas_frutos or "TOTAL_FRUTOS"),
+            avaluo_derecho=obligacion.avaluo_derecho_frutos,
         )
         eventos = []
         for mes in resultado.meses:
@@ -387,7 +407,7 @@ class CivilFamiliaStrategy(AreaStrategy):
                 )
             )
         evento_costas = _evento_costas_procesales(
-            obligacion, pretensiones_reconocidas=resultado.total_fruto_civil
+            obligacion, pretensiones_reconocidas=resultado.base_costas
         )
         if evento_costas is not None:
             eventos.append(evento_costas)

@@ -107,6 +107,13 @@ class ObligacionFormDialog(FormDialogBase):
         # categoria una obligacion que antes era fruto civil).
         "fecha_referencia_canon": None,
         "gasto_conservacion_mensual": None,
+        # Parametros del fruto civil (Sprint 131, bloque J): igual que los dos anteriores,
+        # solo los llena guardar() para FRUTO_CIVIL; en el resto quedan en sus valores por defecto.
+        "modo_buena_fe_frutos": "MALA_FE",
+        "fecha_contestacion_frutos": None,
+        "descuento_equidad_frutos": False,
+        "base_costas_frutos": "TOTAL_FRUTOS",
+        "avaluo_derecho_frutos": None,
     }
 
     def __init__(
@@ -623,6 +630,46 @@ class ObligacionFormDialog(FormDialogBase):
             "descuenta del canon de cada mes (prorrateado en meses incompletos). Opcional: "
             "dejar vacio si no hay."
         )
+        # Sprint 131, bloque J (respuesta del despacho del 27/11/2026, Sprint 120 P5 y 121 P2):
+        # buena o mala fe del poseedor, descuento de equidad y base de las costas.
+        self.combo_modo_buena_fe_frutos = QComboBox()
+        self.combo_modo_buena_fe_frutos.addItem(
+            "Mala fe: frutos desde el inicio de la posesión (por defecto)", "MALA_FE"
+        )
+        self.combo_modo_buena_fe_frutos.addItem(
+            "Buena fe: frutos desde la contestación de la demanda", "BUENA_FE"
+        )
+        self.combo_modo_buena_fe_frutos.setToolTip(
+            "Art. 964 C.C.: el poseedor de buena fe restituye los frutos desde la contestación "
+            "de la demanda; el de mala fe, desde que empezó la posesión."
+        )
+        self.campo_fecha_contestacion_frutos = crear_campo_fecha()
+        self.campo_fecha_contestacion_frutos.setCalendarPopup(True)
+        self.campo_fecha_contestacion_frutos.setToolTip(
+            "Fecha de contestación de la demanda: primer día con frutos en buena fe."
+        )
+        self.check_descuento_equidad_frutos = QCheckBox(
+            "Descontar el 15 % por equidad (no se prueban gastos)"
+        )
+        self.check_descuento_equidad_frutos.setToolTip(
+            "Si no se prueban gastos ordinarios, se descuenta el 15 % del canon de cada mes. "
+            "No se puede usar junto con un gasto de conservación."
+        )
+        self.combo_base_costas_frutos = QComboBox()
+        self.combo_base_costas_frutos.addItem("Total de los frutos (por defecto)", "TOTAL_FRUTOS")
+        self.combo_base_costas_frutos.addItem("Derecho disputado", "DERECHO_DISPUTADO")
+        self.combo_base_costas_frutos.addItem(
+            "Derecho disputado más frutos", "DERECHO_DISPUTADO_MAS_FRUTOS"
+        )
+        self.combo_base_costas_frutos.setToolTip(
+            "Base sobre la que se calculan las costas cuando la obligación las trae "
+            "configuradas (el art. 26 del CGP toma el valor del derecho disputado)."
+        )
+        self.campo_avaluo_derecho_frutos = QLineEdit()
+        self.campo_avaluo_derecho_frutos.setToolTip(
+            "Avalúo del derecho disputado (art. 26 CGP). Obligatorio con las bases de costas "
+            "que lo incluyen."
+        )
         self.label_nota_fruto_civil = QLabel(
             "El fruto civil se liquida mes a mes (canon indexado por IPC menos gastos de "
             "conservación) y se suma sin intereses: el despacho no ha confirmado que genere "
@@ -868,6 +915,15 @@ class ObligacionFormDialog(FormDialogBase):
         self.layout_datos_basicos.addRow(
             "Gasto de conservación mensual (opcional)", self.campo_gasto_conservacion
         )
+        self.layout_datos_basicos.addRow("Posesión", self.combo_modo_buena_fe_frutos)
+        self.layout_datos_basicos.addRow(
+            "Fecha de contestación de la demanda", self.campo_fecha_contestacion_frutos
+        )
+        self.layout_datos_basicos.addRow(self.check_descuento_equidad_frutos)
+        self.layout_datos_basicos.addRow("Base de las costas", self.combo_base_costas_frutos)
+        self.layout_datos_basicos.addRow(
+            "Avalúo del derecho disputado", self.campo_avaluo_derecho_frutos
+        )
         self.layout_datos_basicos.addRow(self.label_nota_fruto_civil)
         self.layout_datos_basicos.addRow(self.check_pagada)
         self.layout_datos_basicos.addRow("Fecha de pago real", self.campo_fecha_pago_total)
@@ -1036,6 +1092,11 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_fin: es_laboral,
                 self.campo_fecha_referencia_canon: False,
                 self.campo_gasto_conservacion: False,
+                self.combo_modo_buena_fe_frutos: False,
+                self.campo_fecha_contestacion_frutos: False,
+                self.check_descuento_equidad_frutos: False,
+                self.combo_base_costas_frutos: False,
+                self.campo_avaluo_derecho_frutos: False,
                 self.combo_nivel_riesgo_arl: False,
                 self.combo_tipo_contrato_laboral: False,
                 self.campo_fecha_fin_pactada: False,
@@ -1165,6 +1226,10 @@ class ObligacionFormDialog(FormDialogBase):
         # esos campos hasta el siguiente evento que si dispare
         # _actualizar_campos_visibles (ej. tocar otro control).
         self.combo_categoria.currentIndexChanged.connect(self._actualizar_campos_visibles)
+        self.combo_modo_buena_fe_frutos.currentIndexChanged.connect(
+            self._actualizar_campos_visibles
+        )
+        self.combo_base_costas_frutos.currentIndexChanged.connect(self._actualizar_campos_visibles)
         self.campo_fecha_origen.dateChanged.connect(self._actualizar_indicador_unidad_smlmv_uvt)
         self.campo_fecha_origen.dateChanged.connect(self._actualizar_termino_aplicable)
         self.combo_tipo_accion_proceso.currentIndexChanged.connect(
@@ -1301,6 +1366,33 @@ class ObligacionFormDialog(FormDialogBase):
                     if obligacion.gasto_conservacion_mensual is not None:
                         self.campo_gasto_conservacion.setText(
                             str(obligacion.gasto_conservacion_mensual)
+                        )
+                    self.combo_modo_buena_fe_frutos.setCurrentIndex(
+                        max(
+                            self.combo_modo_buena_fe_frutos.findData(
+                                obligacion.modo_buena_fe_frutos or "MALA_FE"
+                            ),
+                            0,
+                        )
+                    )
+                    if obligacion.fecha_contestacion_frutos is not None:
+                        self.campo_fecha_contestacion_frutos.setDate(
+                            _qdate(obligacion.fecha_contestacion_frutos)
+                        )
+                    self.check_descuento_equidad_frutos.setChecked(
+                        bool(obligacion.descuento_equidad_frutos)
+                    )
+                    self.combo_base_costas_frutos.setCurrentIndex(
+                        max(
+                            self.combo_base_costas_frutos.findData(
+                                obligacion.base_costas_frutos or "TOTAL_FRUTOS"
+                            ),
+                            0,
+                        )
+                    )
+                    if obligacion.avaluo_derecho_frutos is not None:
+                        self.campo_avaluo_derecho_frutos.setText(
+                            str(obligacion.avaluo_derecho_frutos)
                         )
 
             self.check_aplica_indexacion_ipc.setChecked(obligacion.aplica_indexacion_ipc)
@@ -1513,6 +1605,11 @@ class ObligacionFormDialog(FormDialogBase):
             self.campo_rentas_exentas,
             self.campo_fecha_fin,
             self.campo_gasto_conservacion,
+            self.combo_modo_buena_fe_frutos,
+            self.campo_fecha_contestacion_frutos,
+            self.check_descuento_equidad_frutos,
+            self.combo_base_costas_frutos,
+            self.campo_avaluo_derecho_frutos,
             self.check_pagada,
             self.campo_fecha_pago_total,
             self.check_incluir_seguridad_social,
@@ -1845,6 +1942,13 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_fin: es_fruto_civil,
                 self.campo_fecha_referencia_canon: es_fruto_civil,
                 self.campo_gasto_conservacion: es_fruto_civil,
+                self.combo_modo_buena_fe_frutos: es_fruto_civil,
+                self.campo_fecha_contestacion_frutos: es_fruto_civil
+                and self.combo_modo_buena_fe_frutos.currentData() == "BUENA_FE",
+                self.check_descuento_equidad_frutos: es_fruto_civil,
+                self.combo_base_costas_frutos: es_fruto_civil,
+                self.campo_avaluo_derecho_frutos: es_fruto_civil
+                and self.combo_base_costas_frutos.currentData() != "TOTAL_FRUTOS",
             },
         )
         self.label_nota_fruto_civil.setVisible(es_fruto_civil)
@@ -1942,6 +2046,7 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_referencia_canon.date()
             )
             campos_area["gasto_conservacion_mensual"] = self._parse_gasto_conservacion()
+            campos_area.update(self._parse_parametros_fruto_civil(campos_area))
 
         session = session_module.get_session()
         obligacion_id = guardar_o_actualizar(
@@ -1973,6 +2078,41 @@ class ObligacionFormDialog(FormDialogBase):
 
     def _es_fruto_civil(self) -> bool:
         return self.combo_categoria.currentData() == "FRUTO_CIVIL"
+
+    def _parse_parametros_fruto_civil(self, campos_area: dict) -> dict:
+        """Buena fe, descuento de equidad y base de costas del fruto civil (Sprint 131,
+        bloque J). Lo que no aplica se guarda en su valor por defecto."""
+        es_buena_fe = self.combo_modo_buena_fe_frutos.currentData() == "BUENA_FE"
+        equidad = self.check_descuento_equidad_frutos.isChecked()
+        if equidad and campos_area.get("gasto_conservacion_mensual"):
+            raise ValueError(
+                "El descuento de equidad del 15 % solo aplica cuando no se prueban gastos: "
+                "deje vacío el gasto de conservación o desmarque el descuento."
+            )
+        base_costas = self.combo_base_costas_frutos.currentData() or "TOTAL_FRUTOS"
+        avaluo = None
+        if base_costas != "TOTAL_FRUTOS":
+            texto = self.campo_avaluo_derecho_frutos.text().strip()
+            try:
+                avaluo = Decimal(texto)
+            except InvalidOperation as error:
+                raise ValueError(
+                    "Esta base de costas exige el avalúo del derecho disputado, como un "
+                    "número válido."
+                ) from error
+            if avaluo < Decimal("0"):
+                raise ValueError("El avalúo del derecho disputado no puede ser negativo.")
+        return {
+            "modo_buena_fe_frutos": "BUENA_FE" if es_buena_fe else "MALA_FE",
+            "fecha_contestacion_frutos": (
+                self._qdate_a_date(self.campo_fecha_contestacion_frutos.date())
+                if es_buena_fe
+                else None
+            ),
+            "descuento_equidad_frutos": equidad,
+            "base_costas_frutos": base_costas,
+            "avaluo_derecho_frutos": avaluo,
+        }
 
     def _parse_gasto_conservacion(self) -> Decimal | None:
         """Gasto ordinario de conservacion mensual del fruto civil (Sprint 100):

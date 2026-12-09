@@ -221,3 +221,98 @@ def test_fruto_civil_guardado_en_bd_se_liquida_y_admite_la_vista_de_sensibilidad
 
     assert oficial.final_balance().total() == Decimal("2731013.92")
     assert con_indexacion.final_balance().total() == Decimal("2731013.92")
+
+
+# --- Sprint 131, bloque J: buena fe, equidad y base de costas desde la obligacion ------------
+# Valores de tests/engine/civil/test_fruto_civil.py (mismo canon, gasto y periodo).
+
+
+def test_fruto_civil_buena_fe_cuenta_los_frutos_desde_la_contestacion():
+    # Sin gasto de conservacion: marzo 17/31 = 553.947,29 + abril = 1.015.109,34.
+    obligacion = _fruto_civil(
+        gasto_conservacion_mensual=None,
+        modo_buena_fe_frutos="BUENA_FE",
+        fecha_contestacion_frutos=date(2019, 3, 15),
+    )
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    filas = _filas_fruto(resultado)
+    assert [f.date for f in filas] == [date(2019, 3, 31), date(2019, 4, 30)]
+    assert resultado.final_balance().principal == Decimal("1569056.63")
+
+
+def test_fruto_civil_mala_fe_explicita_es_el_comportamiento_por_defecto():
+    obligacion = _fruto_civil(modo_buena_fe_frutos="MALA_FE")
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    assert resultado.final_balance().principal == Decimal("2731013.92")
+
+
+def test_fruto_civil_buena_fe_sin_fecha_de_contestacion_se_rechaza():
+    obligacion = _fruto_civil(modo_buena_fe_frutos="BUENA_FE")
+
+    with pytest.raises(ValueError, match="contestaci"):
+        CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+
+def test_fruto_civil_descuento_de_equidad_cuando_no_hay_gastos_probados():
+    obligacion = _fruto_civil(gasto_conservacion_mensual=None, descuento_equidad_frutos=True)
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    # 3.031.013,92 - 454.652,09 de gastos reconocidos por equidad.
+    assert resultado.final_balance().principal == Decimal("2576361.83")
+
+
+def test_fruto_civil_descuento_de_equidad_con_gastos_probados_se_rechaza():
+    obligacion = _fruto_civil(descuento_equidad_frutos=True)
+
+    with pytest.raises(ValueError, match="equidad"):
+        CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+
+@pytest.fixture(autouse=False)
+def _sin_validar_rango_de_costas(monkeypatch):
+    # El rango permitido del porcentaje manual (SMLMV de la fecha) tiene sus propias pruebas;
+    # aqui solo importa sobre que base se calculan las costas.
+    monkeypatch.setattr(
+        "app.services.area_strategy.comun.validar_costas_pct_manual", lambda *args, **kw: None
+    )
+
+
+def _costas(**kwargs):
+    return _fruto_civil(costas_pct_manual=Decimal("10"), **kwargs)
+
+
+def test_costas_del_fruto_civil_sobre_el_total_de_frutos_por_defecto(_sin_validar_rango_de_costas):
+    resultado = CivilFamiliaStrategy().liquidar([_costas()], [], date(2020, 1, 1))
+
+    assert resultado.final_balance().costas.quantize(Decimal("0.01")) == Decimal("273101.39")
+
+
+def test_costas_del_fruto_civil_sobre_el_derecho_disputado_mas_frutos(
+    _sin_validar_rango_de_costas,
+):
+    obligacion = _costas(
+        base_costas_frutos="DERECHO_DISPUTADO_MAS_FRUTOS",
+        avaluo_derecho_frutos=Decimal("50000000.00"),
+    )
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    # (50.000.000 + 2.731.013,92) x 10 % = 5.273.101,39
+    assert resultado.final_balance().costas.quantize(Decimal("0.01")) == Decimal("5273101.39")
+
+
+def test_costas_del_fruto_civil_sobre_el_derecho_disputado_solo(_sin_validar_rango_de_costas):
+    obligacion = _costas(
+        base_costas_frutos="DERECHO_DISPUTADO", avaluo_derecho_frutos=Decimal("50000000.00")
+    )
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    assert resultado.final_balance().costas.quantize(Decimal("0.01")) == Decimal("5000000.00")
+
+
+def test_costas_sobre_el_derecho_disputado_sin_avaluo_se_rechazan(_sin_validar_rango_de_costas):
+    obligacion = _costas(base_costas_frutos="DERECHO_DISPUTADO")
+
+    with pytest.raises(ValueError, match="avaluo"):
+        CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
