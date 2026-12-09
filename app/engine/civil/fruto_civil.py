@@ -83,8 +83,8 @@ from __future__ import annotations
 
 import calendar
 from dataclasses import dataclass, field
-from datetime import date
-from decimal import Decimal
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from enum import Enum
 
 from app.core.exceptions import IPCMensualNoDisponibleError
@@ -206,6 +206,71 @@ def _indices_ipc(
         ipc_ref = get_ipc_interpolado_for_date(fecha_referencia)
         ipc_meses = [get_ipc_interpolado_for_date(f) for f in cierres_mes]
         return ipc_ref, ipc_meses, SERIE_ANUAL
+
+
+def _partir_linea(linea: str, minimo: int, maximo: int, ayuda: str) -> list[str]:
+    partes = [parte.strip() for parte in linea.split(";")]
+    if not minimo <= len(partes) <= maximo:
+        raise ValueError(f"Línea no válida «{linea}»: use {ayuda}.")
+    return partes
+
+
+def _fecha_linea(texto: str, linea: str) -> date:
+    try:
+        return datetime.strptime(texto, "%d/%m/%Y").date()
+    except ValueError as error:
+        raise ValueError(f"Fecha no válida en «{linea}»: use dd/mm/aaaa.") from error
+
+
+def _monto_linea(texto: str, linea: str) -> Decimal:
+    try:
+        monto = Decimal(texto)
+    except InvalidOperation as error:
+        raise ValueError(f"Monto no válido en «{linea}».") from error
+    if not monto.is_finite() or monto < 0:
+        raise ValueError(f"Monto no válido en «{linea}»: no puede ser negativo.")
+    return monto
+
+
+def parsear_expensas(texto: str | None) -> list[ExpensaNecesaria]:
+    """Lee las expensas necesarias, una por línea: `dd/mm/aaaa; monto; concepto (opcional)`."""
+    ayuda = "fecha dd/mm/aaaa; monto; concepto (opcional)"
+    expensas = []
+    for linea in (texto or "").splitlines():
+        if not linea.strip():
+            continue
+        partes = _partir_linea(linea, 2, 3, ayuda)
+        expensas.append(
+            ExpensaNecesaria(
+                fecha=_fecha_linea(partes[0], linea),
+                monto=_monto_linea(partes[1], linea),
+                concepto=partes[2] if len(partes) > 2 else "",
+            )
+        )
+    return expensas
+
+
+def parsear_mejoras(texto: str | None) -> list[MejoraUtil]:
+    """Lee las mejoras útiles, una por línea:
+    `dd/mm/aaaa; valor de las obras; mayor valor venal (opcional); concepto (opcional)`."""
+    ayuda = (
+        "fecha dd/mm/aaaa; valor de las obras; mayor valor venal (opcional); concepto (opcional)"
+    )
+    mejoras = []
+    for linea in (texto or "").splitlines():
+        if not linea.strip():
+            continue
+        partes = _partir_linea(linea, 2, 4, ayuda)
+        venal = partes[2] if len(partes) > 2 and partes[2] else None
+        mejoras.append(
+            MejoraUtil(
+                fecha=_fecha_linea(partes[0], linea),
+                valor_obras=_monto_linea(partes[1], linea),
+                mayor_valor_venal=_monto_linea(venal, linea) if venal else None,
+                concepto=partes[3] if len(partes) > 3 else "",
+            )
+        )
+    return mejoras
 
 
 def calcular_fruto_civil(

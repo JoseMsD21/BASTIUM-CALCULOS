@@ -366,3 +366,30 @@ def test_fruto_civil_con_otra_base_de_costas_informa_la_base_usada(_sin_validar_
     assert len(alertas) == 1
     assert "base de las costas" in alertas[0]
     assert "$52.731.013,92" in alertas[0]
+
+
+# --- Sprint 131, bloque J (parte 4): expensas necesarias y mejoras utiles -------------------
+
+
+def test_fruto_civil_buena_fe_con_expensas_y_mejoras_informa_el_saldo_neto():
+    obligacion = _fruto_civil(
+        gasto_conservacion_mensual=None,
+        modo_buena_fe_frutos="BUENA_FE",
+        fecha_contestacion_frutos=date(2019, 3, 15),
+        expensas_frutos="01/03/2019; 100000",
+        mejoras_frutos="10/02/2019; 400000",
+    )
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    alerta = [a for a in _alertas_fruto(resultado) if "saldo neto" in a][0]
+    assert "$100.000,00" in alerta
+    assert "$400.000,00" in alerta
+    # 1.569.056,63 (frutos) - 100.000 - 400.000
+    assert "$1.069.056,63" in alerta
+    assert "no se descuenta" in alerta
+
+
+def test_fruto_civil_sin_expensas_ni_mejoras_no_agrega_el_aviso_de_saldo_neto():
+    resultado = CivilFamiliaStrategy().liquidar([_fruto_civil()], [], date(2020, 1, 1))
+
+    assert not [a for a in _alertas_fruto(resultado) if "saldo neto" in a]

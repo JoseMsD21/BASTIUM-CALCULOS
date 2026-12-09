@@ -11,6 +11,8 @@ from app.engine.civil.fruto_civil import (
     BaseCostasFrutos,
     ModoBuenaFeFrutos,
     calcular_fruto_civil,
+    parsear_expensas,
+    parsear_mejoras,
 )
 from app.engine.indexation.historical_index import (
     get_ipc_interpolado_for_date,
@@ -431,6 +433,9 @@ class CivilFamiliaStrategy(AreaStrategy):
             descuento_equidad_sin_gastos=bool(obligacion.descuento_equidad_frutos),
             base_costas_frutos=BaseCostasFrutos(obligacion.base_costas_frutos or "TOTAL_FRUTOS"),
             avaluo_derecho=obligacion.avaluo_derecho_frutos,
+            expensas_necesarias=parsear_expensas(obligacion.expensas_frutos),
+            mejoras_utiles=parsear_mejoras(obligacion.mejoras_frutos),
+            criterio_mejoras=obligacion.criterio_mejoras_frutos or "VALOR_OBRAS",
         )
 
     @staticmethod
@@ -450,6 +455,14 @@ class CivilFamiliaStrategy(AreaStrategy):
             alertas.append(
                 f"{prefijo} se aplicó el descuento de equidad del 15 % sobre el canon (no se "
                 f"probaron gastos): {formatear_moneda(resultado.total_gastos_conservacion)}."
+            )
+        if resultado.total_expensas_necesarias or resultado.total_mejoras_utiles:
+            alertas.append(
+                f"{prefijo} expensas necesarias "
+                f"{formatear_moneda(resultado.total_expensas_necesarias)} y mejoras útiles "
+                f"{formatear_moneda(resultado.total_mejoras_utiles)}; saldo neto de los frutos "
+                f"{formatear_moneda(resultado.saldo_neto_frutos)} (informativo: no se descuenta "
+                "del total liquidado)."
             )
         if resultado.base_costas_frutos != BaseCostasFrutos.TOTAL_FRUTOS:
             alertas.append(
