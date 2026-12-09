@@ -7,6 +7,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Gestor de casos: contraseñas e inicio de sesión (2026-12-09)
+
+- Sprint 131, bloque P (lo pidió el despacho el 27/11/2026): cada usuario del gestor entra con su contraseña desde
+  la pantalla *Ingresar*, y la bitácora registra a su nombre lo que hace (ingresos, salidas e intentos fallidos
+  incluidos).
+- Se guarda solo una huella scrypt de la contraseña (mínimo 10 caracteres). Cinco intentos fallidos bloquean al
+  usuario 15 minutos; la sesión vence tras 8 horas sin uso o al cerrar Bastium.
+- El administrador activa el acceso poniendo su contraseña en *Ajustes → Acceso con contraseña* y entrega a los demás
+  una contraseña temporal que deben cambiar al entrar. Con el acceso activo, solo un administrador gestiona usuarios.
+- Orden nueva `python -m app.gestor clave-temporal [usuario]` para recuperar el acceso desde el equipo, y `estado`
+  dice si el acceso está activo. Migración 004 de la base del gestor (columnas nuevas en `usuarios`).
+- Mientras nadie tenga contraseña, el gestor funciona igual que antes. Sigue solo en modo demostración: faltan los
+  permisos por rol y el cifrado en reposo.
+
 ### Fruto civil en la pantalla: buena fe, equidad y base de costas (Sprint 131, bloque J, partes 2 y 3; PR #141 y #144)
 
 - El formulario del fruto civil captura la posesión de mala fe (por defecto) o de buena fe con la fecha de

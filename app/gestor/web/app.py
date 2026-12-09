@@ -42,6 +42,12 @@ from app.gestor.nucleo.errores import BastiumError, DatoInvalido, NoEncontrado
 from app.gestor.nucleo.fechas import fecha_larga
 from app.gestor.plataforma.licencias import MODULOS
 from app.gestor.sistema import Sistema
+from app.gestor.web.acceso import (
+    COOKIE_USUARIO,
+    INGRESAR,
+    AccesoUsuarios,
+    Sesiones,
+)
 from app.gestor.web.rutas_suite import CONTEXTO_CASO, rutas_suite
 from app.gestor.web.seguridad import Llave, SeguridadLocal
 
@@ -121,10 +127,12 @@ class UnaPeticionALaVez:
 def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
     llave = llave or Llave()
     entorno = _entorno()
+    sesiones = Sesiones(sistema.ctx.reloj)
 
     def base(request: Request) -> dict[str, Any]:
         return {
             "request": request,
+            "usuario_actual": getattr(request.state, "usuario", None),
             "csrf": llave.ficha_csrf(),
             "version": __version__,
             "mensaje": request.query_params.get("ok"),
@@ -147,6 +155,72 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
     async def formulario(request: Request) -> dict[str, str]:
         async with request.form() as datos:
             return {k: str(v) for k, v in datos.items() if k != "csrf"}
+
+    # ── Ingreso, salida y contraseña propia ─────────────────────────────────────────────
+    async def ingresar(request: Request) -> Response:
+        if request.method == "GET":
+            return pagina(request, "ingresar.html", usuarios=sistema.usuarios.pueden_ingresar())
+        f = await formulario(request)
+        try:
+            usuario = await run_in_threadpool(
+                sistema.usuarios.autenticar, int(f.get("usuario_id") or 0), f.get("clave", "")
+            )
+        except BastiumError as exc:
+            return ir(INGRESAR, error=exc.mensaje)
+        destino = "/mi-clave" if usuario["clave_temporal"] else "/"
+        respuesta = ir(destino, ok=f"Bienvenido, {usuario['nombre']}.")
+        respuesta.set_cookie(
+            COOKIE_USUARIO, sesiones.abrir(usuario["id"]), httponly=True, samesite="strict"
+        )
+        return respuesta
+
+    async def salir(request: Request) -> RedirectResponse:
+        usuario = getattr(request.state, "usuario", None)
+        sesiones.cerrar(request.cookies.get(COOKIE_USUARIO))
+        if usuario is not None:
+            sistema.usuarios.registrar_salida(usuario["id"])
+        respuesta = ir(INGRESAR, ok="Sesión cerrada.")
+        respuesta.delete_cookie(COOKIE_USUARIO)
+        return respuesta
+
+    async def mi_clave(request: Request) -> Response:
+        usuario = getattr(request.state, "usuario", None)
+        if request.method == "GET":
+            return pagina(request, "mi_clave.html")
+        f = await formulario(request)
+        activando = usuario is None
+        try:
+            if f.get("nueva", "") != f.get("confirmacion", ""):
+                raise DatoInvalido("La confirmación no coincide con la contraseña nueva.")
+            await run_in_threadpool(
+                sistema.usuarios.establecer_clave,
+                sistema.ctx.usuario_id,
+                f.get("nueva", ""),
+                f.get("actual") or None,
+            )
+        except BastiumError as exc:
+            volver = "/ajustes#acceso" if activando else "/mi-clave"
+            return ir(volver, error=exc.mensaje)
+        if activando:
+            return ir(INGRESAR, ok="Acceso con contraseña activado. Entre con su contraseña.")
+        return ir("/", ok="Contraseña cambiada.")
+
+    async def clave_temporal(request: Request) -> Response:
+        f = await formulario(request)
+        try:
+            usuario_id = int(f.get("usuario_id") or 0)
+            clave = await run_in_threadpool(sistema.usuarios.asignar_temporal, usuario_id)
+        except BastiumError as exc:
+            return ir("/ajustes#usuarios", error=exc.mensaje)
+        sesiones.cerrar_usuario(usuario_id)
+        respuesta = pagina(
+            request,
+            "clave_temporal.html",
+            clave=clave,
+            usuario=sistema.usuarios.obtener(usuario_id),
+        )
+        respuesta.headers["Cache-Control"] = "no-store"
+        return respuesta
 
     # ── Inicio ──────────────────────────────────────────────────────────────────────────
     async def inicio(request: Request) -> HTMLResponse:
@@ -548,6 +622,7 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
             consumo=enrutador.consumo_hoy() if enrutador else 0,
             presupuesto=enrutador.presupuesto_diario if enrutador else 0,
             usuarios=sistema.usuarios.listar(),
+            acceso_activo=sistema.usuarios.acceso_activo(),
             roles=CONTEXTO_CASO["roles"],
             envio=sistema.config.valor("envio", "modo", "bandeja_eml"),
             respaldos=sistema.respaldos.estado(),
@@ -597,6 +672,10 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
     rutas = [
         Route("/", inicio),
         Route("/salud", salud),
+        Route(INGRESAR, ingresar, methods=["GET", "POST"]),
+        Route("/salir", salir, methods=["POST"]),
+        Route("/mi-clave", mi_clave, methods=["GET", "POST"]),
+        Route("/usuarios/clave-temporal", clave_temporal, methods=["POST"]),
         Route("/casos", casos_lista),
         Route("/casos/nuevo", caso_nuevo, methods=["GET", "POST"]),
         Route("/casos/{caso_id:int}", caso_detalle),
@@ -624,7 +703,10 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
         Mount("/estaticos", StaticFiles(directory=CARPETA / "estaticos"), name="estaticos"),
     ]
     app = Starlette(routes=rutas, exception_handlers={BastiumError: error_dominio})
+    # Orden (de afuera hacia adentro): llave de arranque → una petición a la vez → usuario.
+    app.add_middleware(AccesoUsuarios, sistema=sistema, sesiones=sesiones)
     app.add_middleware(UnaPeticionALaVez, al_escribir=sistema.ctx.despachar)
     app.add_middleware(SeguridadLocal, llave=llave)
     app.state.llave = llave
+    app.state.sesiones = sesiones
     return app

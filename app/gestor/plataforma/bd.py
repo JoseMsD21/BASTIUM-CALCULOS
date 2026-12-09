@@ -523,6 +523,15 @@ MIGRACIONES: tuple[str, ...] = (
         detalle TEXT NOT NULL
     );
     """,
+    # 004 · contraseñas e inicio de sesión (Sprint 131, bloque P-b)
+    """
+    ALTER TABLE usuarios ADD COLUMN clave_hash TEXT;
+    ALTER TABLE usuarios ADD COLUMN clave_temporal INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE usuarios ADD COLUMN clave_cambiada_en TEXT;
+    ALTER TABLE usuarios ADD COLUMN intentos_fallidos INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE usuarios ADD COLUMN bloqueado_hasta TEXT;
+    ALTER TABLE usuarios ADD COLUMN ultimo_ingreso TEXT;
+    """,
 )
 
 

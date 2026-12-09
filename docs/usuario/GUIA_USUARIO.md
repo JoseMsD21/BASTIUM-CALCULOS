@@ -1639,8 +1639,8 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
 - 🟡 **Gestor de casos (solo demostración)** — casos, clientes, documentos `.docx` desde los formatos del
   despacho, verificador, vigilancia del expediente y control de calidad, en el navegador del mismo equipo.
   Ya está en la aplicación, pero **solo abre una copia de demostración con datos ficticios**: el uso con
-  casos reales espera el cifrado en reposo y los roles con contraseña (`Pendientes.md`, Sprint 131,
-  bloque P); los respaldos cifrados ya están. Para verlo, desde la carpeta de BASTIUM:
+  casos reales espera el cifrado en reposo y los permisos por rol (`Pendientes.md`, Sprint 131,
+  bloque P); los respaldos cifrados y las contraseñas ya están. Para verlo, desde la carpeta de BASTIUM:
 
   ```
   python -m app.gestor demo
@@ -1663,6 +1663,20 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
      temporal, revisa que todo esté completo y deja constancia en `registros/pruebas_restauracion.md`.
   4. Para recuperar los datos: `python -m app.gestor restaurar <respaldo .cifrado> <carpeta nueva>`. Si el
      equipo no tiene la llave, pide la clave de recuperación. Nunca escribe sobre los datos en uso.
+
+  **Contraseñas del gestor** (en *Ajustes → Acceso con contraseña*):
+  1. Mientras nadie tenga contraseña, quien abre el gestor trabaja como el administrador. Para activar el
+     acceso, el administrador escribe su contraseña (mínimo 10 caracteres; sirve una frase) y la repite.
+  2. Desde ese momento el gestor abre en la pantalla *Ingresar*: cada persona elige su nombre y escribe su
+     contraseña. Todo lo que hace queda en la bitácora a su nombre. La sesión se cierra con *Salir* (abajo en
+     el menú), al cerrar Bastium o sola tras 8 horas sin uso.
+  3. Para dar acceso a otra persona, en la tabla de usuarios pulse *Dar acceso*: aparece **una sola vez** una
+     contraseña temporal (tres grupos de cuatro letras y números) para entregar en persona. Al entrar con
+     ella, el gestor le pide cambiarla por una propia (*Mi contraseña*, en el menú).
+  4. Cinco intentos fallidos bloquean al usuario 15 minutos. Si alguien olvida su contraseña, el administrador
+     pulsa *Restablecer contraseña*. Si el olvidado es el administrador:
+     `python -m app.gestor clave-temporal` en el equipo del despacho le da una temporal.
+  5. Con el acceso activo, solo un administrador crea o edita usuarios y entrega contraseñas.
 - ✅ **Seguridad social, incapacidades y suspensiones en el área Laboral** — cotizaciones de pensión,
   salud, ARL y FSP, más incapacidades (común/laboral) y suspensiones contractuales, ya calculan como
   parte de la liquidación judicial de un contrato Laboral. Ver

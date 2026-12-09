@@ -135,36 +135,24 @@ docs/           Documentación por carpeta: producto, usuario, equipo, arquitect
 | Qué cambió en cada versión | [CHANGELOG](CHANGELOG.md) |
 | Cualquier otro documento | [Índice de la documentación](docs/README.md) |
 
-## Estado actual (2026-11-30)
+## Estado actual (2026-12-09)
 
-- **Formato colombiano de cifras (Sprint 131, bloque A):** pantalla, PDF y Word muestran `$1.500.000,00`,
-  `−$1.500.000,00` y `6,00 %`, como pidió el despacho el 27/11/2026. Solo cambia la presentación.
-- **Vacancia judicial hasta el 10 de enero y perfiles de calendario (Sprint 131, bloque D, parte 1):** el 11 de enero
-  vuelve a ser hábil (Ley 31/1971); el calendario distingue judicial ordinario, tutela, hábeas corpus y
-  administrativo. Cambian algunos plazos de enero, ningún monto.
-- **Perfil mercantil convencional y vencimientos con trazabilidad (Sprint 131, bloque D, parte 2):** el motor calcula
-  el vencimiento de un término (días hábiles, días calendario, meses o años) y lista cada día que saltó y por qué.
-  Todavía no se usa en las liquidaciones; ninguna cifra cambia.
-
-- **Redondeo del interés una vez por tramo (Sprint 131, bloque B):** el interés se calcula con la tasa completa y se
-  redondea a centavos una sola vez por tramo entre eventos, no cada día, así que la liquidación se reproduce a mano.
-  Cambia cifras: centavos (unos pesos en capitales grandes) frente a liquidaciones anteriores; el Radicado 2224 pasa
-  de $8.002.521,44 a $8.002.495,51.
-- **Respuestas del despacho del 27/11/2026:** respondió las preguntas de los Sprints 18, 79, 97/98 y 118-129. Plan de
-  implementación por bloques en [Pendientes, Sprint 131](docs/plan/Pendientes.md) (formato colombiano de cifras, redondeo
-  una vez por tramo, imputación intereses → capital, vacancia hasta el 10 de enero, pagos anticipados, laboral,
-  tributario, pensional, agencias en derecho, fruto civil, gráficas del juzgado) y adopción de la API y del gestor de
-  casos. Cinco puntos contradictorios se repreguntaron ([Preguntas abiertas](docs/despacho/Preguntas-Para-Abogado-Abiertas.md)).
-- **Sprint 122:** identidad visual oficial. Logos en `app/assets/marca/`, ícono de ventana, monograma en el panel
-  lateral, membrete con logo en PDF y Word, y la [guía de identidad](docs/identidad/GUIA_DE_IDENTIDAD.md) del
-  equipo.
-- **Noviembre (Sprints 117-121):** interés civil lineal confirmado por el despacho (el caso real Radicado 2224
-  cuadra al centavo); costas sin intereses; usura sin extrapolar; horas extra, fruto civil y Suma Única con abonos
-  en pantalla; tipo de proceso y título ejecutivo en el expediente.
-- **Plataforma:** [parche del 17-nov](docs/historico/REVISION_PLATAFORMA_2026-11-17.md) revisado; el motor ya funciona sin base de
-  datos (Sprint 130) y el despacho adoptó la API y el gestor de casos. El gestor ya está en `app/gestor/`, por ahora
-  solo en modo demostración (`python -m app.gestor demo`) hasta el cifrado y los roles del Sprint 131, bloque P.
-- **Esperando al despacho:** las 5 repreguntas del Sprint 131.
+- **Gestor de casos (`app/gestor/`), solo en modo demostración:** casos y clientes, documentos con verificador,
+  flujo de borradores, vigilancia judicial, control de calidad e interfaz web local (`python -m app.gestor demo`).
+  Ya tiene **respaldos cifrados** con prueba de restauración y **contraseñas e inicio de sesión** por usuario (la
+  bitácora queda a nombre de quien trabaja). Para usarlo con datos reales faltan el cifrado del equipo y los permisos
+  por rol, que esperan la respuesta del despacho ([Preguntas abiertas, bloque P](docs/despacho/Preguntas-Para-Abogado-Abiertas.md)).
+- **Respuestas del despacho del 27 y el 29/11/2026 (Sprint 131):** ya están en la aplicación el formato colombiano de
+  cifras, el redondeo del interés una vez por tramo, la vacancia hasta el 10 de enero, el pago anticipado, el fruto
+  civil (buena fe, equidad y base de costas), el retroactivo pensional, la suspensión de intereses tributarios y, en
+  Laboral, la prescripción de la Ley 2452, las horas de la Ley 2101, el tope del auxilio de transporte, las horas
+  extra en la base de prestaciones y los aportes con la tarifa del período. Varias de estas **cambian cifras**: cada
+  entrada del [CHANGELOG](CHANGELOG.md) lo dice.
+- **Repositorio reorganizado (diciembre):** `app/` ordenada por capas, reglas por área en un archivo por área,
+  migraciones junto a la base de datos, formato de código uniforme y pruebas que vigilan el orden.
+- **Versiones:** la 0.2.0 salió el 02/12/2026. Lo que irá en la siguiente está en `[Unreleased]` del CHANGELOG.
+- **Esperando al despacho:** el cierre del plazo (`modo_cierre_plazo`), los supuestos por confirmar de los bloques F,
+  G, H, J y K, los plazos de tutela del gestor y las preguntas del bloque P (cifrado del equipo y permisos).
 
 Historia completa en el [CHANGELOG](CHANGELOG.md).
 

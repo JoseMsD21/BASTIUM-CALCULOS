@@ -19,6 +19,11 @@
   {% if "calidad" in modulos %}<a href="/calidad">Calidad</a>{% endif %}
   <a href="/avisos">Avisos {% if avisos_sin_leer %}<span class="contador">{{ avisos_sin_leer }}</span>{% endif %}</a>
   <a href="/ajustes">Ajustes</a>
+  {% if usuario_actual %}<div class="sesion">
+    <p>{{ usuario_actual.nombre }}<br><small>{{ usuario_actual.rol }}</small></p>
+    <a href="/mi-clave">Mi contraseña</a>
+    <form method="post" action="/salir"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secundario mini">Salir</button></form>
+  </div>{% endif %}
   <p class="pie">{{ despacho.nombre or "Bastium" }}<br>Versión {{ version }} · datos en este equipo</p>
 </nav>
 <main class="trabajo">
