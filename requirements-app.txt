@@ -15,3 +15,7 @@ jinja2>=3.1
 starlette>=0.40
 python-multipart>=0.0.9
 uvicorn>=0.30
+# Respaldos cifrados del gestor de casos (AES-GCM; Sprint 131, bloque P, ADR-010). Trae cffi y
+# pycparser. Tiene código nativo, pero se instala ya compilado en Windows y Linux para
+# Python 3.13 a 3.15.
+cryptography>=44
