@@ -257,3 +257,11 @@ página pública del juzgado, con pausa entre consultas y sin credenciales. Solo
 comprueban qué envían. El buzón judicial por IMAP (credenciales del correo del abogado, que el despacho pidió evitar)
 no se integra, y los avisos quedan solo en la bandeja interna: correo y Telegram esperan el bloque P.
 
+**Interfaz web (fase 5, 08/12/2026):** `app/gestor/web/` (Starlette y Jinja2) solo escucha en 127.0.0.1, revisa el
+encabezado Host, abre con una llave de sesión nueva en cada arranque (cookie HttpOnly y SameSite=Strict), exige
+ficha CSRF en cada formulario y no carga nada de internet (CSP propia; las fuentes salen de `app/assets/fonts`).
+Decisión de José: **solo en modo demostración** hasta el bloque P. `python -m app.gestor demo` crea una carpeta
+con datos ficticios y la marca con `.demostracion`; cualquier otra orden del lanzador (`app/gestor/__main__.py`)
+se niega si `--datos` no apunta a una carpeta así marcada, de modo que el gestor no toca la carpeta real del
+despacho. No se traen lanzadores propios (`Bastium.bat`, `bastium.sh`): la aplicación conserva uno solo.
+

@@ -7,6 +7,19 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Gestor de casos: interfaz web local, solo en demostración (2026-12-08)
+
+- Fase 5 de la suite del despacho (ADR-010): `app/gestor/web/`, la interfaz del gestor en el navegador (casos,
+  clientes, documentos, blindaje, conocimiento, avisos, calidad y ajustes), y el lanzador `python -m app.gestor`.
+  Solo escucha en 127.0.0.1, con llave de sesión por arranque, ficha CSRF y sin recursos de internet.
+- Hasta el Sprint 131, bloque P, solo corre en modo demostración: `python -m app.gestor demo` crea una carpeta con
+  datos ficticios y las demás órdenes se niegan fuera de ella.
+- Montos en letras de la web con la pieza única de la aplicación (`app.core.letras`, estilo «escrito»).
+- Corregido: el aviso «Liquidación actualizada» del cálculo automático se perdía porque usaba un nivel que la
+  bandeja no acepta; ahora queda como informativo.
+- Corregido: `importar-actuaciones` con un archivo que no existe explica el error en lugar de mostrar un rastro
+  de Python.
+
 ### Dependencias nuevas: interfaz web local del gestor (2026-12-08)
 
 - `starlette` (la aplicación web), `python-multipart` (formularios y carga de archivos) y `uvicorn` (el servidor,

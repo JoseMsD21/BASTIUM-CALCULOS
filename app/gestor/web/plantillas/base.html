@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Bastium{% endblock %} · Bastium</title>
+<link rel="stylesheet" href="/estaticos/bastium.css">
+</head>
+<body>
+<nav class="lateral" aria-label="Menú principal">
+  <p class="marca">BASTIUM</p>
+  <p class="lema">La ciencia de resolver lo complejo</p>
+  <a href="/">Inicio</a>
+  {% if "casos" in modulos %}<a href="/casos">Casos</a>
+  <a href="/casos/nuevo">Nuevo caso</a>{% endif %}
+  {% if "clientes" in modulos %}<a href="/clientes">Clientes</a>{% endif %}
+  {% if "documentos" in modulos %}<a href="/plantillas">Plantillas</a>{% endif %}
+  {% if "conocimiento" in modulos %}<a href="/conocimiento">Conocimiento</a>{% endif %}
+  {% if "calidad" in modulos %}<a href="/calidad">Calidad</a>{% endif %}
+  <a href="/avisos">Avisos {% if avisos_sin_leer %}<span class="contador">{{ avisos_sin_leer }}</span>{% endif %}</a>
+  <a href="/ajustes">Ajustes</a>
+  <p class="pie">{{ despacho.nombre or "Bastium" }}<br>Versión {{ version }} · datos en este equipo</p>
+</nav>
+<main class="trabajo">
+  {% if mensaje %}<p class="aviso ok" role="status">{{ mensaje }}</p>{% endif %}
+  {% if error %}<p class="aviso error" role="alert">{{ error }}</p>{% endif %}
+  {% block contenido %}{% endblock %}
+</main>
+<script src="/estaticos/cifras.js"></script>
+</body>
+</html>

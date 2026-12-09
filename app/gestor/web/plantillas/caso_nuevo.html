@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo caso{% endblock %}
+{% block contenido %}
+<h1>Nuevo caso</h1>
+<p class="tenue">Escriba lo que contó el cliente, como lo contó. Bastium propone los datos con la frase que los respalda y le pregunta lo que falte. Nada se guarda sin su aprobación.</p>
+<form method="post" class="bloque tarjeta">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>1. Cliente</h2>
+  <label>Cliente existente
+    <select name="cliente_id"><option value="">— Cliente nuevo (complete abajo) —</option>
+    {% for cl in clientes %}<option value="{{ cl.id }}" {% if cliente_id and cliente_id|int == cl.id %}selected{% endif %}>{{ cl.nombre }} · {{ cl.documento_tipo }} {{ cl.documento_numero or "" }}</option>{% endfor %}
+    </select></label>
+  <div class="fila">
+    <label>Nombre completo<input name="nombre" autocomplete="off"></label>
+    <label>Tipo de documento<select name="documento_tipo"><option>CC</option><option>CE</option><option>NIT</option><option>PA</option><option>PPT</option><option>TI</option></select></label>
+    <label>Número de documento<input name="documento" inputmode="numeric"></label>
+    <label>Trato<select name="genero"><option value="F">Señora</option><option value="M">Señor</option><option value="X">Sin especificar / empresa</option></select></label>
+  </div>
+  <div class="fila">
+    <label>Persona<select name="tipo_persona"><option value="natural">Natural</option><option value="juridica">Jurídica (empresa)</option></select></label>
+    <label>Teléfono<input name="telefono" inputmode="tel"></label>
+    <label>Correo<input name="correo" type="email"></label>
+    <label>Ciudad<input name="ciudad" value="{{ despacho.ciudad or '' }}"></label>
+  </div>
+  <label><span><input type="checkbox" name="autoriza" value="si"> El cliente autorizó el tratamiento de sus datos (Ley 1581 de 2012).</span></label>
+  <h2>2. Proceso</h2>
+  <div class="fila">
+    <label>Tipo de proceso
+      <select name="tipo_proceso" required>
+      {% for area, procesos in catalogo.por_area().items() %}{% if procesos %}
+        <optgroup label="{{ catalogo.areas[area] }}">
+        {% for p in procesos %}<option value="{{ p.codigo }}">{{ p.nombre }}</option>{% endfor %}
+        </optgroup>{% endif %}{% endfor %}
+      </select></label>
+    <label>Nuestro cliente es<select name="rol"><option value="demandante">Demandante / quien reclama</option><option value="demandado">Demandado / quien se defiende</option></select></label>
+    <label>Título corto<input name="titulo" placeholder="Ej.: Alimentos para Sofía" required></label>
+  </div>
+  <h2>3. Relato del cliente</h2>
+  <label>Qué pasó, con fechas, valores y nombres, en sus palabras
+    <textarea name="relato" class="relato" placeholder="Ej.: El papá de mi hija firmó un acta en la comisaría el 10 de mayo de 2024 por $300.000 al mes y desde noviembre no paga…"></textarea></label>
+  <div class="acciones"><button data-trabajando="Leyendo el relato…">Crear caso y leer el relato</button>
+  <span class="ayuda">Sin IA configurada, Bastium crea el caso y le hace las preguntas una por una.</span></div>
+</form>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Ajustes{% endblock %}
+{% block contenido %}
+<h1>Ajustes</h1>
+<div class="rejilla">
+<section class="tarjeta">
+  <h2>Datos y configuración</h2>
+  <p>Los datos del despacho viven en este equipo:<br><span class="radicado">{{ carpeta }}</span></p>
+  <p class="ayuda">Para cambiar el nombre del despacho, el abogado, la IA o las notificaciones, edite <strong>bastium.toml</strong> en esa carpeta y reinicie Bastium.</p>
+  <h3>Despacho</h3>
+  <p>{{ despacho.nombre }}<br>{{ despacho.abogado or "Abogado sin configurar" }} · T. P. {{ despacho.tarjeta_profesional or "—" }}<br>{{ despacho.ciudad }}</p>
+</section>
+<section class="tarjeta">
+  <h2>Módulos de la licencia</h2>
+  <table><tbody>{% for k, m in todos_modulos.items() %}
+  <tr><td>{{ m.nombre }}<br><small>{{ m.descripcion }}</small></td><td>{% if k in modulos %}<span class="verificado">Activo</span>{% else %}<span class="tenue">No incluido</span>{% endif %}</td></tr>
+  {% endfor %}</tbody></table>
+  {% for e in errores %}<p class="bloqueante">{{ e }}</p>{% endfor %}
+</section>
+<section class="tarjeta">
+  <h2>Inteligencia artificial</h2>
+  {% if proveedores %}<p>Proveedores configurados: {{ proveedores|join(", ") }}. <small>(Ollama solo responde si está instalado en este equipo.)</small></p>
+  <p>Consumo de hoy: <span class="cifra">{{ "{:,}".format(consumo).replace(",", ".") }}</span> de <span class="cifra">{{ "{:,}".format(presupuesto).replace(",", ".") }}</span> tokens.</p>
+  {% else %}<p>Bastium funciona completo sin IA (modo determinista). Para activarla, agregue una llave (por ejemplo GEMINI_API_KEY) o instale Ollama en este equipo.</p>{% endif %}
+  <p class="ayuda">La IA nunca calcula ni decide. Antes de enviar texto a la nube, Bastium reemplaza nombres y documentos por marcadores.</p>
+</section>
+<section class="tarjeta">
+  <h2>Entrega de borradores y buzón judicial</h2>
+  <p>Modo de entrega al abogado: <strong>{{ envio.replace("_", " ") }}</strong></p>
+  <p class="ayuda">«bandeja eml» crea un correo listo para abrir y enviar desde su programa de correo: nada sale del equipo. Cámbielo en [envio] de bastium.toml.</p>
+  <p>Buzón judicial: {% if buzon %}<span class="verificado">configurado (solo lectura)</span>{% else %}<span class="tenue">no configurado</span>{% endif %}</p>
+  <p class="ayuda">Con [buzon] y la variable BASTIUM_BUZON_CLAVE, Bastium lee los correos de los juzgados sin marcarlos ni borrarlos y los une al caso por el radicado.</p>
+</section>
+</div>
+<section class="tarjeta separada" id="usuarios">
+  <h2>Usuarios y responsables</h2>
+  <table><thead><tr><th>Nombre</th><th>Correo (recibe avisos y borradores)</th><th>Rol</th><th>Activo</th><th></th></tr></thead><tbody>
+  {% for u in usuarios %}
+  <tr><td>{{ u.nombre }}</td>
+  <td colspan="4"><form method="post" action="/usuarios/editar" class="acciones"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="usuario_id" value="{{ u.id }}">
+    <input name="correo" type="email" value="{{ u.correo or '' }}" placeholder="correo@despacho.co" aria-label="Correo de {{ u.nombre }}">
+    <select name="rol" aria-label="Rol">{% for r in roles %}<option value="{{ r }}" {% if r == u.rol %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <select name="activo" aria-label="Activo"><option value="si" {% if u.activo %}selected{% endif %}>Activo</option><option value="no" {% if not u.activo %}selected{% endif %}>Inactivo</option></select>
+    <button class="secundario mini">Guardar</button></form></td></tr>
+  {% endfor %}</tbody></table>
+  <form method="post" action="/usuarios/crear" class="acciones separada"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Nombre<input name="nombre" required></label>
+    <label>Correo<input name="correo" type="email"></label>
+    <label>Rol<select name="rol">{% for r in roles %}<option value="{{ r }}" {% if r == "abogado" %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+    <button class="secundario">Agregar usuario</button></form>
+</section>
+{% endblock %}

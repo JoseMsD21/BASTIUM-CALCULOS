@@ -123,7 +123,7 @@ class CalculoAutomatico:
         self.ctx.publicar(
             "alerta",
             {
-                "nivel": "info",
+                "nivel": "informativa",
                 "caso_id": caso_id,
                 "titulo": f"Liquidación actualizada · {fila['codigo']}",
                 "cuerpo": f"Saldo al {corte.isoformat()}: {liq['resultado']['saldo_total']} "

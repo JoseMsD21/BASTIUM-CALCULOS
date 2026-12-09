@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import vacio %}
+{% block titulo %}Conocimiento{% endblock %}
+{% block contenido %}
+<h1>Conocimiento</h1>
+<p class="tenue">Normas, sentencias y doctrina del despacho, en este equipo. Cada respuesta muestra el fragmento exacto; nada se cita sin fuente.</p>
+<form method="get" class="tarjeta bloque">
+  <div class="fila"><label>Pregunta<input name="q" value="{{ q }}" placeholder="¿Cuándo prescribe la acción ejecutiva de alimentos?"></label>
+  <label>Área<select name="coleccion"><option value="">Todas</option>{% for k, v in areas.items() %}<option value="{{ k }}" {% if k == coleccion %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label></div>
+  <button data-trabajando="Buscando…">Consultar</button>
+</form>
+{% if respuesta %}
+<section class="tarjeta separada">
+  <h2>Respuesta</h2>
+  <pre class="mensaje">{{ respuesta.texto }}</pre>
+  {% if respuesta.modelo %}<p class="ayuda">Síntesis: {{ respuesta.modelo }}.</p>{% endif %}
+  {% if respuesta.citas_invalidas %}<p class="bloqueante">Citas sin fuente recuperada: {{ respuesta.citas_invalidas|join(", ") }}. No las use sin revisar.</p>{% endif %}
+  {% for f in respuesta.fragmentos %}
+  <details {% if loop.first %}open{% endif %}><summary>[{{ f.etiqueta }}] {{ f.titulo }} — {{ f.ubicacion }} {% if f.verificado %}<span class="verificado">· verificada</span>{% else %}<span class="advertencia">· sin verificar</span>{% endif %}</summary>
+  <pre class="mensaje">{{ f.texto }}</pre></details>
+  {% endfor %}
+</section>
+{% endif %}
+<div class="rejilla separada">
+<section class="tarjeta">
+  <h2>Cargar fuente</h2>
+  <form method="post" action="/conocimiento/ingerir" enctype="multipart/form-data" class="bloque"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Archivo (.txt, .md, .html, .docx; .pdf con pypdf)<input type="file" name="archivo" required></label>
+    <div class="fila"><label>Área<select name="coleccion">{% for k, v in areas.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+    <label>Tipo<select name="tipo"><option value="norma">Norma</option><option value="sentencia">Sentencia</option><option value="doctrina">Doctrina</option><option value="concepto">Concepto</option></select></label></div>
+    <label>Título<input name="titulo" required placeholder="Código General del Proceso"></label>
+    <label>Referencia exacta<input name="referencia" required placeholder="Ley 1564 de 2012 · Código Civil · T-406 de 1992"></label>
+    <label>Fuente oficial (URL)<input name="fuente_url" placeholder="http://www.secretariasenado.gov.co/..."></label>
+    <label><span><input type="checkbox" name="verificado" value="si"> Copié el texto de la fuente oficial vigente</span></label>
+    <button>Cargar e indexar</button></form>
+</section>
+<section class="tarjeta">
+  <h2>NotebookLM</h2>
+  <p class="ayuda">Bastium prepara el paquete de fuentes de un área para subirlo a su cuaderno, y comprueba las citas de lo que el cuaderno responda.</p>
+  <form method="post" action="/conocimiento/exportar" class="acciones"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="coleccion" aria-label="Área">{% for k, v in areas.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    <button class="secundario">Preparar paquete</button></form>
+  <form method="post" action="/conocimiento/respuesta" class="bloque"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="coleccion" aria-label="Área">{% for k, v in areas.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    <label>Pregunta hecha al cuaderno<input name="pregunta" required></label>
+    <label>Respuesta del cuaderno<textarea name="respuesta" required></textarea></label>
+    <button class="secundario">Comprobar citas y guardar</button></form>
+  {% for n in notas %}<p><small>{{ n.pregunta }} — {% for x in n.citas %}<span class="{{ 'verificado' if x.estado == 'VERIFICADA' else 'advertencia' }}">{{ x.cita }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</small></p>{% endfor %}
+</section>
+</div>
+<section class="tarjeta separada">
+  <h2>Corpus</h2>
+  {% if documentos %}
+  <table><thead><tr><th>Área</th><th>Título</th><th>Referencia</th><th>Estado</th></tr></thead><tbody>
+  {% for d in documentos %}<tr><td>{{ areas.get(d.coleccion, d.coleccion) }}</td><td>{{ d.titulo }}</td><td>{{ d.referencia }}</td>
+  <td>{% if d.verificado %}<span class="verificado">verificada</span>{% else %}<span class="advertencia">sin verificar</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}{{ vacio("El corpus está vacío. Cargue primero los códigos y leyes que más usa.") }}{% endif %}
+</section>
+{% endblock %}
