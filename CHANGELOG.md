@@ -7,6 +7,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Pregunta al despacho: datos reales en el gestor (2026-12-09)
+
+- Preguntas Abiertas, Sprint 131, bloque P: cifrado de la base y los documentos (cifrado de disco del equipo o
+  cifrado propio del gestor), qué equipos usarán el gestor y qué puede hacer cada rol.
+
 ### Documentación del gestor de casos (2026-12-09)
 
 - Guía de usuario (sección 8), FUNCIONALIDADES y README: el gestor de casos y cómo abrir su demostración.

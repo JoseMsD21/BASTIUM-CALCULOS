@@ -90,6 +90,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 88 — Indemnización sustitutiva: qué porcentaje de cotización se usa en cada período](#sprint-88--indemnización-sustitutiva-qué-porcentaje-de-cotización-se-usa-en-cada-período)
 - [Sprint 131, bloque K — Tabla de mortalidad de inválidos: validar la extracción](#sprint-131-bloque-k--tabla-de-mortalidad-de-inválidos-validar-la-extracción)
 - [Sprint 132 — Plazos de tutela en el gestor de casos: ¿días corridos o hábiles sin vacancia?](#sprint-132--plazos-de-tutela-en-el-gestor-de-casos-días-corridos-o-hábiles-sin-vacancia)
+- [Sprint 131, bloque P — Datos reales en el gestor: cifrado del equipo y permisos por rol](#sprint-131-bloque-p--datos-reales-en-el-gestor-cifrado-del-equipo-y-permisos-por-rol)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -423,6 +424,63 @@ distinto?** *Por qué:* el gestor los sugerirá cuando se registre la actuación
 
 **Qué necesito exactamente:** (1) "hábiles sin vacancia" o "corridos" para impugnación y fallo; (2) la regla de cada
 término adicional, o "igual que los anteriores".
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque P — Datos reales en el gestor: cifrado del equipo y permisos por rol
+
+**Contexto:** el gestor de casos ya está en BASTIUM, pero hoy solo abre una copia de demostración con datos
+ficticios. Para usarlo con casos reales falta lo que el despacho pidió el 27/11/2026 (Sprint 123): cifrado en reposo
+de la base y de las copias (P4), acceso por rol con un responsable por caso y los demás por asignación (P7), y copias
+cifradas diarias con una copia fuera del equipo (P8). Las copias cifradas ya están decididas: el gestor las cifra
+con una llave guardada en el equipo y entrega una **clave de recuperación** para imprimir y guardar, y deja cada
+copia también en una segunda carpeta que elija el despacho (memoria USB, disco externo o carpeta sincronizada). Quedan
+dos decisiones del despacho.
+
+**Pregunta 1 — Cifrado de la base y de los documentos: ¿camino A o B?** *Por qué:* define en qué equipos se podrá
+usar el gestor con datos reales.
+
+Todos los sistemas traen cifrado de disco gratis, pero no en todos los equipos se puede activar:
+
+| Equipo | Cifrado de disco incluido | ¿Siempre disponible? |
+|---|---|---|
+| Windows 10/11 Pro | BitLocker | Sí |
+| Windows 10/11 Home ("básico") | "Cifrado de dispositivo" (es BitLocker por dentro) | Solo si el equipo tiene el chip de seguridad TPM y se entra con cuenta Microsoft. Muchos portátiles recientes sí lo tienen; los equipos viejos o de escritorio, a menudo no |
+| Mac | FileVault | Sí, y en los Mac nuevos suele venir activado |
+| Linux | LUKS | Sí, pero se elige al instalar; activarlo después es difícil |
+
+- **A. Cifrado de disco, en cualquier sistema (recomendado por el equipo).** El gestor revisa BitLocker o el cifrado
+  de dispositivo, FileVault o LUKS, según el equipo. Si no hay cifrado, no abre datos reales y explica cómo
+  activarlo. Para un Windows Home sin TPM queda pasar a Windows Pro (pago único, alrededor de US$99) o usar VeraCrypt
+  (gratis). Es lo más seguro de construir y cubre documentos y anexos sin riesgo de perder datos.
+- **B. El gestor cifra por su cuenta.** Funciona igual en Windows Home, Mac y Linux, sin depender del equipo, pero es
+  bastante más trabajo: la búsqueda de clientes y la revisión de conflicto de interés necesitan índices especiales,
+  hay que cifrar cada documento y cada anexo, y un error puede dejar datos ilegibles.
+
+El equipo recomienda A ahora; si un despacho llega con un equipo donde A no es posible, se suma B después.
+
+**Pregunta 2 — ¿Qué equipos usarán el gestor?** *Por qué:* con esto sabemos si el camino A sirve desde el primer día.
+Basta, por cada equipo: sistema (Windows, Mac o Linux) y edición (por ejemplo, Windows 11 Home o Pro). En Windows se
+ve en *Configuración → Sistema → Información*.
+
+**Pregunta 3 — ¿Qué puede hacer cada rol?** *Por qué:* el 27/11/2026 el despacho definió los roles (administrador,
+abogado responsable, auxiliar y consulta) y que los demás acceden a un caso por asignación, pero no qué puede hacer
+cada uno. Propuesta del equipo:
+
+| Rol | Qué casos ve | Qué puede hacer |
+|---|---|---|
+| Administrador | Todos | Todo, más crear usuarios, cambiar la configuración y manejar las copias |
+| Abogado | Los suyos (responsable) y los asignados | Editar el caso, aprobar formatos y entregar borradores |
+| Auxiliar | Solo los asignados | Editar datos y subir anexos; no aprueba formatos ni entrega borradores |
+| Consulta | Solo los asignados | Solo leer |
+
+**Qué necesito exactamente:** (1) "A" o "B"; (2) la lista de equipos con su sistema y edición; (3) "de acuerdo con la
+tabla" o la tabla corregida.
 
 **Respuesta del despacho:**
 
