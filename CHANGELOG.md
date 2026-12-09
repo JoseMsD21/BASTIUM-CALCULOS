@@ -7,6 +7,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Gestor de casos: flujo de borradores (2026-12-08)
+
+- Fase 3b de la suite del despacho en `app/gestor/` (ADR-010): el flujo que lleva un caso hasta el borrador
+  (diagnóstico de lo que falta, preguntas al abogado, cálculo automático, redacción, verificación y la revisión de la
+  contraparte con su "blindaje"). Sin IA, la revisión de la contraparte se hace con reglas (prescripción, abonos,
+  anexos faltantes).
+- El borrador nunca sale del equipo: se prepara como correo `.eml` en la carpeta de datos (con el escrito adjunto, o
+  solo con su ruta) y el abogado decide si lo envía. El envío por SMTP de la suite original espera el Sprint 131,
+  bloque P; una prueba confirma que, aunque haya servidor y clave configurados, no se envía nada.
+
 ### Gestor de casos: documentos y verificador (2026-12-08)
 
 - Tercera fase de la suite del despacho en `app/gestor/` (ADR-010): escritos `.docx` desde las plantillas del
