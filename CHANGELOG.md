@@ -7,6 +7,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Indemnización de perjuicios: arquitectura decidida (Sprint 97, 2026-12-09)
+
+- La indemnización de perjuicios extracontractual se construirá dentro del área Civil, como un tipo de obligación
+  nuevo, y no como séptima área. Orden: daño emergente (X1), lucro cesante de la víctima (X2, X10), de familiares por
+  muerte (X3 a X5) y del pensionado de fondo privado (X8). Pregunta nueva al despacho sobre qué variantes litiga.
+  Todavía no cambia código ni cifras.
+
 ### Dependencia nueva: cifrado de los respaldos del gestor (2026-12-09)
 
 - `cryptography` en `requirements-app.txt`, para que el gestor de casos cifre sus respaldos con AES-GCM (Sprint 131,

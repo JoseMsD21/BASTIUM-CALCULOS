@@ -185,6 +185,30 @@ usa el despacho en sus casos RAIS.
 
 ## Sprint 97 — Nuevo dominio: Responsabilidad Civil Extracontractual / Indemnización de Perjuicios (decisión de alcance y arquitectura) 📥 Backlog
 
+**Decisión del responsable (2026-12-09):** se resuelve la pregunta de arquitectura que el despacho no contestó.
+
+- **Dentro del área Civil, no como séptima área.** La indemnización de perjuicios extracontractual entra como un tipo
+  de obligación nuevo de Civil/Familia ("Indemnización de perjuicios"), con su propio motor de cálculo en vez del
+  capital plano que tienen hoy `DANO_EMERGENTE` y `LUCRO_CESANTE_CONSOLIDADO`. Es coherente con la decisión del
+  despacho de dejar el fruto civil en Civil (16/11/2026) y no toca el registro de áreas ni las demás estrategias.
+- **Se construyen todas las variantes, en orden de complejidad y prioridad:**
+  1. Daño emergente (X1, Sprint 99, #30): gastos indexados por concepto; no usa tablas de mortalidad.
+  2. Lucro cesante de la víctima (X2 víctima incapacitada y X10 beneficio dejado de percibir).
+  3. Lucro cesante de familiares por muerte (X3 cónyuge e hijos, X4 padres, X5 padres de hijo menor fallecido).
+  4. Perjuicios al pensionado de fondo privado (X8).
+  El fruto civil (X6) ya está hecho (Sprint 131, bloque J).
+- **Tasa:** la tasa pura actuarial mensual 0,0048676 para descontar a valor presente en la liquidación de perjuicios
+  (respuesta del despacho al Sprint 76; `Preguntas-Para-Abogado-Respondidas.md`).
+- **Dependencias de las variantes 2 a 4:** la tabla de mortalidad de inválidos ya está en
+  `docs/datos/mortalidad_invalidos_res0585_1994.csv`, pendiente de que el despacho valide la extracción (Sprint 131,
+  bloque K, #29). La **tabla completa de rentistas (válidos) de la Resolución 1555 de 2010 no está en el repositorio**:
+  `app/engine/labor/tablas_actuariales.py` solo trae los factores FAC1/FAC2 de 55 a 90 años. Es un dato externo.
+- **Al despacho:** se le pregunta qué variantes litiga de verdad, para ajustar la prioridad (Preguntas Abiertas,
+  Sprint 97). Mientras responde, se sigue el orden de arriba.
+- **Siguiente paso (#28):** el esqueleto del tipo de obligación en Civil (modelo de datos, estrategia, formulario)
+  sin fórmulas de negocio, como dice la Definición de Hecho de abajo. Después, el Sprint 99 (#30) con el daño emergente.
+
+
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque K (mortalidad de inválidos).
 
 **Actualización 2026-11-19 (Sprint 119):** El fruto civil va en el área Civil (no como submodo de Familia) y se calcula sobre el rendimiento real del activo indexado por IPC (Art. 964 C.C.). Siguen faltando las tablas de mortalidad de inválidos (solicitadas como datos pendientes).
@@ -246,6 +270,11 @@ civil" del Sprint 100, para no tener que volver a preguntar por separado.
 
 ## Sprint 98 — Motor actuarial de lucro cesante (fórmula Baremo judicial + tablas de mortalidad Resolución 1555/2010) 🔵 Bloqueado — faltan datos
 
+**Actualización 2026-12-09:** arquitectura decidida en el Sprint 97 (dentro de Civil). Además de la validación de la
+tabla de inválidos (#29), falta la tabla completa de rentistas (válidos) de la Resolución 1555 de 2010, que no está
+en el repositorio.
+
+
 **Actualización 2026-11-29:** el despacho respondió el 27/11/2026 (Preguntas Respondidas). Plan de implementación: Sprint 131, bloque K (mortalidad de inválidos).
 
 **Actualización 2026-11-19 (Sprint 119):** Faltan las tablas completas de mortalidad de inválidos (hombres y mujeres) de la Superfinanciera; solicitadas al despacho.
@@ -295,6 +324,10 @@ completa). Suite completa en verde (sin tocar código de producción).
 ---
 
 ## Sprint 99 — Daño emergente consolidado: ledger mensual de gastos indexados por concepto 📥 Backlog
+
+**Actualización 2026-12-09:** el Sprint 97 ya decidió la arquitectura (dentro de Civil). El daño emergente es la
+primera variante que se construye, después del esqueleto del #28. No usa tablas de mortalidad.
+
 
 **Actualización 2026-12-01:** no espera respuesta del despacho: la pantalla de ledger ya la decidió el
 responsable (2026-08-25); solo depende de la arquitectura del Sprint 98 (#29). Vuelve a Backlog (tarjeta #30).
