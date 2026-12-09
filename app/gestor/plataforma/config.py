@@ -48,6 +48,15 @@ pausa_entre_consultas_segundos = 3
 
 [calidad]
 horas_respuesta_maximas = 48    # una respuesta al cliente más lenta genera un evento
+
+[respaldos]
+# Copia cifrada automática cada día (Sprint 131, bloque P). Configúrela en Ajustes → Respaldos.
+carpeta = ""                    # vacío: la subcarpeta «respaldos» de esta carpeta de datos
+segunda_carpeta = ""            # copia fuera del equipo: memoria USB, disco externo o carpeta
+                                # sincronizada (va cifrada). Ejemplo: "E:/Respaldos Bastium"
+conservar = 30                  # respaldos que se guardan en cada carpeta (los más recientes)
+horas_entre_respaldos = 24
+dias_entre_pruebas = 90         # prueba de restauración trimestral
 """
 
 

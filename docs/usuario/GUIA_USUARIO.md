@@ -408,6 +408,18 @@ fila en el resultado y en el PDF/Word, y el resumen muestra "Fruto Civil Causado
 intereses)". **El fruto civil no genera intereses** (el despacho no lo ha confirmado) y si el período pasa de la
 fecha de corte, solo se liquida hasta ese día, con un aviso.
 
+Desde diciembre de 2026 el formulario del fruto civil también pide:
+- **Posesión:** de **mala fe** (por defecto: los frutos se cuentan desde el inicio de la privación) o de **buena fe**
+  (se cuentan desde la **fecha de contestación** de la demanda, que se vuelve obligatoria).
+- **Descuento de equidad del 15 %:** cuando no se probaron gastos de conservación; no se puede combinar con un gasto
+  de conservación.
+- **Base de las costas:** el total de los frutos (por defecto), el derecho disputado o el derecho disputado más los
+  frutos; en los dos últimos casos hay que escribir el **avalúo del derecho disputado**.
+
+Si usas alguna de estas opciones, al liquidar aparece un aviso que explica cómo se aplicó (desde qué fecha se
+cuentan los frutos, el valor del descuento de equidad o la base de las costas y su valor); el aviso también sale en
+el PDF/Word. Con los valores por defecto no aparece ningún aviso nuevo.
+
 ### 5.4. Agregar una obligación recurrente (una cuota que se repite cada mes)
 
 Usa este tipo para deudas que se pagan mes a mes (ej. cuota de alimentos mensual).
@@ -1627,8 +1639,8 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
 - 🟡 **Gestor de casos (solo demostración)** — casos, clientes, documentos `.docx` desde los formatos del
   despacho, verificador, vigilancia del expediente y control de calidad, en el navegador del mismo equipo.
   Ya está en la aplicación, pero **solo abre una copia de demostración con datos ficticios**: el uso con
-  casos reales espera el cifrado, los roles con contraseña y los respaldos cifrados (`Pendientes.md`,
-  Sprint 131, bloque P). Para verlo, desde la carpeta de BASTIUM:
+  casos reales espera el cifrado en reposo y los roles con contraseña (`Pendientes.md`, Sprint 131,
+  bloque P); los respaldos cifrados ya están. Para verlo, desde la carpeta de BASTIUM:
 
   ```
   python -m app.gestor demo
@@ -1639,6 +1651,18 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
   del gestor se niega fuera de esa carpeta. Hoy no usa IA externa ni envía correos: la única conexión es la
   consulta pública del expediente en la Rama Judicial, por número de radicado. Para diseñar los formatos
   Word del despacho: [Guía de formatos del gestor](GUIA_FORMATOS_GESTOR.md).
+
+  **Respaldos del gestor** (en *Ajustes → Respaldos cifrados*):
+  1. *Configurar respaldos cifrados* muestra **una sola vez** una clave de recuperación de 14 grupos de
+     cuatro letras y números. Imprímala o cópiela a mano y guárdela fuera del equipo: sin ella los respaldos
+     no se abren en otro equipo.
+  2. Desde ahí el gestor hace una copia cifrada cada día en la subcarpeta `respaldos` de sus datos. Para la
+     copia fuera del equipo, escriba en `bastium.toml`, sección `[respaldos]`, la `segunda_carpeta` (una memoria
+     USB, un disco externo o una carpeta de Drive u OneDrive; va cifrada).
+  3. Cada tres meses el gestor avisa que toca *Probar restauración*: restaura el último respaldo en una carpeta
+     temporal, revisa que todo esté completo y deja constancia en `registros/pruebas_restauracion.md`.
+  4. Para recuperar los datos: `python -m app.gestor restaurar <respaldo .cifrado> <carpeta nueva>`. Si el
+     equipo no tiene la llave, pide la clave de recuperación. Nunca escribe sobre los datos en uso.
 - ✅ **Seguridad social, incapacidades y suspensiones en el área Laboral** — cotizaciones de pensión,
   salud, ARL y FSP, más incapacidades (común/laboral) y suspensiones contractuales, ya calculan como
   parte de la liquidación judicial de un contrato Laboral. Ver

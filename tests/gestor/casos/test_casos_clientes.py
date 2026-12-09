@@ -8,14 +8,14 @@ import pytest
 
 from app.gestor.motor import Abono, ParametrosManuales
 from app.gestor.nucleo.errores import DatoInvalido, ReglaIncumplida
-from app.gestor.plataforma.bd import conectar, migrar
+from app.gestor.plataforma.bd import MIGRACIONES, conectar, migrar
 from app.gestor.plataforma.bitacora import verificar_cadena
 
 
 def test_migracion_idempotente_y_bitacora_inmodificable():
     with closing(conectar(":memory:")) as c:
-        assert migrar(c) == 2
-        assert migrar(c) == 2
+        assert migrar(c) == len(MIGRACIONES)
+        assert migrar(c) == len(MIGRACIONES)
         c.execute(
             "INSERT INTO bitacora (fecha, accion, entidad, datos_json, huella_anterior, huella)"
             " VALUES ('x','a','b','{}','0','1')"

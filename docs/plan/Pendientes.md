@@ -366,9 +366,9 @@ una carpeta de demostración con datos ficticios (`python -m app.gestor demo`) y
 consulta pública por radicado que autorizó el despacho (Sprint 123, P6).
 
 Falta, en este orden:
-1. **Bloque P del Sprint 131:** cifrado en reposo de la base del gestor, usuarios con contraseña y roles, respaldos
-   cifrados con prueba de restauración. Hoy los respaldos del gestor no van cifrados y los usuarios no tienen
-   contraseña. Con esto se quita la restricción de demostración.
+1. **Bloque P del Sprint 131:** cifrado en reposo de la base del gestor y usuarios con contraseña y roles (esperan
+   la respuesta del despacho: Preguntas Abiertas, Sprint 131, bloque P). Con esto se quita la restricción de
+   demostración. ✅ Respaldos cifrados diarios con segunda copia y prueba de restauración trimestral (2026-12-09).
 2. **IA externa** (Gemini, Claude, compatibles con OpenAI), con seudonimización y presupuesto: solo después del
    punto 1. Tampoco entran antes el buzón judicial por IMAP ni los avisos por correo o Telegram.
 3. **Despacho:** revisar el catálogo de 23 procesos (todos con `revisado_por_despacho: false`) y las plantillas
@@ -812,10 +812,34 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - **Supuestos por confirmar** (Preguntas Abiertas, Sprint 131, bloque J): el día de la contestación es el primero con
   frutos; las expensas necesarias no se indexan; el criterio de mejoras por defecto es el valor de las obras; el 15 %
   se aplica mes a mes sobre el canon del período.
-- **Falta del bloque J:** el fruto civil ya está en la estrategia Civil/Familia desde el Sprint 100, pero con los
-  valores por defecto: hay que llevar a `CivilFamiliaStrategy` y al formulario de la obligación el modo de buena o mala
-  fe con la fecha de contestación, el descuento de equidad, las expensas, las mejoras y la base de costas, y mostrar
-  `saldo_neto_frutos` y `base_costas` en el resultado y en los documentos.
+- Lo que faltaba de esta parte sigue en las partes 2 y 3 (abajo).
+
+**Bloque J, parte 2 — ✅ Hecho (2026-12-09, PR #141, tarjeta #83 sigue abierta):**
+- Formulario y estrategia Civil/Familia: la obligación "Fruto civil" captura la posesión de mala fe (por defecto) o
+  de buena fe con la fecha de contestación, la casilla del descuento de equidad del 15 %, la base de las costas y el
+  avalúo del derecho disputado (visibles solo cuando hacen falta); se guardan y se recargan al editar.
+  `CivilFamiliaStrategy` pasa esos valores al motor y las costas se calculan sobre `base_costas` del resultado.
+- Cinco columnas nuevas en `obligaciones` (`modo_buena_fe_frutos`, `fecha_contestacion_frutos`,
+  `descuento_equidad_frutos`, `base_costas_frutos`, `avaluo_derecho_frutos`) con la migración idempotente
+  `database/migraciones/migrate_fruto_civil_obligaciones.py`.
+- Validaciones: la equidad no se combina con un gasto de conservación; las bases con derecho disputado exigen el
+  avalúo; en buena fe se exige la fecha de contestación.
+- Cifras: con los valores por defecto ninguna cambia (2.731.013,92). Casos nuevos: buena fe con contestación el
+  15/03/2019 → 1.569.056,63; equidad → 2.576.361,83; costas del 10 % con derecho disputado de 50.000.000 →
+  5.000.000 (solo derecho) o 5.273.101,39 (más frutos).
+- Observación (comportamiento anterior a este cambio): el monto de las costas por porcentaje manual queda sin
+  redondear a centavos (p. ej. 273.101,392); conviene redondearlo con `ROUND_HALF_UP` en una tarea aparte.
+
+**Bloque J, parte 3 — ✅ Hecho (2026-12-09, PR #144, tarjeta #83 sigue abierta):**
+- El resultado explica cómo se liquidó el fruto civil con avisos informativos (no bloqueantes, en el mismo canal de
+  las demás alertas, que también llega al PDF/Word): poseedor de buena fe (desde qué fecha se cuentan los frutos),
+  descuento de equidad aplicado (valor reconocido) y base de las costas distinta al total de frutos (cuál y su
+  valor). Con los valores por defecto no aparece ningún aviso nuevo.
+- `CivilFamiliaStrategy._calcular_fruto_civil` reúne la llamada al motor, que usan los eventos y los avisos.
+- Cifras: ninguna cambia (2.731.013,92; 1.569.056,63; 2.576.361,83). Pruebas en
+  `tests/services/test_civil_fruto_civil.py`; suite completa en verde (2485) y `ruff` limpio.
+- **Falta del bloque J:** las listas de expensas necesarias y mejoras útiles por obligación (formulario y
+  estrategia), y mostrar `saldo_neto_frutos` y `base_costas` como filas en el resultado y en los documentos.
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
