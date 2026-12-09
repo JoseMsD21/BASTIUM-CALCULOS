@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}Blindaje · {{ d.titulo }}{% endblock %}
+{% block contenido %}
+<p class="tenue"><a href="/casos/{{ d.caso_id }}#documentos">← Volver al caso</a></p>
+<div class="encabezado">
+  <div>
+    <h1>{{ d.titulo }} · v{{ d.version }}</h1>
+    <p><span class="semaforo {{ d.estado }}">{{ d.estado.replace("_", " ")|capitalize }}</span>
+    {% if revision %} · riesgo frente a la contraparte: <span class="semaforo riesgo-{{ revision.riesgo }}">{{ revision.riesgo }}</span>{% endif %}</p>
+  </div>
+  <div class="acciones">
+    <a class="boton" href="/documentos/{{ d.id }}">Descargar .docx editable</a>
+    <a class="boton secundario" href="/documentos/{{ d.id }}/informe">Verificación completa</a>
+  </div>
+</div>
+<section class="tarjeta">
+  <h2>Cómo atacaría la contraparte — y cómo blindarse</h2>
+  {% if revision and revision.ataques %}
+  <p class="tenue">{{ revision.resumen }}{% if revision.modelo %} · revisión adversarial por {{ revision.modelo }}{% endif %}</p>
+  <table><thead><tr><th>Gravedad</th><th>Ataque</th><th>Blindaje</th><th>Norma</th></tr></thead><tbody>
+  {% for a in revision.ataques %}
+  <tr><td><span class="semaforo riesgo-{{ a.gravedad }}">{{ a.gravedad }}</span><br><small>{{ a.tipo }} · {{ "reglas" if a.origen == "determinista" else "IA" }}</small></td>
+  <td>{{ a.ataque }}{% if a.texto_documento %}<br><span class="evidencia">«{{ a.texto_documento }}»</span>{% endif %}</td>
+  <td>{{ a.blindaje }}</td><td><small>{{ a.norma }}</small></td></tr>
+  {% endfor %}</tbody></table>
+  {% elif revision %}<p class="verificado">Sin ataques relevantes identificados.</p>
+  {% else %}<p class="tenue">Este documento se generó sin revisión adversarial. Use «Borrador blindado» en el caso.</p>{% endif %}
+</section>
+<div class="rejilla separada">
+<section class="tarjeta">
+  <h2>Entrega al abogado</h2>
+  {% for e in envios %}
+  <p><strong>{{ e.creado_en[:16].replace("T", " ") }}</strong> · {{ e.modo.replace("_", " ") }} · <span class="{{ 'verificado' if e.estado == 'enviado' else ('bloqueante' if e.estado == 'error' else 'advertencia') }}">{{ e.estado }}</span><br>
+  <small>{{ e.correo or "sin correo" }} · {{ e.detalle }}</small>{% if e.ruta_eml %}<br><small class="radicado">{{ e.ruta_eml }}</small>{% endif %}</p>
+  {% else %}<p class="tenue">Aún no se ha entregado.</p>{% endfor %}
+</section>
+<section class="tarjeta">
+  <h2>Versión final radicada</h2>
+  {% if d.final_huella %}<p class="verificado">Registrada · huella <span class="radicado">{{ d.final_huella[:16] }}…</span></p>{% endif %}
+  <form method="post" action="/documentos/{{ d.id }}/final" enctype="multipart/form-data" class="bloque">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Suba el .docx que firmó y radicó<input type="file" name="archivo" accept=".docx" required></label>
+    <span class="ayuda">Bastium mide qué corrigió (cifras, fechas, citas, redacción) para mejorar el formato y el control de calidad.</span>
+    <button class="secundario">Registrar versión final</button>
+  </form>
+</section>
+</div>
+{% endblock %}

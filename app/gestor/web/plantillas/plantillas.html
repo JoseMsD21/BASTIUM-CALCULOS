@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "macros.html" import vacio %}
+{% block titulo %}Plantillas{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>Formatos del despacho</h1>
+    <p class="tenue">Suba cada formato en Word (.docx). Bastium lee sus variables, le dice cuáles conoce y cuáles no, y solo lo usa en casos reales cuando el despacho lo aprueba.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton secundario" href="/plantillas/guia">Guía de variables (.docx)</a>
+    <form method="post" action="/plantillas/accion/escanear" class="en-linea"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secundario">Leer carpeta</button></form>
+  </div>
+</div>
+
+<section class="tarjeta">
+  <h2>Formatos disponibles</h2>
+  {% if plantillas %}
+  <table><thead><tr><th>Formato</th><th>Tipo</th><th>Origen</th><th class="num">Versión</th><th>Estado</th><th></th></tr></thead><tbody>
+  {% for x in plantillas %}
+  <tr><td><a href="/plantillas/{{ x.clave }}">{{ x.titulo }}</a><br><small class="radicado">{{ x.clave }}</small></td>
+  <td>{{ x.tipo }}</td><td>{{ "Despacho" if x.origen == "despacho" else "Base de Bastium" }}</td>
+  <td class="num">v{{ x.version }}</td>
+  <td>{% if x.desconocidas %}<span class="semaforo bloqueado">variables por corregir</span>{% elif x.revisada %}<span class="semaforo verificado">aprobado</span>{% else %}<span class="semaforo con_observaciones">por aprobar</span>{% endif %}</td>
+  <td>{% if x.origen == "despacho" %}<form method="post" action="/plantillas/accion/desactivar" class="en-linea"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="clave" value="{{ x.clave }}"><button class="secundario mini">Desactivar</button></form>{% endif %}</td></tr>
+  {% endfor %}</tbody></table>
+  {% else %}{{ vacio("Aún no hay formatos. Suba el primero abajo.") }}{% endif %}
+  <p class="ayuda">También puede dejar los .docx en <span class="radicado">{{ carpeta }}</span> (el nombre del archivo es la clave) y pulsar «Leer carpeta».</p>
+</section>
+
+<section class="tarjeta separada">
+  <h2>Subir o actualizar un formato</h2>
+  <form method="post" action="/plantillas/accion/subir" enctype="multipart/form-data" class="bloque">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="fila">
+      <label>Archivo Word (.docx)<input type="file" name="archivo" accept=".docx" required></label>
+      <label>Clave (minúsculas y guion bajo)<input name="clave" pattern="[a-z0-9_]{3,60}" required placeholder="demanda_ejecutiva_alimentos"><span class="ayuda">Si la clave ya existe, se guarda como nueva versión y vuelve a quedar por aprobar.</span></label>
+      <label>Título<input name="titulo" required placeholder="Demanda ejecutiva de alimentos"></label>
+      <label>Tipo de escrito<select name="tipo">{% for t in tipos %}<option value="{{ t }}">{{ t|capitalize }}</option>{% endfor %}</select></label>
+      <label>Área<select name="area"><option value="*">Todas</option>{% for k, v in areas.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+      <label>Etapas (separadas por coma; vacío = todas)<input name="etapas" placeholder="preparacion, radicada"></label>
+    </div>
+    <div class="fila">
+      <label>Procesos en que sirve (vacío = todos)<select name="procesos" multiple size="6">{% for k, pr in procesos.items() %}<option value="{{ k }}">{{ pr.nombre }}</option>{% endfor %}</select></label>
+      <label>Requisitos legales que se revisan antes de generar<select name="checklist" multiple size="6">{% for r in reglas %}<option value="{{ r }}">{{ r.replace("_", " ") }}</option>{% endfor %}</select><span class="ayuda">Vacío = los del tipo de escrito.</span></label>
+      <label>¿Incluye la liquidación?<select name="requiere_liquidacion"><option value="">Detectar en el formato</option><option value="si">Sí</option><option value="no">No</option></select></label>
+    </div>
+    <button>Subir e inspeccionar</button>
+  </form>
+</section>
+{% endblock %}

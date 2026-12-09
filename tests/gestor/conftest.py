@@ -119,3 +119,20 @@ def caso_completo(casos, caso_alimentos):
     )
     casos.liquidar(caso_alimentos, date(2026, 11, 30), parametros=ParametrosManuales())
     return caso_alimentos
+
+
+@pytest.fixture
+def web(tmp_path):
+    """Interfaz web sobre un sistema en memoria: (cliente ASGI, sistema)."""
+    pytest.importorskip("starlette")
+    pytest.importorskip("multipart")
+    from app.gestor.sistema import crear_sistema
+    from app.gestor.web.app import crear_app
+    from app.gestor.web.seguridad import Llave
+    from tests.gestor.ayudas import ClienteASGI
+
+    sistema = crear_sistema(tmp_path / "datos", RelojFijo(datetime(2026, 11, 30, 9)), ":memory:")
+    sistema.config.datos["despacho"].update(APODERADO)
+    llave = Llave("llave-de-prueba")
+    yield ClienteASGI(crear_app(sistema, llave), llave), sistema
+    sistema.cerrar()

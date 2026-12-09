@@ -15,6 +15,8 @@ PROHIBIDOS = {
 RED = {"socket", "ssl", "http", "urllib", "smtplib", "imaplib", "poplib", "ftplib", "telnetlib"}
 # Única excepción: la consulta pública por expediente que autorizó el despacho (Sprint 123, P6),
 # en estos archivos y nada más (sus pruebas comprueban qué envían).
+# Solo arma o separa texto de direcciones, sin abrir conexiones (la web local arma sus enlaces).
+RED_INOFENSIVA = {"urllib.parse"}
 RED_PERMITIDA = {
     "vigilancia/http.py",
     "vigilancia/rama_judicial.py",
@@ -68,7 +70,9 @@ def test_sin_salidas_hacia_afuera():
         f"{a.relative_to(RAIZ)}: {m}"
         for a in _archivos()
         for m in _modulos(a)
-        if m.split(".")[0] in RED and a.relative_to(PAQUETE).as_posix() not in RED_PERMITIDA
+        if m.split(".")[0] in RED
+        and m not in RED_INOFENSIVA
+        and a.relative_to(PAQUETE).as_posix() not in RED_PERMITIDA
     ]
     assert violaciones == []
 

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import vacio %}
+{% block titulo %}Casos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Casos</h1><a class="boton" href="/casos/nuevo">Nuevo caso</a></div>
+<form method="get" class="acciones">
+  <input name="q" value="{{ q }}" placeholder="Buscar por código, radicado, título o cliente" aria-label="Buscar">
+  <select name="estado" aria-label="Estado"><option value="abierto">Abiertos</option>
+    <option value="">Todos</option><option value="terminado">Terminados</option></select>
+  <button class="secundario">Buscar</button>
+</form>
+{% if casos %}
+<table><thead><tr><th>Código</th><th>Caso</th><th>Cliente</th><th>Área</th><th>Etapa</th><th>Radicado</th></tr></thead><tbody>
+{% for c in casos %}<tr><td><a href="/casos/{{ c.id }}">{{ c.codigo }}</a></td><td>{{ c.titulo }}</td>
+<td>{{ c.cliente_nombre }}</td><td><span class="etiqueta">{{ c.area|capitalize }}</span></td><td>{{ c.etapa }}</td>
+<td class="radicado">{{ c.radicado or "—" }}</td></tr>{% endfor %}</tbody></table>
+{% else %}{{ vacio("No hay casos con ese criterio.") }}{% endif %}
+{% endblock %}
