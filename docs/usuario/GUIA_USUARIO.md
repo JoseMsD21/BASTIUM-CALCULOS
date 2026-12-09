@@ -415,9 +415,17 @@ Desde diciembre de 2026 el formulario del fruto civil también pide:
   de conservación.
 - **Base de las costas:** el total de los frutos (por defecto), el derecho disputado o el derecho disputado más los
   frutos; en los dos últimos casos hay que escribir el **avalúo del derecho disputado**.
+- **Expensas necesarias** (art. 965 C.C., siempre se abonan al poseedor): una por línea, así:
+  `dd/mm/aaaa; monto; concepto (opcional)`, por ejemplo `01/03/2019; 100000; arreglo del techo`.
+- **Mejoras útiles** (art. 966 C.C., solo aparecen en buena fe y se abonan las hechas antes de contestar la
+  demanda): una por línea, así: `dd/mm/aaaa; valor de las obras; mayor valor venal (opcional); concepto (opcional)`.
+  Con el **criterio de mejoras** eliges si se abona el valor de las obras (por defecto) o el mayor valor venal.
+  Los montos se escriben sin separadores de miles (`100000`, no `100.000`). Si una línea está mal escrita, el
+  formulario lo avisa al guardar.
 
 Si usas alguna de estas opciones, al liquidar aparece un aviso que explica cómo se aplicó (desde qué fecha se
-cuentan los frutos, el valor del descuento de equidad o la base de las costas y su valor); el aviso también sale en
+cuentan los frutos, el valor del descuento de equidad, la base de las costas y su valor, o las expensas y mejoras con
+el saldo neto de los frutos, que es solo informativo y no se resta del total); el aviso también sale en
 el PDF/Word. Con los valores por defecto no aparece ningún aviso nuevo.
 
 ### 5.4. Agregar una obligación recurrente (una cuota que se repite cada mes)

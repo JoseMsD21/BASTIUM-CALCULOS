@@ -379,3 +379,44 @@ def test_base_costas_alterna_sobre_el_valor_del_derecho():
 def test_base_costas_derecho_exige_avaluo():
     with pytest.raises(ValueError, match="avaluo"):
         calcular_fruto_civil(**_PERIODO, base_costas_frutos=BaseCostasFrutos.DERECHO_DISPUTADO)
+
+
+# --- Sprint 131, bloque J: lectura de las listas de expensas y mejoras ---------------------
+
+
+def test_parsear_expensas_lee_una_por_linea_y_omite_vacias():
+    from app.engine.civil.fruto_civil import parsear_expensas
+
+    texto = "15/02/2019; 250000.50; impuesto predial\n\n01/03/2019;100000\n"
+    expensas = parsear_expensas(texto)
+    assert [(e.fecha, e.monto, e.concepto) for e in expensas] == [
+        (date(2019, 2, 15), Decimal("250000.50"), "impuesto predial"),
+        (date(2019, 3, 1), Decimal("100000"), ""),
+    ]
+    assert parsear_expensas(None) == []
+
+
+def test_parsear_mejoras_con_y_sin_mayor_valor_venal():
+    from app.engine.civil.fruto_civil import parsear_mejoras
+
+    mejoras = parsear_mejoras("10/01/2019; 5000000; 6000000; cocina\n11/01/2019; 300000")
+    assert mejoras[0].valor_obras == Decimal("5000000")
+    assert mejoras[0].mayor_valor_venal == Decimal("6000000")
+    assert mejoras[0].concepto == "cocina"
+    assert mejoras[1].mayor_valor_venal is None
+
+
+@pytest.mark.parametrize(
+    "texto, mensaje",
+    [
+        ("2019-02-15; 1000", "dd/mm/aaaa"),
+        ("15/02/2019; mil", "Monto"),
+        ("15/02/2019; -5", "negativo"),
+        ("15/02/2019", "Línea no válida"),
+    ],
+)
+def test_parsear_expensas_rechaza_lineas_mal_formadas(texto, mensaje):
+    from app.engine.civil.fruto_civil import parsear_expensas
+
+    with pytest.raises(ValueError, match=mensaje):
+        parsear_expensas(texto)

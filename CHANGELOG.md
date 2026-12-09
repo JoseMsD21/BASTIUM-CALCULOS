@@ -21,6 +21,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 - Mientras nadie tenga contraseña, el gestor funciona igual que antes. Sigue solo en modo demostración: faltan los
   permisos por rol y el cifrado en reposo.
 
+### Fruto civil en la pantalla: expensas necesarias y mejoras útiles (Sprint 131, bloque J, parte 4; PR #148)
+
+- El formulario del fruto civil captura las expensas necesarias (art. 965 C.C.) y, en buena fe, las mejoras útiles
+  (art. 966 C.C.), una por línea, con el criterio de mejoras (valor de las obras por defecto o mayor valor venal); se
+  validan al guardar y se guardan en tres columnas nuevas de `obligaciones` (migración automática).
+- Si hay expensas o mejoras, la liquidación muestra un aviso (también en el PDF/Word) con sus totales y el saldo neto
+  de los frutos, solo informativo: no se descuenta del total liquidado. Con los valores por defecto ninguna cifra
+  cambia y no aparece ningún aviso nuevo.
+
 ### Indemnización de perjuicios: arquitectura decidida (Sprint 97, 2026-12-09)
 
 - La indemnización de perjuicios extracontractual se construirá dentro del área Civil, como un tipo de obligación
