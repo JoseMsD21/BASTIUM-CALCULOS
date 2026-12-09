@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Clave de recuperación{% endblock %}
+{% block contenido %}
+<h1>Clave de recuperación de los respaldos</h1>
+<section class="tarjeta">
+  <p class="bloqueante">Esta clave se muestra UNA sola vez. Imprímala o cópiela a mano ahora y guárdela fuera del equipo (caja fuerte, notaría).</p>
+  <p class="cifra clave-recuperacion">{{ clave }}</p>
+  <p>Sin ella, los respaldos no se pueden abrir en otro equipo ni si se pierde la cuenta de Windows de este. Bastium no la guarda en ningún lado.</p>
+  <p>Primer respaldo cifrado: <span class="radicado">{{ hecho.archivo }}</span>{% if hecho.error_segunda_copia %}<br><span class="bloqueante">{{ hecho.error_segunda_copia }}</span>{% endif %}</p>
+  <p><a class="boton" href="/ajustes#respaldos">Ya la guardé</a></p>
+</section>
+{% endblock %}

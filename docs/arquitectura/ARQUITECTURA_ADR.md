@@ -238,8 +238,8 @@ mantenerla como paquete `bastium/` aparte en la raíz — descartada para tener 
 de pruebas.
 
 **Consecuencias:** la base del gestor es su propio archivo SQLite (`bastium_gestor.db`) en la carpeta de datos
-del despacho (`%LOCALAPPDATA%\Bastium`), separado de `bastium.db`. Los respaldos de la suite todavía no van
-cifrados: debe resolverse en el bloque P antes de que el gestor guarde datos reales. Hasta que el gestor tenga
+del despacho (`%LOCALAPPDATA%\Bastium`), separado de `bastium.db`. Sus respaldos van cifrados desde el bloque P
+(ver «Respaldos cifrados» más abajo). Hasta que el gestor tenga
 punto de entrada, sus módulos figuran como `app.gestor.*` en la lista de pendientes de conectar
 (`tests/proyecto/test_codigo_alcanzable.py`, tarjeta #64).
 
@@ -264,4 +264,16 @@ Decisión de José: **solo en modo demostración** hasta el bloque P. `python -m
 con datos ficticios y la marca con `.demostracion`; cualquier otra orden del lanzador (`app/gestor/__main__.py`)
 se niega si `--datos` no apunta a una carpeta así marcada, de modo que el gestor no toca la carpeta real del
 despacho. No se traen lanzadores propios (`Bastium.bat`, `bastium.sh`): la aplicación conserva uno solo.
+
+**Respaldos cifrados (bloque P, 09/12/2026; despacho, Sprint 123 P8):** copia diaria automática de la base, los
+documentos y `bastium.toml`, en un `.zip` con manifiesto de huellas que se cifra con AES-GCM de 256 bits
+(`cryptography`; detecta cualquier alteración) y deja su huella SHA-256 en la tabla `respaldos` y en la bitácora.
+El `.zip` sin cifrar solo existe un momento dentro de la carpeta de datos. La llave es al azar y se guarda con DPAPI
+de la cuenta de Windows (`plataforma/llaves.py`); al configurarla se muestra **una sola vez** una clave de
+recuperación para imprimir, con la que se restaura en otro equipo (decisión de José: no una contraseña que se pueda
+olvidar). La copia fuera del equipo va a una segunda carpeta que elige el despacho (USB, disco externo o carpeta
+sincronizada): como va cifrada, el gestor no se conecta a nada. La prueba trimestral restaura en una carpeta
+temporal, revisa huellas e integridad de la base y deja constancia en `registros/pruebas_restauracion.md`.
+Restaurar nunca escribe sobre los datos en uso. Se descartó SQLCipher para cifrar la base: no tiene ruedas para
+Python 3.15. Mac y Linux (Llavero) quedan para cuando haga falta, con la misma interfaz.
 

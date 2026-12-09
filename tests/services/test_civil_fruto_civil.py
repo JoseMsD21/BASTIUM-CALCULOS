@@ -316,3 +316,53 @@ def test_costas_sobre_el_derecho_disputado_sin_avaluo_se_rechazan(_sin_validar_r
 
     with pytest.raises(ValueError, match="avaluo"):
         CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+
+# --- Sprint 131, bloque J (parte 3): el resultado explica la fe, la equidad y la base de costas -
+
+
+def _alertas_fruto(resultado):
+    return [a for a in resultado.alertas if a.startswith("Fruto civil")]
+
+
+def test_fruto_civil_con_valores_por_defecto_no_agrega_alertas_nuevas():
+    resultado = CivilFamiliaStrategy().liquidar([_fruto_civil()], [], date(2020, 1, 1))
+
+    assert _alertas_fruto(resultado) == []
+
+
+def test_fruto_civil_buena_fe_informa_desde_cuando_se_cuentan_los_frutos():
+    obligacion = _fruto_civil(
+        gasto_conservacion_mensual=None,
+        modo_buena_fe_frutos="BUENA_FE",
+        fecha_contestacion_frutos=date(2019, 3, 15),
+    )
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    alertas = _alertas_fruto(resultado)
+    assert len(alertas) == 1
+    assert "buena fe" in alertas[0]
+    assert "15/03/2019" in alertas[0]
+
+
+def test_fruto_civil_con_descuento_de_equidad_informa_el_valor_reconocido():
+    obligacion = _fruto_civil(gasto_conservacion_mensual=None, descuento_equidad_frutos=True)
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    alertas = _alertas_fruto(resultado)
+    assert len(alertas) == 1
+    assert "equidad" in alertas[0]
+    assert "15 %" in alertas[0]
+
+
+def test_fruto_civil_con_otra_base_de_costas_informa_la_base_usada(_sin_validar_rango_de_costas):
+    obligacion = _costas(
+        base_costas_frutos="DERECHO_DISPUTADO_MAS_FRUTOS",
+        avaluo_derecho_frutos=Decimal("50000000.00"),
+    )
+    resultado = CivilFamiliaStrategy().liquidar([obligacion], [], date(2020, 1, 1))
+
+    alertas = _alertas_fruto(resultado)
+    assert len(alertas) == 1
+    assert "base de las costas" in alertas[0]
+    assert "$52.731.013,92" in alertas[0]

@@ -14,6 +14,26 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
   pasa a la 0.4.0, lo pedido por el despacho para después pasa a la 0.5.0 y las fases de la plataforma que faltan
   empiezan en la 0.6.0 (`CONTRIBUTING.md`, sección "Versiones").
 
+### Fruto civil en la pantalla: buena fe, equidad y base de costas (Sprint 131, bloque J, partes 2 y 3; PR #141 y #144)
+
+- El formulario del fruto civil captura la posesión de mala fe (por defecto) o de buena fe con la fecha de
+  contestación, el descuento de equidad del 15 %, la base de las costas y el avalúo del derecho disputado; se guardan
+  en cinco columnas nuevas de `obligaciones` (migración automática) y la liquidación Civil/Familia los aplica.
+- La liquidación avisa cuándo se usó la buena fe, el descuento de equidad o una base de costas distinta al total de
+  los frutos, con el valor correspondiente (también en el PDF/Word). Con los valores por defecto ninguna cifra cambia
+  y no aparece ningún aviso nuevo.
+
+### Gestor de casos: respaldos cifrados (2026-12-09)
+
+- Sprint 131, bloque P (lo pidió el despacho el 27/11/2026, Sprint 123 P8): copia diaria automática de la base, los
+  documentos y la configuración del gestor, cifrada con AES-GCM de 256 bits, con su huella SHA-256 registrada.
+- La llave se guarda con la cuenta de Windows del equipo y se entrega una sola vez como clave de recuperación para
+  imprimir; con ella se restaura en otro equipo.
+- Copia fuera del equipo en una segunda carpeta que elige el despacho (USB, disco externo o carpeta sincronizada).
+- Prueba de restauración trimestral con constancia en `registros/pruebas_restauracion.md`, y orden `restaurar`
+  que nunca escribe sobre los datos en uso. Todo desde *Ajustes → Respaldos cifrados* o el lanzador.
+- Ajustes del gestor ya no menciona llaves de IA ni el buzón judicial, que no están en esta versión.
+
 ### Dependencia nueva: cifrado de los respaldos del gestor (2026-12-09)
 
 - `cryptography` en `requirements-app.txt`, para que el gestor de casos cifre sus respaldos con AES-GCM (Sprint 131,

@@ -33,6 +33,8 @@ from app.gestor.plataforma import licencias
 from app.gestor.plataforma.bd import conectar, migrar
 from app.gestor.plataforma.config import Config, cargar_config
 from app.gestor.plataforma.contexto import Contexto
+from app.gestor.plataforma.llaves import AlmacenLlave, almacen_del_equipo
+from app.gestor.plataforma.respaldo import ServicioRespaldos
 from app.gestor.plataforma.usuarios import ServicioUsuarios
 from app.gestor.verificador.adversarial import ServicioAdversarial
 from app.gestor.vigilancia.notificador import Aviso, Notificador
@@ -61,6 +63,7 @@ class Sistema:
     envio: EnvioAbogado
     orquestador: Orquestador | None
     usuarios: ServicioUsuarios
+    respaldos: ServicioRespaldos
     calidad: ServicioCalidad | None
     errores_licencia: list[str]
 
@@ -93,8 +96,10 @@ def crear_sistema(
     reloj: Reloj | None = None,
     bd: str | None = None,
     solo: str | None = None,
+    almacen_llave: AlmacenLlave | None = None,
 ) -> Sistema:
-    """`solo`: abre un único aplicativo (con sus dependencias) en vez de la suite."""
+    """`solo`: abre un único aplicativo (con sus dependencias) en vez de la suite.
+    `almacen_llave`: dónde vive la llave de los respaldos (por defecto, la del equipo)."""
     config = cargar_config(carpeta)
     if solo:
         reducidos = licencias.con_dependencias(solo, config.modulos)
@@ -160,6 +165,7 @@ def crear_sistema(
         envio=envio,
         orquestador=orquestador,
         usuarios=ServicioUsuarios(ctx),
+        respaldos=ServicioRespaldos(ctx, almacen_llave or almacen_del_equipo(config.carpeta)),
         calidad=ServicioCalidad(ctx) if "calidad" in habilitados else None,
         errores_licencia=licencias.validar(habilitados),
     )

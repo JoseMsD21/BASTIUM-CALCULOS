@@ -21,17 +21,33 @@
   <h2>Inteligencia artificial</h2>
   {% if proveedores %}<p>Proveedores configurados: {{ proveedores|join(", ") }}. <small>(Ollama solo responde si está instalado en este equipo.)</small></p>
   <p>Consumo de hoy: <span class="cifra">{{ "{:,}".format(consumo).replace(",", ".") }}</span> de <span class="cifra">{{ "{:,}".format(presupuesto).replace(",", ".") }}</span> tokens.</p>
-  {% else %}<p>Bastium funciona completo sin IA (modo determinista). Para activarla, agregue una llave (por ejemplo GEMINI_API_KEY) o instale Ollama en este equipo.</p>{% endif %}
-  <p class="ayuda">La IA nunca calcula ni decide. Antes de enviar texto a la nube, Bastium reemplaza nombres y documentos por marcadores.</p>
+  {% else %}<p>Bastium funciona completo sin IA (modo determinista). La IA externa llega después del cifrado y los roles (Sprint 131, bloque P).</p>{% endif %}
+  <p class="ayuda">La IA nunca calcula ni decide.</p>
 </section>
 <section class="tarjeta">
-  <h2>Entrega de borradores y buzón judicial</h2>
+  <h2>Entrega de borradores</h2>
   <p>Modo de entrega al abogado: <strong>{{ envio.replace("_", " ") }}</strong></p>
   <p class="ayuda">«bandeja eml» crea un correo listo para abrir y enviar desde su programa de correo: nada sale del equipo. Cámbielo en [envio] de bastium.toml.</p>
-  <p>Buzón judicial: {% if buzon %}<span class="verificado">configurado (solo lectura)</span>{% else %}<span class="tenue">no configurado</span>{% endif %}</p>
-  <p class="ayuda">Con [buzon] y la variable BASTIUM_BUZON_CLAVE, Bastium lee los correos de los juzgados sin marcarlos ni borrarlos y los une al caso por el radicado.</p>
 </section>
 </div>
+<section class="tarjeta separada" id="respaldos">
+  <h2>Respaldos cifrados</h2>
+  {% if respaldos.configurado %}
+  <p>Copia cifrada automática cada día en <span class="radicado">{{ respaldos.carpeta }}</span>{% if respaldos.segunda_carpeta %} y en <span class="radicado">{{ respaldos.segunda_carpeta }}</span>{% endif %}.</p>
+  {% if not respaldos.segunda_carpeta %}<p class="bloqueante">Falta la copia fuera del equipo: indique una memoria USB, un disco externo o una carpeta sincronizada en <strong>segunda_carpeta</strong> de [respaldos] en bastium.toml.</p>{% endif %}
+  <p>Último respaldo: {% if respaldos.ultimo %}{{ respaldos.ultimo.creado_en|fecha }} · <small>huella {{ respaldos.ultimo.huella[:16] }}…</small>{% if respaldos.ultimo.error_segunda_copia %}<br><span class="bloqueante">{{ respaldos.ultimo.error_segunda_copia }}</span>{% endif %}{% else %}ninguno todavía{% endif %}</p>
+  <p>Prueba de restauración: {% if respaldos.ultima_prueba %}última correcta el {{ respaldos.ultima_prueba.probado_en|fecha }}; {% endif %}{% if respaldos.prueba_vencida %}<span class="bloqueante">toca hacerla ahora</span>{% else %}la próxima el {{ respaldos.proxima_prueba|fecha }}{% endif %}.</p>
+  <div class="acciones">
+    <form method="post" action="/respaldos/ahora"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secundario">Respaldar ahora</button></form>
+    <form method="post" action="/respaldos/probar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secundario">Probar restauración</button></form>
+  </div>
+  <p class="ayuda">La prueba restaura el último respaldo en una carpeta temporal, revisa cada huella y la base, y deja constancia en registros/pruebas_restauracion.md. Nunca toca los datos en uso.</p>
+  {% else %}
+  <p class="bloqueante">Los respaldos cifrados no están activos.</p>
+  <p>Al configurarlos, Bastium crea una llave que queda guardada con la cuenta de Windows de este equipo y le muestra <strong>una sola vez</strong> una clave de recuperación para imprimir y guardar fuera del equipo. Sin esa clave, los respaldos no se pueden abrir en otro equipo.</p>
+  <form method="post" action="/respaldos/configurar"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Configurar respaldos cifrados</button></form>
+  {% endif %}
+</section>
 <section class="tarjeta separada" id="usuarios">
   <h2>Usuarios y responsables</h2>
   <table><thead><tr><th>Nombre</th><th>Correo (recibe avisos y borradores)</th><th>Rol</th><th>Activo</th><th></th></tr></thead><tbody>
