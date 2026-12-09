@@ -651,3 +651,23 @@ def test_dashboard_tabla_por_area_es_compacta(qtbot, monkeypatch):
     assert tabla.verticalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff
     alto_filas = sum(tabla.rowHeight(fila) for fila in range(tabla.rowCount()))
     assert tabla.maximumHeight() >= alto_filas + tabla.horizontalHeader().height()
+
+
+def test_dashboard_alerta_fuero_sindical_laboral(qtbot, monkeypatch):
+    _sesion_en_memoria(monkeypatch)
+    session = session_module.get_session()
+    expediente = _crear_expediente(session, "2026-022", AreaDerecho.LABORAL)
+    _crear_obligacion(
+        session,
+        expediente.id,
+        date(2026, 5, 4),
+        tipo_accion_proceso="LABORAL_FUERO_SINDICAL_TRABAJADOR",
+    )
+    session.close()
+
+    view = DashboardView()
+    qtbot.addWidget(view)
+    view.refrescar(hoy=date(2027, 4, 20))
+
+    assert view.tabla_alertas.rowCount() == 1
+    assert view.tabla_alertas.item(0, 2).text() == "04/05/2027"

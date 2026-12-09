@@ -42,6 +42,14 @@ PLAZOS_MESES: dict[AccionLaboral, tuple[int, int]] = {
     AccionLaboral.ESTABILIDAD_REFORZADA: (36, 24),
 }
 
+# Valores que guarda el combo "Tipo de proceso" del área Laboral para las acciones con término
+# propio (la acción ordinaria y la ejecutiva siguen como "proceso ejecutivo").
+ACCIONES_LABORALES_POR_VALOR: dict[str, AccionLaboral] = {
+    "LABORAL_FUERO_SINDICAL_TRABAJADOR": AccionLaboral.FUERO_SINDICAL_TRABAJADOR,
+    "LABORAL_FUERO_SINDICAL_EMPLEADOR": AccionLaboral.FUERO_SINDICAL_EMPLEADOR,
+    "LABORAL_ESTABILIDAD_REFORZADA": AccionLaboral.ESTABILIDAD_REFORZADA,
+}
+
 ALERTA_DEMANDA_NO_INTERRUMPE = (
     "La notificación al demandado llegó después del año siguiente a la notificación al "
     "demandante: la demanda interrumpe desde la notificación al demandado (art. 318)"

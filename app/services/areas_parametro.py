@@ -170,6 +170,18 @@ def _etiqueta_tipo_accion(tipo_accion: TipoAccion) -> str:
     }[tipo_accion]
 
 
+_ETIQUETA_ACCION_LABORAL: dict[str, str] = {
+    "LABORAL_FUERO_SINDICAL_TRABAJADOR": "Fuero sindical: acción del trabajador",
+    "LABORAL_FUERO_SINDICAL_EMPLEADOR": "Fuero sindical: acción del empleador",
+    "LABORAL_ESTABILIDAD_REFORZADA": "Estabilidad laboral reforzada (reintegro)",
+}
+_NORMA_ACCION_LABORAL: dict[str, str] = {
+    "LABORAL_FUERO_SINDICAL_TRABAJADOR": "Ley 2452 de 2025, art. 298",
+    "LABORAL_FUERO_SINDICAL_EMPLEADOR": "Ley 2452 de 2025, art. 298",
+    "LABORAL_ESTABILIDAD_REFORZADA": "Ley 2452 de 2025, art. 300",
+}
+
+
 def _texto_plazo(meses: int) -> str:
     if meses % 12 == 0:
         anios = meses // 12
@@ -177,12 +189,18 @@ def _texto_plazo(meses: int) -> str:
     return "1 mes" if meses == 1 else f"{meses} meses"
 
 
-def descripcion_termino(valor: str | None, fecha_exigibilidad: date) -> str:
+def descripcion_termino(
+    valor: str | None, fecha_exigibilidad: date, hoy: date | None = None
+) -> str:
     """Término que el sistema aplica para `valor` (lo que guarda el combo "Tipo de
     proceso"; None = proceso ejecutivo, el mismo supuesto del Dashboard desde el
     Sprint 61). Ejemplo: "Prescripción de 5 años (Código Civil, art. 2536). Vence el
     02/01/2029." El plazo sale del parámetro vigente del despacho; si la base no
     está disponible se usa el plazo del catálogo y se omite la fecha."""
+    from app.engine.labor.prescripcion_laboral import (
+        ACCIONES_LABORALES_POR_VALOR,
+        calcular_prescripcion_laboral,
+    )
     from app.engine.temporal.prescripcion import (
         CLAVE_POR_TIPO_ACCION,
         PLAZOS_CADUCIDAD_MESES_CONOCIDOS,
@@ -196,6 +214,16 @@ def descripcion_termino(valor: str | None, fecha_exigibilidad: date) -> str:
     from app.services.parametro_service import get_parametro
 
     valor = valor or _TipoAccion.EJECUTIVA.value
+    if valor in ACCIONES_LABORALES_POR_VALOR:
+        resultado = calcular_prescripcion_laboral(
+            fecha_exigibilidad, hoy or date.today(), ACCIONES_LABORALES_POR_VALOR[valor]
+        )
+        return (
+            f"Prescripción de {_texto_plazo(resultado.plazo_meses)} "
+            f"({_NORMA_ACCION_LABORAL[valor]}). Vence el "
+            f"{resultado.fecha_vencimiento.strftime('%d/%m/%Y')}. El régimen se toma con la "
+            "fecha de hoy como radicación de la demanda."
+        )
     if valor in {tipo.value for tipo in _TipoAccion}:
         tipo = _TipoAccion(valor)
         clase = "Prescripción"
@@ -255,4 +283,8 @@ def opciones_tipo_accion_proceso_por_area(area: AreaDerecho) -> list[tuple[str, 
         areas_clave, _ = AREA_UNIDAD_POR_CLAVE.get(clave_parametro, ([], ""))
         if area in areas_clave:
             opciones.append((clave_caducidad, _ETIQUETA_CADUCIDAD[clave_caducidad]))
+    if area is AreaDerecho.LABORAL:
+        opciones.extend(
+            (valor, _ETIQUETA_ACCION_LABORAL[valor]) for valor in _ETIQUETA_ACCION_LABORAL
+        )
     return opciones

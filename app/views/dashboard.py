@@ -22,6 +22,10 @@ from app.core import apariencia, theme_colors, theme_colors_dark
 from app.core.constants import AREAS_DERECHO
 from app.core.exceptions import ParametroNoDisponibleError
 from app.engine.audit.service import historial_de_expedientes
+from app.engine.labor.prescripcion_laboral import (
+    ACCIONES_LABORALES_POR_VALOR,
+    calcular_prescripcion_laboral,
+)
 from app.engine.temporal.prescripcion import (
     CLAVE_POR_TIPO_ACCION,
     PLAZOS_CADUCIDAD_MESES_CONOCIDOS,
@@ -56,7 +60,7 @@ def _ajustar_tabla_compacta(tabla: QTableWidget, *, repartir_ancho: bool = True)
     tabla.horizontalHeader().setStretchLastSection(not repartir_ancho)
 
 
-def _fecha_limite_obligacion(obligacion) -> date | None:
+def _fecha_limite_obligacion(obligacion, hoy: date | None = None) -> date | None:
     """Resuelve la fecha limite de prescripcion/caducidad de `obligacion` segun
     su tipo_accion_proceso (Sprint 61). Si es None, se asume TipoAccion.EJECUTIVA
     -- mismo comportamiento que antes de este sprint (unico caso conectado).
@@ -68,6 +72,10 @@ def _fecha_limite_obligacion(obligacion) -> date | None:
             return calcular_prescripcion(obligacion.fecha_origen, TipoAccion.EJECUTIVA)
         if tipo in _VALORES_TIPO_ACCION:
             return calcular_prescripcion(obligacion.fecha_origen, TipoAccion(tipo))
+        if tipo in ACCIONES_LABORALES_POR_VALOR:
+            return calcular_prescripcion_laboral(
+                obligacion.fecha_origen, hoy or date.today(), ACCIONES_LABORALES_POR_VALOR[tipo]
+            ).fecha_vencimiento
         if tipo in PLAZOS_CADUCIDAD_MESES_CONOCIDOS:
             return calcular_caducidad(obligacion.fecha_origen, tipo)
         return None
@@ -337,7 +345,7 @@ class DashboardView(QWidget):
                     # limite de esta obligacion -- se omite de las alertas en vez
                     # de tumbar todo el dashboard (ParametroNoDisponibleError ya
                     # se captura dentro de _fecha_limite_obligacion).
-                    fecha_limite = _fecha_limite_obligacion(obligacion)
+                    fecha_limite = _fecha_limite_obligacion(obligacion, hoy)
                     if fecha_limite is None or fecha_limite > limite:
                         continue
                     dias_restantes = (fecha_limite - hoy).days

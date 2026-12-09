@@ -1728,7 +1728,15 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
   que aplica el sistema"**: la prescripción o caducidad, su norma y la fecha de vencimiento (ej.
   "Prescripción de 3 años (Código de Comercio, art. 789). Vence el 05/01/2027."). Ese término alimenta la
   tabla de alertas del Dashboard, con el plazo legal cargado en Parámetros. Si no se elige nada, el
-  programa asume **proceso ejecutivo** (5 años, art. 2536 C.C.), igual que antes.
+  programa asume **proceso ejecutivo** (5 años, art. 2536 C.C.), igual que antes. **Desde el 09/12/2026**, en
+  el área **Laboral** el combo ofrece además "Fuero sindical: acción del trabajador", "Fuero sindical: acción
+  del empleador" (1 año, Ley 2452 de 2025, art. 298) y "Estabilidad laboral reforzada (reintegro)" (2 años,
+  art. 300). El nuevo Código Procesal del Trabajo rige para las demandas radicadas desde el 06/04/2026; antes,
+  el fuero sindical prescribía en 2 meses y la estabilidad reforzada en 3 años. Como el formulario todavía no
+  pide la fecha de radicación, el programa toma **la fecha de hoy** como radicación estimada y lo dice en el
+  texto del término (ej. "Prescripción de 1 año (Ley 2452 de 2025, art. 298). Vence el 04/05/2027. El
+  régimen se toma con la fecha de hoy como radicación de la demanda."). Esa fecha también alimenta las
+  alertas del Dashboard.
 - 🚧 **Calendario de días hábiles y términos procesales** — el motor ya existe y está probado
   (`CalendarUtils.es_dia_habil/sumar_dias_habiles/dias_habiles_entre/notificacion_surtida_el/
   vencimiento_calendario` en `app/engine/temporal/calendar.py`, y el modelador de términos con

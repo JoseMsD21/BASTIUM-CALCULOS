@@ -7,6 +7,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Laboral: fuero sindical y estabilidad reforzada con su término en el tipo de proceso (Sprint 131, bloque F, parte 7; PR #160)
+
+- En el formulario de obligaciones del área Laboral, "Tipo de proceso" ofrece tres opciones nuevas: "Fuero sindical:
+  acción del trabajador", "Fuero sindical: acción del empleador" (Ley 2452 de 2025, art. 298) y "Estabilidad laboral
+  reforzada (reintegro)" (art. 300). El formulario muestra el término, su norma y la fecha de vencimiento, y el
+  Dashboard la usa en las alertas de plazos próximos a vencer.
+- El régimen (nuevo CPT o el anterior) se elige por la fecha de radicación de la demanda; como la pantalla aún no la
+  pide, se toma la fecha de hoy y el texto lo dice (supuesto por confirmar con el despacho). Ninguna cifra de
+  liquidación cambia.
+
 ### Fruto civil: saldo neto y base de las costas como filas del resultado (Sprint 131, bloque J, parte 5; PR #159)
 
 - El saldo neto de los frutos (frutos − expensas − mejoras) y la base de las costas, cuando no es el total de los
