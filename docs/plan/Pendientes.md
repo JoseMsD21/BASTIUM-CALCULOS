@@ -715,9 +715,37 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - **Supuesto por confirmar** (Preguntas Abiertas, Sprint 131, bloque F, prescripción laboral en pantalla): como la
   pantalla aún no pide la fecha de radicación, se usa la fecha de hoy como radicación estimada para elegir el régimen,
   y el texto en pantalla lo dice.
+- Lo que faltaba del bloque F sigue en la parte 8 (abajo).
+
+**Bloque F, parte 8 — ✅ Hecho (2026-12-09, PR #161, tarjeta #80 sigue abierta):**
+- Las cotizaciones a pensión y salud de la liquidación laboral (casilla "Incluir cotizaciones de seguridad social no
+  pagadas") usan la tarifa del año de causación: `SeguridadSocialCalculator.calcular` recibe `fecha_inicio`, reparte
+  los días trabajados (calendario, `[inicio, fin)`) por año (`_dias_por_anio`) y aplica `tarifa_pension_total` y
+  `tarifa_salud_total` de `aportes_por_periodo.py`, con un redondeo por tramo. Sin `fecha_inicio` se usa el año de la
+  fecha de referencia, como antes. Los días anteriores a 2003 no suman y el resultado trae la alerta "Tarifa anterior
+  a 2003 pendiente de carga", que la liquidación muestra (`LaboralStrategy`). ARL, Fondo de Solidaridad y el IBC (piso
+  de 1 SMMLV y tope de 25, del año de terminación) no cambian.
+- Pensión y salud de este cálculo dejan de leer los parámetros `SS_PENSION_PCT` y `SS_SALUD_PCT` (la tarifa sale de la
+  tabla por año de la norma); esos parámetros siguen en la pantalla de parámetros y solo los usa `contrato_realidad`
+  (#25, sin conectar). ARL y FSP siguen con sus parámetros.
+- `aportes_por_periodo` sale de `SIN_CONECTAR` (ya se alcanza desde la aplicación).
+- Fuente: respuesta del despacho del 27/11/2026, Sprint 119 P3 (tarifa del período de causación; antes de 2003,
+  bloqueado con alerta).
+- Cifras (`cambia-cifras`): cambian solo los contratos con seguridad social que cruzan años con tarifas distintas
+  (hasta 2007) o empiezan antes de 2003; desde 2008 no cambian (salvo centavos por el redondeo por tramo si cruzan año).
+  Con IBC $3.000.000: 01/12/2006 a 01/02/2007, pensión $992.000,00 → $961.000,00 y salud $775.000,00 → $759.500,00;
+  01/11/2002 a 01/02/2003, pensión $992.000,00 → $418.500,00 con alerta. Reproducido en la revisión:
+  3.000.000 × 0,155 × 31/30 = 480.500,00 por año → 961.000,00; 3.000.000 × 0,12 × 31/30 = 372.000,00 más
+  3.000.000 × 0,125 × 31/30 = 387.500,00 → 759.500,00; 3.000.000 × 0,135 × 31/30 = 418.500,00. Ningún valor de
+  referencia existente cambió.
+- Pruebas: `tests/engine/labor/test_seguridad_social.py` (4 nuevas) y `tests/services/area_strategy/test_laboral.py`
+  (1 nueva); suite completa en verde (2555), CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio.
+- **Supuestos por confirmar** (Preguntas Abiertas, Sprint 131, bloque F, cotizaciones de la liquidación laboral): el
+  IBC de todos los tramos usa el SMMLV del año de terminación (no el de cada año), y los días de 2002 y anteriores
+  quedan sin cotización con alerta en vez de usar una tarifa supuesta.
 - **Falta del bloque F:** reclamo escrito, reconocimiento, suspensión y radicación real de la demanda en la pantalla
   de la prescripción laboral; pantalla del parámetro `tope_auxilio_base`; conectar a la pantalla el valor de la hora de
-  la Ley 2101 y los aportes por período.
+  la Ley 2101.
 
 **Bloque E, parte del motor — ✅ Hecho (2026-12-02, PR #100, tarjeta #11 sigue abierta):**
 - Un abono que llega cuando no hay nada exigible queda pendiente y se imputa a la(s) cuota(s) siguientes por orden de

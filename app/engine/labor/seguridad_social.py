@@ -3,6 +3,11 @@ from datetime import date
 from decimal import Decimal
 
 from app.engine.indexation.historical_index import get_smlmv_for_year
+from app.engine.labor.aportes_por_periodo import (
+    ALERTA_TARIFA_ANTERIOR_2003,
+    tarifa_pension_total,
+    tarifa_salud_total,
+)
 from app.engine.math.rounding import Rounding
 from app.services.parametro_service import get_parametro
 
@@ -17,6 +22,7 @@ class CotizacionesResult:
     monto_arl: Decimal
     monto_fsp: Decimal
     total: Decimal
+    alertas: tuple[str, ...] = ()
 
 
 class SeguridadSocialCalculator:
@@ -37,19 +43,30 @@ class SeguridadSocialCalculator:
         dias_suspension: int,
         nivel_riesgo_arl: str,
         fecha_referencia: date,
+        fecha_inicio: date | None = None,
     ) -> CotizacionesResult:
+        """Con `fecha_inicio`, pensión y salud usan la tarifa del año en que se causó
+        cada día (respuesta del despacho del 27/11/2026, Sprint 119 P3; Sprint 131,
+        bloque F); sin ella, la del año de `fecha_referencia`. Los días anteriores a 2003
+        no tienen tarifa verificada: no suman y el resultado trae la alerta."""
         dias_trab = Decimal(str(dias_trabajados))
         dias_susp = Decimal(str(dias_suspension))
 
         smmlv = get_smlmv_for_year(fecha_referencia.year)
         ibc = min(max(salario_base, smmlv), smmlv * Decimal("25"))  # PDF pag. 51: 1-25 SMMLV
 
-        monto_pension = Rounding.money(
-            ibc * get_parametro("SS_PENSION_PCT", fecha_referencia) * dias_trab / Decimal("30")
-        )
-        monto_salud = Rounding.money(
-            ibc * get_parametro("SS_SALUD_PCT", fecha_referencia) * dias_trab / Decimal("30")
-        )
+        monto_pension = Decimal("0.00")
+        monto_salud = Decimal("0.00")
+        alertas: list[str] = []
+        for periodo, dias in _dias_por_anio(fecha_inicio, fecha_referencia, dias_trabajados):
+            pct_pension = tarifa_pension_total(periodo)
+            pct_salud = tarifa_salud_total(periodo)
+            if pct_pension is None or pct_salud is None:
+                if ALERTA_TARIFA_ANTERIOR_2003 not in alertas:
+                    alertas.append(ALERTA_TARIFA_ANTERIOR_2003)
+                continue
+            monto_pension += Rounding.money(ibc * pct_pension * dias / Decimal("30"))
+            monto_salud += Rounding.money(ibc * pct_salud * dias / Decimal("30"))
 
         dias_con_arl = dias_trab - dias_susp  # suspension excluye SOLO ARL (PDF pag. 52)
         # Tope legal del 8.7% (Ley 1562/2012, respuesta del despacho Sprint 16): se aplica
@@ -74,7 +91,27 @@ class SeguridadSocialCalculator:
             monto_arl=monto_arl,
             monto_fsp=monto_fsp,
             total=total,
+            alertas=tuple(alertas),
         )
+
+
+def _dias_por_anio(
+    fecha_inicio: date | None, fecha_fin: date, dias_trabajados: int
+) -> list[tuple[date, Decimal]]:
+    """Reparte los días trabajados por año calendario: [(1 de enero del año, días)].
+
+    Los días son los de `dias_trabajados` (calendario, sin +1): el rango [inicio, fin).
+    Sin `fecha_inicio`, todos van al año de `fecha_fin`.
+    """
+    if fecha_inicio is None or fecha_inicio >= fecha_fin:
+        return [(date(fecha_fin.year, 1, 1), Decimal(dias_trabajados))]
+    tramos = []
+    for anio in range(fecha_inicio.year, fecha_fin.year + 1):
+        desde = max(fecha_inicio, date(anio, 1, 1))
+        hasta = min(fecha_fin, date(anio + 1, 1, 1))
+        if hasta > desde:
+            tramos.append((date(anio, 1, 1), Decimal((hasta - desde).days)))
+    return tramos
 
 
 def _resolver_tramo_fsp(ibc: Decimal, smmlv: Decimal, fecha: date) -> Decimal:

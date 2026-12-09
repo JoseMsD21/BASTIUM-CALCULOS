@@ -247,6 +247,33 @@ class TestLaboralStrategy:
                 obligaciones=[obligacion], abonos=[], fecha_corte=date(2021, 6, 1)
             )
 
+    def test_cotizaciones_usan_la_tarifa_de_cada_anio_y_avisan_antes_de_2003(self):
+        # Sprint 131, bloque F, parte 8 (respuesta del despacho del 27/11/2026, Sprint 119 P3):
+        # contrato 01/11/2002 a 01/02/2003 sobre 3.000.000: los 61 dias de 2002 no tienen
+        # tarifa verificada (alerta) y los 31 de 2003 llevan pension 13,5 % y salud 12 %.
+        obligacion = _obligacion_laboral(
+            fecha_inicio=date(2002, 11, 1), fecha_fin=date(2003, 2, 1), fecha_pago_total=None
+        )
+        obligacion.incluir_seguridad_social = True
+        obligacion.nivel_riesgo_arl = "I"
+
+        resultado = LaboralStrategy().liquidar(
+            obligaciones=[obligacion], abonos=[], fecha_corte=date(2003, 2, 1)
+        )
+
+        # capital_base es acumulado: el monto de cada evento es la diferencia con el anterior.
+        montos = {}
+        capital_anterior = Decimal("0.00")
+        for item in resultado.items:
+            if item.balance.event_type in {"COTIZACION_PENSION", "COTIZACION_SALUD"}:
+                montos[item.balance.event_type] = item.capital_base - capital_anterior
+            capital_anterior = item.capital_base
+        assert montos == {
+            "COTIZACION_PENSION": Decimal("418500.00"),  # 3.000.000 x 0,135 x 31/30
+            "COTIZACION_SALUD": Decimal("372000.00"),  # 3.000.000 x 0,12 x 31/30
+        }
+        assert any("Tarifa anterior a 2003 pendiente de carga" in a for a in resultado.alertas)
+
     def test_incluir_seguridad_social_agrega_cotizaciones_a_la_deuda(self):
         obligacion = _obligacion_laboral(fecha_pago_total=date(2020, 12, 31))
         obligacion.incluir_seguridad_social = True

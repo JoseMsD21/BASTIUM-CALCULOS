@@ -22,7 +22,6 @@ SIN_CONECTAR = {
     "app.engine.civil.lucro_cesante_actuarial",  # #29: lucro cesante actuarial
     "app.engine.indexation.historical_dtf",  # #16: serie DTF del Banco de la República
     "app.engine.interest.condena_administrativa_dtf",  # #16: interés DTF en condenas al Estado
-    "app.engine.labor.aportes_por_periodo",  # #80: falta su pantalla (Sprint 131-F)
     "app.engine.labor.calculo_actuarial",  # #21: cálculo actuarial (Decreto 1296 de 2022)
     "app.engine.labor.contrato_realidad",  # #25: contrato realidad
     "app.engine.labor.ibl",  # #19: IBL indexado para el retroactivo pensional

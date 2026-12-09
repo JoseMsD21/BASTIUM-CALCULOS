@@ -108,7 +108,7 @@ CST —30 días de salario el primer año + 20 días por cada año subsiguiente 
 Ley 50/1990, o 45 + 15 días para contratos anteriores, con piso de 15 días para término fijo/obra-labor;
 coexiste con la moratoria sin excluirla, y el umbral de salario ≥10 SMMLV queda pendiente de confirmación
 del despacho, ver Sprint 92 en `docs/plan/Pendientes.md`— y, opcionalmente, cotizaciones de seguridad social
-—pensión, salud, ARL, FSP— más incapacidades y suspensiones contractuales, con checkbox de salario =
+—pensión, salud (con la tarifa del año de causación desde el Sprint 131-F), ARL, FSP— más incapacidades y suspensiones contractuales, con checkbox de salario =
 SMMLV automático por año, descuentos del empleador propios, y edición de obligaciones/eventos ya
 guardados sin borrar y recrear; además, desde el Sprint 93, una segunda categoría —"Salarios y
 prestaciones dejadas de percibir"— reconstruye salario + prestaciones para un período SIN contrato
