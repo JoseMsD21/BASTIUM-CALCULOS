@@ -7,6 +7,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Fruto civil en la pantalla: buena fe, equidad y base de costas (Sprint 131, bloque J, partes 2 y 3; PR #141 y #144)
+
+- El formulario del fruto civil captura la posesión de mala fe (por defecto) o de buena fe con la fecha de
+  contestación, el descuento de equidad del 15 %, la base de las costas y el avalúo del derecho disputado; se guardan
+  en cinco columnas nuevas de `obligaciones` (migración automática) y la liquidación Civil/Familia los aplica.
+- La liquidación avisa cuándo se usó la buena fe, el descuento de equidad o una base de costas distinta al total de
+  los frutos, con el valor correspondiente (también en el PDF/Word). Con los valores por defecto ninguna cifra cambia
+  y no aparece ningún aviso nuevo.
+
 ### Dependencia nueva: cifrado de los respaldos del gestor (2026-12-09)
 
 - `cryptography` en `requirements-app.txt`, para que el gestor de casos cifre sus respaldos con AES-GCM (Sprint 131,
