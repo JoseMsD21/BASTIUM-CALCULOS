@@ -163,3 +163,11 @@ ul.lista-variables li { padding: .15rem 0; break-inside: avoid; }
 /* Clave de recuperación de los respaldos: grande, legible y fácil de copiar a mano. */
 .clave-recuperacion { font-family: ui-monospace, Consolas, monospace; font-size: 1.25rem; letter-spacing: .06em;
   word-break: break-all; padding: .8rem 1rem; border: 2px dashed var(--tinta); border-radius: var(--radio); }
+
+main.ingreso { margin: 12vh auto; max-width: 420px; padding: 0 1rem; }
+main.ingreso .marca { color: var(--tinta); text-align: center; }
+main.ingreso .lema { text-align: center; color: var(--tinta-suave); }
+main.ingreso form, form.apilado { display: flex; flex-direction: column; gap: .8rem; }
+.lateral .sesion { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid #3F3F46; font-size: .85rem; }
+.lateral .sesion p { margin: 0 0 .3rem; color: #E4E4E7; }
+.lateral .sesion small { color: #A1A1AA; }

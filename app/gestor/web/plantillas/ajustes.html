@@ -48,6 +48,22 @@
   <form method="post" action="/respaldos/configurar"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Configurar respaldos cifrados</button></form>
   {% endif %}
 </section>
+<section class="tarjeta separada" id="acceso">
+  <h2>Acceso con contraseña</h2>
+  {% if acceso_activo %}
+  <p><span class="verificado">Activo.</span> Cada persona entra con su usuario y contraseña, y la bitácora registra a su nombre lo que hace. La sesión se cierra sola tras 8 horas sin uso.</p>
+  <p class="ayuda">Si alguien olvida su contraseña o queda bloqueado (5 intentos fallidos lo bloquean 15 minutos), entréguele una contraseña temporal desde la tabla de usuarios.</p>
+  {% else %}
+  <p class="bloqueante">El acceso con contraseña no está activo: cualquiera que abra Bastium en este equipo trabaja como el administrador.</p>
+  <p>Para activarlo, ponga la contraseña del administrador. Desde ese momento cada persona entrará con la suya; a los demás usuarios les entrega una contraseña temporal desde la tabla de abajo.</p>
+  <form method="post" action="/mi-clave" class="acciones">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Contraseña del administrador<input name="nueva" type="password" required minlength="10" autocomplete="new-password"></label>
+    <label>Repítala<input name="confirmacion" type="password" required minlength="10" autocomplete="new-password"></label>
+    <button>Activar el acceso con contraseña</button>
+  </form>
+  {% endif %}
+</section>
 <section class="tarjeta separada" id="usuarios">
   <h2>Usuarios y responsables</h2>
   <table><thead><tr><th>Nombre</th><th>Correo (recibe avisos y borradores)</th><th>Rol</th><th>Activo</th><th></th></tr></thead><tbody>
@@ -57,7 +73,10 @@
     <input name="correo" type="email" value="{{ u.correo or '' }}" placeholder="correo@despacho.co" aria-label="Correo de {{ u.nombre }}">
     <select name="rol" aria-label="Rol">{% for r in roles %}<option value="{{ r }}" {% if r == u.rol %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
     <select name="activo" aria-label="Activo"><option value="si" {% if u.activo %}selected{% endif %}>Activo</option><option value="no" {% if not u.activo %}selected{% endif %}>Inactivo</option></select>
-    <button class="secundario mini">Guardar</button></form></td></tr>
+    <button class="secundario mini">Guardar</button></form>
+    {% if acceso_activo and u.activo %}<form method="post" action="/usuarios/clave-temporal" class="acciones"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="usuario_id" value="{{ u.id }}">
+    <small class="tenue">{% if u.tiene_clave %}{% if u.clave_temporal %}Con contraseña temporal{% else %}Con contraseña{% endif %}{% else %}Sin contraseña{% endif %}{% if u.ultimo_ingreso %} · último ingreso {{ u.ultimo_ingreso|fecha }}{% endif %}</small>
+    <button class="secundario mini">{% if u.tiene_clave %}Restablecer contraseña{% else %}Dar acceso{% endif %}</button></form>{% endif %}</td></tr>
   {% endfor %}</tbody></table>
   <form method="post" action="/usuarios/crear" class="acciones separada"><input type="hidden" name="csrf" value="{{ csrf }}">
     <label>Nombre<input name="nombre" required></label>

@@ -277,3 +277,16 @@ temporal, revisa huellas e integridad de la base y deja constancia en `registros
 Restaurar nunca escribe sobre los datos en uso. Se descartó SQLCipher para cifrar la base: no tiene ruedas para
 Python 3.15. Mac y Linux (Llavero) quedan para cuando haga falta, con la misma interfaz.
 
+**Contraseñas e inicio de sesión (bloque P-b, 09/12/2026):** cada usuario del gestor puede tener contraseña; se
+guarda solo una huella scrypt con sal (`plataforma/contrasenas.py`, biblioteca estándar, parámetros dentro de la
+huella para poder subirlos). Mientras nadie tenga contraseña el gestor funciona como antes (trabaja el administrador
+principal); cuando el administrador pone la suya, el acceso queda activo y cada persona entra por `/ingresar`. La
+sesión de usuario (`web/acceso.py`) es una ficha al azar en una cookie HttpOnly y SameSite=Strict que vive en
+memoria: vence tras 8 horas sin uso, al salir, al cerrar Bastium o si el usuario queda inactivo. Va DEBAJO de la llave
+de arranque y DENTRO de «una petición a la vez», así que `ctx.usuario_id` es el usuario conectado mientras se atiende
+su petición y la bitácora queda a su nombre. 5 intentos fallidos bloquean al usuario 15 minutos; el mensaje de error
+no dice si falló el usuario o la contraseña. El administrador entrega contraseñas temporales (una sola vez en
+pantalla; obligan a cambiarla al entrar) y, si olvida la suya, `python -m app.gestor clave-temporal` la restablece
+desde el equipo. Con el acceso activo solo un administrador gestiona usuarios; los demás permisos por rol esperan la
+respuesta del despacho (Preguntas abiertas, bloque P).
+

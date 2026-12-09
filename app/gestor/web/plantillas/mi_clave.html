@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Mi contraseña{% endblock %}
+{% block contenido %}
+<h1>Mi contraseña</h1>
+<section class="tarjeta">
+  {% if usuario_actual and usuario_actual.clave_temporal %}<p class="bloqueante">Entró con una contraseña temporal: cámbiela para seguir trabajando.</p>{% endif %}
+  <form method="post" action="/mi-clave" class="apilado">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if usuario_actual %}<label>Contraseña actual<input name="actual" type="password" required autocomplete="current-password"></label>{% endif %}
+    <label>Contraseña nueva<input name="nueva" type="password" required minlength="10" autocomplete="new-password"></label>
+    <label>Repita la contraseña nueva<input name="confirmacion" type="password" required minlength="10" autocomplete="new-password"></label>
+    <button>Guardar contraseña</button>
+  </form>
+  <p class="ayuda">Mínimo 10 caracteres. Sirve una frase fácil de recordar para usted y difícil de adivinar para otros. Bastium no guarda la contraseña: solo una huella que no se puede revertir.</p>
+</section>
+{% endblock %}

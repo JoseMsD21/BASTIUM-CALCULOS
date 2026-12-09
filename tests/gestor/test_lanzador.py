@@ -115,3 +115,26 @@ def test_estado_sin_respaldos_configurados(carpeta_demo, capsys, monkeypatch):
     monkeypatch.setattr(llaves.sys, "platform", "linux")  # equipo sin almacén de llaves
     assert main(["estado", "--datos", str(carpeta_demo)]) == 0
     assert "Respaldos: sin configurar" in capsys.readouterr().out
+
+
+def test_clave_temporal_recupera_el_acceso_desde_el_equipo(tmp_path, capsys):
+    from app.gestor.sistema import crear_sistema
+
+    demo = tmp_path / "Bastium-demo"
+    demo.mkdir()
+    (demo / MARCA_DEMO).write_text("demo", encoding="utf-8")
+    assert main(["clave-temporal", "--datos", str(demo)]) == 1
+    assert "Primero el administrador" in capsys.readouterr().out
+    sistema = crear_sistema(demo)
+    sistema.usuarios.establecer_clave(1, "clave-olvidada-del-admin")
+    sistema.cerrar()
+
+    assert main(["estado", "--datos", str(demo)]) == 0
+    assert "Acceso con contraseña: activo" in capsys.readouterr().out
+    assert main(["clave-temporal", "--datos", str(demo)]) == 0
+    temporal = re.search(r"\n  (\S{4}-\S{4}-\S{4})\n", capsys.readouterr().out)[1]
+    sistema = crear_sistema(demo)
+    try:
+        assert sistema.usuarios.autenticar(1, temporal)["clave_temporal"] == 1
+    finally:
+        sistema.cerrar()

@@ -1,7 +1,7 @@
 """Lanzador del gestor de casos: `python -m app.gestor [orden]`.
 
-Hasta terminar el Sprint 131, bloque P (cifrado en reposo y roles con contraseña; los respaldos
-cifrados ya están),
+Hasta terminar el Sprint 131, bloque P (cifrado en reposo y permisos por rol; los respaldos
+cifrados y las contraseñas ya están),
 el gestor solo corre en modo demostración: `demo` crea una carpeta con datos ficticios y la
 marca; cualquier otra orden exige `--datos` apuntando a una carpeta así marcada.
 
@@ -19,6 +19,8 @@ marca; cualquier otra orden exige `--datos` apuntando a una carpeta así marcada
                                 constancia (prueba trimestral)
   restaurar <archivo> <carpeta> restaura un respaldo en una carpeta NUEVA; sin llave en este
                                 equipo, pide la clave de recuperación
+  clave-temporal [usuario]      entrega una contraseña temporal (por defecto al administrador
+                                principal): sirve si olvidó la suya. Exige acceso al equipo
   plantillas                    reconstruye las plantillas base que falten
   formatos [archivo|carpeta]    registra formatos .docx del despacho (por defecto los de
                                 <datos>/plantillas/despacho) e informa sus variables
@@ -111,7 +113,7 @@ AVISO_SOLO_DEMO = (
     "El gestor de casos todavía solo funciona en modo demostración, con datos ficticios:\n"
     "    python -m app.gestor demo\n"
     "El uso con datos reales se habilita con el Sprint 131, bloque P\n"
-    "(cifrado en reposo y roles con contraseña; ADR-009 y ADR-010)."
+    "(cifrado en reposo y permisos por rol; ADR-009 y ADR-010)."
 )
 
 
@@ -392,11 +394,24 @@ def _resumen_respaldos(sistema: Sistema) -> str:
     return "\n".join(lineas)
 
 
+def orden_clave_temporal(sistema: Sistema, argumentos: list[str]) -> int:
+    """Recuperación del acceso desde el propio equipo (quien abre la terminal con la cuenta del
+    despacho ya tiene los datos en sus manos): actúa como el administrador principal."""
+    usuario_id = int(argumentos[0]) if argumentos else 1
+    usuario = sistema.usuarios.obtener(usuario_id)
+    clave = sistema.usuarios.asignar_temporal(usuario_id)
+    print(f"Contraseña temporal de {usuario['nombre']} (se muestra una sola vez):")
+    print(f"\n  {clave}\n")
+    print("Al entrar con ella, Bastium pedirá cambiarla por una propia.")
+    return 0
+
+
 ORDENES_RESPALDO = {
     "respaldos-configurar": orden_respaldos_configurar,
     "respaldar": orden_respaldar,
     "probar-restauracion": orden_probar_restauracion,
     "restaurar": orden_restaurar,
+    "clave-temporal": orden_clave_temporal,
 }
 
 
@@ -417,6 +432,7 @@ def main(argv: list[str] | None = None) -> int:
             "respaldos-configurar",
             "probar-restauracion",
             "restaurar",
+            "clave-temporal",
             "plantillas",
             "formatos",
             "guia-formatos",
@@ -493,6 +509,11 @@ def _ejecutar(sistema: Sistema, args: argparse.Namespace) -> int:
         for tabla in ("clientes", "casos", "terminos", "documentos", "corpus_documentos"):
             print(f"{tabla}: {bd.execute(f'SELECT COUNT(*) FROM {tabla}').fetchone()[0]}")
         print(_resumen_respaldos(sistema))
+        activo = sistema.usuarios.acceso_activo()
+        print(
+            "Acceso con contraseña: "
+            + ("activo" if activo else "sin activar (Ajustes → Acceso con contraseña)")
+        )
     return 0
 
 

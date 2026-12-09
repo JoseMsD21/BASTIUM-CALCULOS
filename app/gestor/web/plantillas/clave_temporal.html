@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Contraseña temporal{% endblock %}
+{% block contenido %}
+<h1>Contraseña temporal de {{ usuario.nombre }}</h1>
+<section class="tarjeta">
+  <p class="bloqueante">Se muestra UNA sola vez. Entréguela en persona; no la envíe por correo ni por chat.</p>
+  <p class="cifra clave-recuperacion">{{ clave }}</p>
+  <p>Al entrar con ella, Bastium le pedirá a {{ usuario.nombre }} que la cambie por una propia. Cualquier sesión que tuviera abierta se cerró.</p>
+  <p><a class="boton" href="/ajustes#usuarios">Listo</a></p>
+</section>
+{% endblock %}
