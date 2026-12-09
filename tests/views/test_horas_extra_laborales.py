@@ -133,3 +133,44 @@ def test_valor_hora_invalido_no_guarda(qtbot, monkeypatch, valor):
 
     with pytest.raises(ValueError):
         dialogo.guardar()
+
+
+def test_valor_hora_vacio_se_calcula_con_las_horas_de_la_ley_2101(qtbot, monkeypatch):
+    # Salario del contrato $3.000.000: ÷ 220 hasta el 14/07/2026 y ÷ 210 desde el 15/07/2026.
+    dialogo, obligacion_id = _dialogo(qtbot, monkeypatch)
+    _seleccionar_concepto(dialogo, "HED")
+    dialogo.campo_fecha_causacion.setDate(date(2025, 8, 10))
+    dialogo.campo_horas.setText("10")
+
+    dialogo.guardar()
+
+    assert _guardada(obligacion_id).valor_hora == Decimal("3000000") / Decimal("220")
+
+
+def test_valor_hora_vacio_cambia_el_divisor_al_cruzar_el_15_de_julio_de_2026(qtbot, monkeypatch):
+    dialogo, obligacion_id = _dialogo(qtbot, monkeypatch)
+    dialogo.campo_fecha_causacion.setDate(date(2026, 7, 15))
+    dialogo.campo_horas.setText("2")
+
+    dialogo.guardar()
+
+    assert _guardada(obligacion_id).valor_hora == Decimal("3000000") / Decimal("210")
+
+
+def test_valor_hora_digitado_prevalece_sobre_el_calculado(qtbot, monkeypatch):
+    dialogo, obligacion_id = _dialogo(qtbot, monkeypatch)
+    dialogo.campo_fecha_causacion.setDate(date(2025, 8, 10))
+    dialogo.campo_horas.setText("2")
+    dialogo.campo_valor_hora.setText("12345")
+
+    dialogo.guardar()
+
+    assert _guardada(obligacion_id).valor_hora == Decimal("12345")
+
+
+def test_la_etiqueta_muestra_la_hora_sugerida_segun_la_fecha(qtbot, monkeypatch):
+    dialogo, _ = _dialogo(qtbot, monkeypatch)
+    dialogo.campo_fecha_causacion.setDate(date(2025, 8, 10))
+
+    assert "13.636,36" in dialogo.etiqueta_valor_hora_sugerido.text()
+    assert "220" in dialogo.etiqueta_valor_hora_sugerido.text()
