@@ -426,7 +426,10 @@ Desde diciembre de 2026 el formulario del fruto civil también pide:
 Si usas alguna de estas opciones, al liquidar aparece un aviso que explica cómo se aplicó (desde qué fecha se
 cuentan los frutos, el valor del descuento de equidad, la base de las costas y su valor, o las expensas y mejoras con
 el saldo neto de los frutos, que es solo informativo y no se resta del total); el aviso también sale en
-el PDF/Word. Con los valores por defecto no aparece ningún aviso nuevo.
+el PDF/Word. Además, al final de la tabla del fruto civil (y en el PDF/Word) aparecen como filas informativas el
+**saldo neto de los frutos** (si hay expensas o mejoras) y la **base de las costas** (si no es el total de los
+frutos): muestran la cifra en la descripción con importe 0,00, así que no cambian el saldo de capital. Con los valores
+por defecto no aparece ningún aviso ni fila nueva.
 
 ### 5.4. Agregar una obligación recurrente (una cuota que se repite cada mes)
 
