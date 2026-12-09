@@ -161,8 +161,11 @@ class LaboralStrategy(AreaStrategy):
             obligacion, auxilio_transporte, promedio_horas_extra
         )
 
+        alertas_seguridad_social: tuple[str, ...] = ()
         if obligacion.incluir_seguridad_social:
-            self._eventos_seguridad_social(obligacion, dias_trabajados, eventos)
+            alertas_seguridad_social = self._eventos_seguridad_social(
+                obligacion, dias_trabajados, eventos
+            )
 
         # fecha_pago_total (si existe) es cuando realmente se extinguio la
         # deuda; nunca puede ser posterior a fecha_corte para efectos de este
@@ -244,6 +247,8 @@ class LaboralStrategy(AreaStrategy):
             resultado = self._agregar_alerta(resultado, alerta_mora_no_calculada)
         if alerta_auxilio is not None:
             resultado = self._agregar_alerta(resultado, alerta_auxilio)
+        for alerta_cotizacion in alertas_seguridad_social:
+            resultado = self._agregar_alerta(resultado, alerta_cotizacion)
         if promedio_horas_extra > Decimal("0.00"):
             resultado = self._agregar_alerta(
                 resultado, "Vacaciones liquidadas sin horas extra (CST, art. 192, num. 1)."
@@ -388,12 +393,16 @@ class LaboralStrategy(AreaStrategy):
 
         return eventos, monto_prestaciones
 
-    def _eventos_seguridad_social(self, obligacion, dias_trabajados: int, eventos: list) -> None:
+    def _eventos_seguridad_social(
+        self, obligacion, dias_trabajados: int, eventos: list
+    ) -> tuple[str, ...]:
         """Cotizaciones IBC (pension, salud, ARL, FSP) e incapacidades --
         opt-in via `obligacion.incluir_seguridad_social` (ver
         docs/plan/Pendientes.md, Sprint 16, y
         docs/historico/superpowers/specs/2026-07-18-area-laboral-design.md). Muta
-        `eventos` directamente en vez de retornar una lista nueva.
+        `eventos` directamente en vez de retornar una lista nueva; retorna las alertas de
+        las cotizaciones (p. ej. dias anteriores a 2003 sin tarifa verificada). Pension y
+        salud usan la tarifa del año de cada dia (Sprint 131, bloque F, parte 8).
         """
         dias_suspension = sum(
             (evento.fecha_fin - evento.fecha_inicio).days
@@ -421,6 +430,7 @@ class LaboralStrategy(AreaStrategy):
             dias_suspension=dias_suspension,
             nivel_riesgo_arl=obligacion.nivel_riesgo_arl,
             fecha_referencia=obligacion.fecha_fin,
+            fecha_inicio=obligacion.fecha_inicio,
         )
         for concepto, monto, etiqueta in [
             (
@@ -494,6 +504,7 @@ class LaboralStrategy(AreaStrategy):
                             else "INCAPACIDAD_INFORMATIVA",
                         )
                     )
+        return cotizaciones.alertas
 
     def _eventos_mora_articulo_65(
         self,

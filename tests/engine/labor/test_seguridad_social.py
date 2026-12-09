@@ -247,3 +247,82 @@ def test_resolver_tramo_fsp_en_cada_frontera(multiplo_smmlv, tramo_pct_esperado)
     ibc = smmlv * multiplo_smmlv
 
     assert _resolver_tramo_fsp(ibc, smmlv, date(2020, 12, 31)) == tramo_pct_esperado
+
+
+# --- Tarifas de pensión y salud por período de causación (Sprint 131, bloque F, parte 8) ---
+
+
+@pytest.fixture
+def _smlmv_anterior_a_2020():
+    # El fixture de arriba solo carga el SMLMV de 2020; estas pruebas usan años anteriores
+    # (el SMLMV se resuelve por año exacto, así que va una fila por año).
+    session = session_module.get_session()
+    for anio in range(2002, 2008):
+        session.add(
+            ParametroLegal(
+                clave="SMLMV",
+                valor=Decimal("400000.00"),
+                vigente_desde=date(anio, 1, 1),
+                vigente_hasta=None,
+                usuario="test",
+                motivo=None,
+                creado_en=_dt.now(),
+            )
+        )
+    session.commit()
+    session.close()
+
+
+def _calcular_por_periodo(inicio: date, fin: date):
+    from app.engine.labor.seguridad_social import SeguridadSocialCalculator
+
+    return SeguridadSocialCalculator.calcular(
+        salario_base=Decimal("3000000.00"),
+        dias_trabajados=(fin - inicio).days,
+        dias_suspension=0,
+        nivel_riesgo_arl="I",
+        fecha_referencia=fin,
+        fecha_inicio=inicio,
+    )
+
+
+def test_periodo_de_un_solo_anio_usa_la_tarifa_de_ese_anio(_smlmv_anterior_a_2020):
+    # 2005: pensión 15 % y salud 12 %. 30 días sobre IBC 3.000.000.
+    resultado = _calcular_por_periodo(date(2005, 1, 1), date(2005, 1, 31))
+
+    assert resultado.monto_pension == Decimal("450000.00")  # 3.000.000 × 0,15
+    assert resultado.monto_salud == Decimal("360000.00")  # 3.000.000 × 0,12
+    assert resultado.alertas == ()
+
+
+def test_contrato_que_cruza_de_anio_aplica_la_tarifa_de_cada_anio(_smlmv_anterior_a_2020):
+    # 01/12/2006 a 01/02/2007: 31 días de 2006 (pensión 15,5 %, salud 12 %) y 31 de 2007
+    # (pensión 15,5 %, salud 12,5 %). Antes se aplicaba una sola tarifa a los 62 días.
+    resultado = _calcular_por_periodo(date(2006, 12, 1), date(2007, 2, 1))
+
+    assert resultado.monto_pension == Decimal("961000.00")  # 2 × 3.000.000 × 0,155 × 31/30
+    assert resultado.monto_salud == Decimal("759500.00")  # 372.000 (2006) + 387.500 (2007)
+
+
+def test_dias_anteriores_a_2003_quedan_bloqueados_con_alerta(_smlmv_anterior_a_2020):
+    # 01/11/2002 a 01/02/2003: 61 días de 2002 (sin tarifa verificada) y 31 de 2003 (13,5 %).
+    resultado = _calcular_por_periodo(date(2002, 11, 1), date(2003, 2, 1))
+
+    assert resultado.monto_pension == Decimal("418500.00")  # 3.000.000 × 0,135 × 31/30
+    assert resultado.monto_salud == Decimal("372000.00")  # 3.000.000 × 0,12 × 31/30
+    assert resultado.alertas == ("Tarifa anterior a 2003 pendiente de carga",)
+
+
+def test_sin_fecha_de_inicio_se_aplica_la_tarifa_del_anio_de_referencia(_smlmv_anterior_a_2020):
+    from app.engine.labor.seguridad_social import SeguridadSocialCalculator
+
+    resultado = SeguridadSocialCalculator.calcular(
+        salario_base=Decimal("3000000.00"),
+        dias_trabajados=30,
+        dias_suspension=0,
+        nivel_riesgo_arl="I",
+        fecha_referencia=date(2005, 6, 30),
+    )
+
+    assert resultado.monto_pension == Decimal("450000.00")
+    assert resultado.monto_salud == Decimal("360000.00")
