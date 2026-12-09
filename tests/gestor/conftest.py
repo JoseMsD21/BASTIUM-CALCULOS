@@ -1,16 +1,19 @@
 """Fixtures del gestor: base en memoria y reloj fijo (lunes 30 de noviembre de 2026)."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 
 from app.gestor.casos.catalogo import cargar_catalogo
 from app.gestor.casos.servicio import ServicioCasos
 from app.gestor.clientes.servicio import ServicioClientes
+from app.gestor.conocimiento.corpus import Corpus
+from app.gestor.motor import ParametrosManuales
 from app.gestor.nucleo.reloj import RelojFijo
 from app.gestor.plataforma.bd import conectar, migrar
 from app.gestor.plataforma.config import cargar_config
 from app.gestor.plataforma.contexto import Contexto
+from tests.gestor.ayudas import CODIGO_CIVIL
 
 APODERADO = {
     "abogado": "Sebastián Prueba",
@@ -64,3 +67,63 @@ def caso_alimentos(casos, clientes):
         cliente, "FAM_EJECUTIVO_ALIMENTOS", "Alimentos para Sofía", "demandante"
     )
     return caso_id
+
+
+@pytest.fixture
+def corpus(ctx, tmp_path):
+    c = Corpus(ctx)
+    ruta = tmp_path / "codigo_civil.txt"
+    ruta.write_text(CODIGO_CIVIL, encoding="utf-8")
+    c.ingerir(
+        ruta,
+        "CIVIL",
+        "Código Civil (extracto)",
+        "norma",
+        "Código Civil",
+        "http://www.secretariasenado.gov.co",
+        verificado=True,
+    )
+    return c
+
+
+@pytest.fixture
+def caso_completo(casos, caso_alimentos):
+    casos.agregar_parte(
+        caso_alimentos,
+        "demandado",
+        "Carlos Andrés Pérez",
+        genero="M",
+        documento_numero="1075222333",
+        direccion="Calle 5 # 10-20, Neiva",
+        correo="carlos@ejemplo.co",
+    )
+    casos.agregar_parte(
+        caso_alimentos,
+        "alimentario",
+        "Sofía Pérez Gómez",
+        genero="F",
+        fecha_nacimiento="2015-03-12",
+    )
+    casos.aplicar_datos(
+        caso_alimentos,
+        {
+            "ciudad_juzgado": "Neiva",
+            "titulo_ejecutivo": "Acta de conciliación",
+            "fecha_titulo": "2024-05-10",
+            "autoridad_titulo": "Comisaría Segunda de Familia de Neiva",
+            "cuota_mensual": "300000",
+            "dia_pago": "5",
+            "tipo_reajuste": "Ninguno",
+            "cuotas_adeudadas_desde": "2026-06-05",
+        },
+    )
+    casos.agregar_hecho(
+        caso_alimentos,
+        "El 10 de mayo de 2024 las partes conciliaron una cuota de alimentos.",
+        date(2024, 5, 10),
+    )
+    casos.agregar_hecho(
+        caso_alimentos, "Desde junio de 2026 Carlos Andrés Pérez no paga la cuota."
+    )
+    casos.liquidar(caso_alimentos, date(2026, 11, 30), parametros=ParametrosManuales())
+    return caso_alimentos

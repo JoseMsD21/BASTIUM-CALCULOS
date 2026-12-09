@@ -3,85 +3,16 @@
 Las pruebas de documentos de la suite llegan con su fase (ADR-010).
 """
 
-from datetime import date
-
 import pytest
 
 from app.gestor.agentes.base import Nivel, Respuesta
 from app.gestor.agentes.enrutador import Enrutador, Eslabon
 from app.gestor.conocimiento import cuadernos
 from app.gestor.conocimiento.citas import encontrar
-from app.gestor.conocimiento.corpus import Corpus, fragmentar
+from app.gestor.conocimiento.corpus import fragmentar
 from app.gestor.conocimiento.servicio import ServicioConocimiento, nivel_por_complejidad
-from app.gestor.motor import ParametrosManuales
 from app.gestor.nucleo.errores import DatoInvalido
-
-CODIGO_CIVIL = """ARTÍCULO 1617. INDEMNIZACIÓN POR MORA EN OBLIGACIONES DE DINERO. Si la
-obligación es de pagar una cantidad de dinero, la indemnización de perjuicios por la mora
-está sujeta a las reglas siguientes: el interés legal se fija en seis por ciento anual.
-ARTÍCULO 1653. IMPUTACIÓN DEL PAGO A INTERESES. Si se deben capital e intereses, el pago se
-imputará primeramente a los intereses, salvo que el acreedor consienta expresamente.
-"""
-
-
-@pytest.fixture
-def corpus(ctx, tmp_path):
-    c = Corpus(ctx)
-    ruta = tmp_path / "codigo_civil.txt"
-    ruta.write_text(CODIGO_CIVIL, encoding="utf-8")
-    c.ingerir(
-        ruta,
-        "CIVIL",
-        "Código Civil (extracto)",
-        "norma",
-        "Código Civil",
-        "http://www.secretariasenado.gov.co",
-        verificado=True,
-    )
-    return c
-
-
-@pytest.fixture
-def caso_completo(casos, caso_alimentos):
-    casos.agregar_parte(
-        caso_alimentos,
-        "demandado",
-        "Carlos Andrés Pérez",
-        genero="M",
-        documento_numero="1075222333",
-        direccion="Calle 5 # 10-20, Neiva",
-        correo="carlos@ejemplo.co",
-    )
-    casos.agregar_parte(
-        caso_alimentos,
-        "alimentario",
-        "Sofía Pérez Gómez",
-        genero="F",
-        fecha_nacimiento="2015-03-12",
-    )
-    casos.aplicar_datos(
-        caso_alimentos,
-        {
-            "ciudad_juzgado": "Neiva",
-            "titulo_ejecutivo": "Acta de conciliación",
-            "fecha_titulo": "2024-05-10",
-            "autoridad_titulo": "Comisaría Segunda de Familia de Neiva",
-            "cuota_mensual": "300000",
-            "dia_pago": "5",
-            "tipo_reajuste": "Ninguno",
-            "cuotas_adeudadas_desde": "2026-06-05",
-        },
-    )
-    casos.agregar_hecho(
-        caso_alimentos,
-        "El 10 de mayo de 2024 las partes conciliaron una cuota de alimentos.",
-        date(2024, 5, 10),
-    )
-    casos.agregar_hecho(
-        caso_alimentos, "Desde junio de 2026 Carlos Andrés Pérez no paga la cuota."
-    )
-    casos.liquidar(caso_alimentos, date(2026, 11, 30), parametros=ParametrosManuales())
-    return caso_alimentos
+from tests.gestor.ayudas import CODIGO_CIVIL
 
 
 def test_fragmentar_por_articulos():
