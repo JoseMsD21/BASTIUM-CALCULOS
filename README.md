@@ -162,7 +162,8 @@ docs/           Documentación por carpeta: producto, usuario, equipo, arquitect
   cuadra al centavo); costas sin intereses; usura sin extrapolar; horas extra, fruto civil y Suma Única con abonos
   en pantalla; tipo de proceso y título ejecutivo en el expediente.
 - **Plataforma:** [parche del 17-nov](docs/historico/REVISION_PLATAFORMA_2026-11-17.md) revisado; el motor ya funciona sin base de
-  datos (Sprint 130) y el despacho adoptó la API y el gestor de casos.
+  datos (Sprint 130) y el despacho adoptó la API y el gestor de casos. El gestor ya está en `app/gestor/`, por ahora
+  solo en modo demostración (`python -m app.gestor demo`) hasta el cifrado y los roles del Sprint 131, bloque P.
 - **Esperando al despacho:** las 5 repreguntas del Sprint 131.
 
 Historia completa en el [CHANGELOG](CHANGELOG.md).

@@ -1624,6 +1624,21 @@ Estas funciones están planeadas pero **todavía no existen o no están conectad
 completo de cada una (qué construir, qué documentos consultar, en qué orden) está en
 [`Pendientes.md`](../plan/Pendientes.md), organizado en sprints. Aquí un resumen en lenguaje simple:
 
+- 🟡 **Gestor de casos (solo demostración)** — casos, clientes, documentos `.docx` desde los formatos del
+  despacho, verificador, vigilancia del expediente y control de calidad, en el navegador del mismo equipo.
+  Ya está en la aplicación, pero **solo abre una copia de demostración con datos ficticios**: el uso con
+  casos reales espera el cifrado, los roles con contraseña y los respaldos cifrados (`Pendientes.md`,
+  Sprint 131, bloque P). Para verlo, desde la carpeta de BASTIUM:
+
+  ```
+  python -m app.gestor demo
+  ```
+
+  Se abre en el navegador (dirección `http://127.0.0.1:8765`, solo accesible desde ese equipo) con
+  clientes y casos inventados en la carpeta `Bastium-demo`, aparte de los datos reales. Cualquier otra orden
+  del gestor se niega fuera de esa carpeta. Hoy no usa IA externa ni envía correos: la única conexión es la
+  consulta pública del expediente en la Rama Judicial, por número de radicado. Para diseñar los formatos
+  Word del despacho: [Guía de formatos del gestor](GUIA_FORMATOS_GESTOR.md).
 - ✅ **Seguridad social, incapacidades y suspensiones en el área Laboral** — cotizaciones de pensión,
   salud, ARL y FSP, más incapacidades (común/laboral) y suspensiones contractuales, ya calculan como
   parte de la liquidación judicial de un contrato Laboral. Ver

@@ -17,6 +17,12 @@ Sprint 134):
   el término, su norma y la fecha de vencimiento.
 - **Instalador para Windows** (`Instalar BASTIUM.bat`): pide autorización, instala Python 3.13 si falta, descarga
   solo lo necesario y crea el ícono que abre BASTIUM sin consola.
+- **Gestor de casos, en demostración** (`python -m app.gestor demo`): casos y clientes con su catálogo de 23
+  procesos, documentos `.docx` desde los formatos del despacho con verificador y «blindaje» (cómo atacaría la
+  contraparte), vigilancia del expediente por radicado, avisos internos y control de calidad. Todo cálculo pasa
+  por el motor de BASTIUM. Solo abre datos ficticios hasta el Sprint 131, bloque P (cifrado, roles y respaldos
+  cifrados); sin IA externa ni correo. Uso: [Guía de usuario, sección 8](../usuario/GUIA_USUARIO.md#8-funciones-pendientes-o-en-desarrollo)
+  y [Guía de formatos del gestor](../usuario/GUIA_FORMATOS_GESTOR.md).
 
 ## Novedades de noviembre de 2026
 

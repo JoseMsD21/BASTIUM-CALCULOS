@@ -7,6 +7,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Documentación del gestor de casos (2026-12-09)
+
+- Guía de usuario (sección 8), FUNCIONALIDADES y README: el gestor de casos y cómo abrir su demostración.
+- Nueva [Guía de formatos del gestor](docs/usuario/GUIA_FORMATOS_GESTOR.md): cómo diseñar en Word los formatos del
+  despacho (variables, listas, tablas y metadatos), adaptada de la guía que trajo la suite.
+- Pendientes, Sprint 123: estado de la integración por fases y lo que falta (bloque P, IA externa, revisión del
+  catálogo por el despacho, API).
+
 ### Gestor de casos: interfaz web local, solo en demostración (2026-12-08)
 
 - Fase 5 de la suite del despacho (ADR-010): `app/gestor/web/`, la interfaz del gestor en el navegador (casos,

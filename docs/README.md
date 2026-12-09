@@ -31,6 +31,7 @@ docs/
 | `producto/` | [Requisitos no funcionales](producto/REQUISITOS_NO_FUNCIONALES.md) | Plataforma, disponibilidad, integridad, seguridad |
 | `producto/` | [Requerimientos de cálculo y reglas lógicas (PDF)](producto/REQUERIMIENTOS_CALCULO_Y_REGLAS_LOGICAS.pdf) | Documento maestro de requisitos funcionales: todas las áreas y reglas |
 | `usuario/` | [Guía de usuario](usuario/GUIA_USUARIO.md) | Instalación (sección 2, el único lugar con el paso a paso), uso de cada pantalla, preguntas frecuentes |
+| `usuario/` | [Guía de formatos del gestor](usuario/GUIA_FORMATOS_GESTOR.md) | Cómo diseñar en Word los formatos del despacho para el gestor de casos (variables, listas, tablas, metadatos) |
 | `equipo/` | [Flujo de trabajo](equipo/FLUJO_DE_TRABAJO.md) | Estados del tablero y de Pendientes, asignación, revisión, bloqueos, qué pasa al terminar |
 | `equipo/` | [Etiquetas](equipo/ETIQUETAS.md) | Qué significa cada etiqueta, cuándo se pone, quién la pone y quién la quita |
 | `equipo/` | [Plan de calidad y pruebas](equipo/PLAN_CALIDAD_PRUEBAS.md) | Estrategia de pruebas, entornos, trazabilidad, criterios de aceptación |
