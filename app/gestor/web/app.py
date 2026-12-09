@@ -21,7 +21,13 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from starlette.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    Response,
+)
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -544,8 +550,32 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
             usuarios=sistema.usuarios.listar(),
             roles=CONTEXTO_CASO["roles"],
             envio=sistema.config.valor("envio", "modo", "bandeja_eml"),
-            buzon=bool(sistema.config.valor("buzon", "servidor")),
+            respaldos=sistema.respaldos.estado(),
         )
+
+    async def respaldos_accion(request: Request) -> Response:
+        accion = request.path_params["accion"]
+        if accion == "configurar":
+            clave = sistema.respaldos.configurar()
+            hecho = await run_in_threadpool(sistema.respaldos.respaldar_ahora)
+            respuesta = pagina(request, "clave_recuperacion.html", clave=clave, hecho=hecho)
+            respuesta.headers["Cache-Control"] = "no-store"
+            return respuesta
+        if accion == "ahora":
+            hecho = await run_in_threadpool(sistema.respaldos.respaldar_ahora)
+            aviso = f" {hecho['error_segunda_copia']}" if hecho["error_segunda_copia"] else ""
+            return ir("/ajustes#respaldos", ok=f"Respaldo cifrado: {hecho['archivo']}.{aviso}")
+        if accion == "probar":
+            prueba = await run_in_threadpool(sistema.respaldos.probar_restauracion)
+            if prueba["resultado"] == "correcta":
+                return ir(
+                    "/ajustes#respaldos",
+                    ok=f"Prueba de restauración correcta: {prueba['detalle']}",
+                )
+            return ir(
+                "/ajustes#respaldos", error=f"Prueba de restauración fallida: {prueba['detalle']}"
+            )
+        raise NoEncontrado("Acción de respaldos desconocida.")
 
     async def letras_api(request: Request) -> JSONResponse:
         """Cifra en letras para el campo que se está digitando (sin red: es local)."""
@@ -583,6 +613,7 @@ def crear_app(sistema: Sistema, llave: Llave | None = None) -> Starlette:
         Route("/avisos/leido", aviso_leido, methods=["POST"]),
         Route("/vigilar", vigilar_ahora, methods=["POST"]),
         Route("/ajustes", ajustes),
+        Route("/respaldos/{accion:str}", respaldos_accion, methods=["POST"]),
         Route("/api/letras", letras_api),
         *rutas_suite(sistema, pagina, ir, formulario),
         *(

@@ -7,7 +7,7 @@ import pytest
 
 from app.gestor.nucleo.reloj import RelojFijo
 from app.gestor.plataforma import licencias
-from app.gestor.plataforma.respaldo import respaldar, verificar_respaldo
+from app.gestor.plataforma.llaves import AlmacenEnMemoria
 from app.gestor.sistema import crear_sistema
 from app.gestor.vigilancia.clasificador import clasificar, termino_literal
 from app.gestor.vigilancia.enlace_web import ClienteWeb, RespuestaWeb
@@ -228,11 +228,12 @@ def test_licencias_validan_dependencias():
     assert licencias.validar(frozenset(licencias.MODULOS)) == []
 
 
-def test_respaldo_con_manifiesto_verificable(sistema, caso_vigilado, tmp_path):
-    archivo = respaldar(
-        sistema.ctx.conexion, sistema.config.carpeta, tmp_path / "resp", sistema.ctx.reloj
-    )
-    assert verificar_respaldo(archivo) == []
+def test_respaldo_cifrado_del_sistema_completo_se_restaura(sistema, caso_vigilado):
+    sistema.respaldos.almacen = AlmacenEnMemoria()
+    sistema.respaldos.configurar()
+    sistema.respaldos.respaldar_ahora()
+    prueba = sistema.respaldos.probar_restauracion()
+    assert prueba["resultado"] == "correcta" and "1 casos" in prueba["detalle"]
 
 
 def test_a_la_rama_judicial_solo_viaja_el_radicado():

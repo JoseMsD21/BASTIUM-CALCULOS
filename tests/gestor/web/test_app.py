@@ -134,3 +134,42 @@ def test_api_letras_y_lectura_de_abonos(web):
     r = cliente.pedir("GET", "/api/letras?valor=1.500.000")
     assert "UN MILLÓN QUINIENTOS MIL PESOS" in r["texto"]
     assert len(leer_abonos("15/01/2026; 100.000\n\n2026-02-01;50.000;Consignación")) == 2
+
+
+def test_respaldos_desde_ajustes(web):
+    from app.gestor.plataforma.llaves import AlmacenEnMemoria
+
+    cliente, sistema = web
+    sistema.respaldos.almacen = AlmacenEnMemoria()
+    texto = cliente.pedir("GET", "/ajustes")["texto"]
+    assert "Configurar respaldos cifrados" in texto and "IA externa llega después" in texto
+    assert "BASTIUM_BUZON_CLAVE" not in texto and "GEMINI_API_KEY" not in texto
+    r = cliente.pedir("POST", "/respaldos/configurar", {})
+    assert r["estado"] == 200 and r["cabeceras"]["cache-control"] == "no-store"
+    clave = re.search(r"((?:[A-Z2-7]{4}-){13}[A-Z2-7]{4})", r["texto"]).group(1)
+    assert "UNA sola vez" in r["texto"] and clave
+    texto = cliente.pedir("GET", "/ajustes")["texto"]
+    assert clave not in texto and "Respaldar ahora" in texto and "Falta la copia fuera" in texto
+    r = cliente.pedir("POST", "/respaldos/ahora", {})
+    assert r["estado"] == 303 and "Respaldo+cifrado" in r["cabeceras"]["location"]
+    r = cliente.pedir("POST", "/respaldos/probar", {})
+    assert (
+        "Prueba+de+restauraci" in r["cabeceras"]["location"]
+        and "ok=" in r["cabeceras"]["location"]
+    )
+    assert cliente.pedir("POST", "/respaldos/otra", {})["estado"] == 404
+    assert cliente.pedir("POST", "/respaldos/configurar", {})["estado"] in (400, 409, 422)
+
+
+def test_prueba_de_restauracion_fallida_se_muestra_como_error(web):
+    from app.gestor.plataforma.llaves import AlmacenEnMemoria
+
+    cliente, sistema = web
+    sistema.respaldos.almacen = AlmacenEnMemoria()
+    cliente.pedir("POST", "/respaldos/configurar", {})
+    archivo = sorted(sistema.respaldos.carpeta.glob("*.cifrado"))[-1]
+    datos = bytearray(archivo.read_bytes())
+    datos[-1] ^= 0x01
+    archivo.write_bytes(bytes(datos))
+    r = cliente.pedir("POST", "/respaldos/probar", {})
+    assert "error=" in r["cabeceras"]["location"]

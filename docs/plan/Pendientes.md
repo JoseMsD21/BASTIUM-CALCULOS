@@ -333,9 +333,9 @@ una carpeta de demostración con datos ficticios (`python -m app.gestor demo`) y
 consulta pública por radicado que autorizó el despacho (Sprint 123, P6).
 
 Falta, en este orden:
-1. **Bloque P del Sprint 131:** cifrado en reposo de la base del gestor, usuarios con contraseña y roles, respaldos
-   cifrados con prueba de restauración. Hoy los respaldos del gestor no van cifrados y los usuarios no tienen
-   contraseña. Con esto se quita la restricción de demostración.
+1. **Bloque P del Sprint 131:** cifrado en reposo de la base del gestor y usuarios con contraseña y roles (esperan
+   la respuesta del despacho: Preguntas Abiertas, Sprint 131, bloque P). Con esto se quita la restricción de
+   demostración. ✅ Respaldos cifrados diarios con segunda copia y prueba de restauración trimestral (2026-12-09).
 2. **IA externa** (Gemini, Claude, compatibles con OpenAI), con seudonimización y presupuesto: solo después del
    punto 1. Tampoco entran antes el buzón judicial por IMAP ni los avisos por correo o Telegram.
 3. **Despacho:** revisar el catálogo de 23 procesos (todos con `revisado_por_despacho: false`) y las plantillas

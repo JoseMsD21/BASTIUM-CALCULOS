@@ -1,6 +1,7 @@
 """Lanzador del gestor de casos: `python -m app.gestor [orden]`.
 
-Hasta el Sprint 131, bloque P (cifrado en reposo, roles con contraseña, respaldos cifrados),
+Hasta terminar el Sprint 131, bloque P (cifrado en reposo y roles con contraseña; los respaldos
+cifrados ya están),
 el gestor solo corre en modo demostración: `demo` crea una carpeta con datos ficticios y la
 marca; cualquier otra orden exige `--datos` apuntando a una carpeta así marcada.
 
@@ -11,7 +12,13 @@ marca; cualquier otra orden exige `--datos` apuntando a una carpeta así marcada
                                 casos | clientes | documentos | verificador | vigilancia |
                                 conocimiento | calidad | calculos
   vigilar                       revisa todos los expedientes una vez (tareas programadas)
-  respaldar [destino]           copia de seguridad con manifiesto de huellas
+  respaldos-configurar          crea la llave de los respaldos y muestra la clave de
+                                recuperación (una sola vez: imprímala y guárdela)
+  respaldar                     respaldo cifrado ahora (también corre solo cada día)
+  probar-restauracion [archivo] restaura el último respaldo en una carpeta temporal y deja
+                                constancia (prueba trimestral)
+  restaurar <archivo> <carpeta> restaura un respaldo en una carpeta NUEVA; sin llave en este
+                                equipo, pide la clave de recuperación
   plantillas                    reconstruye las plantillas base que falten
   formatos [archivo|carpeta]    registra formatos .docx del despacho (por defecto los de
                                 <datos>/plantillas/despacho) e informa sus variables
@@ -40,7 +47,8 @@ from app.gestor.documentos.diccionario import generar_guia
 from app.gestor.documentos.plantillas_base import construir_plantillas
 from app.gestor.nucleo.errores import BastiumError, DatoInvalido, NoEncontrado
 from app.gestor.plataforma.config import carpeta_datos_por_defecto
-from app.gestor.plataforma.respaldo import respaldar
+from app.gestor.plataforma.llaves import desde_clave_recuperacion
+from app.gestor.plataforma.respaldo import restaurar
 from app.gestor.sistema import Sistema, crear_sistema
 
 registro = logging.getLogger("app.gestor")
@@ -59,6 +67,7 @@ def _vigilancia_periodica(
     proxima = 0.0
     while not detener.is_set():
         try:
+            sistema.respaldos.tarea_diaria()
             sistema.ctx.despachar()
             if sistema.vigilancia is not None and time.monotonic() >= proxima:
                 sistema.vigilancia.revisar_todo()
@@ -102,7 +111,7 @@ AVISO_SOLO_DEMO = (
     "El gestor de casos todavía solo funciona en modo demostración, con datos ficticios:\n"
     "    python -m app.gestor demo\n"
     "El uso con datos reales se habilita con el Sprint 131, bloque P\n"
-    "(cifrado en reposo, roles con contraseña y respaldos cifrados; ADR-009 y ADR-010)."
+    "(cifrado en reposo y roles con contraseña; ADR-009 y ADR-010)."
 )
 
 
@@ -315,6 +324,82 @@ ORDENES_SUITE = {
 }
 
 
+def orden_respaldos_configurar(sistema: Sistema, argumentos: list[str]) -> int:
+    clave = sistema.respaldos.configurar()
+    print(
+        "Respaldos cifrados configurados. Esta es la CLAVE DE RECUPERACIÓN; no se volverá a "
+        "mostrar:\n\n"
+        f"    {clave}\n\n"
+        "Imprímala o cópiela a mano y guárdela fuera del equipo (caja fuerte, notaría).\n"
+        "Sin ella,"
+        " los respaldos no se pueden abrir en otro equipo. El primer respaldo se hace ahora."
+    )
+    hecho = sistema.respaldos.respaldar_ahora()
+    print(f"Respaldo: {hecho['ruta']}")
+    return 0
+
+
+def orden_respaldar(sistema: Sistema, argumentos: list[str]) -> int:
+    hecho = sistema.respaldos.respaldar_ahora()
+    sistema.ctx.despachar()
+    print(f"Respaldo cifrado: {hecho['ruta']}\nHuella SHA-256: {hecho['huella']}")
+    if hecho["segunda_copia"]:
+        print(f"Segunda copia: {hecho['segunda_copia']}")
+    elif hecho["error_segunda_copia"]:
+        print(f"! {hecho['error_segunda_copia']}")
+    return 0
+
+
+def orden_probar_restauracion(sistema: Sistema, argumentos: list[str]) -> int:
+    archivo = Path(argumentos[0]) if argumentos else None
+    prueba = sistema.respaldos.probar_restauracion(archivo)
+    sistema.ctx.despachar()
+    print(f"Prueba de restauración {prueba['resultado']}: {prueba['detalle']}")
+    return 0 if prueba["resultado"] == "correcta" else 1
+
+
+def orden_restaurar(sistema: Sistema, argumentos: list[str]) -> int:
+    _exigir(argumentos, 2, "restaurar <archivo .cifrado> <carpeta nueva>")
+    archivo, carpeta = Path(argumentos[0]), Path(argumentos[1])
+    if not archivo.is_file():
+        raise NoEncontrado(f"No existe el respaldo {archivo}.")
+    llave = sistema.respaldos.almacen.leer()
+    if llave is None:
+        import getpass
+
+        llave = desde_clave_recuperacion(getpass.getpass("Clave de recuperación: "))
+    r = restaurar(archivo, llave, carpeta)
+    sistema.ctx.auditar("RESTAURACION", "respaldo", None, {"archivo": archivo.name})
+    print(
+        f"Restaurado en {r['carpeta']}: {r['archivos']} archivos con huella correcta, "
+        f"{r['casos']} casos y {r['clientes']} clientes. Los datos en uso no se tocaron."
+    )
+    return 0
+
+
+def _resumen_respaldos(sistema: Sistema) -> str:
+    estado = sistema.respaldos.estado()
+    if not estado["configurado"]:
+        return "Respaldos: sin configurar (python -m app.gestor respaldos-configurar)"
+    ultimo = estado["ultimo"]
+    lineas = [
+        f"Respaldos: en {estado['carpeta']}"
+        + (f" y en {estado['segunda_carpeta']}" if estado["segunda_carpeta"] else ""),
+        f"  último: {ultimo['creado_en'] if ultimo else 'ninguno todavía'}",
+        f"  próxima prueba de restauración: {estado['proxima_prueba'].isoformat()}"
+        + (" (VENCIDA)" if estado["prueba_vencida"] else ""),
+    ]
+    return "\n".join(lineas)
+
+
+ORDENES_RESPALDO = {
+    "respaldos-configurar": orden_respaldos_configurar,
+    "respaldar": orden_respaldar,
+    "probar-restauracion": orden_probar_restauracion,
+    "restaurar": orden_restaurar,
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m app.gestor", description="Bastium · gestión jurídica"
@@ -329,6 +414,9 @@ def main(argv: list[str] | None = None) -> int:
             "demo",
             "vigilar",
             "respaldar",
+            "respaldos-configurar",
+            "probar-restauracion",
+            "restaurar",
             "plantillas",
             "formatos",
             "guia-formatos",
@@ -389,9 +477,8 @@ def _ejecutar(sistema: Sistema, args: argparse.Namespace) -> int:
         sistema.ctx.despachar()
     elif args.orden in ORDENES_SUITE:
         return ORDENES_SUITE[args.orden](sistema, args.argumentos)
-    elif args.orden == "respaldar":
-        destino = Path(args.argumentos[0]) if args.argumentos else sistema.config.carpeta_respaldos
-        print(respaldar(sistema.ctx.conexion, sistema.config.carpeta, destino, sistema.ctx.reloj))
+    elif args.orden in ORDENES_RESPALDO:
+        return ORDENES_RESPALDO[args.orden](sistema, args.argumentos)
     elif args.orden == "plantillas":
         hechas = construir_plantillas(sistema.config.carpeta_plantillas)
         print(f"Plantillas creadas: {len(hechas)} (las editadas por el despacho no cambian).")
@@ -405,6 +492,7 @@ def _ejecutar(sistema: Sistema, args: argparse.Namespace) -> int:
         print("IA: " + (", ".join(proveedores) or "sin proveedores (modo determinista)"))
         for tabla in ("clientes", "casos", "terminos", "documentos", "corpus_documentos"):
             print(f"{tabla}: {bd.execute(f'SELECT COUNT(*) FROM {tabla}').fetchone()[0]}")
+        print(_resumen_respaldos(sistema))
     return 0
 
 
