@@ -894,10 +894,15 @@ puedes marcar una, la otra, o las dos a la vez, según lo que aplique al caso.
 
 **Cotizaciones de seguridad social no pagadas (opcional):** si el caso incluye una reclamación de
 aportes que el empleador nunca consignó, marca la casilla **"Incluir cotizaciones de seguridad social no
-pagadas"** y elige el **Nivel de riesgo ARL** (I a V, según la actividad). El resultado agrega Pensión
-(16%), Salud (12.5%), ARL (según el nivel elegido) y, si el salario base es de al menos 4 salarios
-mínimos, el Fondo de Solidaridad Pensional (FSP). Si no marcas la casilla, el expediente se liquida
-exactamente igual que antes (solo prestaciones sociales y, si aplica, la indemnización moratoria).
+pagadas"** y elige el **Nivel de riesgo ARL** (I a V, según la actividad). El resultado agrega Pensión,
+Salud, ARL (según el nivel elegido) y, si el salario base es de al menos 4 salarios mínimos, el Fondo de
+Solidaridad Pensional (FSP). Pensión y salud usan la **tarifa del año en que se trabajó cada día**, no la
+de la fecha de terminación: pensión 13,5 % (2003), 14,5 % (2004), 15 % (2005), 15,5 % (2006 y 2007) y
+16 % desde 2008; salud 12 % hasta 2006 y 12,5 % desde 2007. Si el contrato empieza antes de 2003, esos
+días no suman (no hay tarifa verificada) y la liquidación muestra el aviso **"Tarifa anterior a 2003
+pendiente de carga"**. Por eso, en este cálculo, pensión y salud no dependen de los parámetros
+`SS_PENSION_PCT` y `SS_SALUD_PCT` de la pantalla de parámetros. Si no marcas la casilla, el expediente se
+liquida exactamente igual que antes (solo prestaciones sociales y, si aplica, la indemnización moratoria).
 
 **Suspensiones e incapacidades (opcional, requiere la casilla anterior activada):** en el Detalle del
 expediente, el grupo **"Eventos contractuales"** permite registrar suspensiones (huelga, licencia no

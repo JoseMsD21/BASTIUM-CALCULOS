@@ -7,6 +7,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Laboral: cotizaciones de pensión y salud con la tarifa del año de causación (Sprint 131, bloque F, parte 8; PR #161)
+
+- Con la casilla "Incluir cotizaciones de seguridad social no pagadas", pensión y salud se calculan por año
+  calendario con la tarifa de cada año (pensión 13,5 % en 2003 hasta 16 % desde 2008; salud 12 % hasta 2006 y 12,5 %
+  desde 2007), no con la del año de terminación. Los días anteriores a 2003 no suman y la liquidación muestra el aviso
+  "Tarifa anterior a 2003 pendiente de carga". Respaldo: respuesta del despacho del 27/11/2026 (Sprint 119 P3).
+- **Cambia cifras** solo en contratos que cruzan años con tarifas distintas (hasta 2007) o empiezan antes de 2003. Con
+  salario de $3.000.000 del 01/12/2006 al 01/02/2007, la pensión pasa de $992.000,00 a $961.000,00 y la salud de
+  $775.000,00 a $759.500,00. ARL, FSP y el IBC no cambian.
+
 ### Laboral: fuero sindical y estabilidad reforzada con su término en el tipo de proceso (Sprint 131, bloque F, parte 7; PR #160)
 
 - En el formulario de obligaciones del área Laboral, "Tipo de proceso" ofrece tres opciones nuevas: "Fuero sindical:

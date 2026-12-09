@@ -88,6 +88,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 131, bloque F — Prescripción laboral en pantalla: ¿la fecha de hoy como radicación?](#sprint-131-bloque-f--prescripción-laboral-en-pantalla-la-fecha-de-hoy-como-radicación)
 - [Sprint 131, bloque F — Valor de la hora antes de la Ley 2101: ¿240 horas?](#sprint-131-bloque-f--valor-de-la-hora-antes-de-la-ley-2101-240-horas)
 - [Sprint 131, bloque F — Aportes por período: proporción empleador / trabajador](#sprint-131-bloque-f--aportes-por-período-proporción-empleador--trabajador)
+- [Sprint 131, bloque F — Cotizaciones de la liquidación laboral: IBC por año y días anteriores a 2003](#sprint-131-bloque-f--cotizaciones-de-la-liquidación-laboral-ibc-por-año-y-días-anteriores-a-2003)
 - [Sprint 88 — Indemnización sustitutiva: qué porcentaje de cotización se usa en cada período](#sprint-88--indemnización-sustitutiva-qué-porcentaje-de-cotización-se-usa-en-cada-período)
 - [Sprint 131, bloque K — Tabla de mortalidad de inválidos: validar la extracción](#sprint-131-bloque-k--tabla-de-mortalidad-de-inválidos-validar-la-extracción)
 - [Sprint 132 — Plazos de tutela en el gestor de casos: ¿días corridos o hábiles sin vacancia?](#sprint-132--plazos-de-tutela-en-el-gestor-de-casos-días-corridos-o-hábiles-sin-vacancia)
@@ -334,6 +335,35 @@ siempre. Si aplica, habría que preguntar en cada caso si el empleador era sujet
 
 **Qué necesito exactamente:** "sí" o la proporción correcta por período, con su norma; y si la exoneración del
 art. 114-1 E.T. debe considerarse (y cuándo).
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque F — Cotizaciones de la liquidación laboral: IBC por año y días anteriores a 2003
+
+**Contexto:** desde el PR #161 (tarjeta #80), las cotizaciones a pensión y salud de la liquidación de un contrato
+laboral (casilla "Incluir cotizaciones de seguridad social no pagadas") se reparten por año calendario y cada tramo usa
+la tarifa de su año (respuesta del 27/11/2026, Sprint 119 P3). Ejemplo: salario de $3.000.000 del 01/12/2006 al
+01/02/2007 → pensión $961.000,00 (15,5 % × 31/30 en cada año) en lugar de $992.000,00 (16 % × 62/30). Quedaron dos
+supuestos propios:
+
+**Pregunta 1 — ¿El IBC de cada año se topa con el SMMLV de ese año?** *Por qué:* hoy el IBC (salario con piso de 1
+SMMLV y tope de 25 SMMLV) se calcula una sola vez con el SMMLV del año de terminación y se usa en todos los tramos. Si
+el piso y el tope deben ser los del año de cada tramo, cambian las cotizaciones de salarios cercanos al mínimo o
+mayores de 25 SMMLV en contratos que cruzan años.
+
+**Pregunta 2 — Días trabajados antes de 2003: ¿se dejan sin cotización con alerta?** *Por qué:* no hay tabla de
+tarifas verificada antes de 2003 (la respuesta del Sprint 119 P3 dice "bloqueado con alerta"), así que esos días no
+suman y la liquidación muestra "Tarifa anterior a 2003 pendiente de carga". Ejemplo: del 01/11/2002 al 01/02/2003 con
+$3.000.000 → pensión $418.500,00 (solo los 31 días de 2003, 13,5 %). Antes se cobraban los 92 días al 16 % ($992.000,00
+en pensión). Si el despacho prefiere una tarifa para esos años, hay que darla con su norma.
+
+**Qué necesito exactamente:** (1) "SMMLV del año de terminación" o "SMMLV de cada año"; (2) "sin cotización con
+alerta" o las tarifas de pensión y salud anteriores a 2003, con su norma.
 
 **Respuesta del despacho:**
 
