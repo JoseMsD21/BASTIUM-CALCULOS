@@ -702,6 +702,20 @@ class ObligacionFormDialog(FormDialogBase):
         self.campo_dias_laborados_semana = QSpinBox()
         self.campo_dias_laborados_semana.setRange(1, 7)
         self.campo_dias_laborados_semana.setToolTip("Numero de dias laborados por semana (1 a 7).")
+        # tope_auxilio_base (Sprint 131, bloque F; respuesta del despacho del 27/11/2026,
+        # Sprint 122 P2 a): con que salario se compara el tope de 2 SMMLV del auxilio de
+        # transporte. Por defecto el devengado en el mes; el abogado puede elegir tiempo completo.
+        self.combo_tope_auxilio_base = QComboBox()
+        self.combo_tope_auxilio_base.addItem(
+            "Salario devengado en el mes (por defecto)", "DEVENGADO_MES"
+        )
+        self.combo_tope_auxilio_base.addItem(
+            "Salario de tiempo completo (salario diario × 30)", "TIEMPO_COMPLETO"
+        )
+        self.combo_tope_auxilio_base.setToolTip(
+            "Salario con el que se compara el tope de 2 SMMLV del auxilio de transporte. "
+            "No hay norma que lo fije: por defecto se usa lo realmente devengado en el mes."
+        )
         self.check_pagada = QCheckBox("Prestaciones pagadas")
         self.check_pagada.setToolTip(
             "Marca si el empleador ya pago las prestaciones sociales liquidadas; "
@@ -850,6 +864,9 @@ class ObligacionFormDialog(FormDialogBase):
         self.layout_datos_basicos.addRow("Salario diario", self.campo_salario_diario)
         self.layout_datos_basicos.addRow(
             "Dias laborados por semana", self.campo_dias_laborados_semana
+        )
+        self.layout_datos_basicos.addRow(
+            "Tope del auxilio de transporte", self.combo_tope_auxilio_base
         )
         self.layout_datos_basicos.addRow("Fecha de origen (Puntual)", self.campo_fecha_origen)
         self.label_fecha_origen = self.layout_datos_basicos.labelForField(self.campo_fecha_origen)
@@ -1456,6 +1473,10 @@ class ObligacionFormDialog(FormDialogBase):
                     self.check_salario_diario.setChecked(True)
                     self.campo_salario_diario.setText(str(obligacion.salario_diario))
                     self.campo_dias_laborados_semana.setValue(obligacion.dias_laborados_semana)
+                indice_tope = self.combo_tope_auxilio_base.findData(
+                    obligacion.tope_auxilio_base or "DEVENGADO_MES"
+                )
+                self.combo_tope_auxilio_base.setCurrentIndex(max(indice_tope, 0))
                 self.check_pagada.setChecked(obligacion.pagada)
                 if obligacion.fecha_pago_total is not None:
                     self.campo_fecha_pago_total.setDate(_qdate(obligacion.fecha_pago_total))
@@ -1844,6 +1865,7 @@ class ObligacionFormDialog(FormDialogBase):
                     ),
                     self.campo_salario_diario: self.check_salario_diario.isChecked(),
                     self.campo_dias_laborados_semana: self.check_salario_diario.isChecked(),
+                    self.combo_tope_auxilio_base: not es_salarios_dejados,
                     self.combo_tipo_reajuste_anual: es_salarios_dejados,
                     self.combo_tipo_recurrencia: False,
                     self.campo_fechas_anuales_fijas: False,
@@ -2577,6 +2599,7 @@ class ObligacionFormDialog(FormDialogBase):
             es_smmlv=es_smmlv,
             salario_diario=salario_diario,
             dias_laborados_semana=dias_laborados_semana,
+            tope_auxilio_base=self.combo_tope_auxilio_base.currentData() or "DEVENGADO_MES",
             tipo_contrato_laboral=tipo_contrato_laboral,
             despido_injustificado=despido_injustificado,
             fecha_fin_pactada=fecha_fin_pactada,

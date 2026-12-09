@@ -692,3 +692,47 @@ def test_liquidacion_contrato_laboral_sigue_guardando_puntual_sin_reajuste(qtbot
     assert guardada.categoria == "LIQUIDACION_CONTRATO_LABORAL"
     assert guardada.tipo_reajuste_anual == TipoReajusteAnual.NINGUNO
     session.close()
+
+
+def test_tope_auxilio_base_visible_en_laboral_y_oculto_en_salarios_dejados(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.LABORAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="LABORAL")
+    qtbot.addWidget(dialog)
+    dialog.show()
+
+    assert dialog.combo_tope_auxilio_base.isVisible() is True
+    assert dialog.combo_tope_auxilio_base.currentData() == "DEVENGADO_MES"
+
+    dialog.combo_categoria.setCurrentIndex(
+        dialog.combo_categoria.findData("SALARIOS_DEJADOS_DE_PERCIBIR")
+    )
+    assert dialog.combo_tope_auxilio_base.isVisible() is False
+
+
+def test_guarda_y_recarga_tope_auxilio_base_tiempo_completo(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.LABORAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="LABORAL")
+    qtbot.addWidget(dialog)
+    dialog.campo_concepto.setText("Liquidacion de contrato domestico")
+    dialog.campo_fecha_origen.setDate(date(2024, 1, 1))
+    dialog.campo_fecha_fin.setDate(date(2024, 12, 31))
+    dialog.check_salario_diario.setChecked(True)
+    dialog.campo_salario_diario.setText("50000.00")
+    dialog.campo_dias_laborados_semana.setValue(3)
+    dialog.combo_tope_auxilio_base.setCurrentIndex(
+        dialog.combo_tope_auxilio_base.findData("TIEMPO_COMPLETO")
+    )
+
+    dialog.guardar()
+
+    session = session_module.get_session()
+    guardada = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    assert guardada.tope_auxilio_base == "TIEMPO_COMPLETO"
+    obligacion_id = guardada.id
+    session.close()
+
+    reabierto = ObligacionFormDialog(
+        expediente_id=expediente_id, area="LABORAL", obligacion_id=obligacion_id
+    )
+    qtbot.addWidget(reabierto)
+    assert reabierto.combo_tope_auxilio_base.currentData() == "TIEMPO_COMPLETO"
