@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QPlainTextEdit,
     QPushButton,
     QScrollArea,
     QSpinBox,
@@ -28,6 +29,7 @@ from app.core.constants import (
     CATEGORIAS_SANCIONATORIO,
     CATEGORIAS_TRIBUTARIO,
 )
+from app.engine.civil.fruto_civil import parsear_expensas, parsear_mejoras
 from app.engine.indexation.historical_index import get_smlmv_for_year
 from app.engine.indexation.smlmv_to_uvt import FECHA_CORTE_SMLMV_A_UVT
 from app.engine.labor.salario_domestico import salario_diario_a_mensual
@@ -114,6 +116,9 @@ class ObligacionFormDialog(FormDialogBase):
         "descuento_equidad_frutos": False,
         "base_costas_frutos": "TOTAL_FRUTOS",
         "avaluo_derecho_frutos": None,
+        "expensas_frutos": None,
+        "mejoras_frutos": None,
+        "criterio_mejoras_frutos": "VALOR_OBRAS",
     }
 
     def __init__(
@@ -670,6 +675,28 @@ class ObligacionFormDialog(FormDialogBase):
             "Avalúo del derecho disputado (art. 26 CGP). Obligatorio con las bases de costas "
             "que lo incluyen."
         )
+        self.campo_expensas_frutos = QPlainTextEdit()
+        self.campo_expensas_frutos.setFixedHeight(60)
+        self.campo_expensas_frutos.setPlaceholderText("dd/mm/aaaa; monto; concepto (opcional)")
+        self.campo_expensas_frutos.setToolTip(
+            "Expensas necesarias (art. 965 C.C.), una por línea. Siempre se abonan al poseedor."
+        )
+        self.campo_mejoras_frutos = QPlainTextEdit()
+        self.campo_mejoras_frutos.setFixedHeight(60)
+        self.campo_mejoras_frutos.setPlaceholderText(
+            "dd/mm/aaaa; valor de las obras; mayor valor venal (opcional); concepto (opcional)"
+        )
+        self.campo_mejoras_frutos.setToolTip(
+            "Mejoras útiles (art. 966 C.C.), una por línea. Solo se abonan en buena fe y las "
+            "hechas antes de contestar la demanda."
+        )
+        self.combo_criterio_mejoras_frutos = QComboBox()
+        self.combo_criterio_mejoras_frutos.addItem(
+            "Valor de las obras (por defecto)", "VALOR_OBRAS"
+        )
+        self.combo_criterio_mejoras_frutos.addItem(
+            "Mayor valor venal del bien", "MAYOR_VALOR_VENAL"
+        )
         self.label_nota_fruto_civil = QLabel(
             "El fruto civil se liquida mes a mes (canon indexado por IPC menos gastos de "
             "conservación) y se suma sin intereses: el despacho no ha confirmado que genere "
@@ -924,6 +951,9 @@ class ObligacionFormDialog(FormDialogBase):
         self.layout_datos_basicos.addRow(
             "Avalúo del derecho disputado", self.campo_avaluo_derecho_frutos
         )
+        self.layout_datos_basicos.addRow("Expensas necesarias", self.campo_expensas_frutos)
+        self.layout_datos_basicos.addRow("Mejoras útiles", self.campo_mejoras_frutos)
+        self.layout_datos_basicos.addRow("Criterio de mejoras", self.combo_criterio_mejoras_frutos)
         self.layout_datos_basicos.addRow(self.label_nota_fruto_civil)
         self.layout_datos_basicos.addRow(self.check_pagada)
         self.layout_datos_basicos.addRow("Fecha de pago real", self.campo_fecha_pago_total)
@@ -1097,6 +1127,9 @@ class ObligacionFormDialog(FormDialogBase):
                 self.check_descuento_equidad_frutos: False,
                 self.combo_base_costas_frutos: False,
                 self.campo_avaluo_derecho_frutos: False,
+                self.campo_expensas_frutos: False,
+                self.campo_mejoras_frutos: False,
+                self.combo_criterio_mejoras_frutos: False,
                 self.combo_nivel_riesgo_arl: False,
                 self.combo_tipo_contrato_laboral: False,
                 self.campo_fecha_fin_pactada: False,
@@ -1390,6 +1423,16 @@ class ObligacionFormDialog(FormDialogBase):
                             0,
                         )
                     )
+                    self.campo_expensas_frutos.setPlainText(obligacion.expensas_frutos or "")
+                    self.campo_mejoras_frutos.setPlainText(obligacion.mejoras_frutos or "")
+                    self.combo_criterio_mejoras_frutos.setCurrentIndex(
+                        max(
+                            self.combo_criterio_mejoras_frutos.findData(
+                                obligacion.criterio_mejoras_frutos or "VALOR_OBRAS"
+                            ),
+                            0,
+                        )
+                    )
                     if obligacion.avaluo_derecho_frutos is not None:
                         self.campo_avaluo_derecho_frutos.setText(
                             str(obligacion.avaluo_derecho_frutos)
@@ -1610,6 +1653,9 @@ class ObligacionFormDialog(FormDialogBase):
             self.check_descuento_equidad_frutos,
             self.combo_base_costas_frutos,
             self.campo_avaluo_derecho_frutos,
+            self.campo_expensas_frutos,
+            self.campo_mejoras_frutos,
+            self.combo_criterio_mejoras_frutos,
             self.check_pagada,
             self.campo_fecha_pago_total,
             self.check_incluir_seguridad_social,
@@ -1949,6 +1995,11 @@ class ObligacionFormDialog(FormDialogBase):
                 self.combo_base_costas_frutos: es_fruto_civil,
                 self.campo_avaluo_derecho_frutos: es_fruto_civil
                 and self.combo_base_costas_frutos.currentData() != "TOTAL_FRUTOS",
+                self.campo_expensas_frutos: es_fruto_civil,
+                self.campo_mejoras_frutos: es_fruto_civil
+                and self.combo_modo_buena_fe_frutos.currentData() == "BUENA_FE",
+                self.combo_criterio_mejoras_frutos: es_fruto_civil
+                and self.combo_modo_buena_fe_frutos.currentData() == "BUENA_FE",
             },
         )
         self.label_nota_fruto_civil.setVisible(es_fruto_civil)
@@ -2102,7 +2153,16 @@ class ObligacionFormDialog(FormDialogBase):
                 ) from error
             if avaluo < Decimal("0"):
                 raise ValueError("El avalúo del derecho disputado no puede ser negativo.")
+        expensas = self.campo_expensas_frutos.toPlainText().strip()
+        mejoras = self.campo_mejoras_frutos.toPlainText().strip() if es_buena_fe else ""
+        parsear_expensas(expensas)  # valida el formato antes de guardar
+        parsear_mejoras(mejoras)
         return {
+            "expensas_frutos": expensas or None,
+            "mejoras_frutos": mejoras or None,
+            "criterio_mejoras_frutos": (
+                self.combo_criterio_mejoras_frutos.currentData() or "VALOR_OBRAS"
+            ),
             "modo_buena_fe_frutos": "BUENA_FE" if es_buena_fe else "MALA_FE",
             "fecha_contestacion_frutos": (
                 self._qdate_a_date(self.campo_fecha_contestacion_frutos.date())

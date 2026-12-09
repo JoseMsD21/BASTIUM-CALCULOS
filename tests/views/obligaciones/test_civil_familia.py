@@ -972,3 +972,43 @@ def test_editar_fruto_civil_precarga_fe_equidad_y_costas(qtbot, monkeypatch):
     assert dialog.campo_avaluo_derecho_frutos.text() == "50000000.00"
     assert dialog.campo_fecha_contestacion_frutos.isVisible() is True
     assert dialog.campo_avaluo_derecho_frutos.isVisible() is True
+
+
+def test_guarda_fruto_civil_con_expensas_mejoras_y_criterio(qtbot, monkeypatch):
+    expediente_id, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_fruto_civil(dialog)
+    dialog.combo_modo_buena_fe_frutos.setCurrentIndex(
+        dialog.combo_modo_buena_fe_frutos.findData("BUENA_FE")
+    )
+    dialog.campo_fecha_contestacion_frutos.setDate(date(2019, 3, 15))
+    dialog.campo_expensas_frutos.setPlainText("01/03/2019; 100000; predial")
+    dialog.campo_mejoras_frutos.setPlainText("10/02/2019; 400000; 500000")
+    dialog.combo_criterio_mejoras_frutos.setCurrentIndex(
+        dialog.combo_criterio_mejoras_frutos.findData("MAYOR_VALOR_VENAL")
+    )
+
+    dialog.guardar()
+
+    guardada = _guardada(expediente_id)
+    assert guardada.expensas_frutos == "01/03/2019; 100000; predial"
+    assert guardada.mejoras_frutos == "10/02/2019; 400000; 500000"
+    assert guardada.criterio_mejoras_frutos == "MAYOR_VALOR_VENAL"
+
+
+def test_fruto_civil_de_mala_fe_no_guarda_mejoras(qtbot, monkeypatch):
+    expediente_id, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_fruto_civil(dialog)
+    dialog.campo_mejoras_frutos.setPlainText("10/02/2019; 400000")
+
+    dialog.guardar()
+
+    assert _guardada(expediente_id).mejoras_frutos is None
+
+
+def test_guardar_fruto_civil_con_expensa_mal_escrita_lanza_error(qtbot, monkeypatch):
+    _, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_fruto_civil(dialog)
+    dialog.campo_expensas_frutos.setPlainText("15/02/2019; mucho")
+
+    with pytest.raises(ValueError, match="Monto"):
+        dialog.guardar()

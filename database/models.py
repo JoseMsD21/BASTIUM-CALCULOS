@@ -490,6 +490,14 @@ class Obligacion(Base):
         String(40), default="TOTAL_FRUTOS", server_default="TOTAL_FRUTOS"
     )
     avaluo_derecho_frutos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+    # Expensas necesarias (art. 965) y mejoras utiles (art. 966), una por linea (ver
+    # parsear_expensas / parsear_mejoras en app/engine/civil/fruto_civil.py) y criterio de
+    # mejoras.
+    expensas_frutos: Mapped[str | None] = mapped_column(Text, nullable=True)
+    mejoras_frutos: Mapped[str | None] = mapped_column(Text, nullable=True)
+    criterio_mejoras_frutos: Mapped[str] = mapped_column(
+        String(20), default="VALOR_OBRAS", server_default="VALOR_OBRAS"
+    )
 
     expediente: Mapped[Expediente] = relationship(back_populates="obligaciones")
     abonos: Mapped[list[Abono]] = relationship(

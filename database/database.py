@@ -71,6 +71,9 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     from database.migraciones.migrate_fechas_anuales_fijas import (
         migrar as migrar_fechas_anuales_fijas,
     )
+    from database.migraciones.migrate_fruto_civil_expensas import (
+        migrar as migrar_fruto_civil_expensas,
+    )
     from database.migraciones.migrate_fruto_civil_obligaciones import (
         migrar as migrar_fruto_civil,
     )
@@ -143,6 +146,7 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     migrar_tope_auxilio_base(ruta)
     # Sprint 131, bloque J: parametros del fruto civil (buena fe, equidad, costas) en obligaciones.
     migrar_fruto_civil(ruta)
+    migrar_fruto_civil_expensas(ruta)
     # Sprint 73: agrega tipo_recurrencia/fechas_anuales_fijas a obligaciones --
     # sin dependencia de orden con migrar_reajuste_anual_familia (columnas
     # nuevas independientes en la misma tabla, ninguna de las dos siembra
