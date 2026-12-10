@@ -148,6 +148,9 @@ class LiquidationCore:
             # FRUTO_CIVIL_INFORMATIVO (Sprint 131, bloque J): filas con amount=0.00 que muestran
             # el saldo neto de los frutos y la base de las costas sin sumarlos al capital.
             "FRUTO_CIVIL_INFORMATIVO",
+            # INDEMNIZACION_PERJUICIOS_INFORMATIVO (Sprint 97): fila con amount=0.00 de una
+            # indemnizacion de perjuicios cuya variante aun no tiene motor.
+            "INDEMNIZACION_PERJUICIOS_INFORMATIVO",
         }
 
     def process(self, chronological_events: list[Event], cutoff_date: date) -> LiquidationResult:

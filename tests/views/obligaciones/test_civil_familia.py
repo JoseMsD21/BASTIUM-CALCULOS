@@ -1012,3 +1012,78 @@ def test_guardar_fruto_civil_con_expensa_mal_escrita_lanza_error(qtbot, monkeypa
 
     with pytest.raises(ValueError, match="Monto"):
         dialog.guardar()
+
+
+def _llenar_indemnizacion(dialog, variante="LUCRO_CESANTE_VICTIMA") -> None:
+    dialog.combo_categoria.setCurrentIndex(
+        dialog.combo_categoria.findData("INDEMNIZACION_PERJUICIOS")
+    )
+    dialog.campo_concepto.setText("Accidente de tránsito del 10/03/2020")
+    dialog.campo_valor.setText("50000000.00")
+    dialog.campo_fecha_origen.setDate(date(2020, 3, 10))
+    dialog.combo_variante_indemnizacion.setCurrentIndex(
+        dialog.combo_variante_indemnizacion.findData(variante)
+    )
+
+
+def test_indemnizacion_de_perjuicios_muestra_la_variante_y_oculta_tasas(qtbot, monkeypatch):
+    _, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    dialog.show()
+    assert dialog.combo_variante_indemnizacion.isVisible() is False
+
+    dialog.combo_categoria.setCurrentIndex(
+        dialog.combo_categoria.findData("INDEMNIZACION_PERJUICIOS")
+    )
+
+    assert dialog.combo_variante_indemnizacion.isVisible() is True
+    assert dialog.label_nota_indemnizacion.isVisible() is True
+    assert dialog.combo_tipo.isVisible() is False
+    assert dialog.grupo_tasas_intereses.isVisible() is False
+    assert dialog.grupo_beneficiario.isVisible() is False
+    assert dialog.combo_modo_buena_fe_frutos.isVisible() is False
+    assert [
+        dialog.combo_variante_indemnizacion.itemData(i)
+        for i in range(dialog.combo_variante_indemnizacion.count())
+    ] == [
+        "DANO_EMERGENTE",
+        "LUCRO_CESANTE_VICTIMA",
+        "LUCRO_CESANTE_FAMILIARES",
+        "LUCRO_CESANTE_PENSIONADO",
+    ]
+    assert _filas_con_etiqueta_huerfana(dialog.layout_datos_basicos) == []
+
+
+def test_guarda_indemnizacion_de_perjuicios_con_su_variante(qtbot, monkeypatch):
+    expediente_id, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_indemnizacion(dialog)
+
+    dialog.guardar()
+
+    guardada = _guardada(expediente_id)
+    assert guardada.categoria == "INDEMNIZACION_PERJUICIOS"
+    assert guardada.variante_indemnizacion == "LUCRO_CESANTE_VICTIMA"
+    assert guardada.tipo == TipoObligacion.PUNTUAL
+    assert guardada.tasa_efectiva_anual == Decimal("0.00")
+    assert guardada.aplica_indexacion_ipc is False
+
+
+def test_editar_indemnizacion_de_perjuicios_precarga_la_variante(qtbot, monkeypatch):
+    expediente_id, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_indemnizacion(dialog, "LUCRO_CESANTE_PENSIONADO")
+    obligacion_id = dialog.guardar()
+
+    editor = ObligacionFormDialog(expediente_id=expediente_id, obligacion_id=obligacion_id)
+    qtbot.addWidget(editor)
+    editor.show()
+
+    assert editor.combo_variante_indemnizacion.currentData() == "LUCRO_CESANTE_PENSIONADO"
+    assert editor.combo_variante_indemnizacion.isVisible() is True
+
+
+def test_otras_categorias_no_guardan_variante_de_indemnizacion(qtbot, monkeypatch):
+    expediente_id, dialog = _dialogo_fruto_civil(qtbot, monkeypatch)
+    _llenar_fruto_civil(dialog)
+
+    dialog.guardar()
+
+    assert _guardada(expediente_id).variante_indemnizacion is None

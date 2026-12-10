@@ -128,6 +128,9 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
         migrar as migrar_tope_suspensivo_tributario_sprint84,
     )
     from database.migraciones.migrate_tributario import migrar as migrar_tributario
+    from database.migraciones.migrate_variante_indemnizacion import (
+        migrar as migrar_variante_indemnizacion,
+    )
 
     ruta = db_path if db_path is not None else _resolve_db_path()
 
@@ -147,6 +150,8 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     # Sprint 131, bloque J: parametros del fruto civil (buena fe, equidad, costas) en obligaciones.
     migrar_fruto_civil(ruta)
     migrar_fruto_civil_expensas(ruta)
+    # Sprint 97: variante_indemnizacion en obligaciones (indemnizacion de perjuicios).
+    migrar_variante_indemnizacion(ruta)
     # Sprint 73: agrega tipo_recurrencia/fechas_anuales_fijas a obligaciones --
     # sin dependencia de orden con migrar_reajuste_anual_familia (columnas
     # nuevas independientes en la misma tabla, ninguna de las dos siembra

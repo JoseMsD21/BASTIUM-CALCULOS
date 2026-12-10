@@ -13,7 +13,19 @@ CATEGORIAS_CIVIL_FAMILIA = [
     # mes a mes con app/engine/civil/fruto_civil.py y NO le causa intereses
     # (ver CivilFamiliaStrategy._eventos_fruto_civil).
     ("FRUTO_CIVIL", "Fruto civil (beneficio dejado de percibir)"),
+    # INDEMNIZACION_PERJUICIOS (Sprint 97): indemnizacion extracontractual dentro del area
+    # Civil. Por ahora solo el esqueleto: CivilFamiliaStrategy la deja bloqueada con un
+    # aviso mientras no exista el motor de cada variante.
+    ("INDEMNIZACION_PERJUICIOS", "Indemnización de perjuicios (extracontractual)"),
 ]
+# Variantes de INDEMNIZACION_PERJUICIOS, en el orden en que se construyen (Sprint 97).
+VARIANTES_INDEMNIZACION_PERJUICIOS = [
+    ("DANO_EMERGENTE", "Daño emergente"),
+    ("LUCRO_CESANTE_VICTIMA", "Lucro cesante de la víctima"),
+    ("LUCRO_CESANTE_FAMILIARES", "Lucro cesante de los familiares (muerte de la víctima)"),
+    ("LUCRO_CESANTE_PENSIONADO", "Lucro cesante del pensionado de fondo privado"),
+]
+
 # Nota: esta lista debe reflejar un subconjunto de
 # app.engine.liquidation.engine.LiquidationCore._capital_concepts pertinente
 # al area Civil/Familia. Si se agrega un concepto nuevo alla, agregarlo aqui tambien.

@@ -5,6 +5,7 @@ Parte de `app/services/area_strategy/` (antes un solo archivo; partido por área
 from datetime import date
 from decimal import Decimal
 
+from app.core.constants import VARIANTES_INDEMNIZACION_PERJUICIOS
 from app.core.exceptions import IPCMensualNoDisponibleError
 from app.core.formato import formatear_moneda, formatear_porcentaje
 from app.engine.civil.fruto_civil import (
@@ -27,6 +28,7 @@ from app.engine.temporal.schedulers.base import Event
 from app.engine.temporal.schedulers.family import FamilyScheduler
 from app.services.area_strategy.comun import (
     CATEGORIA_FRUTO_CIVIL,
+    CATEGORIA_INDEMNIZACION_PERJUICIOS,
     AreaStrategy,
     _estrategia_imputacion_por_obligacion,
     _evento_costas_procesales,
@@ -40,6 +42,9 @@ _NOMBRE_BASE_COSTAS = {
     BaseCostasFrutos.DERECHO_DISPUTADO: "el derecho disputado",
     BaseCostasFrutos.DERECHO_DISPUTADO_MAS_FRUTOS: "el derecho disputado más los frutos",
 }
+
+
+_NOMBRE_VARIANTE_INDEMNIZACION = dict(VARIANTES_INDEMNIZACION_PERJUICIOS)
 
 
 class CivilFamiliaStrategy(AreaStrategy):
@@ -137,6 +142,13 @@ class CivilFamiliaStrategy(AreaStrategy):
                     f"({fecha_corte.strftime('%d/%m/%Y')}); solo se liquidan los frutos "
                     "hasta la fecha de corte.",
                 )
+        # Sprint 97: la indemnizacion de perjuicios queda bloqueada hasta que exista el motor
+        # de su variante; no liquida nada.
+        for obligacion in obligaciones:
+            if obligacion.categoria == CATEGORIA_INDEMNIZACION_PERJUICIOS:
+                resultado = self._agregar_alerta(
+                    resultado, self._aviso_indemnizacion_bloqueada(obligacion)
+                )
         for obligacion in obligaciones:
             if obligacion.categoria != CATEGORIA_FRUTO_CIVIL:
                 continue
@@ -195,6 +207,17 @@ class CivilFamiliaStrategy(AreaStrategy):
         (ver `_usa_tramo_a_tramo`)."""
         if obligacion.categoria == CATEGORIA_FRUTO_CIVIL:
             return self._eventos_fruto_civil(obligacion, fecha_corte)
+        if obligacion.categoria == CATEGORIA_INDEMNIZACION_PERJUICIOS:
+            return [
+                Event(
+                    date=obligacion.fecha_origen,
+                    payload={
+                        "amount": Decimal("0.00"),
+                        "label": self._aviso_indemnizacion_bloqueada(obligacion),
+                    },
+                    event_type="INDEMNIZACION_PERJUICIOS_INFORMATIVO",
+                )
+            ]
         if obligacion.tipo.value == "PUNTUAL":
             eventos = [
                 Event(
@@ -437,6 +460,17 @@ class CivilFamiliaStrategy(AreaStrategy):
         return eventos
 
     @staticmethod
+    def _aviso_indemnizacion_bloqueada(obligacion) -> str:
+        """Sprint 97: aviso de una indemnizacion de perjuicios sin motor para su variante."""
+        variante = _NOMBRE_VARIANTE_INDEMNIZACION.get(
+            getattr(obligacion, "variante_indemnizacion", None), "variante sin elegir"
+        )
+        return (
+            f"Indemnización de perjuicios '{obligacion.concepto}' ({variante}): el cálculo de "
+            "esta variante aún no está disponible; no se liquidó ningún valor."
+        )
+
+    @staticmethod
     def _fila_informativa_fruto(fecha: date, etiqueta: str) -> Event:
         return Event(
             date=fecha,
@@ -577,6 +611,15 @@ class CivilFamiliaStrategy(AreaStrategy):
             if obligacion.tipo.value == "PUNTUAL"
             else obligacion.fecha_inicio
         )
+        if obligacion.categoria == CATEGORIA_INDEMNIZACION_PERJUICIOS:
+            # Sprint 97: no liquida nada; tasa 0 explicita para no exigir CIVIL_ANNUAL_RATE.
+            return self._rate_provider_tasa_plana(
+                fecha_inicio,
+                fecha_corte,
+                Decimal("0"),
+                source="Indemnización de perjuicios: sin cálculo disponible",
+                lineal_simple=True,
+            )
         if obligacion.categoria == CATEGORIA_FRUTO_CIVIL:
             # Sprint 100: el fruto civil se suma en seco, sin interes -- ver
             # _eventos_fruto_civil. Tasa 0 explicita (no el fallback del 6 %
