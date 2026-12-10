@@ -45,6 +45,13 @@ def _formatear_factor(factor: Decimal) -> str:
     return f"{factor.normalize():f}".replace(".", ",")
 
 
+_INICIO_LEY_2101 = date(2023, 7, 15)
+_MENSAJE_ANTES_LEY_2101 = (
+    "Sin valor sugerido: el divisor antes del 15/07/2023 está pendiente de "
+    "confirmar con el despacho; digite el valor de la hora"
+)
+
+
 class HoraExtraLaboralFormDialog(FormDialogBase):
     """Horas extra de un contrato Laboral (Sprint 95, conexion a la UI) --
     mismo patron que `DescuentoLaboralFormDialog`: cada fila guardada es un
@@ -135,6 +142,9 @@ class HoraExtraLaboralFormDialog(FormDialogBase):
 
     def _actualizar_valor_hora_sugerido(self) -> None:
         fecha = self._fecha_causacion()
+        if fecha < _INICIO_LEY_2101:
+            self.etiqueta_valor_hora_sugerido.setText(_MENSAJE_ANTES_LEY_2101)
+            return
         valor = valor_hora_ordinaria(self._salario_del_contrato(), fecha)
         self.etiqueta_valor_hora_sugerido.setText(
             f"{formatear_moneda(valor)} (salario del contrato ÷ "
@@ -143,6 +153,11 @@ class HoraExtraLaboralFormDialog(FormDialogBase):
 
     def _valor_hora(self) -> Decimal:
         if not self.campo_valor_hora.text().strip():
+            if self._fecha_causacion() < _INICIO_LEY_2101:
+                raise ValueError(
+                    "Digite el valor de la hora: el divisor antes del 15/07/2023 está "
+                    "pendiente de confirmar con el despacho."
+                )
             valor = valor_hora_ordinaria(self._salario_del_contrato(), self._fecha_causacion())
             if valor <= Decimal("0"):
                 raise ValueError("El valor de la hora debe ser mayor que cero.")

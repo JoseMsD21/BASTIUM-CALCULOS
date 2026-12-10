@@ -174,3 +174,58 @@ def test_la_etiqueta_muestra_la_hora_sugerida_segun_la_fecha(qtbot, monkeypatch)
 
     assert "13.636,36" in dialogo.etiqueta_valor_hora_sugerido.text()
     assert "220" in dialogo.etiqueta_valor_hora_sugerido.text()
+
+
+def _filas_guardadas(obligacion_id: int) -> int:
+    session = session_module.get_session()
+    total = session.query(HoraExtraLaboral).filter_by(obligacion_id=obligacion_id).count()
+    session.close()
+    return total
+
+
+def test_antes_del_15_de_julio_de_2023_con_valor_vacio_pide_digitarlo(qtbot, monkeypatch):
+    # El divisor anterior a la Ley 2101 (240) esta pendiente de confirmar con el despacho.
+    dialogo, obligacion_id = _dialogo(qtbot, monkeypatch)
+    dialogo.campo_fecha_causacion.setDate(date(2023, 7, 10))
+    dialogo.campo_horas.setText("3")
+
+    with pytest.raises(ValueError, match="pendiente de confirmar"):
+        dialogo.guardar()
+
+    assert _filas_guardadas(obligacion_id) == 0
+
+
+def test_antes_del_15_de_julio_de_2023_con_valor_digitado_si_guarda(qtbot, monkeypatch):
+    dialogo, obligacion_id = _dialogo(qtbot, monkeypatch)
+    dialogo.campo_fecha_causacion.setDate(date(2023, 7, 10))
+    dialogo.campo_horas.setText("3")
+    dialogo.campo_valor_hora.setText("5000")
+
+    dialogo.guardar()
+
+    assert _guardada(obligacion_id).valor_hora == Decimal("5000")
+
+
+def test_la_etiqueta_antes_de_la_ley_2101_no_sugiere_valor_ni_cita_la_ley(qtbot, monkeypatch):
+    dialogo, _ = _dialogo(qtbot, monkeypatch)
+    dialogo.campo_fecha_causacion.setDate(date(2023, 7, 10))
+
+    texto = dialogo.etiqueta_valor_hora_sugerido.text()
+    assert "pendiente de confirmar" in texto
+    assert "Ley 2101" not in texto
+    assert "4.833" not in texto
+
+
+def test_valor_vacio_con_salario_cero_no_guarda(qtbot, monkeypatch):
+    dialogo, obligacion_id = _dialogo(qtbot, monkeypatch)
+    session = session_module.get_session()
+    session.get(Obligacion, obligacion_id).valor = Decimal("0")
+    session.commit()
+    session.close()
+    dialogo.campo_fecha_causacion.setDate(date(2025, 8, 10))
+    dialogo.campo_horas.setText("2")
+
+    with pytest.raises(ValueError, match="mayor que cero"):
+        dialogo.guardar()
+
+    assert _filas_guardadas(obligacion_id) == 0
