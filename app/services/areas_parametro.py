@@ -190,7 +190,14 @@ def _texto_plazo(meses: int) -> str:
 
 
 def descripcion_termino(
-    valor: str | None, fecha_exigibilidad: date, hoy: date | None = None
+    valor: str | None,
+    fecha_exigibilidad: date,
+    hoy: date | None = None,
+    *,
+    fecha_radicacion_demanda: date | None = None,
+    fecha_reclamo_escrito: date | None = None,
+    fecha_reconocimiento: date | None = None,
+    dias_suspension: int = 0,
 ) -> str:
     """Término que el sistema aplica para `valor` (lo que guarda el combo "Tipo de
     proceso"; None = proceso ejecutivo, el mismo supuesto del Dashboard desde el
@@ -199,7 +206,7 @@ def descripcion_termino(
     está disponible se usa el plazo del catálogo y se omite la fecha."""
     from app.engine.labor.prescripcion_laboral import (
         ACCIONES_LABORALES_POR_VALOR,
-        calcular_prescripcion_laboral,
+        calcular_prescripcion_con_fechas_registradas,
     )
     from app.engine.temporal.prescripcion import (
         CLAVE_POR_TIPO_ACCION,
@@ -215,14 +222,24 @@ def descripcion_termino(
 
     valor = valor or _TipoAccion.EJECUTIVA.value
     if valor in ACCIONES_LABORALES_POR_VALOR:
-        resultado = calcular_prescripcion_laboral(
-            fecha_exigibilidad, hoy or date.today(), ACCIONES_LABORALES_POR_VALOR[valor]
+        resultado, estimada = calcular_prescripcion_con_fechas_registradas(
+            fecha_exigibilidad,
+            hoy or date.today(),
+            ACCIONES_LABORALES_POR_VALOR[valor],
+            fecha_radicacion_demanda=fecha_radicacion_demanda,
+            fecha_reclamo_escrito=fecha_reclamo_escrito,
+            fecha_reconocimiento=fecha_reconocimiento,
+            dias_suspension=dias_suspension,
+        )
+        nota = (
+            "El régimen se toma con la fecha de hoy como radicación de la demanda."
+            if estimada
+            else "El régimen se toma con la fecha de radicación registrada."
         )
         return (
             f"Prescripción de {_texto_plazo(resultado.plazo_meses)} "
             f"({_NORMA_ACCION_LABORAL[valor]}). Vence el "
-            f"{resultado.fecha_vencimiento.strftime('%d/%m/%Y')}. El régimen se toma con la "
-            "fecha de hoy como radicación de la demanda."
+            f"{resultado.fecha_vencimiento.strftime('%d/%m/%Y')}. {nota}"
         )
     if valor in {tipo.value for tipo in _TipoAccion}:
         tipo = _TipoAccion(valor)
