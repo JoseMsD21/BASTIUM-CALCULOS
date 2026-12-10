@@ -7,6 +7,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Laboral: valor de la hora ordinaria con las horas mensuales de la Ley 2101 en horas extra (Sprint 131, bloque F, parte 9; PR #162)
+
+- En "Agregar horas extra" el campo "Valor hora ordinaria" se puede dejar vacío: se calcula como salario del contrato
+  ÷ horas mensuales de la Ley 2101 vigentes en la fecha de causación (235, 230, 220 o 210) y se guardan todos los
+  decimales. Lo digitado prevalece. La línea "Hora sugerida" muestra el valor y el divisor. Respaldo: respuesta del
+  despacho del 27/11/2026 (Sprint 122).
+- Antes del 15/07/2023 no se sugiere valor y hay que digitarlo (divisor pendiente de confirmar con el despacho).
+- **Cambia cifras** solo en horas extra nuevas guardadas con el valor vacío (antes no era posible); ninguna fila ni
+  valor de referencia existente cambia. Salario $3.000.000: 10/08/2025 → $13.636,36 por hora; 15/07/2026 → $14.285,71.
+
 ### Laboral: cotizaciones de pensión y salud con la tarifa del año de causación (Sprint 131, bloque F, parte 8; PR #161)
 
 - Con la casilla "Incluir cotizaciones de seguridad social no pagadas", pensión y salud se calculan por año
