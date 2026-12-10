@@ -188,3 +188,31 @@ def test_descripcion_termino_laboral_usa_el_regimen_de_la_fecha_de_radicacion():
         "LABORAL_ESTABILIDAD_REFORZADA", date(2026, 5, 4), hoy=date(2026, 6, 1)
     )
     assert "2 años" in estabilidad and "art. 300" in estabilidad
+
+
+def test_descripcion_termino_laboral_con_fechas_registradas():
+    from app.services.areas_parametro import descripcion_termino
+
+    texto = descripcion_termino(
+        "LABORAL_FUERO_SINDICAL_TRABAJADOR",
+        date(2026, 5, 4),
+        hoy=date(2026, 2, 1),
+        fecha_radicacion_demanda=date(2026, 6, 1),
+        fecha_reclamo_escrito=date(2026, 9, 1),
+        dias_suspension=0,
+    )
+
+    assert "Prescripción de 1 año" in texto
+    assert "Vence el 01/09/2027." in texto
+    assert "fecha de radicación registrada" in texto
+    assert "fecha de hoy" not in texto
+
+
+def test_descripcion_termino_laboral_sin_radicacion_sigue_usando_hoy():
+    from app.services.areas_parametro import descripcion_termino
+
+    texto = descripcion_termino(
+        "LABORAL_FUERO_SINDICAL_TRABAJADOR", date(2026, 5, 4), hoy=date(2026, 2, 1)
+    )
+
+    assert "fecha de hoy como radicación" in texto
