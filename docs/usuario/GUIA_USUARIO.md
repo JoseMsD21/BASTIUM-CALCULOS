@@ -923,6 +923,12 @@ liquida así (base de 360 días/año, 720 para vacaciones):
 **Horas extra (desde el Sprint 95, 2026-11-22):** en el Detalle de un expediente Laboral aparece el grupo
 **"Horas extra"**. Con **"Agregar"** registras cada grupo de horas: concepto (**HED** diurna, **HEN** nocturna,
 **HEFD** festiva diurna, **HEFN** festiva nocturna), fecha de causación, cantidad de horas y valor de la hora.
+**Valor de la hora (desde el 2026-12-10):** puedes dejarlo vacío y el sistema lo calcula como salario del contrato ÷
+horas mensuales de la Ley 2101 vigentes en la fecha de causación (235 desde el 15/07/2023, 230 desde el 15/07/2024,
+220 desde el 15/07/2025 y 210 desde el 15/07/2026); la línea **"Hora sugerida"** muestra el valor y el divisor, y se
+guardan todos los decimales. Si lo digitas, se usa lo digitado. Para fechas anteriores al 15/07/2023 no hay valor
+sugerido: debes digitarlo (el divisor de esos años está pendiente de confirmar con el despacho). Ejemplo: salario
+$3.000.000 y causación 10/08/2025 → $13.636,36 por hora (÷ 220); el 15/07/2026 → $14.285,71 (÷ 210).
 El diálogo muestra el factor que aplica según la fecha; lo fija el sistema y no se digita ningún porcentaje
 (desde el 2026-12-02). HED 1,25 y HEN 1,75 siempre; HEFD/HEFN salen del recargo festivo vigente
 (`1 + recargo + 0,25` y `1 + recargo + 0,75`): 2,00/2,50 hasta el 30-jun-2025, 2,05/2,55 desde el 1-jul-2025,

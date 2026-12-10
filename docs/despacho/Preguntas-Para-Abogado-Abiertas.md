@@ -297,7 +297,8 @@ el programa debe pedir la fecha de radicación (o advertir de otra forma) antes 
 **Contexto:** con la respuesta del 27/11/2026 (Sprint 122) el valor de la hora ordinaria se calcula dividiendo el
 salario mensual entre las horas de la Ley 2101 de 2021: 235 desde el 15/07/2023, 230 desde el 15/07/2024, 220 desde el
 15/07/2025 y 210 desde el 15/07/2026 (PR #126, tarjeta #80). La respuesta no dice qué divisor usar para hechos
-anteriores al 15/07/2023.
+anteriores al 15/07/2023. Desde el PR #162 el diálogo de horas extra calcula la hora si se deja el campo vacío, pero
+solo desde el 15/07/2023: para fechas anteriores pide digitarla hasta que el despacho responda.
 
 **Pregunta 1 — ¿Antes del 15/07/2023 se divide entre 240?** *Por qué:* hoy el motor usa 240 horas (jornada de 48 horas
 semanales previa a la reducción gradual). Ejemplo: salario de $1.160.000 (SMMLV 2023) con hecho del 10/07/2023 →
