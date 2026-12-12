@@ -82,6 +82,74 @@ def test_graficas_son_png():
         assert png.startswith(b"\x89PNG")
 
 
+def _figuras_dibujadas(monkeypatch):
+    """Captura las figuras de matplotlib justo antes de convertirlas a PNG."""
+    from app.reports import graficas_liquidacion
+
+    figuras = []
+    original = graficas_liquidacion._a_png
+
+    def _captura(figura):
+        figuras.append(figura)
+        return original(figura)
+
+    monkeypatch.setattr(graficas_liquidacion, "_a_png", _captura)
+    return figuras
+
+
+def test_graficas_usan_tinta_hueso_y_borgona_del_despacho(monkeypatch):
+    from matplotlib.colors import to_hex
+
+    figuras = _figuras_dibujadas(monkeypatch)
+    resultado = _liquidacion_con_un_abono()
+    grafica_evolucion_saldo(resultado)
+    grafica_composicion_saldo(resultado)
+
+    assert len(figuras) == 2
+    for figura in figuras:
+        assert to_hex(figura.get_facecolor()).upper() == "#FAF9F6"
+        eje = figura.axes[0]
+        assert to_hex(eje._left_title.get_color()).upper() == "#18181B"
+
+
+def test_graficas_traen_tabla_de_datos_al_pie_con_las_mismas_cifras(monkeypatch):
+    from app.core.formato import formatear_moneda
+
+    figuras = _figuras_dibujadas(monkeypatch)
+    resultado = _liquidacion_con_un_abono()
+    grafica_evolucion_saldo(resultado)
+    grafica_composicion_saldo(resultado)
+
+    tablas = [figura.axes[0].tables for figura in figuras]
+    assert all(len(t) == 1 for t in tablas)
+    textos_puente = {c.get_text().get_text() for c in tablas[0][0].get_celld().values()}
+    for nombre, valor in pasos_hacia_el_total(resultado):
+        assert nombre in textos_puente
+        # Los pasos que suman o restan llevan su signo ("+ $1.033.036,83", "− $2.000.000,00").
+        assert any(formatear_moneda(abs(valor)) in texto for texto in textos_puente)
+    textos_composicion = {c.get_text().get_text() for c in tablas[1][0].get_celld().values()}
+    for nombre, valor in composicion_saldo_final(resultado):
+        assert nombre in textos_composicion
+        assert formatear_moneda(valor) in textos_composicion
+
+
+def test_graficas_no_truncan_el_eje_de_valores(monkeypatch):
+    figuras = _figuras_dibujadas(monkeypatch)
+    resultado = _liquidacion_con_un_abono()
+    grafica_evolucion_saldo(resultado)
+    grafica_composicion_saldo(resultado)
+
+    puente, composicion = (figura.axes[0] for figura in figuras)
+    assert puente.get_ylim()[0] == 0
+    assert composicion.get_xlim()[0] == 0
+
+
+def test_graficas_no_usan_trazo_a_mano():
+    import matplotlib
+
+    assert matplotlib.rcParams["path.sketch"] is None
+
+
 def _datos(resultado):
     return (
         ReportSummaryBuilder().build_summary(resultado),

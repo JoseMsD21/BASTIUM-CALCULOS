@@ -23,6 +23,7 @@ from app._version import __version__
 from app.assets.logos import LOGO_HORIZONTAL
 from app.core.formato import formatear_moneda, formatear_tasa_periodo
 from app.core.letras import monto_en_letras
+from app.core.paleta_documentos import BORGONA, HUESO, TINTA
 from app.engine.liquidation.result import LiquidationResult
 from app.reports.explicacion import (
     CONVENCIONES,
@@ -99,9 +100,9 @@ class JudicialPDFGenerator:
     def __init__(self, output_path: str):
         self.output_path = output_path
         self.styles = getSampleStyleSheet()
-        self.c_burgundy = colors.HexColor("#ae1c21")
-        self.c_black = colors.HexColor("#000000")
-        self.c_cream = colors.HexColor("#f5f1e9")
+        self.c_burgundy = colors.HexColor(BORGONA)
+        self.c_black = colors.HexColor(TINTA)
+        self.c_cream = colors.HexColor(HUESO)
         self.c_advertencia = colors.HexColor("#ED6C02")
 
         self.styles.add(

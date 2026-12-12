@@ -533,3 +533,11 @@ def test_generate_dibuja_el_membrete_con_el_logo_en_cada_pagina(tmp_path, monkey
     assert len(llamadas) >= 2
     assert llamadas == list(range(1, len(llamadas) + 1))
     assert b"/Subtype /Image" in ruta.read_bytes()
+
+
+def test_pdf_usa_tinta_hueso_y_borgona_del_despacho(tmp_path):
+    generador = JudicialPDFGenerator(str(tmp_path / "paleta.pdf"))
+
+    assert generador.c_black.hexval().upper() == "0X18181B"
+    assert generador.c_cream.hexval().upper() == "0XFAF9F6"
+    assert generador.c_burgundy.hexval().upper() == "0XAE1C21"

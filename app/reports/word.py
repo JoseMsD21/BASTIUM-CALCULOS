@@ -13,6 +13,7 @@ from app._version import __version__
 from app.assets.logos import LOGO_HORIZONTAL
 from app.core.formato import formatear_moneda, formatear_tasa_periodo
 from app.core.letras import monto_en_letras
+from app.core.paleta_documentos import BORGONA, HUESO, TINTA
 from app.engine.liquidation.result import LiquidationResult
 from app.reports.explicacion import (
     CONVENCIONES,
@@ -91,12 +92,12 @@ _PESO_COLUMNA_CRONOLOGIA = {
 class WordReportGenerator:
     def __init__(self, output_path: str):
         self.output_path = output_path
-        self.c_burgundy = RGBColor(0xAE, 0x1C, 0x21)
+        self.c_burgundy = RGBColor.from_string(BORGONA[1:])
         self.c_prescrita = RGBColor(0xC0, 0x00, 0x00)
         self.c_advertencia = RGBColor(0xED, 0x6C, 0x02)
-        self.c_cream = RGBColor(0xF5, 0xF1, 0xE9)
-        self.c_black_hex = "000000"
-        self.c_cream_hex = "F5F1E9"
+        self.c_cream = RGBColor.from_string(HUESO[1:])
+        self.c_black_hex = TINTA[1:]
+        self.c_cream_hex = HUESO[1:]
 
     def _anchos_columnas_cronologia(
         self, encabezados: list[str], ancho_disponible: Cm
