@@ -126,7 +126,7 @@ def liquidar_vista_sensibilidad(
     resultado = estrategia.liquidar(obligaciones=vistas, abonos=abonos, fecha_corte=fecha_corte)
     # Sprint 131, bloque M: las dos vistas (con y sin indexacion) no se suman; el banner
     # aparece salvo que la regla del area permita la suma (interes civil del 6 %).
-    if not _permite_suma(area, vistas):
+    if not _permite_suma(area, obligaciones):
         resultado = replace(resultado, alertas=[*resultado.alertas, BANNER_VISTAS_NO_SUMABLES])
     return resultado
 

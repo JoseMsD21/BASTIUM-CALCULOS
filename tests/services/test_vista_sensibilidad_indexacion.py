@@ -202,3 +202,35 @@ def _resultado_vacio():
     from app.engine.liquidation.result import LiquidationResult
 
     return LiquidationResult(items=[], alertas=[])
+
+
+def _alertas_comercial(pacto_expreso_indexacion: bool, con_indexacion: bool) -> list:
+    from unittest.mock import patch
+
+    estrategia = SimpleNamespace(liquidar=lambda **kw: _resultado_vacio())
+    obligacion = SimpleNamespace(
+        aplica_indexacion_ipc=True,
+        interes_sobre_capital_indexado=False,
+        pacto_expreso_indexacion=pacto_expreso_indexacion,
+    )
+    with (
+        patch(
+            "app.services.vista_sensibilidad_indexacion.cargar_datos_de_liquidacion",
+            return_value=([obligacion], [], "COMERCIAL"),
+        ),
+        patch(
+            "app.services.vista_sensibilidad_indexacion.AreaRegistry.get_strategy",
+            return_value=estrategia,
+        ),
+    ):
+        return liquidar_vista_sensibilidad(1, FECHA_CORTE, con_indexacion=con_indexacion).alertas
+
+
+def test_vista_comercial_con_pacto_expreso_no_trae_el_banner_en_ninguna_vista():
+    for con_indexacion in (False, True):
+        assert BANNER_VISTAS_NO_SUMABLES not in _alertas_comercial(True, con_indexacion)
+
+
+def test_vista_comercial_sin_pacto_trae_el_banner_en_las_dos_vistas():
+    for con_indexacion in (False, True):
+        assert _alertas_comercial(False, con_indexacion) == [BANNER_VISTAS_NO_SUMABLES]
