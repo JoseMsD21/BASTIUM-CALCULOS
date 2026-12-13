@@ -7,6 +7,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Vistas con y sin indexación: aviso de que no se suman (Sprint 131, bloque M, parte 1; PR #167)
+
+- En Laboral y Comercial, la vista "Ver con/sin indexación" muestra el aviso fijo "Indexación e intereses moratorios
+  compensan el mismo fenómeno; no se suman salvo orden expresa de la providencia.", igual en las dos vistas. No
+  aparece en Civil con el interés del 6 % ni en Comercial con pacto expreso de indexación, porque ahí el 6 % se
+  calcula sobre el capital indexado. Respaldo: respuesta del despacho del 29/11/2026 (repregunta 131 P2) y Sprint 120
+  P8.
+- En Laboral, con indemnización moratoria del art. 65 CST e indexación marcadas, además de "Doble Actualización
+  Prohibida" aparece "Indexación e intereses moratorios no se suman sobre el mismo capital", también en la sección
+  "Advertencias" del PDF y del Word.
+- Ninguna cifra cambia: solo se agregan avisos.
+
 ### Laboral: valor de la hora ordinaria con las horas mensuales de la Ley 2101 en horas extra (Sprint 131, bloque F, parte 9; PR #162)
 
 - En "Agregar horas extra" el campo "Valor hora ordinaria" se puede dejar vacío: se calcula como salario del contrato

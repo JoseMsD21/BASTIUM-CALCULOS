@@ -434,7 +434,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | J | **Fruto civil** (120 P5, 121 P2) — 🟡 motor hecho (PR #111); falta en la estrategia Civil y en pantalla | `modo_buena_fe_frutos` (buena fe desde la contestación; mala fe desde el inicio de la posesión); gastos ordinarios, expensas y mejoras según arts. 964-966; costas sobre el total de frutos con `base_costas_frutos` alterno | **Sí** (Civil) | — | #83 |
 | K | **Cálculo actuarial y mortalidad de inválidos** (97/98, 120 P3) | Transcribir con doble digitación la tabla de inválidos de la Resolución 0585 de 1994 (hombres y mujeres) y la fórmula literal del Decreto 1296 de 2022; PR entra desde la resolución; prueba contra un ejemplo oficial de Colpensiones/UGPP; bloqueo con alerta mientras falten las tablas; la tabla FAC1/SMN anterior no se acepta | **Sí** (cuando se habilite) | Tabla extraída en `docs/datos/mortalidad_invalidos_res0585_1994.csv` (PR #119); falta que el despacho valide la extracción en lugar de la doble digitación | #29 |
 | L | **Identidad en documentos** (122, 124) | Gráficas del juzgado: tinta #18181B sobre hueso #FAF9F6, sin trazo a mano, tabla de datos al pie, sin ejes truncados; semáforo de estado del cálculo (Verificado / Revise advertencias / Dato faltante); borgoña #AE1C21 en documentos; ladrillo #C82E2E solo en acentos grandes de la interfaz; "huella de verificación" (no "sello") | No | — | #65 |
-| M | **Vistas con/sin indexación** (120 P8) | Dos vistas no sumables con banner; `permitir_suma_indexacion_intereses` | Depende | — (respondida el 29/11/2026: no se suman en laboral, pensional y comercial; el 6 % civil sí, sobre el capital indexado) | #84 |
+| M | **Vistas con/sin indexación** (120 P8) — 🟡 parte 1 hecha (PR #167): regla y avisos en Laboral, Comercial y Civil; falta Pensional y la suma por orden expresa | Dos vistas no sumables con banner; `permitir_suma_indexacion_intereses` | Depende | — (respondida el 29/11/2026: no se suman en laboral, pensional y comercial; el 6 % civil sí, sobre el capital indexado) | #84 |
 | N | **Módulos Z.AI aprobados** (122 P3) | Salario integral (piso 13 SMMLV), prescripción tributaria (art. 817 E.T., 5 años con interrupciones), incapacidad con piso del salario mínimo diario (Ley 100 art. 227), cesantías e intereses (Ley 50/1990, Ley 52/1975). Retención en la fuente: fuera de alcance | **Sí** (nuevos cálculos) | — | #85 |
 | O | **Tasas pactadas** (119 P5) | `forma_tasa = EFECTIVA_ANUAL / NOMINAL_PERIODO / SIMPLE_MENSUAL` respetando lo pactado | **Sí** (Comercial) | — (respondida el 29/11/2026: días reales sobre 365, `base_dias_ea = REALES_365`) | #86 |
 | P | **Plataforma** (123, 124) | Se adoptan la API FastAPI (`/v1/...`, el motor sigue como biblioteca) y el gestor de casos **dentro del repositorio** (monolito modular, SQLite → PostgreSQL si hay concurrencia; cifrado en reposo, roles, bitácora inmodificable, respaldos diarios cifrados con prueba de restauración trimestral; conflicto de interés con advertencia sin bloquear; vigilancia de la Rama sin extracción masiva con credenciales) | No (capa nueva) | Fases 2-5 del Sprint 123 | #64, #7 |
@@ -944,6 +944,27 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
 - Con esta parte el bloque J queda completo en motor, formulario, avisos y filas. Siguen abiertos los **supuestos por
   confirmar** del bloque J en Preguntas Abiertas (Sprint 131, bloque J); la tarjeta #83 queda abierta hasta decidir
   si se cierra con ellos pendientes.
+
+**Bloque M, parte 1 — ✅ Hecho (2026-12-13, PR #167, tarjeta #84 sigue abierta):**
+- Nueva regla `permitir_suma_indexacion_intereses(area, interes_civil_sobre_indexado)` en
+  `app/engine/liquidation/politica.py`: **falsa** en Laboral (art. 65 CST) y en Comercial (art. 884 C.Co.), salvo el
+  modo comercial con pacto expreso de indexación (6 % civil sobre el capital indexado); **verdadera** en las demás
+  áreas (Civil con el 6 %, art. 1617 C.C.; Suma Única, Sprint 104). Fuente: respuesta del despacho del 29/11/2026
+  (repregunta 131 P2) y Sprint 120 P8.
+- La vista "Ver con/sin indexación" (`app/services/vista_sensibilidad_indexacion.py`) agrega el aviso fijo
+  "Indexación e intereses moratorios compensan el mismo fenómeno; no se suman salvo orden expresa de la providencia."
+  cuando la regla no permite la suma. Se decide con las obligaciones guardadas (no con las de la vista), así que el
+  aviso sale igual con el interruptor encendido y apagado (corregido en la revisión).
+- En Laboral, con mora del art. 65 CST e indexación marcada sobre el mismo contrato, además de "Doble Actualización
+  Prohibida" aparece la alerta "Indexación e intereses moratorios no se suman sobre el mismo capital", que también se
+  imprime en la sección "Advertencias" del PDF y del Word (la pidió el despacho para los documentos laborales).
+- Cifras: ninguna fila ni valor de referencia cambia; solo se agregan avisos.
+- Pruebas: `tests/engine/liquidation/test_permitir_suma_indexacion.py`, casos nuevos en
+  `tests/services/test_vista_sensibilidad_indexacion.py` (Civil, Laboral y Comercial con y sin pacto) y
+  `tests/services/area_strategy/test_laboral.py`; suite completa en verde (2570), CI en verde en 3.13, 3.14 y 3.15 y
+  `ruff` limpio.
+- **Falta del bloque M:** el área Pensional (el retroactivo aún no tiene pantalla, bloque H) y, cuando la providencia
+  ordene sumar, activar la suma e imprimir la orden que la justifica.
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
