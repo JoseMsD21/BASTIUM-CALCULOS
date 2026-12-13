@@ -635,6 +635,13 @@ exporta la liquidación oficial. Nada de lo que ves en esa vista se guarda: tus 
 de auditoría no cambian. Desmarca la casilla para volver a la liquidación oficial. "Con indexación" activa la
 indexación IPC pero respeta lo que cada obligación tenga guardado sobre "Suma Única".
 
+**Aviso "no se suman" (desde el Sprint 131, bloque M):** en expedientes Laboral y Comercial, la vista muestra además
+el aviso **"Indexación e intereses moratorios compensan el mismo fenómeno; no se suman salvo orden expresa de la
+providencia."**: las dos vistas (con intereses moratorios o con indexación) son alternativas y no se deben sumar. El
+aviso es el mismo con el selector en "Sin indexación IPC" o en "Con indexación IPC". No aparece en Civil con el
+interés del 6 % ni en Comercial con pacto expreso de indexación, porque ahí el despacho confirmó que el 6 % se calcula
+sobre el capital ya indexado (respuesta del 29/11/2026).
+
 ### 5.7. Agregar una obligación comercial
 
 Cuando el expediente tiene **Área del derecho = Comercial**, el formulario de "Agregar obligación"
@@ -1601,6 +1608,9 @@ jurídico distinto, así que cada una tiene su propia regla — no es la misma c
   sobre la misma obligación, el programa **no bloquea** la liquidación, pero muestra una advertencia
   ("Doble Actualización Prohibida") — tanto en un aviso emergente al liquidar como en un recuadro de
   advertencia visible en la pantalla de resultado, para que quede registro aunque cierres el aviso.
+  Desde el Sprint 131 (bloque M) aparece junto a ella una segunda advertencia, **"Indexación e intereses
+  moratorios no se suman sobre el mismo capital"**, que también queda en la sección "Advertencias" del PDF y del
+  Word.
 - **Sancionatorio**: la casilla está disponible; el programa indexa desde la fecha de origen de la
   obligación.
 - **Tributario**: **no hay casilla** — aquí la indexación IPC es automática cuando la mora supera 3 años

@@ -42,3 +42,30 @@ class PagoAnticipadoModo(Enum):
 
     IMPUTAR = "IMPUTAR"
     SALDO_A_FAVOR = "SALDO_A_FAVOR"
+
+
+ALERTA_NO_SUMA_INDEXACION_INTERESES = (
+    "Indexación e intereses moratorios no se suman sobre el mismo capital"
+)
+
+BANNER_VISTAS_NO_SUMABLES = (
+    "Indexación e intereses moratorios compensan el mismo fenómeno; no se suman salvo "
+    "orden expresa de la providencia."
+)
+
+
+def permitir_suma_indexacion_intereses(area: str, *, interes_civil_sobre_indexado: bool) -> bool:
+    """`permitir_suma_indexacion_intereses` (Sprint 131, bloque M; respuesta del despacho
+    del 29/11/2026, repregunta 131 P2).
+
+    FALSO para los intereses moratorios laborales (art. 65 CST) y comerciales (art. 884
+    C.Co.): la indexación y los moratorios no se suman sobre el mismo capital y se
+    muestran como vistas separadas. VERDADERO para el interés civil legal del 6 %
+    calculado sobre el capital ya indexado (art. 1617 C.C.; Suma Única, Sprint 104), que
+    en Comercial es el modo con pacto expreso de indexación. Las demás áreas no cambian.
+    """
+    if area == "LABORAL":
+        return False
+    if area == "COMERCIAL":
+        return interes_civil_sobre_indexado
+    return True

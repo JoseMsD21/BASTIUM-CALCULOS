@@ -25,6 +25,7 @@ from app.engine.labor.salario_domestico import (
     salario_diario_a_mensual,
 )
 from app.engine.labor.seguridad_social import SeguridadSocialCalculator
+from app.engine.liquidation.politica import ALERTA_NO_SUMA_INDEXACION_INTERESES
 from app.engine.liquidation.result import LiquidationResult
 from app.engine.math.rounding import Rounding
 from app.engine.temporal.calendar import CalendarUtils
@@ -243,6 +244,7 @@ class LaboralStrategy(AreaStrategy):
                 "vigente sobre las prestaciones sociales de este contrato -- la indexación "
                 "IPC no se aplicó sobre el mismo rubro/periodo (la moratoria prevalece).",
             )
+            resultado = self._agregar_alerta(resultado, ALERTA_NO_SUMA_INDEXACION_INTERESES)
         if alerta_mora_no_calculada is not None:
             resultado = self._agregar_alerta(resultado, alerta_mora_no_calculada)
         if alerta_auxilio is not None:
