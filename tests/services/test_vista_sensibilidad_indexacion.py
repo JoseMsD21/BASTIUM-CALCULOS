@@ -10,6 +10,7 @@ import pytest
 
 import database.session as session_module
 from app.engine.indexation.historical_index import _IPC_INDICE_ACUMULADO
+from app.engine.liquidation.politica import BANNER_VISTAS_NO_SUMABLES
 from app.services.vista_sensibilidad_indexacion import (
     ObligacionVistaSensibilidad,
     liquidar_vista_sensibilidad,
@@ -159,3 +160,45 @@ def test_con_indexacion_conserva_el_interes_sobre_capital_indexado_guardado():
     (proxy_sin,) = obligaciones_para_vista_sensibilidad([original], con_indexacion=False)
     assert proxy_sin.aplica_indexacion_ipc is False
     assert proxy_sin.interes_sobre_capital_indexado is False
+
+
+def test_vista_civil_con_interes_del_6_no_trae_el_banner_de_no_suma():
+    expediente_id = _expediente_civil(
+        aplica_indexacion_ipc=False, interes_sobre_capital_indexado=True
+    )
+
+    for con_indexacion in (False, True):
+        resultado = liquidar_vista_sensibilidad(
+            expediente_id, FECHA_CORTE, con_indexacion=con_indexacion
+        )
+        assert BANNER_VISTAS_NO_SUMABLES not in resultado.alertas
+
+
+def test_vista_laboral_trae_el_banner_de_vistas_no_sumables():
+    from unittest.mock import patch
+
+    estrategia = SimpleNamespace(liquidar=lambda **kw: _resultado_vacio())
+    obligacion = SimpleNamespace(
+        aplica_indexacion_ipc=True,
+        interes_sobre_capital_indexado=False,
+        pacto_expreso_indexacion=False,
+    )
+    with (
+        patch(
+            "app.services.vista_sensibilidad_indexacion.cargar_datos_de_liquidacion",
+            return_value=([obligacion], [], "LABORAL"),
+        ),
+        patch(
+            "app.services.vista_sensibilidad_indexacion.AreaRegistry.get_strategy",
+            return_value=estrategia,
+        ),
+    ):
+        for con_indexacion in (False, True):
+            resultado = liquidar_vista_sensibilidad(1, FECHA_CORTE, con_indexacion=con_indexacion)
+            assert resultado.alertas == [BANNER_VISTAS_NO_SUMABLES]
+
+
+def _resultado_vacio():
+    from app.engine.liquidation.result import LiquidationResult
+
+    return LiquidationResult(items=[], alertas=[])
