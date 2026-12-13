@@ -231,8 +231,12 @@ class TestLaboralStrategy:
         assert "SANCION_MORATORIA" in tipos_evento
         assert "INDEXATION" not in tipos_evento
         assert resultado.final_balance().indexation == Decimal("0.00")
-        assert len(resultado.alertas) == 1
+        assert len(resultado.alertas) == 2
         assert "Doble Actualización Prohibida" in resultado.alertas[0]
+        # Sprint 131, bloque M (despacho, 29/11/2026, repregunta P2).
+        assert resultado.alertas[1] == (
+            "Indexación e intereses moratorios no se suman sobre el mismo capital"
+        )
         # El saldo (mora incluida) es identico al caso sin IPC marcado -- la
         # alerta es puramente informativa, no cambia ningun numero.
         assert resultado.final_balance().principal == Decimal("10860000.00")
