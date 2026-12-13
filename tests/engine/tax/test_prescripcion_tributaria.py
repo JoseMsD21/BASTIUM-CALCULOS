@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -17,20 +17,56 @@ def test_cinco_anios_desde_la_fecha_de_inicio():
     assert r.alertas == ()
 
 
-def test_la_interrupcion_reinicia_el_conteo_desde_la_causal():
+def test_mandamiento_de_pago_reinicia_desde_el_dia_siguiente_a_la_notificacion():
     r = calcular_prescripcion_tributaria(
         date(2020, 3, 15),
         interrupciones=[(CausalInterrupcion.NOTIFICACION_MANDAMIENTO_PAGO, date(2024, 6, 1))],
     )
-    assert r.fecha_vencimiento == date(2029, 6, 1)
+    assert r.fecha_vencimiento == date(2029, 6, 2)
     assert r.esta_prescrita(date(2026, 1, 1)) is False
     assert len(r.alertas) == 1
 
 
-def test_una_interrupcion_posterior_al_vencimiento_no_revive_la_accion():
+def test_concordato_sin_fecha_de_terminacion_deja_el_termino_interrumpido():
+    r = calcular_prescripcion_tributaria(
+        date(2020, 3, 15),
+        interrupciones=[(CausalInterrupcion.CONCORDATO, None)],
+    )
+    assert r.fecha_vencimiento is None
+    assert r.esta_prescrita(date(2099, 1, 1)) is False
+    assert any("interrumpido" in a for a in r.alertas)
+
+
+def test_concordato_terminado_reinicia_desde_la_terminacion():
+    r = calcular_prescripcion_tributaria(
+        date(2020, 3, 15),
+        interrupciones=[(CausalInterrupcion.CONCORDATO, date(2024, 3, 10))],
+    )
+    assert r.fecha_vencimiento == date(2029, 3, 10)
+
+
+def test_liquidacion_forzosa_terminada_reinicia_desde_la_terminacion():
+    r = calcular_prescripcion_tributaria(
+        date(2020, 3, 15),
+        interrupciones=[(CausalInterrupcion.LIQUIDACION_FORZOSA, date(2023, 5, 20))],
+    )
+    assert r.fecha_vencimiento == date(2028, 5, 20)
+
+
+def test_facilidad_de_pago_no_reinicia_y_avisa():
+    r = calcular_prescripcion_tributaria(
+        date(2020, 3, 15),
+        interrupciones=[(CausalInterrupcion.FACILIDAD_DE_PAGO, date(2024, 1, 1))],
+    )
+    assert r.fecha_vencimiento == date(2025, 3, 15)
+    assert r.interrupciones_aplicadas == ()
+    assert any("no dice" in a for a in r.alertas)
+
+
+def test_un_mandamiento_posterior_al_vencimiento_no_revive_la_accion():
     r = calcular_prescripcion_tributaria(
         date(2015, 1, 10),
-        interrupciones=[(CausalInterrupcion.FACILIDAD_DE_PAGO, date(2021, 1, 1))],
+        interrupciones=[(CausalInterrupcion.NOTIFICACION_MANDAMIENTO_PAGO, date(2021, 1, 1))],
     )
     assert r.fecha_vencimiento == date(2020, 1, 10)
     assert r.esta_prescrita(date(2026, 1, 1)) is True
@@ -40,11 +76,23 @@ def test_varias_interrupciones_se_aplican_en_orden_cronologico():
     r = calcular_prescripcion_tributaria(
         date(2018, 2, 1),
         interrupciones=[
-            (CausalInterrupcion.ADMISION_CONCORDATO, date(2023, 1, 1)),
+            (CausalInterrupcion.CONCORDATO, date(2023, 1, 1)),
             (CausalInterrupcion.NOTIFICACION_MANDAMIENTO_PAGO, date(2020, 1, 1)),
         ],
     )
     assert r.fecha_vencimiento == date(2028, 1, 1)
+
+
+def test_la_suspension_corre_el_vencimiento_en_sus_dias():
+    base = calcular_prescripcion_tributaria(date(2020, 3, 15))
+    r = calcular_prescripcion_tributaria(date(2020, 3, 15), dias_suspension=100)
+    assert r.fecha_vencimiento == base.fecha_vencimiento + timedelta(days=100)
+    assert r.dias_suspension == 100
+
+
+def test_suspension_negativa_es_error():
+    with pytest.raises(ValueError):
+        calcular_prescripcion_tributaria(date(2020, 3, 15), dias_suspension=-1)
 
 
 def test_interrupcion_anterior_al_inicio_es_error():
