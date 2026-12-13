@@ -34,10 +34,15 @@ Semantica del interruptor (aplica a TODAS las obligaciones del expediente):
   vista de sensibilidad no se puede calcular y el error se informa tal cual.
 """
 
+from dataclasses import replace
 from datetime import date
 from typing import Any
 
 import database.session as session_module
+from app.engine.liquidation.politica import (
+    BANNER_VISTAS_NO_SUMABLES,
+    permitir_suma_indexacion_intereses,
+)
 from app.engine.liquidation.registry import AreaRegistry
 from app.engine.liquidation.result import LiquidationResult
 from database.models import Expediente
@@ -117,8 +122,21 @@ def liquidar_vista_sensibilidad(
     de datos (ni obligaciones ni AuditLog)."""
     obligaciones, abonos, area = cargar_datos_de_liquidacion(expediente_id)
     estrategia = AreaRegistry.get_strategy(area)
-    return estrategia.liquidar(
-        obligaciones=obligaciones_para_vista_sensibilidad(obligaciones, con_indexacion),
-        abonos=abonos,
-        fecha_corte=fecha_corte,
+    vistas = obligaciones_para_vista_sensibilidad(obligaciones, con_indexacion)
+    resultado = estrategia.liquidar(obligaciones=vistas, abonos=abonos, fecha_corte=fecha_corte)
+    # Sprint 131, bloque M: las dos vistas (con y sin indexacion) no se suman; el banner
+    # aparece salvo que la regla del area permita la suma (interes civil del 6 %).
+    if not _permite_suma(area, obligaciones):
+        resultado = replace(resultado, alertas=[*resultado.alertas, BANNER_VISTAS_NO_SUMABLES])
+    return resultado
+
+
+def _permite_suma(area: str, obligaciones: list) -> bool:
+    return all(
+        permitir_suma_indexacion_intereses(
+            area,
+            interes_civil_sobre_indexado=bool(obligacion.aplica_indexacion_ipc)
+            and bool(obligacion.pacto_expreso_indexacion),
+        )
+        for obligacion in obligaciones
     )

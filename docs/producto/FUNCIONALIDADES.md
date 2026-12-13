@@ -42,7 +42,8 @@ Sprint 134):
   prescripción calculada, y fechas en formato día/mes/año en toda la aplicación.
 - **Formato colombiano de cifras:** `$1.500.000,00`, `−$1.500.000,00` y `6,00 %` en pantalla, PDF y Word, desde
   una sola función (`app/core/formato.py`); solo cambia la presentación, no las cifras.
-- **Resultados:** interruptor "Ver con/sin indexación" para análisis de sensibilidad, sin alterar lo guardado.
+- **Resultados:** interruptor "Ver con/sin indexación" para análisis de sensibilidad, sin alterar lo guardado; en Laboral y Comercial avisa que
+  indexación e intereses moratorios no se suman (salvo el 6 % civil sobre el capital indexado).
 - **Tributario:** imputación proporcional de abonos (Art. 804 E.T.) y suspensión del interés por demanda
   contenciosa hasta la ejecutoria (art. 634 par. 2 E.T.; ejecutoria por constancia o estimada).
 - **Laboral:** horas extra con los factores de la Ley 2466 en la pantalla, el valor de la hora calculado con las horas
