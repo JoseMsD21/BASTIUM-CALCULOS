@@ -38,27 +38,27 @@ con la calidez de un trazo a mano. El abogado **dirige** al software, nunca comp
 |---|---|---|
 | `--bastium-bg-bone` | `#FAF9F6` | Fondo principal (papel hueso) |
 | `--bastium-text-charcoal` | `#18181B` | Texto principal (carbón, no negro puro) |
-| `--bastium-accent-red` | `#C82E2E` | **Solo** líneas de gráficos, alertas críticas y acentos |
+| `--bastium-accent-red` | `#C82E2E` | Ladrillo: solo acentos y elementos grandes de la interfaz (ver la decisión de abajo) |
 | `--bastium-accent-blue` | `#2563EB` | Enlaces y botón primario en *hover* |
 | `--bastium-muted-grid` | `#E5E5E5` | Divisiones de tablas, bordes, cuadrículas |
 
-**Decisión del despacho (27/11/2026, Sprint 124 P1):** en los **documentos que van al juzgado**, tinta `#18181B`,
-hueso `#FAF9F6` y borgoña `#AE1C21` (contraste 6,68). En la **interfaz**, el ladrillo `#C82E2E` (contraste 5,13) solo
-en acentos y en elementos grandes o con texto de 18 pt o más; ningún texto pequeño en ladrillo. Aplicarlo es el bloque L
-del Sprint 131 (tarjeta #65).
+**Decisión del despacho (27/11/2026, Sprint 124 P1):**
 
-Antes de esa decisión, la aplicación de escritorio usaba la paleta del Sprint 31
-([`app/core/theme_colors.py`](../../app/core/theme_colors.py)), parecida pero no igual:
+| Dónde | Colores |
+|---|---|
+| **Documentos que van al juzgado** (PDF, Word y gráficas) | Tinta `#18181B`, fondo hueso `#FAF9F6` y acento borgoña `#AE1C21` (contraste 6,68). |
+| **Interfaz** | Tinta y hueso iguales; borgoña como color primario de los botones. El ladrillo `#C82E2E` (contraste 5,13) solo en acentos y en elementos grandes o con texto de 18 pt o más: **ningún texto pequeño en ladrillo**. |
 
-| Rol | App hoy | Guía | Diferencia |
-|---|---|---|---|
-| Fondo | `#FAF8F4` | `#FAF9F6` | Casi idéntico |
-| Texto | `#2B2320` (marrón oscuro) | `#18181B` (carbón) | Más neutro en la guía |
-| Acento / primario | `#AE1C21` (borgoña) | `#C82E2E` (rojo ladrillo) | Distinto. Además, el despacho pidió el borgoña `#AE1C21` para gráficas (Sprint 109) |
-| Bordes | `#D8CDBB` (beige) | `#E5E5E5` (gris) | Distinto |
+Las gráficas del juzgado van sin trazo a mano, con una tabla de datos al pie con las mismas cifras y sin ejes
+truncados (el eje de valores parte de cero).
 
-Cambiar la paleta toca el tema claro, el oscuro, los `.qss`, PDF, Word y gráficas. Se propone como sprint propio
-cuando el equipo confirme qué rojo manda (ver Pendientes, Sprint 122).
+Dónde está en el código (Sprint 131, bloque L, tarjeta #65):
+
+- Documentos: [`app/core/paleta_documentos.py`](../../app/core/paleta_documentos.py) (`TINTA`, `HUESO`, `BORGONA`),
+  usada por `app/reports/pdf.py`, `word.py` y `graficas_liquidacion.py`.
+- Interfaz: [`app/core/theme_colors.py`](../../app/core/theme_colors.py) y los dos `.qss` de `app/assets/temas/`
+  (el tema oscuro conserva su propia escala de grises cálidos). Una prueba (`tests/core/test_paleta_documentos.py`)
+  recorre los `.qss` y falla si el ladrillo se usa como color de texto menor de 18 pt.
 
 ## Tipografía
 

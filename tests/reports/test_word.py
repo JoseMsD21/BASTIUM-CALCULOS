@@ -371,9 +371,9 @@ def test_generate_encabezados_de_columna_en_negro_con_texto_crema_extrabold(tmp_
     documento = Document(str(ruta))
     for tabla in documento.tables:
         for celda in tabla.rows[0].cells:
-            assert _color_de_sombreado(celda) == "000000"
+            assert _color_de_sombreado(celda) == "18181B"
             run_encabezado = celda.paragraphs[0].runs[0]
-            assert run_encabezado.font.color.rgb == RGBColor(0xF5, 0xF1, 0xE9)
+            assert run_encabezado.font.color.rgb == RGBColor(0xFA, 0xF9, 0xF6)
             assert run_encabezado.bold is True
             assert run_encabezado.font.name == "Ancizar Sans ExtraBold"
 
@@ -418,7 +418,7 @@ def test_generate_cuerpo_de_tabla_tiene_fondo_crema(tmp_path):
     for tabla in documento.tables:
         for fila in list(tabla.rows)[1:]:
             for celda in fila.cells:
-                assert _color_de_sombreado(celda) == "F5F1E9"
+                assert _color_de_sombreado(celda) == "FAF9F6"
 
 
 def test_generate_incluye_cuerpo_legal_cuando_se_provee(tmp_path):

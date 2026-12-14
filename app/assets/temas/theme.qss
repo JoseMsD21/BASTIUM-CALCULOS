@@ -8,8 +8,8 @@
  *   Primario (burdeos):  #AE1C21  hover #931116  pressed #7A0D12  disabled #D9A8AA
  *   Secundario (crema):  #F5F1E9  hover #ECE4D4  pressed #E0D5BD  borde #D8CDBB
  *   Destructivo:         #D32F2F  hover #B71C1C  pressed #961515  disabled #E8B4B0
- *   Fondo / superficie:  #FAF8F4 / #FFFFFF  (superficie alterna #F5F1E9)
- *   Texto:               primario #2B2320  secundario #6B5F57
+ *   Fondo / superficie:  #FAF9F6 / #FFFFFF  (superficie alterna #F5F1E9)
+ *   Texto:               primario #18181B  secundario #6B5F57
  *                        sobre-primario #F5F1E9  deshabilitado #A69C92
  *
  * Convencion de clase para QPushButton (Sprint 31, ampliada por Sprint 36):
@@ -48,18 +48,18 @@
  */
 
 QWidget {
-    background-color: #FAF8F4;
-    color: #2B2320;
+    background-color: #FAF9F6;
+    color: #18181B;
     font-family: "Ancizar Sans";
     font-size: 10pt;
 }
 
 QMainWindow, QDialog {
-    background-color: #FAF8F4;
+    background-color: #FAF9F6;
 }
 
 QLabel {
-    color: #2B2320;
+    color: #18181B;
     background: transparent;
 }
 
@@ -215,7 +215,7 @@ QPushButton[class="destructive"]:disabled {
 
 QLineEdit, QComboBox, QDateEdit, QSpinBox {
     background-color: #FFFFFF;
-    color: #2B2320;
+    color: #18181B;
     border: 1px solid #D8CDBB;
     border-radius: 3px;
     padding: 4px 6px;
@@ -301,7 +301,7 @@ QHeaderView::section {
 /* --- Dialogos de progreso/mensaje --- */
 
 QProgressDialog, QMessageBox {
-    background-color: #FAF8F4;
+    background-color: #FAF9F6;
 }
 
 /* --- Estado de validacion en tiempo real (Sprint 34) --- */

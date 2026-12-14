@@ -13,8 +13,7 @@ def test_todas_las_constantes_de_color_son_hex_de_6_digitos_en_mayusculas():
 
 
 def test_primario_y_secundario_coinciden_con_los_colores_ya_usados_en_pdf():
-    # app/reports/pdf.py define c_burgundy = "#ae1c21" y c_cream = "#f5f1e9"
-    # (Sprint 31 los reutiliza como ancla de marca, en vez de inventar otros).
+    # El borgoña de los documentos (app/core/paleta_documentos.py) es el primario de la interfaz.
     assert colores.PRIMARIO == "#AE1C21"
     assert colores.SECUNDARIO == "#F5F1E9"
 
