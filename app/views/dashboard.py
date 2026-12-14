@@ -24,7 +24,7 @@ from app.core.exceptions import ParametroNoDisponibleError
 from app.engine.audit.service import historial_de_expedientes
 from app.engine.labor.prescripcion_laboral import (
     ACCIONES_LABORALES_POR_VALOR,
-    calcular_prescripcion_laboral,
+    calcular_prescripcion_con_fechas_registradas,
 )
 from app.engine.temporal.prescripcion import (
     CLAVE_POR_TIPO_ACCION,
@@ -73,9 +73,15 @@ def _fecha_limite_obligacion(obligacion, hoy: date | None = None) -> date | None
         if tipo in _VALORES_TIPO_ACCION:
             return calcular_prescripcion(obligacion.fecha_origen, TipoAccion(tipo))
         if tipo in ACCIONES_LABORALES_POR_VALOR:
-            return calcular_prescripcion_laboral(
-                obligacion.fecha_origen, hoy or date.today(), ACCIONES_LABORALES_POR_VALOR[tipo]
-            ).fecha_vencimiento
+            return calcular_prescripcion_con_fechas_registradas(
+                obligacion.fecha_origen,
+                hoy or date.today(),
+                ACCIONES_LABORALES_POR_VALOR[tipo],
+                fecha_radicacion_demanda=obligacion.fecha_radicacion_demanda,
+                fecha_reclamo_escrito=obligacion.fecha_reclamo_escrito,
+                fecha_reconocimiento=obligacion.fecha_reconocimiento,
+                dias_suspension=obligacion.dias_suspension_prescripcion or 0,
+            )[0].fecha_vencimiento
         if tipo in PLAZOS_CADUCIDAD_MESES_CONOCIDOS:
             return calcular_caducidad(obligacion.fecha_origen, tipo)
         return None

@@ -671,3 +671,26 @@ def test_dashboard_alerta_fuero_sindical_laboral(qtbot, monkeypatch):
 
     assert view.tabla_alertas.rowCount() == 1
     assert view.tabla_alertas.item(0, 2).text() == "04/05/2027"
+
+
+def test_dashboard_alerta_laboral_usa_las_fechas_registradas(qtbot, monkeypatch):
+    _sesion_en_memoria(monkeypatch)
+    session = session_module.get_session()
+    expediente = _crear_expediente(session, "2026-023", AreaDerecho.LABORAL)
+    obligacion = _crear_obligacion(
+        session,
+        expediente.id,
+        date(2026, 5, 4),
+        tipo_accion_proceso="LABORAL_FUERO_SINDICAL_TRABAJADOR",
+    )
+    obligacion.fecha_radicacion_demanda = date(2026, 6, 1)
+    obligacion.fecha_reclamo_escrito = date(2026, 9, 1)
+    session.commit()
+    session.close()
+
+    view = DashboardView()
+    qtbot.addWidget(view)
+    view.refrescar(hoy=date(2027, 8, 20))
+
+    assert view.tabla_alertas.rowCount() == 1
+    assert view.tabla_alertas.item(0, 2).text() == "01/09/2027"

@@ -145,3 +145,29 @@ def calcular_prescripcion_laboral(
     return ResultadoPrescripcionLaboral(
         ley, meses, vencimiento, interrupcion, interrumpida, tuple(alertas)
     )
+
+
+def calcular_prescripcion_con_fechas_registradas(
+    fecha_exigibilidad: date,
+    hoy: date,
+    accion: AccionLaboral,
+    *,
+    fecha_radicacion_demanda: date | None = None,
+    fecha_reclamo_escrito: date | None = None,
+    fecha_reconocimiento: date | None = None,
+    dias_suspension: int = 0,
+) -> tuple[ResultadoPrescripcionLaboral, bool]:
+    """Prescripción con las fechas que el usuario registró en la obligación. El régimen se
+    elige con la radicación real; sin ella se usa `hoy` como radicación estimada. Devuelve el
+    resultado y si la radicación fue estimada. La radicación solo se pasa al cálculo como
+    demanda cuando se conocen las notificaciones, que la pantalla aún no pide."""
+    estimada = fecha_radicacion_demanda is None
+    resultado = calcular_prescripcion_laboral(
+        fecha_exigibilidad,
+        hoy if estimada else fecha_radicacion_demanda,
+        accion,
+        fecha_reclamo_escrito=fecha_reclamo_escrito,
+        fecha_reconocimiento=fecha_reconocimiento,
+        dias_suspension=dias_suspension,
+    )
+    return resultado, estimada

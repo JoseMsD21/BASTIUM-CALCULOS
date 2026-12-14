@@ -143,3 +143,55 @@ def test_notificacion_al_demandante_anterior_a_la_radicacion_es_error():
             fecha_notificacion_demandante=date(2027, 1, 10),
             fecha_notificacion_demandado=date(2027, 3, 1),
         )
+
+
+def test_con_fechas_registradas_sin_radicacion_usa_hoy_y_lo_marca_como_estimada():
+    from app.engine.labor.prescripcion_laboral import (
+        calcular_prescripcion_con_fechas_registradas,
+    )
+
+    resultado, estimada = calcular_prescripcion_con_fechas_registradas(
+        date(2026, 5, 4), date(2026, 2, 1), AccionLaboral.FUERO_SINDICAL_TRABAJADOR
+    )
+
+    assert estimada is True
+    assert resultado.plazo_meses == 2  # CPT anterior: hoy (01/02/2026) es antes del 06/04/2026
+    assert resultado.fecha_vencimiento == date(2026, 7, 6)  # 04/07 es sábado
+
+
+def test_con_fechas_registradas_la_radicacion_real_define_el_regimen():
+    from app.engine.labor.prescripcion_laboral import (
+        calcular_prescripcion_con_fechas_registradas,
+    )
+
+    resultado, estimada = calcular_prescripcion_con_fechas_registradas(
+        date(2026, 5, 4),
+        date(2026, 2, 1),
+        AccionLaboral.FUERO_SINDICAL_TRABAJADOR,
+        fecha_radicacion_demanda=date(2026, 6, 1),
+    )
+
+    assert estimada is False
+    assert resultado.plazo_meses == 12  # nuevo CPT
+    assert resultado.fecha_vencimiento == date(2027, 5, 4)
+
+
+def test_con_fechas_registradas_reclamo_reconocimiento_y_suspension():
+    from app.engine.labor.prescripcion_laboral import (
+        calcular_prescripcion_con_fechas_registradas,
+    )
+
+    base = dict(fecha_radicacion_demanda=date(2026, 6, 1))
+    args = (date(2026, 5, 4), date(2026, 2, 1), AccionLaboral.FUERO_SINDICAL_TRABAJADOR)
+
+    reclamo, _ = calcular_prescripcion_con_fechas_registradas(
+        *args, **base, fecha_reclamo_escrito=date(2026, 9, 1)
+    )
+    reconocimiento, _ = calcular_prescripcion_con_fechas_registradas(
+        *args, **base, fecha_reconocimiento=date(2026, 10, 1)
+    )
+    suspension, _ = calcular_prescripcion_con_fechas_registradas(*args, **base, dias_suspension=10)
+
+    assert reclamo.fecha_vencimiento == date(2027, 9, 1)
+    assert reconocimiento.fecha_vencimiento == date(2027, 10, 1)
+    assert suspension.fecha_vencimiento == date(2027, 5, 14)

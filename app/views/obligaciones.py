@@ -32,6 +32,7 @@ from app.core.constants import (
 from app.engine.civil.fruto_civil import parsear_expensas, parsear_mejoras
 from app.engine.indexation.historical_index import get_smlmv_for_year
 from app.engine.indexation.smlmv_to_uvt import FECHA_CORTE_SMLMV_A_UVT
+from app.engine.labor.prescripcion_laboral import ACCIONES_LABORALES_POR_VALOR
 from app.engine.labor.salario_domestico import salario_diario_a_mensual
 from app.engine.tax.tope_suspensivo import (
     calcular_fecha_reanudacion_interes,
@@ -743,6 +744,30 @@ class ObligacionFormDialog(FormDialogBase):
             "Salario con el que se compara el tope de 2 SMMLV del auxilio de transporte. "
             "No hay norma que lo fije: por defecto se usa lo realmente devengado en el mes."
         )
+        # Fechas reales de la prescripcion laboral (Sprint 131, bloque F, Ley 2452): solo se
+        # muestran con un tipo de proceso laboral. Sin radicacion registrada, el regimen se
+        # elige con la fecha de hoy.
+        self.campo_fecha_radicacion_demanda = CampoFechaOpcional()
+        self.campo_fecha_radicacion_demanda.setToolTip(
+            "Fecha en que se radico (o se radicara) la demanda: define si aplica el CPT "
+            "anterior o el nuevo (vigente desde el 06/04/2026). Opcional: sin ella se usa la "
+            "fecha de hoy."
+        )
+        self.campo_fecha_reclamo_escrito = CampoFechaOpcional()
+        self.campo_fecha_reclamo_escrito.setToolTip(
+            "Reclamo escrito del trabajador al empleador: interrumpe la prescripcion una sola "
+            "vez (art. 151 CPT). Opcional."
+        )
+        self.campo_fecha_reconocimiento = CampoFechaOpcional()
+        self.campo_fecha_reconocimiento.setToolTip(
+            "Reconocimiento expreso o tacito de la deuda por el empleador: interrumpe la "
+            "prescripcion. Opcional."
+        )
+        self.campo_dias_suspension_prescripcion = QSpinBox()
+        self.campo_dias_suspension_prescripcion.setRange(0, 3650)
+        self.campo_dias_suspension_prescripcion.setToolTip(
+            "Dias de suspension del termino (arts. 321 y 322): se suman al vencimiento."
+        )
         self.check_pagada = QCheckBox("Prestaciones pagadas")
         self.check_pagada.setToolTip(
             "Marca si el empleador ya pago las prestaciones sociales liquidadas; "
@@ -894,6 +919,16 @@ class ObligacionFormDialog(FormDialogBase):
         )
         self.layout_datos_basicos.addRow(
             "Tope del auxilio de transporte", self.combo_tope_auxilio_base
+        )
+        self.layout_datos_basicos.addRow(
+            "Radicación de la demanda", self.campo_fecha_radicacion_demanda
+        )
+        self.layout_datos_basicos.addRow("Reclamo escrito", self.campo_fecha_reclamo_escrito)
+        self.layout_datos_basicos.addRow(
+            "Reconocimiento de la deuda", self.campo_fecha_reconocimiento
+        )
+        self.layout_datos_basicos.addRow(
+            "Días de suspensión del término", self.campo_dias_suspension_prescripcion
         )
         self.layout_datos_basicos.addRow("Fecha de origen (Puntual)", self.campo_fecha_origen)
         self.label_fecha_origen = self.layout_datos_basicos.labelForField(self.campo_fecha_origen)
@@ -1147,6 +1182,10 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fecha_notificacion_sentencia: False,
                 self.campo_fecha_ejecutoria: False,
                 self.label_fecha_reanudacion_interes: False,
+                self.campo_fecha_radicacion_demanda: False,
+                self.campo_fecha_reclamo_escrito: False,
+                self.campo_fecha_reconocimiento: False,
+                self.campo_dias_suspension_prescripcion: False,
             },
         )
         self._aplicar_visibilidad_filas(
@@ -1266,6 +1305,19 @@ class ObligacionFormDialog(FormDialogBase):
         self.campo_fecha_origen.dateChanged.connect(self._actualizar_indicador_unidad_smlmv_uvt)
         self.campo_fecha_origen.dateChanged.connect(self._actualizar_termino_aplicable)
         self.combo_tipo_accion_proceso.currentIndexChanged.connect(
+            self._actualizar_termino_aplicable
+        )
+        self.combo_tipo_accion_proceso.currentIndexChanged.connect(
+            self._actualizar_campos_visibles
+        )
+        for campo_prescripcion in (
+            self.campo_fecha_radicacion_demanda,
+            self.campo_fecha_reclamo_escrito,
+            self.campo_fecha_reconocimiento,
+        ):
+            campo_prescripcion.check.toggled.connect(self._actualizar_termino_aplicable)
+            campo_prescripcion.campo_fecha.dateChanged.connect(self._actualizar_termino_aplicable)
+        self.campo_dias_suspension_prescripcion.valueChanged.connect(
             self._actualizar_termino_aplicable
         )
         self._actualizar_termino_aplicable()
@@ -1520,6 +1572,14 @@ class ObligacionFormDialog(FormDialogBase):
                     obligacion.tope_auxilio_base or "DEVENGADO_MES"
                 )
                 self.combo_tope_auxilio_base.setCurrentIndex(max(indice_tope, 0))
+                self.campo_fecha_radicacion_demanda.establecer_fecha(
+                    obligacion.fecha_radicacion_demanda
+                )
+                self.campo_fecha_reclamo_escrito.establecer_fecha(obligacion.fecha_reclamo_escrito)
+                self.campo_fecha_reconocimiento.establecer_fecha(obligacion.fecha_reconocimiento)
+                self.campo_dias_suspension_prescripcion.setValue(
+                    obligacion.dias_suspension_prescripcion or 0
+                )
                 self.check_pagada.setChecked(obligacion.pagada)
                 if obligacion.fecha_pago_total is not None:
                     self.campo_fecha_pago_total.setDate(_qdate(obligacion.fecha_pago_total))
@@ -1685,6 +1745,13 @@ class ObligacionFormDialog(FormDialogBase):
             self.campo_fecha_notificacion_sentencia.campo_fecha,
             self.campo_fecha_ejecutoria.check,
             self.campo_fecha_ejecutoria.campo_fecha,
+            self.campo_fecha_radicacion_demanda.check,
+            self.campo_fecha_radicacion_demanda.campo_fecha,
+            self.campo_fecha_reclamo_escrito.check,
+            self.campo_fecha_reclamo_escrito.campo_fecha,
+            self.campo_fecha_reconocimiento.check,
+            self.campo_fecha_reconocimiento.campo_fecha,
+            self.campo_dias_suspension_prescripcion,
             self.campo_honorarios_fijos,
             self.campo_cuota_litis_pct,
             self.campo_beneficio_obtenido,
@@ -1735,7 +1802,14 @@ class ObligacionFormDialog(FormDialogBase):
         qdate_origen = self.campo_fecha_origen.date()
         fecha_origen = date(qdate_origen.year(), qdate_origen.month(), qdate_origen.day())
         self.etiqueta_termino_aplicable.setText(
-            descripcion_termino(self.combo_tipo_accion_proceso.currentData(), fecha_origen)
+            descripcion_termino(
+                self.combo_tipo_accion_proceso.currentData(),
+                fecha_origen,
+                fecha_radicacion_demanda=self.campo_fecha_radicacion_demanda.fecha(),
+                fecha_reclamo_escrito=self.campo_fecha_reclamo_escrito.fecha(),
+                fecha_reconocimiento=self.campo_fecha_reconocimiento.fecha(),
+                dias_suspension=self.campo_dias_suspension_prescripcion.value(),
+            )
         )
 
     def _actualizar_campos_tributario(self) -> None:
@@ -1892,6 +1966,9 @@ class ObligacionFormDialog(FormDialogBase):
             es_salarios_dejados = (
                 self.combo_categoria.currentData() == "SALARIOS_DEJADOS_DE_PERCIBIR"
             )
+            es_accion_laboral = (
+                self.combo_tipo_accion_proceso.currentData() in ACCIONES_LABORALES_POR_VALOR
+            )
             self._aplicar_visibilidad_filas(
                 self.layout_datos_basicos,
                 {
@@ -1912,6 +1989,10 @@ class ObligacionFormDialog(FormDialogBase):
                     self.campo_salario_diario: self.check_salario_diario.isChecked(),
                     self.campo_dias_laborados_semana: self.check_salario_diario.isChecked(),
                     self.combo_tope_auxilio_base: not es_salarios_dejados,
+                    self.campo_fecha_radicacion_demanda: es_accion_laboral,
+                    self.campo_fecha_reclamo_escrito: es_accion_laboral,
+                    self.campo_fecha_reconocimiento: es_accion_laboral,
+                    self.campo_dias_suspension_prescripcion: es_accion_laboral,
                     self.combo_tipo_reajuste_anual: es_salarios_dejados,
                     self.combo_tipo_recurrencia: False,
                     self.campo_fechas_anuales_fijas: False,
@@ -2660,6 +2741,10 @@ class ObligacionFormDialog(FormDialogBase):
             salario_diario=salario_diario,
             dias_laborados_semana=dias_laborados_semana,
             tope_auxilio_base=self.combo_tope_auxilio_base.currentData() or "DEVENGADO_MES",
+            fecha_radicacion_demanda=self.campo_fecha_radicacion_demanda.fecha(),
+            fecha_reclamo_escrito=self.campo_fecha_reclamo_escrito.fecha(),
+            fecha_reconocimiento=self.campo_fecha_reconocimiento.fecha(),
+            dias_suspension_prescripcion=self.campo_dias_suspension_prescripcion.value(),
             tipo_contrato_laboral=tipo_contrato_laboral,
             despido_injustificado=despido_injustificado,
             fecha_fin_pactada=fecha_fin_pactada,
