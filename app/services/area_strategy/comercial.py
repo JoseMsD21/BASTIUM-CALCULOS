@@ -8,7 +8,15 @@ from decimal import Decimal
 from app.domain.obligation.payment import Payment
 from app.engine.currency.converter import convertir_a_pesos
 from app.engine.currency.trm_provider import ManualTRMProvider, SFCTRMProvider, TRMProvider
+from app.engine.interest.forma_tasa import (
+    ETIQUETAS_FORMA_TASA,
+    FormaTasa,
+    normalizar_forma_tasa,
+    porcentaje_anual_equivalente,
+    tasa_diaria,
+)
 from app.engine.interest.provider import MemoryRateProvider
+from app.engine.interest.rate import Rate
 from app.engine.interest.rate_conversion import EffectiveRateConverter
 from app.engine.interest.usury_validator import calcular_tope_usura
 from app.engine.liquidation.models import LiquidationItem, PendingDebt, RunningBalance
@@ -168,7 +176,11 @@ class ComercialStrategy(AreaStrategy):
         generadas -- de lo contrario la sancion se calcularia dos veces: una vez sobre el
         capital fantasma del padre (aqui) y otra vez sobre cada cuota hija real."""
         tope = calcular_tope_usura(obligacion.ibc_vigente_anual, obligacion.fecha_origen)
-        if obligacion.tasa_efectiva_anual <= tope and obligacion.tasa_moratoria_anual <= tope:
+        forma = getattr(obligacion, "forma_tasa", None)
+        if (
+            porcentaje_anual_equivalente(forma, obligacion.tasa_efectiva_anual) <= tope
+            and porcentaje_anual_equivalente(forma, obligacion.tasa_moratoria_anual) <= tope
+        ):
             return None
 
         eventos = self._eventos_de_obligacion(obligacion, fecha_corte, ids_con_cuotas_generadas)
@@ -460,6 +472,14 @@ class ComercialStrategy(AreaStrategy):
         fin = obligacion.fecha_fin or fecha_corte
         return scheduler.generate(start=obligacion.fecha_inicio, end=fin)
 
+    @staticmethod
+    def _tasa_diaria_con_tope(forma, porcentaje: Decimal, tope: Decimal | None) -> Rate:
+        """Tasa diaria según la forma pactada. `tope` (usura, en % efectivo anual): si la tasa
+        equivalente lo supera, se liquida con el tope como efectiva anual."""
+        if tope is not None and porcentaje_anual_equivalente(forma, porcentaje) > tope:
+            return EffectiveRateConverter.annual_to_daily(tope)
+        return tasa_diaria(forma, porcentaje)
+
     def _construir_rate_provider_obligacion(
         self, obligacion, fecha_corte: date, tope: Decimal | None = None
     ) -> MemoryRateProvider:
@@ -488,16 +508,22 @@ class ComercialStrategy(AreaStrategy):
 
         tasa_remuneratoria_anual = obligacion.tasa_efectiva_anual
         tasa_moratoria_anual = obligacion.tasa_moratoria_anual
-        if tope is not None:
-            tasa_remuneratoria_anual = min(tasa_remuneratoria_anual, tope)
-            tasa_moratoria_anual = min(tasa_moratoria_anual, tope)
 
         provider = MemoryRateProvider()
-        tasa_moratoria_diaria = EffectiveRateConverter.annual_to_daily(tasa_moratoria_anual)
-
+        # Sprint 131, bloque O: se respeta la forma en que se pactó la tasa (por defecto
+        # efectiva anual, que es la conversión de siempre).
+        forma = getattr(obligacion, "forma_tasa", None)
+        forma_normal = normalizar_forma_tasa(forma)
+        # El documento imprime la forma usada cuando no es la efectiva anual por defecto.
+        sufijo_forma = (
+            ""
+            if forma_normal is FormaTasa.EFECTIVA_ANUAL
+            else " — " + ETIQUETAS_FORMA_TASA[forma_normal]
+        )
+        tasa_moratoria_diaria = self._tasa_diaria_con_tope(forma, tasa_moratoria_anual, tope)
         if obligacion.tipo.value == "PUNTUAL":
-            tasa_remuneratoria_diaria = EffectiveRateConverter.annual_to_daily(
-                tasa_remuneratoria_anual
+            tasa_remuneratoria_diaria = self._tasa_diaria_con_tope(
+                forma, tasa_remuneratoria_anual, tope
             )
             inicio_remuneratorio = obligacion.fecha_origen - timedelta(days=1)
             fin_remuneratorio = min(obligacion.fecha_vencimiento, fecha_corte)
@@ -505,7 +531,7 @@ class ComercialStrategy(AreaStrategy):
                 start=inicio_remuneratorio,
                 end=fin_remuneratorio,
                 rate=tasa_remuneratoria_diaria,
-                source="Tasa remuneratoria pactada (Art. 884 C.Co.)",
+                source="Tasa remuneratoria pactada (Art. 884 C.Co.)" + sufijo_forma,
             )
             if obligacion.fecha_vencimiento < fecha_corte:
                 inicio_moratorio = obligacion.fecha_vencimiento + timedelta(days=1)
@@ -513,7 +539,7 @@ class ComercialStrategy(AreaStrategy):
                     start=inicio_moratorio,
                     end=fecha_corte,
                     rate=tasa_moratoria_diaria,
-                    source="Tasa moratoria pactada (Art. 884 C.Co.)",
+                    source="Tasa moratoria pactada (Art. 884 C.Co.)" + sufijo_forma,
                 )
         else:
             # RECURRENTE: sin split por cuota individual (alcance reducido, ver spec).
@@ -522,7 +548,7 @@ class ComercialStrategy(AreaStrategy):
                 start=inicio,
                 end=fecha_corte,
                 rate=tasa_moratoria_diaria,
-                source="Tasa moratoria pactada (Art. 884 C.Co.)",
+                source="Tasa moratoria pactada (Art. 884 C.Co.)" + sufijo_forma,
             )
 
         return provider

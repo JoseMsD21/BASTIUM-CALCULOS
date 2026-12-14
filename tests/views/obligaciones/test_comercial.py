@@ -424,3 +424,39 @@ def test_formulario_muestra_el_termino_que_aplica_el_sistema(qtbot, monkeypatch)
     assert dialog.etiqueta_termino_aplicable.text().startswith(
         "Prescripción de 3 años (Código de Comercio, art. 789)."
     )
+
+
+def test_forma_tasa_visible_solo_en_comercial_y_por_defecto_efectiva_anual(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.COMERCIAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="COMERCIAL")
+    qtbot.addWidget(dialog)
+    dialog.show()
+    assert dialog.combo_forma_tasa.isVisible() is True
+    assert dialog.combo_forma_tasa.currentData() == "EFECTIVA_ANUAL"
+
+
+def test_guarda_y_recarga_la_forma_de_tasa_simple_mensual(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.COMERCIAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="COMERCIAL")
+    qtbot.addWidget(dialog)
+    dialog.combo_tipo.setCurrentIndex(0)  # PUNTUAL
+    dialog.campo_concepto.setText("Pagaré 2 % mensual")
+    dialog.campo_valor.setText("1000000.00")
+    dialog.campo_tasa.setText("2.00")
+    dialog.campo_fecha_origen.setDate(date(2025, 1, 1))
+    dialog.campo_tasa_moratoria.setText("2.00")
+    dialog.campo_ibc_vigente.setText("20.00")
+    dialog.campo_fecha_vencimiento.setDate(date(2025, 2, 1))
+    dialog.combo_forma_tasa.setCurrentIndex(dialog.combo_forma_tasa.findData("SIMPLE_MENSUAL"))
+
+    dialog.guardar()
+
+    session = session_module.get_session()
+    guardada = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    assert guardada.forma_tasa == "SIMPLE_MENSUAL"
+    reabierto = ObligacionFormDialog(
+        expediente_id=expediente_id, area="COMERCIAL", obligacion_id=guardada.id
+    )
+    qtbot.addWidget(reabierto)
+    assert reabierto.combo_forma_tasa.currentData() == "SIMPLE_MENSUAL"
+    session.close()
