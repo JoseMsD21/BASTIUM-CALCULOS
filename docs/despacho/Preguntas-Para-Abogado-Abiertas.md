@@ -94,6 +94,7 @@ antes de que quede incorporada de forma definitiva — no se publica sola apenas
 - [Sprint 132 — Plazos de tutela en el gestor de casos: ¿días corridos o hábiles sin vacancia?](#sprint-132--plazos-de-tutela-en-el-gestor-de-casos-días-corridos-o-hábiles-sin-vacancia)
 - [Sprint 131, bloque P — Datos reales en el gestor: cifrado del equipo y permisos por rol](#sprint-131-bloque-p--datos-reales-en-el-gestor-cifrado-del-equipo-y-permisos-por-rol)
 - [Sprint 97 — Indemnización de perjuicios: ¿qué variantes litiga el despacho?](#sprint-97--indemnización-de-perjuicios-qué-variantes-litiga-el-despacho)
+- [Sprint 131, bloque N — Prescripción tributaria: reinicio del término (art. 818 E.T.)](#sprint-131-bloque-n--prescripción-tributaria-reinicio-del-término-art-818-et)
 - [Plantilla para sprints futuros](#plantilla-para-sprints-futuros)
 
 ---
@@ -565,6 +566,36 @@ perjuicios morales o daño a la vida de relación tasados en SMMLV; hoy solo exi
 
 **Qué necesito exactamente:** (1) para cada variante (X1, X2, X3, X4, X5, X8, X10): "frecuente", "a veces" o "nunca";
 (2) los tipos de perjuicio que falten, con un caso de ejemplo si lo tienen.
+
+**Respuesta del despacho:**
+
+
+**Fecha:**
+
+---
+
+## Sprint 131, bloque N — Prescripción tributaria: reinicio del término (art. 818 E.T.)
+
+**Contexto:** con la respuesta del 27/11/2026 (Sprint 122 P3: "5 años, con fecha de inicio y causales de interrupción
+como campos", E.T. art. 817) se programó el cálculo de la prescripción de la acción de cobro (PR #168, tarjeta #85).
+Para el reinicio después de una interrupción se siguió el texto del inciso 2 del art. 818: el término corre de nuevo
+desde el día siguiente a la notificación del mandamiento de pago, desde la terminación del concordato o desde la
+terminación de la liquidación forzosa administrativa. Dos puntos no los resuelve el artículo.
+
+**Pregunta 1 — ¿Desde cuándo se reinicia el término con una facilidad de pago?** *Por qué:* el art. 818 la incluye
+entre las causales de interrupción, pero no dice desde cuándo vuelve a correr el término (¿desde que se otorga, desde
+que se incumple o desde que se declara sin efecto?). Mientras no haya respuesta, el cálculo no la aplica y muestra una
+alerta "pendiente de confirmar". Ejemplo: fecha de inicio 01/01/2020 y facilidad de pago otorgada el 01/06/2022 → hoy
+vence el 01/01/2025; si reiniciara desde el otorgamiento, vencería el 01/06/2027.
+
+**Pregunta 2 — ¿El concordato y la liquidación forzosa se cuentan siempre desde su terminación?** *Por qué:* el
+cálculo toma la fecha de inicio (admisión del concordato o toma de posesión) solo para saber si la causal llegó antes
+del vencimiento, y reinicia los 5 años desde la terminación; mientras no termine, el término queda interrumpido y no
+hay fecha de vencimiento. Si en algún caso (p. ej., la reorganización de la Ley 1116 de 2006) el despacho cuenta desde
+otra fecha, cambia el vencimiento.
+
+**Qué necesito exactamente:** (1) el hecho desde el que se reinicia con la facilidad de pago, con su norma o
+jurisprudencia; (2) "sí, siempre desde la terminación" o la regla que corresponda en cada caso.
 
 **Respuesta del despacho:**
 

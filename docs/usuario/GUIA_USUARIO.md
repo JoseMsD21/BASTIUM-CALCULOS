@@ -916,7 +916,10 @@ expediente, el grupo **"Eventos contractuales"** permite registrar suspensiones 
 remunerada, disciplinaria) e incapacidades (común o laboral) del contrato. Una suspensión excluye el
 aporte a ARL de esos días (Salud y Pensión se siguen cotizando). Una incapacidad muestra en la
 liquidación el desglose completo de quién paga cada tramo de días (empleador, EPS o ARL, según las reglas
-legales) — solo la porción a cargo del empleador se suma a la deuda del expediente.
+legales) — solo la porción a cargo del empleador se suma a la deuda del expediente. El valor diario de cada
+tramo nunca es inferior al salario mínimo diario del año en que termina la incapacidad (Ley 100 de 1993,
+art. 227): con un IBC de $1.000.000 y el SMMLV 2025 de $1.423.500, dos días de incapacidad común a cargo
+del empleador suman $94.900,00 (1.423.500 / 30 × 2) y no $44.446,67.
 
 **Ejemplo numérico completo:** un contrato con salario base de **$1.300.000** y **180 días trabajados**
 liquida así (base de 360 días/año, 720 para vacaciones):
