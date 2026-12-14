@@ -486,6 +486,7 @@ class LaboralStrategy(AreaStrategy):
                     tipo=evento.tipo,
                     ibc_mensual=cotizaciones.ibc_mensual,
                     dias_incapacidad=dias_incapacidad,
+                    smmlv_mensual=get_smlmv_for_year(evento.fecha_fin.year),
                 )
                 for tramo in desglose.tramos:
                     es_empleador = tramo.pagador == "EMPLEADOR"

@@ -435,7 +435,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | K | **Cálculo actuarial y mortalidad de inválidos** (97/98, 120 P3) | Transcribir con doble digitación la tabla de inválidos de la Resolución 0585 de 1994 (hombres y mujeres) y la fórmula literal del Decreto 1296 de 2022; PR entra desde la resolución; prueba contra un ejemplo oficial de Colpensiones/UGPP; bloqueo con alerta mientras falten las tablas; la tabla FAC1/SMN anterior no se acepta | **Sí** (cuando se habilite) | Tabla extraída en `docs/datos/mortalidad_invalidos_res0585_1994.csv` (PR #119); falta que el despacho valide la extracción en lugar de la doble digitación | #29 |
 | L | **Identidad en documentos** (122, 124) | Gráficas del juzgado: tinta #18181B sobre hueso #FAF9F6, sin trazo a mano, tabla de datos al pie, sin ejes truncados; semáforo de estado del cálculo (Verificado / Revise advertencias / Dato faltante); borgoña #AE1C21 en documentos; ladrillo #C82E2E solo en acentos grandes de la interfaz; "huella de verificación" (no "sello") | No | — | #65 |
 | M | **Vistas con/sin indexación** (120 P8) — 🟡 parte 1 hecha (PR #167): regla y avisos en Laboral, Comercial y Civil; falta Pensional y la suma por orden expresa | Dos vistas no sumables con banner; `permitir_suma_indexacion_intereses` | Depende | — (respondida el 29/11/2026: no se suman en laboral, pensional y comercial; el 6 % civil sí, sobre el capital indexado) | #84 |
-| N | **Módulos Z.AI aprobados** (122 P3) | Salario integral (piso 13 SMMLV), prescripción tributaria (art. 817 E.T., 5 años con interrupciones), incapacidad con piso del salario mínimo diario (Ley 100 art. 227), cesantías e intereses (Ley 50/1990, Ley 52/1975). Retención en la fuente: fuera de alcance | **Sí** (nuevos cálculos) | — | #85 |
+| N | **Módulos Z.AI aprobados** (122 P3) — 🟡 parte 1 hecha (PR #168): piso de incapacidades en Laboral y motores de salario integral y prescripción tributaria; falta su pantalla | Salario integral (piso 13 SMMLV), prescripción tributaria (art. 817 E.T., 5 años con interrupciones), incapacidad con piso del salario mínimo diario (Ley 100 art. 227), cesantías e intereses (Ley 50/1990, Ley 52/1975). Retención en la fuente: fuera de alcance | **Sí** (nuevos cálculos) | — | #85 |
 | O | **Tasas pactadas** (119 P5) | `forma_tasa = EFECTIVA_ANUAL / NOMINAL_PERIODO / SIMPLE_MENSUAL` respetando lo pactado | **Sí** (Comercial) | — (respondida el 29/11/2026: días reales sobre 365, `base_dias_ea = REALES_365`) | #86 |
 | P | **Plataforma** (123, 124) | Se adoptan la API FastAPI (`/v1/...`, el motor sigue como biblioteca) y el gestor de casos **dentro del repositorio** (monolito modular, SQLite → PostgreSQL si hay concurrencia; cifrado en reposo, roles, bitácora inmodificable, respaldos diarios cifrados con prueba de restauración trimestral; conflicto de interés con advertencia sin bloquear; vigilancia de la Rama sin extracción masiva con credenciales) | No (capa nueva) | Fases 2-5 del Sprint 123 | #64, #7 |
 | Q | **Otros criterios confirmados** | Título ejecutivo como lista de verificación (fecha_exigibilidad, fecha_ejecutoria si es sentencia, valor_liquido obligatorios); catálogo de procesos como tabla de datos; Suma Única ignora la tasa pactada con nota; mes comercial 30E/360 en el tramo a tramo con sensibilidad en 365; contrato realidad con `tope_decreto_0320` reajustable (53 %/38 %, nivel territorial); Ley 797 desde el 29/01/2003 e invalidez por la Ley 860/2003 desde el 26/12/2003; PDF maestro publicado solo en canales propios | Varios | — | — |
@@ -965,6 +965,31 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   `ruff` limpio.
 - **Falta del bloque M:** el área Pensional (el retroactivo aún no tiene pantalla, bloque H) y, cuando la providencia
   ordene sumar, activar la suma e imprimir la orden que la justifica.
+
+**Bloque N, parte 1 — ✅ Hecho (2026-12-14, PR #168, tarjeta #85 sigue abierta):**
+- **Incapacidades con piso** (`app/engine/labor/incapacidad.py`): `IncapacidadCalculator.calcular` recibe el SMMLV y el
+  valor diario de cada tramo (empleador, EPS o ARL) nunca baja del salario mínimo diario (Ley 100 de 1993, art. 227).
+  La estrategia Laboral pasa el SMMLV del año de la fecha final de la incapacidad.
+- **Salario integral** (`app/engine/labor/salario_integral.py`): piso de 13 SMMLV (10 SMMLV más 30 % de factor
+  prestacional, CST art. 132); devuelve el piso, si se cumple, el faltante y una alerta.
+- **Prescripción tributaria** (`app/engine/tax/prescripcion_tributaria.py`): 5 años desde la fecha de inicio (E.T. art.
+  817). Reinicio según el inciso 2 del art. 818: desde el día siguiente a la notificación del mandamiento de pago, o
+  desde la terminación del concordato o de la liquidación forzosa (que traen también su fecha de inicio; sin
+  terminación, el término sigue interrumpido y no hay vencimiento). Una causal que empieza después del vencimiento
+  vigente no revive la acción y se avisa. La facilidad de pago solo genera alerta (el art. 818 no dice desde cuándo
+  reinicia). La suspensión del inciso 3 se recibe en días y corre el vencimiento.
+- Fuente: respuesta del despacho del 27/11/2026, Sprint 122 P3. Las cesantías y sus intereses ya los liquidaba el
+  motor laboral; la retención en la fuente queda fuera de alcance.
+- Cifras (`cambia-cifras`): solo incapacidades con IBC inferior al salario mínimo. Ejemplo con el SMMLV 2025 de
+  1.423.500: IBC 1.000.000, 2 días de incapacidad común a cargo del empleador pasa de $44.446,67
+  (1.000.000 / 30 × 0,6667 × 2) a $94.900,00 (1.423.500 / 30 × 2). Reproducido en la revisión. Con IBC igual o mayor
+  al mínimo nada cambia.
+- Pruebas: `tests/engine/labor/test_incapacidad.py`, `tests/engine/labor/test_salario_integral.py`,
+  `tests/engine/tax/test_prescripcion_tributaria.py` y `tests/services/area_strategy/test_laboral.py`; suite completa
+  en verde (2595), CI en verde en 3.13, 3.14 y 3.15 y `ruff` limpio. Los dos motores nuevos quedan en `SIN_CONECTAR`
+  con la tarjeta #85.
+- **Falta del bloque N:** la pantalla del salario integral y de la prescripción tributaria, la suspensión del inciso 3
+  por tramos con fechas, y las dos preguntas abiertas al despacho (Preguntas Abiertas, Sprint 131, bloque N).
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por
