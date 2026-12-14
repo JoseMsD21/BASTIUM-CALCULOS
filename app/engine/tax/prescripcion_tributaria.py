@@ -51,62 +51,104 @@ def _nombre(causal: CausalInterrupcion) -> str:
     return causal.value.lower().replace("_", " ")
 
 
+@dataclass(frozen=True)
+class Interrupcion:
+    """Una causal de interrupción.
+
+    `fecha`: notificación del mandamiento, fecha de la facilidad de pago o terminación del
+    concordato / de la liquidación forzosa (None si aún no termina). `inicio`: solo para el
+    concordato y la liquidación forzosa, la fecha en que empezaron (admisión, toma de posesión).
+    """
+
+    causal: CausalInterrupcion
+    fecha: date | None = None
+    inicio: date | None = None
+
+
+_DURAN = (CausalInterrupcion.CONCORDATO, CausalInterrupcion.LIQUIDACION_FORZOSA)
+
+
+def _momento(i: Interrupcion) -> date:
+    """Fecha en que la causal empieza a surtir efecto (para ordenar y para el vencimiento)."""
+    if i.causal in _DURAN:
+        if i.inicio is None:
+            raise ValueError(f"{_nombre(i.causal)}: falta la fecha en que empezó")
+        return i.inicio
+    if i.fecha is None:
+        if i.causal is CausalInterrupcion.FACILIDAD_DE_PAGO:
+            return date.min
+        raise ValueError(f"{_nombre(i.causal)}: falta la fecha")
+    return i.fecha
+
+
 def calcular_prescripcion_tributaria(
     fecha_inicio: date,
-    interrupciones: Iterable[tuple[CausalInterrupcion, date | None]] = (),
+    interrupciones: Iterable[Interrupcion] = (),
     dias_suspension: int = 0,
 ) -> ResultadoPrescripcionTributaria:
     """Vencimiento de la acción de cobro (E.T. arts. 817 y 818).
 
-    Cada causal trae la fecha con la que la norma reinicia el conteo: la notificación del
-    mandamiento de pago (cuenta desde el día siguiente) o la terminación del concordato o de la
-    liquidación forzosa (sin esa fecha, el término sigue interrumpido y `fecha_vencimiento` es
-    None). La facilidad de pago se avisa pero no reinicia. Un mandamiento notificado después del
-    vencimiento vigente no revive la acción. `dias_suspension` corre el vencimiento final.
+    El conteo se reinicia con la notificación del mandamiento de pago (desde el día siguiente) o
+    con la terminación del concordato o de la liquidación forzosa (sin esa fecha, el término
+    sigue interrumpido y `fecha_vencimiento` es None). La facilidad de pago se avisa pero no
+    reinicia. Una acción prescrita no se interrumpe: si la causal (el mandamiento, o el inicio
+    del concordato o de la liquidación) es posterior al vencimiento vigente, se ignora y se
+    avisa. `dias_suspension` corre el vencimiento final.
     """
     if dias_suspension < 0:
         raise ValueError("los días de suspensión no pueden ser negativos")
-    interrupciones = list(interrupciones)
-    con_fecha = sorted((i for i in interrupciones if i[1] is not None), key=lambda i: i[1])
-    sin_fecha = [i for i in interrupciones if i[1] is None]
-    if any(fecha < fecha_inicio for _, fecha in con_fecha):
-        raise ValueError("una causal de interrupción no puede ser anterior a la fecha de inicio")
+    lista = list(interrupciones)
+    for i in lista:
+        if any(f is not None and f < fecha_inicio for f in (i.fecha, i.inicio)):
+            raise ValueError(
+                "una causal de interrupción no puede ser anterior a la fecha de inicio"
+            )
+        if i.inicio is not None and i.fecha is not None and i.fecha < i.inicio:
+            raise ValueError("la terminación no puede ser anterior al inicio de la causal")
+    lista.sort(key=_momento)
     vencimiento: date | None = _mas_cinco_anios(fecha_inicio)
     aplicadas: list[tuple[CausalInterrupcion, date]] = []
     alertas: list[str] = []
-    for causal, fecha in con_fecha:
+    for i in lista:
+        causal, fecha = i.causal, i.fecha
         if causal is CausalInterrupcion.FACILIDAD_DE_PAGO:
+            cuando = f" el {fecha.isoformat()}" if fecha else " sin fecha"
             alertas.append(
-                f"Facilidad de pago el {fecha.isoformat()}: el art. 818 del E.T. no dice desde "
-                "cuándo se reinicia el término; no se aplicó como interrupción (pendiente de "
-                "confirmar)"
+                f"Facilidad de pago{cuando}: el art. 818 del E.T. no dice desde cuándo se "
+                "reinicia el término; no se aplicó como interrupción (pendiente de confirmar)"
+            )
+            continue
+        if vencimiento is None:
+            continue  # ya interrumpido por un concordato o liquidación que no ha terminado
+        momento = _momento(i)
+        if momento > vencimiento:
+            alertas.append(
+                f"{_nombre(causal).capitalize()} desde el {momento.isoformat()}: la acción ya "
+                f"estaba prescrita el {vencimiento.isoformat()} y una acción prescrita no se "
+                "interrumpe; no se aplicó"
             )
             continue
         if causal is CausalInterrupcion.NOTIFICACION_MANDAMIENTO_PAGO:
-            if fecha > vencimiento:
-                continue
-            reinicio = fecha + timedelta(days=1)
+            vencimiento = _mas_cinco_anios(fecha + timedelta(days=1))
             alertas.append(
                 f"Interrupción por {_nombre(causal)} notificado el {fecha.isoformat()}: el "
                 "término de 5 años corre de nuevo desde el día siguiente (E.T. art. 818)"
             )
-        else:
-            reinicio = fecha
-            alertas.append(
-                f"Interrupción por {_nombre(causal)}: el término de 5 años corre de nuevo desde "
-                f"su terminación el {fecha.isoformat()} (E.T. art. 818)"
-            )
-        vencimiento = _mas_cinco_anios(reinicio)
-        aplicadas.append((causal, fecha))
-    for causal, _ in sin_fecha:
-        if causal is CausalInterrupcion.FACILIDAD_DE_PAGO:
-            alertas.append("Facilidad de pago sin fecha: no se aplicó (pendiente de confirmar)")
-        else:
+        elif fecha is None:
             vencimiento = None
             alertas.append(
                 f"{_nombre(causal).capitalize()} sin fecha de terminación: el término sigue "
                 "interrumpido y no hay fecha de vencimiento (E.T. art. 818)"
             )
+            aplicadas.append((causal, momento))
+            continue
+        else:
+            vencimiento = _mas_cinco_anios(fecha)
+            alertas.append(
+                f"Interrupción por {_nombre(causal)}: el término de 5 años corre de nuevo desde "
+                f"su terminación el {fecha.isoformat()} (E.T. art. 818)"
+            )
+        aplicadas.append((causal, fecha))
     if vencimiento is not None and dias_suspension:
         vencimiento += timedelta(days=dias_suspension)
         alertas.append(
