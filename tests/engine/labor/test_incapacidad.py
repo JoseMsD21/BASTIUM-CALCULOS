@@ -118,3 +118,38 @@ def test_incapacidad_laboral_cero_dias_no_genera_tramos():
 
     assert resultado.tramos == []
     assert resultado.monto_a_cargo_empleador == Decimal("0.00")
+
+
+def test_incapacidad_comun_con_piso_del_salario_minimo_diario():
+    # IBC de 1.000.000 con SMMLV de 1.423.500: 66,67 % da $22.223 diarios, el piso es $47.450.
+    resultado = IncapacidadCalculator.calcular(
+        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+        ibc_mensual=Decimal("1000000.00"),
+        dias_incapacidad=2,
+        smmlv_mensual=Decimal("1423500.00"),
+    )
+
+    assert resultado.monto_a_cargo_empleador == Decimal("94900.00")
+    assert resultado.tramos[0].monto == Decimal("94900.00")
+
+
+def test_incapacidad_con_piso_no_altera_valores_mayores_al_minimo():
+    resultado = IncapacidadCalculator.calcular(
+        tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+        ibc_mensual=Decimal("3000000.00"),
+        dias_incapacidad=2,
+        smmlv_mensual=Decimal("1423500.00"),
+    )
+
+    assert resultado.monto_a_cargo_empleador == Decimal("133340.00")
+
+
+def test_incapacidad_laboral_tambien_respeta_el_piso():
+    resultado = IncapacidadCalculator.calcular(
+        tipo=TipoEventoLaboral.INCAPACIDAD_LABORAL,
+        ibc_mensual=Decimal("900000.00"),
+        dias_incapacidad=10,
+        smmlv_mensual=Decimal("1423500.00"),
+    )
+
+    assert resultado.tramos[0].monto == Decimal("474500.00")

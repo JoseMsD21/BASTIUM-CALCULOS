@@ -35,13 +35,25 @@ class IncapacidadCalculator:
 
     @staticmethod
     def calcular(
-        tipo: TipoEventoLaboral, ibc_mensual: Decimal, dias_incapacidad: int
+        tipo: TipoEventoLaboral,
+        ibc_mensual: Decimal,
+        dias_incapacidad: int,
+        smmlv_mensual: Decimal | None = None,
     ) -> IncapacidadResult:
         ibc_diario = ibc_mensual / Decimal("30")
+        # Ley 100 de 1993, art. 227: el valor diario nunca baja del salario minimo diario
+        # (respuesta del despacho del 27/11/2026, Sprint 122 P3).
+        piso_diario = smmlv_mensual / Decimal("30") if smmlv_mensual is not None else None
+
+        def valor(porcentaje: Decimal, dias: int) -> Decimal:
+            diario = ibc_diario * porcentaje
+            if piso_diario is not None:
+                diario = max(diario, piso_diario)
+            return Rounding.money(diario * dias)
 
         if tipo == TipoEventoLaboral.INCAPACIDAD_LABORAL:
             if dias_incapacidad > 0:
-                monto = Rounding.money(ibc_diario * dias_incapacidad)
+                monto = valor(Decimal("1"), dias_incapacidad)
                 tramo = TramoIncapacidad(dias_incapacidad, "ARL", Decimal("1.00"), monto)
                 return IncapacidadResult([tramo], Decimal("0.00"))
             return IncapacidadResult([], Decimal("0.00"))
@@ -49,17 +61,17 @@ class IncapacidadCalculator:
         tramos = []
         dias_1_2 = min(dias_incapacidad, 2)
         if dias_1_2 > 0:
-            monto = Rounding.money(ibc_diario * Decimal("0.6667") * dias_1_2)
+            monto = valor(Decimal("0.6667"), dias_1_2)
             tramos.append(TramoIncapacidad(dias_1_2, "EMPLEADOR", Decimal("0.6667"), monto))
 
         dias_3_90 = max(0, min(dias_incapacidad, 90) - 2)
         if dias_3_90 > 0:
-            monto = Rounding.money(ibc_diario * Decimal("0.6667") * dias_3_90)
+            monto = valor(Decimal("0.6667"), dias_3_90)
             tramos.append(TramoIncapacidad(dias_3_90, "EPS", Decimal("0.6667"), monto))
 
         dias_91_180 = max(0, min(dias_incapacidad, 180) - 90)
         if dias_91_180 > 0:
-            monto = Rounding.money(ibc_diario * Decimal("0.50") * dias_91_180)
+            monto = valor(Decimal("0.50"), dias_91_180)
             tramos.append(TramoIncapacidad(dias_91_180, "EPS", Decimal("0.50"), monto))
 
         monto_empleador = next(

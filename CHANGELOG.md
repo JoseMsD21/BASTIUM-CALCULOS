@@ -7,6 +7,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Incapacidades con piso del salario mínimo, salario integral y prescripción tributaria (Sprint 131, bloque N, parte 1; PR #168)
+
+- Laboral: el valor diario de cada tramo de una incapacidad (empleador, EPS o ARL) nunca baja del salario mínimo
+  diario del año de la fecha final de la incapacidad (Ley 100 de 1993, art. 227). Cambia cifras solo con IBC inferior
+  al mínimo: con IBC de 1.000.000 y SMMLV 2025 de 1.423.500, 2 días de incapacidad común a cargo del empleador pasan de
+  $44.446,67 a $94.900,00.
+- Motores nuevos, todavía sin pantalla: salario integral (piso de 13 SMMLV, CST art. 132) y prescripción de la acción
+  de cobro tributaria (5 años, E.T. arts. 817 y 818, con reinicio por mandamiento de pago, concordato y liquidación
+  forzosa, y suspensión en días; la facilidad de pago solo genera alerta).
+- Respaldo: respuesta del despacho del 27/11/2026, Sprint 122 P3.
+
 ### Vistas con y sin indexación: aviso de que no se suman (Sprint 131, bloque M, parte 1; PR #167)
 
 - En Laboral y Comercial, la vista "Ver con/sin indexación" muestra el aviso fijo "Indexación e intereses moratorios

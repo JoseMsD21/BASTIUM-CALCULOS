@@ -346,6 +346,37 @@ class TestLaboralStrategy:
         assert "66,67\u00a0%" in etiquetas
         assert "66.67" not in etiquetas
 
+    def test_incapacidad_comun_con_ibc_bajo_el_minimo_usa_el_piso_del_smmlv_del_anio(self):
+        from database.models import EventoLaboral, TipoEventoLaboral
+
+        # Piso: se usa el SMMLV del año de la fecha final de la incapacidad (2025: 1.423.500).
+        obligacion = _obligacion_laboral(
+            salario=Decimal("1000000.00"),
+            fecha_inicio=date(2025, 1, 1),
+            fecha_fin=date(2025, 12, 31),
+            fecha_pago_total=date(2025, 12, 31),
+        )
+        obligacion.incluir_seguridad_social = True
+        obligacion.nivel_riesgo_arl = "I"
+        obligacion.eventos_laborales = [
+            EventoLaboral(
+                obligacion_id=1,
+                tipo=TipoEventoLaboral.INCAPACIDAD_COMUN,
+                fecha_inicio=date(2025, 5, 1),
+                fecha_fin=date(2025, 5, 3),  # 2 dias
+            )
+        ]
+
+        resultado = LaboralStrategy().liquidar(
+            obligaciones=[obligacion], abonos=[], fecha_corte=date(2026, 1, 31)
+        )
+
+        empleador = [
+            item for item in resultado.items if item.balance.event_type == "INCAPACIDAD_EMPLEADOR"
+        ]
+        # 1.423.500 / 30 * 2 dias = 94.900,00 (antes: 1.000.000 / 30 * 0,6667 * 2 = 44.446,67)
+        assert sum(item.capital_base for item in empleador) == Decimal("94900.00")
+
     def test_incapacidad_laboral_no_agrega_nada_a_la_deuda_pero_deja_traza(self):
         from database.models import EventoLaboral, TipoEventoLaboral
 
