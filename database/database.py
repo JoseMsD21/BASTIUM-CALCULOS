@@ -71,6 +71,9 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     from database.migraciones.migrate_fechas_anuales_fijas import (
         migrar as migrar_fechas_anuales_fijas,
     )
+    from database.migraciones.migrate_forma_tasa_obligaciones import (
+        migrar as migrar_forma_tasa,
+    )
     from database.migraciones.migrate_fruto_civil_expensas import (
         migrar as migrar_fruto_civil_expensas,
     )
@@ -144,6 +147,8 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     migrar_pago_anticipado(ruta)
     # Sprint 131, bloque F: tope_auxilio_base en obligaciones.
     migrar_tope_auxilio_base(ruta)
+    # Sprint 131, bloque O: forma_tasa (forma de la tasa pactada) en obligaciones.
+    migrar_forma_tasa(ruta)
     # Sprint 131, bloque J: parametros del fruto civil (buena fe, equidad, costas) en obligaciones.
     migrar_fruto_civil(ruta)
     migrar_fruto_civil_expensas(ruta)

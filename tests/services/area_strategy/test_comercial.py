@@ -903,3 +903,62 @@ def test_sprint76_comercial_tasas_pactadas_884_siguen_efectivas_compuestas():
     assert provider.get_rate(date(2025, 3, 1)) == EffectiveRateConverter.annual_to_daily(
         Decimal("24.00")
     )
+
+
+def test_forma_tasa_simple_mensual_causa_sin_capitalizar_en_el_proveedor():
+    # Sprint 131, bloque O: "2 % mensual simple" se liquida simple (mensual / 30 por día).
+    from app.engine.interest.forma_tasa import tasa_diaria
+
+    obligacion = _obligacion_comercial(tasa_remuneratoria=Decimal("2.00"))
+    obligacion.forma_tasa = "SIMPLE_MENSUAL"
+    provider = ComercialStrategy()._construir_rate_provider_obligacion(
+        obligacion, date(2025, 6, 1)
+    )
+    assert provider.get_rate(date(2025, 1, 15)) == tasa_diaria("SIMPLE_MENSUAL", Decimal("2"))
+    assert provider.get_rate(date(2025, 1, 15)).value * 30 == Decimal("0.02")
+
+
+def test_forma_tasa_nominal_periodo_aplica_a_la_moratoria():
+    from app.engine.interest.forma_tasa import tasa_diaria
+
+    obligacion = _obligacion_comercial(tasa_moratoria=Decimal("24.00"))
+    obligacion.forma_tasa = "NOMINAL_PERIODO"
+    provider = ComercialStrategy()._construir_rate_provider_obligacion(
+        obligacion, date(2025, 6, 1)
+    )
+    assert provider.get_rate(date(2025, 3, 1)) == tasa_diaria("NOMINAL_PERIODO", Decimal("24"))
+
+
+def test_forma_tasa_vacia_se_comporta_como_efectiva_anual():
+    from app.engine.interest.rate_conversion import EffectiveRateConverter
+
+    obligacion = _obligacion_comercial()
+    obligacion.forma_tasa = None
+    provider = ComercialStrategy()._construir_rate_provider_obligacion(
+        obligacion, date(2025, 6, 1)
+    )
+    assert provider.get_rate(date(2025, 3, 1)) == EffectiveRateConverter.annual_to_daily(
+        Decimal("24.00")
+    )
+
+
+def test_forma_tasa_simple_mensual_liquida_interes_simple_al_centavo():
+    # $1.000.000 al 2 % mensual simple, 30 días de mora: $20.000 (sin capitalizar).
+    obligacion = _obligacion_comercial(
+        tasa_remuneratoria=Decimal("2.00"),
+        tasa_moratoria=Decimal("2.00"),
+        fecha_origen=date(2025, 1, 1),
+        fecha_vencimiento=date(2025, 1, 31),
+    )
+    obligacion.forma_tasa = "SIMPLE_MENSUAL"
+    resultado = ComercialStrategy().liquidar([obligacion], [], date(2025, 1, 31))
+    assert resultado.final_balance().interest == Decimal("20000.00")
+
+
+def test_forma_tasa_distinta_de_la_efectiva_se_imprime_en_la_fuente_de_la_tasa():
+    obligacion = _obligacion_comercial()
+    obligacion.forma_tasa = "SIMPLE_MENSUAL"
+    provider = ComercialStrategy()._construir_rate_provider_obligacion(
+        obligacion, date(2025, 6, 1)
+    )
+    assert "mensual simple" in provider.get_rate_source(date(2025, 3, 1))

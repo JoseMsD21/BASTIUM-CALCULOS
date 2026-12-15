@@ -451,6 +451,12 @@ class Obligacion(Base):
         String(20), default="DEVENGADO_MES", server_default="DEVENGADO_MES"
     )
 
+    # Sprint 131, bloque O: forma en que se pactaron las tasas comerciales (EFECTIVA_ANUAL por
+    # defecto, NOMINAL_PERIODO o SIMPLE_MENSUAL); ver app/engine/interest/forma_tasa.py.
+    forma_tasa: Mapped[str] = mapped_column(
+        String(20), default="EFECTIVA_ANUAL", server_default="EFECTIVA_ANUAL"
+    )
+
     # Sprint 61: tipo de accion (prescripcion, TipoAccion.value en minuscula,
     # ej. "ordinaria") o de proceso (caducidad, clave de
     # PLAZOS_CADUCIDAD_MESES_CONOCIDOS en mayuscula, ej. "CHEQUES") aplicable a
