@@ -7,5 +7,5 @@ def test_version_sigue_el_formato_semver():
     assert all(parte.isdigit() for parte in partes)
 
 
-def test_version_actual_es_0_1_0():
-    assert __version__ == "0.2.0"
+def test_version_actual_es_0_3_0():
+    assert __version__ == "0.3.0"
