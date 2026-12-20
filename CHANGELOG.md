@@ -7,6 +7,34 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+**Resumen:** reúne lo integrado desde la 0.2.0 (2026-12-02), sin esperar el cierre del Sprint 131; el resto de ese
+sprint sale en la 0.4.0. Lo principal:
+
+- **Gestor de casos (modo demostración):** casos, clientes, documentos, borradores, vigilancia judicial, contraseñas,
+  respaldos cifrados e interfaz web local. Todavía sin datos reales.
+- **Sprint 131 integrado:** formato colombiano (A), redondeo por tramo (B), pagos anticipados (E) y suspensión de
+  intereses tributarios (G) completos; partes de calendario y plazos (D), laboral (F), retroactivo pensional (H), fruto
+  civil (J), vistas con y sin indexación (M) y módulos aprobados (N).
+- **Reorganización del repositorio:** documentos por carpetas, `app/` ordenada por capas, migraciones junto a la
+  base, formato de código uniforme y pruebas que vigilan el orden.
+- **Documento explicado (PDF y Word)** y tipo de proceso en el formulario de la obligación (cambios pedidos el
+  01/12/2026).
+
+**Lo que cambia cifras respecto a la 0.2.0** (cada caso, con su ejemplo, está en su entrada más abajo):
+
+- Tributario: con demanda contenciosa, el interés moratorio queda suspendido hasta la ejecutoria (art. 634 par. 2
+  E.T.) y se quitó el "+ 11 días" (bloque G).
+- Laboral: auxilio de transporte también con salario mensual de hasta 2 SMMLV (bloque F, PR #121); promedio de las
+  horas extra en la base de cesantías, intereses, prima e indemnizaciones (bloque F, PR #108); incapacidades con el
+  piso del salario mínimo (bloque N, PR #168); aportes con la tarifa del año de causación y valor de la hora con las
+  horas de la Ley 2101 solo en los casos que cada entrada indica (PR #161 y #162).
+- Pensional: intereses de mora del art. 141 con la tasa de usura vigente al pago, por defecto (bloque H; el motor aún
+  no tiene pantalla).
+
+El detalle sigue a continuación.
+
 ### Incapacidades con piso del salario mínimo, salario integral y prescripción tributaria (Sprint 131, bloque N, parte 1; PR #168)
 
 - Laboral: el valor diario de cada tramo de una incapacidad (empleador, EPS o ARL) nunca baja del salario mínimo
@@ -1106,6 +1134,7 @@ a su publicación pública en GitHub.
   (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`).
 - Badges de CI, versión y licencia, y aviso legal corto, en `README.md`.
 
-[Unreleased]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.2.0
 [0.1.0]: https://github.com/JoseMsD21/BASTIUM-CALCULOS/releases/tag/v0.1.0
