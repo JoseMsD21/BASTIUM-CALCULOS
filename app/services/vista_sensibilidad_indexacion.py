@@ -41,6 +41,7 @@ from typing import Any
 import database.session as session_module
 from app.engine.liquidation.politica import (
     BANNER_VISTAS_NO_SUMABLES,
+    aviso_suma_ordenada,
     permitir_suma_indexacion_intereses,
 )
 from app.engine.liquidation.registry import AreaRegistry
@@ -115,7 +116,10 @@ def cargar_datos_de_liquidacion(expediente_id: int) -> tuple[list, list, str]:
 
 
 def liquidar_vista_sensibilidad(
-    expediente_id: int, fecha_corte: date, con_indexacion: bool
+    expediente_id: int,
+    fecha_corte: date,
+    con_indexacion: bool,
+    orden_expresa: str | None = None,
 ) -> LiquidationResult:
     """Recalcula en memoria la liquidacion del expediente con la indexacion IPC
     activada o desactivada para todas sus obligaciones. No escribe nada en la base
@@ -126,7 +130,12 @@ def liquidar_vista_sensibilidad(
     resultado = estrategia.liquidar(obligaciones=vistas, abonos=abonos, fecha_corte=fecha_corte)
     # Sprint 131, bloque M: las dos vistas (con y sin indexacion) no se suman; el banner
     # aparece salvo que la regla del area permita la suma (interes civil del 6 %).
-    if not _permite_suma(area, obligaciones):
+    # Con orden expresa de la providencia no hay banner: se imprime la orden que justifica
+    # la suma (despacho, Sprint 120 P8).
+    aviso_orden = aviso_suma_ordenada(orden_expresa)
+    if aviso_orden:
+        resultado = replace(resultado, alertas=[*resultado.alertas, aviso_orden])
+    elif not _permite_suma(area, obligaciones):
         resultado = replace(resultado, alertas=[*resultado.alertas, BANNER_VISTAS_NO_SUMABLES])
     return resultado
 

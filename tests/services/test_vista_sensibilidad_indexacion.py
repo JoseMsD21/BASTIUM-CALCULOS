@@ -234,3 +234,42 @@ def test_vista_comercial_con_pacto_expreso_no_trae_el_banner_en_ninguna_vista():
 def test_vista_comercial_sin_pacto_trae_el_banner_en_las_dos_vistas():
     for con_indexacion in (False, True):
         assert _alertas_comercial(False, con_indexacion) == [BANNER_VISTAS_NO_SUMABLES]
+
+
+def _alertas_con_orden(area: str, orden: str | None, con_indexacion: bool) -> list[str]:
+    from unittest.mock import patch
+
+    estrategia = SimpleNamespace(liquidar=lambda **kw: _resultado_vacio())
+    obligacion = SimpleNamespace(
+        aplica_indexacion_ipc=True,
+        interes_sobre_capital_indexado=False,
+        pacto_expreso_indexacion=False,
+    )
+    with (
+        patch(
+            "app.services.vista_sensibilidad_indexacion.cargar_datos_de_liquidacion",
+            return_value=([obligacion], [], area),
+        ),
+        patch(
+            "app.services.vista_sensibilidad_indexacion.AreaRegistry.get_strategy",
+            return_value=estrategia,
+        ),
+    ):
+        return liquidar_vista_sensibilidad(
+            1, FECHA_CORTE, con_indexacion=con_indexacion, orden_expresa=orden
+        ).alertas
+
+
+def test_vista_pensional_trae_el_banner_de_vistas_no_sumables():
+    for con_indexacion in (False, True):
+        assert _alertas_con_orden("PENSIONAL", None, con_indexacion) == [BANNER_VISTAS_NO_SUMABLES]
+
+
+def test_vista_con_orden_expresa_imprime_la_orden_y_no_el_banner():
+    for con_indexacion in (False, True):
+        alertas = _alertas_con_orden("LABORAL", "Sentencia 12/2026, num. 3", con_indexacion)
+        assert BANNER_VISTAS_NO_SUMABLES not in alertas
+        assert alertas == [
+            "Suma de indexación e intereses moratorios por orden expresa de la providencia: "
+            "Sentencia 12/2026, num. 3"
+        ]
