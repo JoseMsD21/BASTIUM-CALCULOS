@@ -54,18 +54,34 @@ BANNER_VISTAS_NO_SUMABLES = (
 )
 
 
-def permitir_suma_indexacion_intereses(area: str, *, interes_civil_sobre_indexado: bool) -> bool:
+def permitir_suma_indexacion_intereses(
+    area: str, *, interes_civil_sobre_indexado: bool, orden_expresa: str | None = None
+) -> bool:
     """`permitir_suma_indexacion_intereses` (Sprint 131, bloque M; respuesta del despacho
-    del 29/11/2026, repregunta 131 P2).
+    del 29/11/2026, repregunta 131 P2 y Sprint 120 P8).
 
-    FALSO para los intereses moratorios laborales (art. 65 CST) y comerciales (art. 884
-    C.Co.): la indexación y los moratorios no se suman sobre el mismo capital y se
-    muestran como vistas separadas. VERDADERO para el interés civil legal del 6 %
+    FALSO para los intereses moratorios laborales (art. 65 CST), pensionales y comerciales
+    (art. 884 C.Co.): la indexación y los moratorios no se suman sobre el mismo capital y
+    se muestran como vistas separadas. VERDADERO para el interés civil legal del 6 %
     calculado sobre el capital ya indexado (art. 1617 C.C.; Suma Única, Sprint 104), que
-    en Comercial es el modo con pacto expreso de indexación. Las demás áreas no cambian.
+    en Comercial es el modo con pacto expreso de indexación. VERDADERO también en
+    cualquier área cuando la providencia ordena expresamente ambos conceptos
+    (`orden_expresa` con texto). Las demás áreas no cambian.
     """
-    if area == "LABORAL":
+    if orden_expresa and orden_expresa.strip():
+        return True
+    if area in ("LABORAL", "PENSIONAL"):
         return False
     if area == "COMERCIAL":
         return interes_civil_sobre_indexado
     return True
+
+
+def aviso_suma_ordenada(orden_expresa: str | None) -> str | None:
+    """Aviso que imprime la orden que justifica sumar indexación e intereses (P8)."""
+    if not orden_expresa or not orden_expresa.strip():
+        return None
+    return (
+        "Suma de indexación e intereses moratorios por orden expresa de la providencia: "
+        f"{orden_expresa.strip()}"
+    )
