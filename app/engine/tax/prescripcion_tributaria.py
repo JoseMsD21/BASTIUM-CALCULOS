@@ -17,6 +17,9 @@ from enum import StrEnum
 
 PLAZO_ANIOS = 5
 
+# Valor que guarda el combo "Tipo de proceso" del área Tributario para el cobro coactivo.
+VALOR_COBRO_COACTIVO = "TRIBUTARIO_COBRO_COACTIVO"
+
 
 class CausalInterrupcion(StrEnum):
     NOTIFICACION_MANDAMIENTO_PAGO = "NOTIFICACION_MANDAMIENTO_PAGO"
