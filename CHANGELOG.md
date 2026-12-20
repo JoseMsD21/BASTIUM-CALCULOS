@@ -7,6 +7,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Vistas con y sin indexación: Pensional y suma por orden expresa (Sprint 131, bloque M, parte 2; PR #171)
+
+- La regla que decide si indexación e intereses moratorios se suman (`permitir_suma_indexacion_intereses`) incluye
+  ahora el área Pensional: no se suman, igual que en Laboral y Comercial (art. 141 de la Ley 100 de 1993).
+- Si la providencia ordena expresamente ambos conceptos, la suma se permite en cualquier área y la vista "Ver con/sin
+  indexación" imprime "Suma de indexación e intereses moratorios por orden expresa de la providencia: <orden>" en
+  lugar del aviso "no se suman". El campo en pantalla para escribir la orden llegará en otra parte del bloque M.
+- Ninguna cifra cambia. Respaldo: respuesta del despacho del 27/11/2026 (Sprint 120 P8) y del 29/11/2026 (repregunta
+  131 P2).
+
 ## [0.3.0] - 2026-12-20
 
 **Resumen:** reúne lo integrado desde la 0.2.0 (2026-12-02), sin esperar el cierre del Sprint 131; el resto de ese
