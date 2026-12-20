@@ -964,7 +964,24 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   `tests/services/area_strategy/test_laboral.py`; suite completa en verde (2570), CI en verde en 3.13, 3.14 y 3.15 y
   `ruff` limpio.
 - **Falta del bloque M:** el área Pensional (el retroactivo aún no tiene pantalla, bloque H) y, cuando la providencia
-  ordene sumar, activar la suma e imprimir la orden que la justifica.
+  ordene sumar, activar la suma e imprimir la orden que la justifica. *(Motor y servicio hechos en la parte 2.)*
+
+**Bloque M, parte 2 — ✅ Hecho (2026-12-20, PR #171, tarjeta #84 sigue abierta):**
+- `permitir_suma_indexacion_intereses` (`app/engine/liquidation/politica.py`) es **falsa** también en **Pensional**
+  (art. 141 de la Ley 100 de 1993), igual que en Laboral y Comercial.
+- Nuevo parámetro opcional `orden_expresa`: si la providencia ordena expresamente ambos conceptos, la regla permite la
+  suma en cualquier área. `aviso_suma_ordenada` arma el aviso "Suma de indexación e intereses moratorios por orden
+  expresa de la providencia: <orden>", y `liquidar_vista_sensibilidad` lo imprime **en lugar** del aviso "no se suman".
+  Sin orden (o con un texto en blanco) todo sigue igual. Fuente: respuesta del despacho del 27/11/2026 (Sprint 120 P8)
+  y del 29/11/2026 (repregunta 131 P2).
+- Cifras: ninguna cambia; solo avisos. Hoy no se ve en pantalla: la aplicación aún no tiene el área Pensional ni un
+  campo para escribir la orden.
+- Pruebas: casos nuevos en `tests/engine/liquidation/test_permitir_suma_indexacion.py` (Pensional, orden expresa en
+  las tres áreas, orden vacía o en blanco, texto del aviso) y `tests/services/test_vista_sensibilidad_indexacion.py`
+  (aviso en Pensional y orden expresa sin el aviso "no se suman"); suite completa en verde (2601), CI en verde en
+  3.13, 3.14 y 3.15 y `ruff` limpio.
+- **Falta del bloque M:** el campo en pantalla (y su persistencia) para escribir la orden expresa, y que Pensional use
+  la regla cuando su cálculo tenga estrategia y pantalla propias (bloque H).
 
 **Bloque N, parte 1 — ✅ Hecho (2026-12-14, PR #168, tarjeta #85 sigue abierta):**
 - **Incapacidades con piso** (`app/engine/labor/incapacidad.py`): `IncapacidadCalculator.calcular` recibe el SMMLV y el
