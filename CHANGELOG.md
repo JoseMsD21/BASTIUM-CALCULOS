@@ -7,7 +7,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-15
+## [0.3.0] - 2026-12-20
 
 **Resumen:** reúne lo integrado desde la 0.2.0 (2026-12-02), sin esperar el cierre del Sprint 131; el resto de ese
 sprint sale en la 0.4.0. Lo principal:
