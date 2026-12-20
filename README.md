@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/JoseMsD21/BASTIUM-CALCULOS/actions/workflows/ci.yml"><img src="https://github.com/JoseMsD21/BASTIUM-CALCULOS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/versi%C3%B3n-0.2.0-blue" alt="Versión 0.2.0">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-0.3.0-blue" alt="Versión 0.3.0">
   <img src="https://img.shields.io/badge/Python-3.15-blue" alt="Python 3.15">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-Apache%202.0-blue" alt="Licencia Apache 2.0"></a>
 </p>
@@ -150,8 +150,9 @@ docs/           Documentación por carpeta: producto, usuario, equipo, arquitect
   entrada del [CHANGELOG](CHANGELOG.md) lo dice.
 - **Repositorio reorganizado (diciembre):** `app/` ordenada por capas, reglas por área en un archivo por área,
   migraciones junto a la base de datos, formato de código uniforme y pruebas que vigilan el orden.
-- **Versiones:** la 0.2.0 salió el 02/12/2026. La 0.3.0 sale en diciembre con lo ya integrado (gestor en
-  demostración incluido), sin esperar el cierre del Sprint 131; lo que llevará está en `[Unreleased]` del CHANGELOG.
+- **Versiones:** la 0.3.0 salió el 20/12/2026 con lo integrado hasta entonces (gestor en demostración
+  incluido), sin esperar el cierre del Sprint 131; el resto de ese sprint sale en la 0.4.0. Su resumen está en el
+  [CHANGELOG](CHANGELOG.md).
 - **Esperando al despacho:** el cierre del plazo (`modo_cierre_plazo`), los supuestos por confirmar de los bloques F,
   G, H, J y K, los plazos de tutela del gestor y las preguntas del bloque P (cifrado del equipo y permisos).
 
