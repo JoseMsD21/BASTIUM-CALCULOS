@@ -100,6 +100,9 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
         migrar as migrar_parametros_area_unidad,
     )
     from database.migraciones.migrate_parametros_legales import migrar as migrar_parametros_legales
+    from database.migraciones.migrate_prescripcion_laboral_fechas_obligaciones import (
+        migrar as migrar_prescripcion_laboral_fechas,
+    )
     from database.migraciones.migrate_reajuste_anual_familia import (
         migrar as migrar_reajuste_anual_familia,
     )
@@ -144,6 +147,8 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     migrar_pago_anticipado(ruta)
     # Sprint 131, bloque F: tope_auxilio_base en obligaciones.
     migrar_tope_auxilio_base(ruta)
+    # Sprint 131, bloque F: fechas reales de la prescripcion laboral en obligaciones.
+    migrar_prescripcion_laboral_fechas(ruta)
     # Sprint 131, bloque J: parametros del fruto civil (buena fe, equidad, costas) en obligaciones.
     migrar_fruto_civil(ruta)
     migrar_fruto_civil_expensas(ruta)

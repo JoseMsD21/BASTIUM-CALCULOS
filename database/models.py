@@ -458,6 +458,14 @@ class Obligacion(Base):
     # ninguna obligacion existente. Ver
     # app.services.areas_parametro.opciones_tipo_accion_proceso_por_area.
     tipo_accion_proceso: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    # Sprint 131, bloque F (prescripcion laboral, Ley 2452): fechas reales que el usuario puede
+    # registrar para las acciones laborales de `tipo_accion_proceso`. Nulas si no se conocen.
+    fecha_radicacion_demanda: Mapped[date | None] = mapped_column(Date, nullable=True)
+    fecha_reclamo_escrito: Mapped[date | None] = mapped_column(Date, nullable=True)
+    fecha_reconocimiento: Mapped[date | None] = mapped_column(Date, nullable=True)
+    dias_suspension_prescripcion: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0"
+    )
 
     # fecha_referencia_canon/gasto_conservacion_mensual (Sprint 100, wiring del
     # motor app/engine/civil/fruto_civil.py): solo relevantes para una

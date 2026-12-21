@@ -736,3 +736,78 @@ def test_guarda_y_recarga_tope_auxilio_base_tiempo_completo(qtbot, monkeypatch):
     )
     qtbot.addWidget(reabierto)
     assert reabierto.combo_tope_auxilio_base.currentData() == "TIEMPO_COMPLETO"
+
+
+def test_fechas_de_prescripcion_laboral_solo_con_tipo_de_proceso_laboral(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.LABORAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="LABORAL")
+    qtbot.addWidget(dialog)
+    dialog.show()
+
+    assert dialog.campo_fecha_radicacion_demanda.isVisible() is False
+    assert dialog.campo_dias_suspension_prescripcion.isVisible() is False
+
+    dialog.combo_tipo_accion_proceso.setCurrentIndex(
+        dialog.combo_tipo_accion_proceso.findData("LABORAL_FUERO_SINDICAL_TRABAJADOR")
+    )
+
+    assert dialog.campo_fecha_radicacion_demanda.isVisible() is True
+    assert dialog.campo_fecha_reclamo_escrito.isVisible() is True
+    assert dialog.campo_fecha_reconocimiento.isVisible() is True
+    assert dialog.campo_dias_suspension_prescripcion.isVisible() is True
+
+
+def test_termino_aplicable_laboral_cambia_con_la_radicacion_registrada(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.LABORAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="LABORAL")
+    qtbot.addWidget(dialog)
+    dialog.campo_fecha_origen.setDate(date(2026, 5, 4))
+    dialog.combo_tipo_accion_proceso.setCurrentIndex(
+        dialog.combo_tipo_accion_proceso.findData("LABORAL_FUERO_SINDICAL_TRABAJADOR")
+    )
+    dialog.campo_fecha_radicacion_demanda.establecer_fecha(date(2026, 6, 1))
+
+    texto = dialog.etiqueta_termino_aplicable.text()
+
+    assert "Prescripción de 1 año" in texto
+    assert "Vence el 04/05/2027." in texto
+    assert "fecha de radicación registrada" in texto
+
+    dialog.campo_dias_suspension_prescripcion.setValue(10)
+    assert "Vence el 14/05/2027." in dialog.etiqueta_termino_aplicable.text()
+
+
+def test_guarda_y_recarga_las_fechas_de_prescripcion_laboral(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.LABORAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="LABORAL")
+    qtbot.addWidget(dialog)
+    dialog.campo_concepto.setText("Reintegro por fuero sindical")
+    dialog.campo_fecha_origen.setDate(date(2026, 5, 4))
+    dialog.campo_fecha_fin.setDate(date(2026, 12, 31))
+    dialog.campo_valor.setText("3000000")
+    dialog.combo_tipo_accion_proceso.setCurrentIndex(
+        dialog.combo_tipo_accion_proceso.findData("LABORAL_FUERO_SINDICAL_TRABAJADOR")
+    )
+    dialog.campo_fecha_radicacion_demanda.establecer_fecha(date(2026, 6, 1))
+    dialog.campo_fecha_reclamo_escrito.establecer_fecha(date(2026, 9, 1))
+    dialog.campo_dias_suspension_prescripcion.setValue(7)
+
+    dialog.guardar()
+
+    session = session_module.get_session()
+    guardada = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    assert guardada.fecha_radicacion_demanda == date(2026, 6, 1)
+    assert guardada.fecha_reclamo_escrito == date(2026, 9, 1)
+    assert guardada.fecha_reconocimiento is None
+    assert guardada.dias_suspension_prescripcion == 7
+    obligacion_id = guardada.id
+    session.close()
+
+    reabierto = ObligacionFormDialog(
+        expediente_id=expediente_id, area="LABORAL", obligacion_id=obligacion_id
+    )
+    qtbot.addWidget(reabierto)
+    assert reabierto.campo_fecha_radicacion_demanda.fecha() == date(2026, 6, 1)
+    assert reabierto.campo_fecha_reclamo_escrito.fecha() == date(2026, 9, 1)
+    assert reabierto.campo_fecha_reconocimiento.fecha() is None
+    assert reabierto.campo_dias_suspension_prescripcion.value() == 7
