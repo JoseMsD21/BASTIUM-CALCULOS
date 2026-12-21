@@ -76,6 +76,15 @@ class ExpedienteFormDialog(FormDialogBase):
                 item.setEnabled(False)
                 item.setToolTip("Proximamente")
 
+        self.campo_orden_suma_indexacion = QLineEdit()
+        self.campo_orden_suma_indexacion.setPlaceholderText("(sin orden expresa)")
+        self.campo_orden_suma_indexacion.setToolTip(
+            "Solo si la providencia ordena expresamente sumar la indexación y los intereses "
+            "moratorios: escriba la orden (ej. «numeral 2 de la sentencia del 12/03/2026»). "
+            "Se imprime en la vista «Ver con/sin indexación» en lugar del aviso de que no "
+            "se suman. Déjelo vacío si no hay orden."
+        )
+
         self._construir_grupo_titulo_ejecutivo()
         # Tipo de proceso (Sprint 105): combo filtrado por el area elegida, con
         # la pregunta orientadora y la descripcion del despacho como ayuda
@@ -109,6 +118,7 @@ class ExpedienteFormDialog(FormDialogBase):
             if indice_area >= 0:
                 self.combo_area.setCurrentIndex(indice_area)
             self._precargar_titulo_ejecutivo(expediente)
+            self.campo_orden_suma_indexacion.setText(expediente.orden_suma_indexacion or "")
             indice_tipo = self.combo_tipo_proceso.findData(expediente.tipo_proceso)
             if expediente.tipo_proceso and indice_tipo >= 0:
                 self.combo_tipo_proceso.setCurrentIndex(indice_tipo)
@@ -135,6 +145,7 @@ class ExpedienteFormDialog(FormDialogBase):
         layout.addRow("Tipo de proceso", self.combo_tipo_proceso)
         layout.addRow("", self.etiqueta_ayuda_tipo_proceso)
         layout.addRow("Juzgado", self.campo_juzgado)
+        layout.addRow("Orden expresa de la providencia", self.campo_orden_suma_indexacion)
         # "Fecha de corte" recibe ademas el icono (i) explicito (Sprint 59, helper
         # compartido agregar_ayuda) -- es el campo con mayor efecto no obvio del
         # formulario: fija hasta que dia se calculan los intereses por defecto al
@@ -172,6 +183,7 @@ class ExpedienteFormDialog(FormDialogBase):
             self.combo_area,
             self.combo_tipo_proceso,
             self.campo_juzgado,
+            self.campo_orden_suma_indexacion,
             self.campo_fecha_corte,
             self.grupo_titulo_ejecutivo,
             self.combo_tipo_titulo,
@@ -210,6 +222,7 @@ class ExpedienteFormDialog(FormDialogBase):
         expediente.tipo_proceso = self.combo_tipo_proceso.currentData()
         expediente.juzgado = self.campo_juzgado.text().strip() or None
         expediente.fecha_corte_default = fecha_corte
+        expediente.orden_suma_indexacion = self.campo_orden_suma_indexacion.text().strip() or None
         self._volcar_titulo_ejecutivo(expediente)
 
         session.commit()

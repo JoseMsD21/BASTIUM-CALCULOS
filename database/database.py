@@ -93,6 +93,9 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
         migrar as migrar_ipc_variacion_anual,
     )
     from database.migraciones.migrate_moneda_trm import migrar as migrar_moneda_trm
+    from database.migraciones.migrate_orden_suma_indexacion_expediente import (
+        migrar as migrar_orden_suma_indexacion_expediente,
+    )
     from database.migraciones.migrate_pago_anticipado_obligaciones import (
         migrar as migrar_pago_anticipado,
     )
@@ -181,6 +184,7 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     # Sprint 105: agrega tipo_proceso (nullable) a expedientes -- columna
     # nueva independiente, sin dependencia de orden.
     migrar_tipo_proceso_expediente(ruta)
+    migrar_orden_suma_indexacion_expediente(ruta)
     migrar_indices(ruta)
     migrar_es_smmlv(ruta)
     # Se llama ANTES de migrar_parametros_legales/migrar_ipc_variacion_anual
