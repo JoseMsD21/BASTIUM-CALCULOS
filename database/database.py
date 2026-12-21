@@ -58,6 +58,7 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     from database.migraciones.migrate_aplica_indexacion_ipc import migrar as migrar_indexacion_ipc
     from database.migraciones.migrate_costas_tipo_proceso import migrar as migrar_costas
     from database.migraciones.migrate_creado_por_sistema import migrar as migrar_creado_por_sistema
+    from database.migraciones.migrate_decimal_exacto import migrar as migrar_decimal_exacto
     from database.migraciones.migrate_dismissal_indemnity_sprint92 import (
         migrar as migrar_dismissal_indemnity_sprint92,
     )
@@ -243,3 +244,7 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     # arriba -- debe correr DESPUES de migrar_recalculo_historico_sprint47
     # (CREATE INDEX sobre una columna que todavia no existe falla).
     migrar_indices_recalculo_historico(ruta)
+    # Issue #38: al final, cuando ya existen todas las columnas que agregaron las
+    # migraciones de arriba -- reconstruye las tablas cuyas columnas decimales
+    # siguen con afinidad NUMERIC (REAL en SQLite) para guardarlas como texto exacto.
+    migrar_decimal_exacto(ruta)
