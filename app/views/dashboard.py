@@ -26,6 +26,10 @@ from app.engine.labor.prescripcion_laboral import (
     ACCIONES_LABORALES_POR_VALOR,
     calcular_prescripcion_laboral,
 )
+from app.engine.tax.prescripcion_tributaria import (
+    VALOR_COBRO_COACTIVO,
+    calcular_prescripcion_tributaria,
+)
 from app.engine.temporal.prescripcion import (
     CLAVE_POR_TIPO_ACCION,
     PLAZOS_CADUCIDAD_MESES_CONOCIDOS,
@@ -76,6 +80,8 @@ def _fecha_limite_obligacion(obligacion, hoy: date | None = None) -> date | None
             return calcular_prescripcion_laboral(
                 obligacion.fecha_origen, hoy or date.today(), ACCIONES_LABORALES_POR_VALOR[tipo]
             ).fecha_vencimiento
+        if tipo == VALOR_COBRO_COACTIVO:
+            return calcular_prescripcion_tributaria(obligacion.fecha_origen).fecha_vencimiento
         if tipo in PLAZOS_CADUCIDAD_MESES_CONOCIDOS:
             return calcular_caducidad(obligacion.fecha_origen, tipo)
         return None
