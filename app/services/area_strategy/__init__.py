@@ -9,6 +9,7 @@ from app.services.area_strategy.civil_familia import CivilFamiliaStrategy  # noq
 from app.services.area_strategy.comercial import ComercialStrategy  # noqa: F401
 from app.services.area_strategy.comun import (  # noqa: F401
     CATEGORIA_FRUTO_CIVIL,
+    CATEGORIA_INDEMNIZACION_PERJUICIOS,
     CATEGORIA_SALARIOS_DEJADOS_DE_PERCIBIR,
     AreaStrategy,
     _estrategia_imputacion_por_obligacion,

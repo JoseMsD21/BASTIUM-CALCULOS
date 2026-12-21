@@ -498,6 +498,9 @@ class Obligacion(Base):
     criterio_mejoras_frutos: Mapped[str] = mapped_column(
         String(20), default="VALOR_OBRAS", server_default="VALOR_OBRAS"
     )
+    # Sprint 97: variante de la categoria INDEMNIZACION_PERJUICIOS de Civil/Familia (ver
+    # app.core.constants.VARIANTES_INDEMNIZACION_PERJUICIOS). Nula para el resto de obligaciones.
+    variante_indemnizacion: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
     expediente: Mapped[Expediente] = relationship(back_populates="obligaciones")
     abonos: Mapped[list[Abono]] = relationship(

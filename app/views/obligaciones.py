@@ -28,6 +28,7 @@ from app.core.constants import (
     CATEGORIAS_LABORAL,
     CATEGORIAS_SANCIONATORIO,
     CATEGORIAS_TRIBUTARIO,
+    VARIANTES_INDEMNIZACION_PERJUICIOS,
 )
 from app.engine.civil.fruto_civil import parsear_expensas, parsear_mejoras
 from app.engine.indexation.historical_index import get_smlmv_for_year
@@ -119,6 +120,9 @@ class ObligacionFormDialog(FormDialogBase):
         "expensas_frutos": None,
         "mejoras_frutos": None,
         "criterio_mejoras_frutos": "VALOR_OBRAS",
+        # Variante de la indemnizacion de perjuicios (Sprint 97): solo la llena guardar() para
+        # INDEMNIZACION_PERJUICIOS.
+        "variante_indemnizacion": None,
     }
 
     def __init__(
@@ -703,6 +707,16 @@ class ObligacionFormDialog(FormDialogBase):
             "intereses después de causado."
         )
         self.label_nota_fruto_civil.setWordWrap(True)
+        # Indemnizacion de perjuicios (Sprint 97): por ahora solo el esqueleto -- se elige la
+        # variante, pero la liquidacion avisa que su calculo aun no esta disponible.
+        self.combo_variante_indemnizacion = QComboBox()
+        for codigo, etiqueta in VARIANTES_INDEMNIZACION_PERJUICIOS:
+            self.combo_variante_indemnizacion.addItem(etiqueta, codigo)
+        self.label_nota_indemnizacion = QLabel(
+            "El cálculo de esta variante aún no está disponible: la obligación se guarda, pero "
+            "al liquidar solo aparece un aviso y no se suma ningún valor."
+        )
+        self.label_nota_indemnizacion.setWordWrap(True)
         # es_smmlv (Sprint 44, punto 1): cuando esta marcado, el salario base se
         # resuelve automaticamente desde el SMLMV vigente del año de inicio del
         # contrato (LaboralStrategy.liquidar) -- "Valor" deja de ser editable a
@@ -955,6 +969,10 @@ class ObligacionFormDialog(FormDialogBase):
         self.layout_datos_basicos.addRow("Mejoras útiles", self.campo_mejoras_frutos)
         self.layout_datos_basicos.addRow("Criterio de mejoras", self.combo_criterio_mejoras_frutos)
         self.layout_datos_basicos.addRow(self.label_nota_fruto_civil)
+        self.layout_datos_basicos.addRow(
+            "Variante de la indemnización", self.combo_variante_indemnizacion
+        )
+        self.layout_datos_basicos.addRow(self.label_nota_indemnizacion)
         self.layout_datos_basicos.addRow(self.check_pagada)
         self.layout_datos_basicos.addRow("Fecha de pago real", self.campo_fecha_pago_total)
         self.layout_datos_basicos.addRow(self.check_incluir_seguridad_social)
@@ -1197,6 +1215,7 @@ class ObligacionFormDialog(FormDialogBase):
         self.check_despido_injustificado.setVisible(es_laboral)
         self.check_sancion_agravada.setVisible(False)
         self.label_nota_fruto_civil.setVisible(False)
+        self.label_nota_indemnizacion.setVisible(False)
 
         # Secciones enteras que no aplican al area elegida quedan completamente
         # ocultas (Sprint 34) en vez de mostrar un grupo con todos sus campos
@@ -1391,6 +1410,15 @@ class ObligacionFormDialog(FormDialogBase):
                     )
             else:
                 self.campo_fecha_origen.setDate(_qdate(obligacion.fecha_origen))
+                if obligacion.categoria == "INDEMNIZACION_PERJUICIOS":
+                    self.combo_variante_indemnizacion.setCurrentIndex(
+                        max(
+                            self.combo_variante_indemnizacion.findData(
+                                obligacion.variante_indemnizacion
+                            ),
+                            0,
+                        )
+                    )
                 if obligacion.categoria == "FRUTO_CIVIL":
                     self.campo_fecha_fin.setDate(_qdate(obligacion.fecha_fin))
                     self.campo_fecha_referencia_canon.setDate(
@@ -1958,7 +1986,8 @@ class ObligacionFormDialog(FormDialogBase):
         # se fija con fecha inicial/final, no con cuotas recurrentes. Forzar el
         # combo vuelve a disparar este metodo (re-entrada inofensiva).
         es_fruto_civil = es_civil_familia and self._es_fruto_civil()
-        if es_fruto_civil and self.combo_tipo.currentData() != "PUNTUAL":
+        es_indemnizacion = es_civil_familia and self._es_indemnizacion_perjuicios()
+        if (es_fruto_civil or es_indemnizacion) and self.combo_tipo.currentData() != "PUNTUAL":
             self.combo_tipo.setCurrentIndex(self.combo_tipo.findData("PUNTUAL"))
         es_recurrente = self.combo_tipo.currentData() == "RECURRENTE"
         # Fechas anuales fijas (Sprint 73): mismo alcance que el reajuste anual
@@ -1984,7 +2013,10 @@ class ObligacionFormDialog(FormDialogBase):
                 self.campo_fechas_anuales_fijas: es_recurrente
                 and es_civil_familia
                 and es_fechas_fijas,
-                self.combo_tipo: self._area != "TRIBUTARIO" and not es_fruto_civil,
+                self.combo_tipo: self._area != "TRIBUTARIO"
+                and not es_fruto_civil
+                and not es_indemnizacion,
+                self.combo_variante_indemnizacion: es_indemnizacion,
                 self.campo_fecha_fin: es_fruto_civil,
                 self.campo_fecha_referencia_canon: es_fruto_civil,
                 self.campo_gasto_conservacion: es_fruto_civil,
@@ -2003,11 +2035,12 @@ class ObligacionFormDialog(FormDialogBase):
             },
         )
         self.label_nota_fruto_civil.setVisible(es_fruto_civil)
+        self.label_nota_indemnizacion.setVisible(es_indemnizacion)
         if es_civil_familia:
             # Sin tasa ni indexacion de la obligacion (el fruto civil no genera
             # interes y ya se indexa mes a mes) ni beneficiario de alimentos.
-            self.grupo_tasas_intereses.setVisible(not es_fruto_civil)
-            self.grupo_beneficiario.setVisible(not es_fruto_civil)
+            self.grupo_tasas_intereses.setVisible(not (es_fruto_civil or es_indemnizacion))
+            self.grupo_beneficiario.setVisible(not (es_fruto_civil or es_indemnizacion))
         if self.label_valor is not None:
             self.label_valor.setText("Canon mensual del activo" if es_fruto_civil else "Valor")
         if self.label_fecha_origen is not None:
@@ -2059,13 +2092,14 @@ class ObligacionFormDialog(FormDialogBase):
         # Sprint 100: el fruto civil no genera interes -- se guarda tasa 0 (la
         # fila de tasa esta oculta) y nunca beneficiario de alimentos.
         es_fruto_civil = self._area == "CIVIL_FAMILIA" and self._es_fruto_civil()
-        if es_fruto_civil:
+        es_indemnizacion = self._area == "CIVIL_FAMILIA" and self._es_indemnizacion_perjuicios()
+        if es_fruto_civil or es_indemnizacion:
             tasa = Decimal("0.00")
             self.grupo_beneficiario.setChecked(False)
 
         self._validar_rango(tasa, Decimal("0"), Decimal("1000"), "La tasa efectiva anual")
         self._validar_concepto_no_vacio()
-        if self._area == "CIVIL_FAMILIA" and not es_fruto_civil:
+        if self._area == "CIVIL_FAMILIA" and not (es_fruto_civil or es_indemnizacion):
             self._validar_beneficiario()
 
         fecha_fin_beneficiario = self._fecha_corte_beneficiario_manual()
@@ -2076,6 +2110,8 @@ class ObligacionFormDialog(FormDialogBase):
             "COMERCIAL": self._parse_campos_comercial,
         }.get(self._area, self._parse_campos_civil_familia)
         campos_area = {**self._CAMPOS_AREA_POR_DEFECTO, **parseo_por_area()}
+        if es_indemnizacion:
+            campos_area["variante_indemnizacion"] = self.combo_variante_indemnizacion.currentData()
 
         tipo = TipoObligacion(self.combo_tipo.currentData())
         qdate_origen = self.campo_fecha_origen.date()
@@ -2112,9 +2148,11 @@ class ObligacionFormDialog(FormDialogBase):
             valor=valor,
             tasa_efectiva_anual=tasa,
             aplica_indexacion_ipc=self.check_aplica_indexacion_ipc.isChecked()
-            and not es_fruto_civil,
+            and not es_fruto_civil
+            and not es_indemnizacion,
             interes_sobre_capital_indexado=self.check_interes_sobre_capital_indexado.isChecked()
-            and not es_fruto_civil,
+            and not es_fruto_civil
+            and not es_indemnizacion,
             pago_anticipado_modo=self.combo_pago_anticipado_modo.currentData() or "IMPUTAR",
             mutuo_con_intereses_pactados=self.check_mutuo_con_intereses_pactados.isChecked(),
             dia_pago=self.campo_dia_pago.value() if tipo == TipoObligacion.RECURRENTE else None,
@@ -2126,6 +2164,9 @@ class ObligacionFormDialog(FormDialogBase):
         self._guardar_beneficiario(session, obligacion_id)
         session.close()
         return obligacion_id
+
+    def _es_indemnizacion_perjuicios(self) -> bool:
+        return self.combo_categoria.currentData() == "INDEMNIZACION_PERJUICIOS"
 
     def _es_fruto_civil(self) -> bool:
         return self.combo_categoria.currentData() == "FRUTO_CIVIL"

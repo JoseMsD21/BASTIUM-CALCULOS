@@ -1376,3 +1376,65 @@ def test_sprint79_civil_costas_no_cambian_el_interes_y_suman_en_seco():
     assert con.final_balance().interest == sin.final_balance().interest
     assert con.final_balance().costas == _Decimal("8645000.00")
     assert con.final_balance().total() - sin.final_balance().total() == _Decimal("8645000.00")
+
+
+def _indemnizacion(**kwargs) -> Obligacion:
+    campos = {
+        "id": 1,
+        "expediente_id": 1,
+        "tipo": TipoObligacion.PUNTUAL,
+        "concepto": "Accidente de tránsito",
+        "categoria": "INDEMNIZACION_PERJUICIOS",
+        "variante_indemnizacion": "LUCRO_CESANTE_VICTIMA",
+        "valor": Decimal("50000000.00"),
+        "tasa_efectiva_anual": Decimal("0.00"),
+        "fecha_origen": date(2020, 3, 10),
+        "aplica_indexacion_ipc": False,
+        "interes_sobre_capital_indexado": False,
+    }
+    campos.update(kwargs)
+    return Obligacion(**campos)
+
+
+def test_indemnizacion_de_perjuicios_queda_bloqueada_con_aviso_y_sin_liquidar_nada():
+    resultado = CivilFamiliaStrategy().liquidar([_indemnizacion()], [], date(2026, 6, 1))
+
+    assert resultado.items[-1].balance.debt.principal == Decimal("0.00")
+    assert resultado.total_interest_accrued() == Decimal("0.00")
+    assert [i.balance.event_type for i in resultado.items] == [
+        "INDEMNIZACION_PERJUICIOS_INFORMATIVO",
+        "LIQUIDATION_CUTOFF",
+    ]
+    avisos = [a for a in resultado.alertas if a.startswith("Indemnización de perjuicios")]
+    assert len(avisos) == 1
+    assert "Lucro cesante de la víctima" in avisos[0]
+    assert "aún no está disponible" in avisos[0]
+
+
+def test_indemnizacion_de_perjuicios_no_cambia_las_cifras_de_otras_obligaciones():
+    capital = Obligacion(
+        id=2,
+        expediente_id=1,
+        tipo=TipoObligacion.PUNTUAL,
+        concepto="Daño emergente plano",
+        categoria="DANO_EMERGENTE",
+        valor=Decimal("1000000.00"),
+        tasa_efectiva_anual=Decimal("6.00"),
+        fecha_origen=date(2020, 3, 10),
+        aplica_indexacion_ipc=False,
+        interes_sobre_capital_indexado=False,
+    )
+    sola = CivilFamiliaStrategy().liquidar([capital], [], date(2026, 6, 1))
+    junta = CivilFamiliaStrategy().liquidar([capital, _indemnizacion()], [], date(2026, 6, 1))
+
+    assert junta.items[-1].balance.debt.principal == sola.items[-1].balance.debt.principal
+    assert junta.total_interest_accrued() == sola.total_interest_accrued()
+    assert junta.items[-1].balance.debt.principal == Decimal("1000000.00")
+
+
+def test_indemnizacion_de_perjuicios_sin_variante_lo_dice_en_el_aviso():
+    resultado = CivilFamiliaStrategy().liquidar(
+        [_indemnizacion(variante_indemnizacion=None)], [], date(2026, 6, 1)
+    )
+
+    assert any("variante sin elegir" in alerta for alerta in resultado.alertas)

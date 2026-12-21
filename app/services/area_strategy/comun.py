@@ -45,6 +45,7 @@ CATEGORIA_SALARIOS_DEJADOS_DE_PERCIBIR = "SALARIOS_DEJADOS_DE_PERCIBIR"
 # app/engine/civil/fruto_civil.py en vez de como un capital plano, y sin
 # intereses. Ver CivilFamiliaStrategy._eventos_fruto_civil.
 CATEGORIA_FRUTO_CIVIL = "FRUTO_CIVIL"
+CATEGORIA_INDEMNIZACION_PERJUICIOS = "INDEMNIZACION_PERJUICIOS"
 
 
 def _evento_costas_procesales(obligacion, pretensiones_reconocidas: Decimal) -> Event | None:
