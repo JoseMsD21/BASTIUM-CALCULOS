@@ -26,7 +26,6 @@ SIN_CONECTAR = {
     "app.engine.labor.contrato_realidad",  # #25: contrato realidad
     "app.engine.labor.ibl",  # #19: IBL indexado para el retroactivo pensional
     "app.engine.labor.retroactivo_pensional",  # #19: retroactivo y reliquidación pensional
-    "app.engine.labor.salario_integral",  # #85: salario integral sin pantalla todavía
     "app.engine.labor.tablas_actuariales",  # #21: tablas del Decreto 1296 de 2022
     "app.engine.labor.vigencia_pensional",  # #13: vigencia de leyes pensionales por año
     "app.engine.temporal.notificacion",  # #12: notificación por mensaje de datos
