@@ -7,6 +7,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y 
 
 ## [Unreleased]
 
+### Cobro coactivo tributario con término de 5 años (Sprint 131, bloque N, parte 2; PR #172)
+
+- En el área Tributario, el "Tipo de proceso" de la obligación ofrece "Cobro coactivo de impuestos": el programa
+  muestra "Prescripción de 5 años (Estatuto Tributario, art. 817)" con su fecha de vencimiento, contada desde la fecha
+  de origen y sin interrupciones (avisa que, si hubo mandamiento de pago, concordato o liquidación forzosa, el
+  vencimiento real es posterior). Las alertas de vencimiento del Dashboard usan esa fecha.
+- Ninguna cifra de liquidación cambia. Respaldo: respuesta del despacho del 27/11/2026 (Sprint 122 P3).
+
 ### Vistas con y sin indexación: Pensional y suma por orden expresa (Sprint 131, bloque M, parte 2; PR #171)
 
 - La regla que decide si indexación e intereses moratorios se suman (`permitir_suma_indexacion_intereses`) incluye
