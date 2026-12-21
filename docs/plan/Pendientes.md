@@ -435,7 +435,7 @@ alternativa queda como parámetro con valor por defecto visible en el documento.
 | K | **Cálculo actuarial y mortalidad de inválidos** (97/98, 120 P3) | Transcribir con doble digitación la tabla de inválidos de la Resolución 0585 de 1994 (hombres y mujeres) y la fórmula literal del Decreto 1296 de 2022; PR entra desde la resolución; prueba contra un ejemplo oficial de Colpensiones/UGPP; bloqueo con alerta mientras falten las tablas; la tabla FAC1/SMN anterior no se acepta | **Sí** (cuando se habilite) | Tabla extraída en `docs/datos/mortalidad_invalidos_res0585_1994.csv` (PR #119); falta que el despacho valide la extracción en lugar de la doble digitación | #29 |
 | L | **Identidad en documentos** (122, 124) | Gráficas del juzgado: tinta #18181B sobre hueso #FAF9F6, sin trazo a mano, tabla de datos al pie, sin ejes truncados; semáforo de estado del cálculo (Verificado / Revise advertencias / Dato faltante); borgoña #AE1C21 en documentos; ladrillo #C82E2E solo en acentos grandes de la interfaz; "huella de verificación" (no "sello") | No | — | #65 |
 | M | **Vistas con/sin indexación** (120 P8) — 🟡 parte 1 hecha (PR #167): regla y avisos en Laboral, Comercial y Civil; falta Pensional y la suma por orden expresa | Dos vistas no sumables con banner; `permitir_suma_indexacion_intereses` | Depende | — (respondida el 29/11/2026: no se suman en laboral, pensional y comercial; el 6 % civil sí, sobre el capital indexado) | #84 |
-| N | **Módulos Z.AI aprobados** (122 P3) — 🟡 parte 1 hecha (PR #168): piso de incapacidades en Laboral y motores de salario integral y prescripción tributaria; falta su pantalla | Salario integral (piso 13 SMMLV), prescripción tributaria (art. 817 E.T., 5 años con interrupciones), incapacidad con piso del salario mínimo diario (Ley 100 art. 227), cesantías e intereses (Ley 50/1990, Ley 52/1975). Retención en la fuente: fuera de alcance | **Sí** (nuevos cálculos) | — | #85 |
+| N | **Módulos Z.AI aprobados** (122 P3) — 🟡 partes 1 y 2 hechas (PR #168 y #172): piso de incapacidades en Laboral, motores de salario integral y prescripción tributaria, y cobro coactivo (5 años) como tipo de proceso en Tributario; falta la pantalla del salario integral y la captura de interrupciones | Salario integral (piso 13 SMMLV), prescripción tributaria (art. 817 E.T., 5 años con interrupciones), incapacidad con piso del salario mínimo diario (Ley 100 art. 227), cesantías e intereses (Ley 50/1990, Ley 52/1975). Retención en la fuente: fuera de alcance | **Sí** (nuevos cálculos) | — | #85 |
 | O | **Tasas pactadas** (119 P5) | `forma_tasa = EFECTIVA_ANUAL / NOMINAL_PERIODO / SIMPLE_MENSUAL` respetando lo pactado | **Sí** (Comercial) | — (respondida el 29/11/2026: días reales sobre 365, `base_dias_ea = REALES_365`) | #86 |
 | P | **Plataforma** (123, 124) | Se adoptan la API FastAPI (`/v1/...`, el motor sigue como biblioteca) y el gestor de casos **dentro del repositorio** (monolito modular, SQLite → PostgreSQL si hay concurrencia; cifrado en reposo, roles, bitácora inmodificable, respaldos diarios cifrados con prueba de restauración trimestral; conflicto de interés con advertencia sin bloquear; vigilancia de la Rama sin extracción masiva con credenciales) | No (capa nueva) | Fases 2-5 del Sprint 123 | #64, #7 |
 | Q | **Otros criterios confirmados** | Título ejecutivo como lista de verificación (fecha_exigibilidad, fecha_ejecutoria si es sentencia, valor_liquido obligatorios); catálogo de procesos como tabla de datos; Suma Única ignora la tasa pactada con nota; mes comercial 30E/360 en el tramo a tramo con sensibilidad en 365; contrato realidad con `tope_decreto_0320` reajustable (53 %/38 %, nivel territorial); Ley 797 desde el 29/01/2003 e invalidez por la Ley 860/2003 desde el 26/12/2003; PDF maestro publicado solo en canales propios | Varios | — | — |
@@ -1007,6 +1007,24 @@ J, N por área → I y K cuando estén las transcripciones → L y M → P (plat
   con la tarjeta #85.
 - **Falta del bloque N:** la pantalla del salario integral y de la prescripción tributaria, la suspensión del inciso 3
   por tramos con fechas, y las dos preguntas abiertas al despacho (Preguntas Abiertas, Sprint 131, bloque N).
+
+**Bloque N, parte 2 — ✅ Hecho (2026-12-21, PR #172, tarjeta #85 sigue abierta):**
+- **Cobro coactivo en la pantalla:** en el área Tributario, el combo "Tipo de proceso" de la obligación ofrece
+  "Cobro coactivo de impuestos" (valor `TRIBUTARIO_COBRO_COACTIVO`). El "Término que aplica el sistema" muestra
+  "Prescripción de 5 años (Estatuto Tributario, art. 817). Vence el …" y avisa que se cuenta desde la fecha de origen
+  sin interrupciones (si hubo mandamiento de pago, concordato o liquidación forzosa, el vencimiento real es posterior).
+  Las alertas de vencimiento del Dashboard usan esa misma fecha (`_fecha_limite_obligacion`).
+- El motor `app.engine.tax.prescripcion_tributaria` sale de `SIN_CONECTAR`; el del salario integral sigue ahí (#85).
+- Fuente: respuesta del despacho del 27/11/2026, Sprint 122 P3 (5 años con fecha de inicio, E.T. art. 817). La
+  facilidad de pago sigue sin aplicarse como regla (pregunta abierta del bloque N).
+- Cifras: no cambia ningún resultado de liquidación; solo el texto del término y las alertas de las obligaciones con
+  este tipo de proceso. Ejemplo reproducido en la revisión: origen 01/03/2022 → vence el 01/03/2027; origen
+  29/02/2024 → 28/02/2029.
+- Pruebas: `tests/services/test_areas_parametro.py` (la opción solo aparece en Tributario; texto y fecha, con año
+  bisiesto) y `tests/views/test_dashboard.py` (alerta de una obligación en cobro coactivo); suite completa en verde
+  (2604) y `ruff` limpio.
+- **Falta del bloque N:** la pantalla del salario integral, la captura de las interrupciones y de la suspensión del
+  inciso 3 por tramos con fechas, y las dos preguntas abiertas al despacho (Preguntas Abiertas, Sprint 131, bloque N).
 
 **Ya cumplido sin cambios:** P4 del Sprint 119 (suspender la indexación del art. 867-1 sin usura certificada) ya era el
 comportamiento del Sprint 110; la serie del auxilio de transporte 2010-2026 coincide con la cargada (queda la prueba por

@@ -182,6 +182,10 @@ _NORMA_ACCION_LABORAL: dict[str, str] = {
 }
 
 
+_ETIQUETA_COBRO_COACTIVO = "Cobro coactivo de impuestos"
+_NORMA_COBRO_COACTIVO = "Estatuto Tributario, art. 817"
+
+
 def _texto_plazo(meses: int) -> str:
     if meses % 12 == 0:
         anios = meses // 12
@@ -208,6 +212,11 @@ def descripcion_termino(
         ACCIONES_LABORALES_POR_VALOR,
         calcular_prescripcion_con_fechas_registradas,
     )
+    from app.engine.tax.prescripcion_tributaria import (
+        PLAZO_ANIOS,
+        VALOR_COBRO_COACTIVO,
+        calcular_prescripcion_tributaria,
+    )
     from app.engine.temporal.prescripcion import (
         CLAVE_POR_TIPO_ACCION,
         PLAZOS_CADUCIDAD_MESES_CONOCIDOS,
@@ -221,6 +230,14 @@ def descripcion_termino(
     from app.services.parametro_service import get_parametro
 
     valor = valor or _TipoAccion.EJECUTIVA.value
+    if valor == VALOR_COBRO_COACTIVO:
+        vence = calcular_prescripcion_tributaria(fecha_exigibilidad).fecha_vencimiento
+        return (
+            f"Prescripción de {_texto_plazo(PLAZO_ANIOS * 12)} ({_NORMA_COBRO_COACTIVO}). "
+            f"Vence el {vence.strftime('%d/%m/%Y')}. Se cuenta desde la fecha de origen, sin "
+            "interrupciones: si hubo mandamiento de pago, concordato o liquidación forzosa, "
+            "el vencimiento real es posterior."
+        )
     if valor in ACCIONES_LABORALES_POR_VALOR:
         resultado, estimada = calcular_prescripcion_con_fechas_registradas(
             fecha_exigibilidad,
@@ -304,4 +321,8 @@ def opciones_tipo_accion_proceso_por_area(area: AreaDerecho) -> list[tuple[str, 
         opciones.extend(
             (valor, _ETIQUETA_ACCION_LABORAL[valor]) for valor in _ETIQUETA_ACCION_LABORAL
         )
+    if area is AreaDerecho.TRIBUTARIO:
+        from app.engine.tax.prescripcion_tributaria import VALOR_COBRO_COACTIVO
+
+        opciones.append((VALOR_COBRO_COACTIVO, _ETIQUETA_COBRO_COACTIVO))
     return opciones

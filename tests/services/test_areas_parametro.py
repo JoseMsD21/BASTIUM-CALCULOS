@@ -216,3 +216,23 @@ def test_descripcion_termino_laboral_sin_radicacion_sigue_usando_hoy():
     )
 
     assert "fecha de hoy como radicación" in texto
+
+
+def test_tributario_ofrece_el_cobro_coactivo_con_termino_propio():
+    from app.services.areas_parametro import opciones_tipo_accion_proceso_por_area
+
+    valores = {valor for valor, _ in opciones_tipo_accion_proceso_por_area(AreaDerecho.TRIBUTARIO)}
+    assert "TRIBUTARIO_COBRO_COACTIVO" in valores
+    for area in (AreaDerecho.COMERCIAL, AreaDerecho.LABORAL):
+        otras = {valor for valor, _ in opciones_tipo_accion_proceso_por_area(area)}
+        assert "TRIBUTARIO_COBRO_COACTIVO" not in otras
+
+
+def test_descripcion_termino_cobro_coactivo_son_cinco_anios_del_art_817():
+    from app.services.areas_parametro import descripcion_termino
+
+    texto = descripcion_termino("TRIBUTARIO_COBRO_COACTIVO", date(2022, 3, 1))
+    assert texto.startswith("Prescripción de 5 años (Estatuto Tributario, art. 817). Vence el")
+    assert "01/03/2027" in texto
+    bisiesto = descripcion_termino("TRIBUTARIO_COBRO_COACTIVO", date(2024, 2, 29))
+    assert "28/02/2029" in bisiesto

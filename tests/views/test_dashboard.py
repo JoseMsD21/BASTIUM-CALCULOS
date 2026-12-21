@@ -694,3 +694,23 @@ def test_dashboard_alerta_laboral_usa_las_fechas_registradas(qtbot, monkeypatch)
 
     assert view.tabla_alertas.rowCount() == 1
     assert view.tabla_alertas.item(0, 2).text() == "01/09/2027"
+
+
+def test_dashboard_alerta_cobro_coactivo_tributario(qtbot, monkeypatch):
+    _sesion_en_memoria(monkeypatch)
+    session = session_module.get_session()
+    expediente = _crear_expediente(session, "2026-023", AreaDerecho.TRIBUTARIO)
+    _crear_obligacion(
+        session,
+        expediente.id,
+        date(2022, 3, 1),
+        tipo_accion_proceso="TRIBUTARIO_COBRO_COACTIVO",
+    )
+    session.close()
+
+    view = DashboardView()
+    qtbot.addWidget(view)
+    view.refrescar(hoy=date(2027, 2, 15))
+
+    assert view.tabla_alertas.rowCount() == 1
+    assert view.tabla_alertas.item(0, 2).text() == "01/03/2027"
