@@ -227,6 +227,10 @@ class Expediente(Base):
     # Opcional: los expedientes anteriores al sprint quedan en NULL y siguen
     # funcionando igual. No afecta ningun calculo.
     tipo_proceso: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    # orden_suma_indexacion (Sprint 131, bloque M): texto de la orden expresa de la
+    # providencia que manda sumar indexacion e intereses moratorios. NULL o en
+    # blanco = sin orden (regla por area, politica.permitir_suma_indexacion_intereses).
+    orden_suma_indexacion: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Datos del titulo ejecutivo (Sprint 106): capturados UNA sola vez por
     # expediente en vez de repetirse en cada obligacion. Todos opcionales

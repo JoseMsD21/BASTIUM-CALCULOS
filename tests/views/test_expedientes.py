@@ -964,6 +964,7 @@ def test_orden_de_tabulacion_sigue_el_orden_visual_del_formulario(qtbot, monkeyp
         dialog.combo_area,
         dialog.combo_tipo_proceso,  # Sprint 105
         dialog.campo_juzgado,
+        dialog.campo_orden_suma_indexacion,  # Sprint 131, bloque M
         dialog.campo_fecha_corte,
         # Sprint 106: grupo marcable del titulo ejecutivo (desmarcado, sus
         # campos internos quedan deshabilitados y fuera del recorrido).
@@ -1260,4 +1261,30 @@ def test_desmarcar_titulo_ejecutivo_al_editar_borra_sus_datos(qtbot, monkeypatch
     guardado = session.get(Expediente, expediente_id)
     assert guardado.tipo_titulo is None
     assert guardado.fecha_exigibilidad is None
+    session.close()
+
+
+def test_dialogo_guarda_y_precarga_la_orden_expresa_de_suma(qtbot, monkeypatch):
+    _sesion_en_memoria(monkeypatch)
+
+    dialog = ExpedienteFormDialog()
+    qtbot.addWidget(dialog)
+    dialog.campo_radicado.setText("2026-004")
+    dialog.campo_orden_suma_indexacion.setText("  Sentencia del 12/03/2026, numeral 2  ")
+    expediente_id = dialog.guardar()
+
+    session = session_module.get_session()
+    guardado = session.get(Expediente, expediente_id)
+    assert guardado.orden_suma_indexacion == "Sentencia del 12/03/2026, numeral 2"
+    dialog_edicion = ExpedienteFormDialog(expediente=guardado)
+    qtbot.addWidget(dialog_edicion)
+    session.close()
+    assert (
+        dialog_edicion.campo_orden_suma_indexacion.text() == "Sentencia del 12/03/2026, numeral 2"
+    )
+
+    dialog_edicion.campo_orden_suma_indexacion.setText("   ")
+    dialog_edicion.guardar()
+    session = session_module.get_session()
+    assert session.get(Expediente, expediente_id).orden_suma_indexacion is None
     session.close()

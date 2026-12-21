@@ -273,3 +273,47 @@ def test_vista_con_orden_expresa_imprime_la_orden_y_no_el_banner():
             "Suma de indexación e intereses moratorios por orden expresa de la providencia: "
             "Sentencia 12/2026, num. 3"
         ]
+
+
+def test_orden_expresa_del_expediente_lee_la_orden_guardada():
+    from app.services.vista_sensibilidad_indexacion import orden_expresa_del_expediente
+
+    expediente_id = _expediente_civil(True, False)
+    assert orden_expresa_del_expediente(expediente_id) is None
+
+    session = session_module.get_session()
+    session.get(Expediente, expediente_id).orden_suma_indexacion = "Sentencia 12/2026, num. 3"
+    session.commit()
+    session.close()
+
+    assert orden_expresa_del_expediente(expediente_id) == "Sentencia 12/2026, num. 3"
+
+
+def test_vista_usa_la_orden_guardada_en_el_expediente_si_no_se_pasa_otra():
+    from unittest.mock import patch
+
+    with patch(
+        "app.services.vista_sensibilidad_indexacion.orden_expresa_del_expediente",
+        return_value="Auto del 05/01/2026",
+    ):
+        estrategia = SimpleNamespace(liquidar=lambda **kw: _resultado_vacio())
+        obligacion = SimpleNamespace(
+            aplica_indexacion_ipc=True,
+            interes_sobre_capital_indexado=False,
+            pacto_expreso_indexacion=False,
+        )
+        with (
+            patch(
+                "app.services.vista_sensibilidad_indexacion.cargar_datos_de_liquidacion",
+                return_value=([obligacion], [], "LABORAL"),
+            ),
+            patch(
+                "app.services.vista_sensibilidad_indexacion.AreaRegistry.get_strategy",
+                return_value=estrategia,
+            ),
+        ):
+            alertas = liquidar_vista_sensibilidad(1, FECHA_CORTE, con_indexacion=True).alertas
+    assert alertas == [
+        "Suma de indexación e intereses moratorios por orden expresa de la providencia: "
+        "Auto del 05/01/2026"
+    ]

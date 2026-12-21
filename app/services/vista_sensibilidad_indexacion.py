@@ -115,6 +115,16 @@ def cargar_datos_de_liquidacion(expediente_id: int) -> tuple[list, list, str]:
     return obligaciones, abonos, area
 
 
+def orden_expresa_del_expediente(expediente_id: int) -> str | None:
+    """Orden expresa de la providencia guardada en el expediente (o None)."""
+    session = session_module.get_session()
+    try:
+        expediente = session.get(Expediente, expediente_id)
+        return expediente.orden_suma_indexacion if expediente is not None else None
+    finally:
+        session.close()
+
+
 def liquidar_vista_sensibilidad(
     expediente_id: int,
     fecha_corte: date,
@@ -123,8 +133,11 @@ def liquidar_vista_sensibilidad(
 ) -> LiquidationResult:
     """Recalcula en memoria la liquidacion del expediente con la indexacion IPC
     activada o desactivada para todas sus obligaciones. No escribe nada en la base
-    de datos (ni obligaciones ni AuditLog)."""
+    de datos (ni obligaciones ni AuditLog). Sin `orden_expresa` explicita usa la
+    guardada en el expediente (campo "Orden expresa de la providencia")."""
     obligaciones, abonos, area = cargar_datos_de_liquidacion(expediente_id)
+    if orden_expresa is None:
+        orden_expresa = orden_expresa_del_expediente(expediente_id)
     estrategia = AreaRegistry.get_strategy(area)
     vistas = obligaciones_para_vista_sensibilidad(obligaciones, con_indexacion)
     resultado = estrategia.liquidar(obligaciones=vistas, abonos=abonos, fecha_corte=fecha_corte)
