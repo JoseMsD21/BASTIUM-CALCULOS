@@ -21,13 +21,13 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
 from app.core.formato import formatear_moneda, formatear_porcentaje
+from app.core.paleta_documentos import BORGONA, HUESO, TINTA
 from app.engine.liquidation.result import LiquidationResult
 from app.reports.explicacion import composicion_saldo_final, pasos_hacia_el_total
 
-BORGONA = "#ae1c21"
-NEGRO = "#000000"
+NEGRO = TINTA
 GRIS = "#8a8580"
-CREMA = "#f5f1e9"
+CREMA = HUESO
 DORADO = "#c9a96e"
 VERDE = "#4f7a5a"  # lo que resta: abonos
 ROJO_CLARO = "#d9646a"  # intereses; el borgoña queda para el total
@@ -47,6 +47,28 @@ def _pesos_cortos(valor: float, _posicion=None) -> str:
     if abs(valor) >= 1_000:
         return f"${valor / 1_000:,.0f} mil"
     return f"${valor:,.0f}"
+
+
+def _tabla_al_pie(eje, encabezados: list[str], filas: list[list[str]], desplazamiento: float):
+    """Tabla con las cifras exactas de la gráfica, debajo del eje (regla del despacho:
+    la gráfica del juzgado nunca va sola). `desplazamiento` baja la tabla, en alto de eje."""
+    alto = 0.16 * (len(filas) + 1)
+    tabla = eje.table(
+        cellText=filas,
+        colLabels=encabezados,
+        cellLoc="center",
+        bbox=[0, -desplazamiento - alto, 1, alto],
+    )
+    tabla.auto_set_font_size(False)
+    tabla.set_fontsize(8)
+    for (fila, _columna), celda in tabla.get_celld().items():
+        celda.set_edgecolor(TINTA)
+        celda.set_linewidth(0.5)
+        celda.set_facecolor(HUESO)
+        celda.get_text().set_color(TINTA)
+        if fila == 0:
+            celda.get_text().set_fontweight("bold")
+    return tabla
 
 
 def _a_png(figura) -> bytes:
@@ -111,6 +133,13 @@ def grafica_evolucion_saldo(resultado: LiquidationResult) -> bytes | None:
         eje.spines[lado].set_visible(False)
     eje.grid(axis="y", color="#d9d3c7", linewidth=0.6)
     eje.set_axisbelow(True)
+    valores_pie = [
+        formatear_moneda(valor)
+        if indice == 0 or indice == len(pasos) - 1
+        else ("+ " if valor >= 0 else "− ") + formatear_moneda(abs(valor))
+        for indice, (_nombre, valor) in enumerate(pasos)
+    ]
+    _tabla_al_pie(eje, [nombre for nombre, _valor in pasos], [valores_pie], desplazamiento=0.14)
     return _a_png(figura)
 
 
@@ -146,4 +175,9 @@ def grafica_composicion_saldo(resultado: LiquidationResult) -> bytes | None:
     eje.set_title("Composición del saldo final", color=NEGRO, fontsize=11, loc="left")
     for lado in ("top", "right", "bottom"):
         eje.spines[lado].set_visible(False)
+    filas_pie = [
+        [nombre, formatear_moneda(valor), formatear_porcentaje(valor / total * 100)]
+        for nombre, valor in rubros
+    ]
+    _tabla_al_pie(eje, ["Rubro", "Valor", "Participación"], filas_pie, desplazamiento=0.05)
     return _a_png(figura)
