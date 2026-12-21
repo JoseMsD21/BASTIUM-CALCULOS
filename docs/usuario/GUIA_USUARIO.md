@@ -1296,6 +1296,10 @@ ofrece 5 opciones, y cada una muestra sus propios campos:
    - **Depuración de renta líquida gravable**: el cálculo informativo de la base gravable de un período.
      Llena **Concepto**, **Fecha de origen** y los 5 campos de depuración, todos en pesos: **Ingresos
      brutos**, **Devoluciones/rebajas/descuentos**, **Costos**, **Deducciones** y **Rentas exentas**.
+   - **Tipo de proceso** (opcional): elige **"Cobro coactivo de impuestos"** para que el programa muestre la
+     prescripción de 5 años del art. 817 del E.T. y avise en el Dashboard antes de que venza. El término se
+     cuenta desde la **Fecha de origen** de la obligación. Las interrupciones todavía no se capturan: si hubo
+     mandamiento de pago, concordato o liquidación forzosa, el vencimiento real es posterior.
 3. Haz clic en **"Guardar"**.
 
 **El piso de 10 UVT:** al liquidar, ninguna de las tres sanciones (extemporaneidad, inexactitud, error
@@ -1760,7 +1764,11 @@ completo de cada una (qué construir, qué documentos consultar, en qué orden) 
   pide la fecha de radicación, el programa toma **la fecha de hoy** como radicación estimada y lo dice en el
   texto del término (ej. "Prescripción de 1 año (Ley 2452 de 2025, art. 298). Vence el 04/05/2027. El
   régimen se toma con la fecha de hoy como radicación de la demanda."). Esa fecha también alimenta las
-  alertas del Dashboard.
+  alertas del Dashboard. **Desde el 21/12/2026**, en el área **Tributario** el combo ofrece "Cobro coactivo de
+  impuestos": prescripción de 5 años (Estatuto Tributario, art. 817) contada desde la fecha de origen (ej. origen
+  01/03/2022 → "Vence el 01/03/2027."). Todavía no se capturan las interrupciones (notificación del mandamiento de
+  pago, concordato, liquidación forzosa) ni la suspensión: el texto lo advierte, porque con ellas el vencimiento
+  real es posterior.
 - 🚧 **Calendario de días hábiles y términos procesales** — el motor ya existe y está probado
   (`CalendarUtils.es_dia_habil/sumar_dias_habiles/dias_habiles_entre/notificacion_surtida_el/
   vencimiento_calendario` en `app/engine/temporal/calendar.py`, y el modelador de términos con

@@ -45,7 +45,8 @@ Sprint 134):
 - **Resultados:** interruptor "Ver con/sin indexación" para análisis de sensibilidad, sin alterar lo guardado; en Laboral y Comercial avisa que
   indexación e intereses moratorios no se suman (salvo el 6 % civil sobre el capital indexado).
 - **Tributario:** imputación proporcional de abonos (Art. 804 E.T.) y suspensión del interés por demanda
-  contenciosa hasta la ejecutoria (art. 634 par. 2 E.T.; ejecutoria por constancia o estimada).
+  contenciosa hasta la ejecutoria (art. 634 par. 2 E.T.; ejecutoria por constancia o estimada); cobro coactivo como
+  tipo de proceso, con la prescripción de 5 años (art. 817 E.T.) en el formulario y en las alertas del Dashboard.
 - **Laboral:** horas extra con los factores de la Ley 2466 en la pantalla, el valor de la hora calculado con las horas
   mensuales de la Ley 2101 si se deja vacío (desde el 15/07/2023) y su promedio en la base de cesantías,
   prima e indemnizaciones (no en vacaciones); fuero sindical (1 año) y estabilidad reforzada (2 años) de la Ley 2452
