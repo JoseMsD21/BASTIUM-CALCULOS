@@ -106,6 +106,9 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     from database.migraciones.migrate_salario_domestico_sprint96 import (
         migrar as migrar_salario_domestico_sprint96,
     )
+    from database.migraciones.migrate_salario_integral_obligaciones import (
+        migrar as migrar_salario_integral,
+    )
     from database.migraciones.migrate_seguridad_social_laboral import (
         migrar as migrar_seguridad_social,
     )
@@ -144,6 +147,8 @@ def aplicar_migraciones_pendientes(db_path: Path | None = None) -> None:
     migrar_pago_anticipado(ruta)
     # Sprint 131, bloque F: tope_auxilio_base en obligaciones.
     migrar_tope_auxilio_base(ruta)
+    # Sprint 131, bloque N: salario_integral en obligaciones.
+    migrar_salario_integral(ruta)
     # Sprint 131, bloque J: parametros del fruto civil (buena fe, equidad, costas) en obligaciones.
     migrar_fruto_civil(ruta)
     migrar_fruto_civil_expensas(ruta)

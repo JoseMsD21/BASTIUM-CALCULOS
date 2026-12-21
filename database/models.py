@@ -451,6 +451,9 @@ class Obligacion(Base):
         String(20), default="DEVENGADO_MES", server_default="DEVENGADO_MES"
     )
 
+    # Sprint 131, bloque N: el salario pactado es integral (piso de 13 SMMLV, CST art. 132).
+    salario_integral: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+
     # Sprint 61: tipo de accion (prescripcion, TipoAccion.value en minuscula,
     # ej. "ordinaria") o de proceso (caducidad, clave de
     # PLAZOS_CADUCIDAD_MESES_CONOCIDOS en mayuscula, ej. "CHEQUES") aplicable a

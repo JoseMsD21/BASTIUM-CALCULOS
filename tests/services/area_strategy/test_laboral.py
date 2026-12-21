@@ -1283,3 +1283,45 @@ def test_laboral_marca_obligacion_prescrita_sin_cambiar_el_total():
 
     assert any(item.prescrita for item in marcado.items)
     assert marcado.final_balance() == referencia.final_balance()
+
+
+def test_salario_integral_bajo_el_piso_de_13_smmlv_avisa_sin_cambiar_el_total():
+    # SMMLV 2025 = 1.423.500 -> piso 10 x 1.423.500 + 30 % = 18.505.500.
+    base = _obligacion_laboral(
+        salario=Decimal("15000000.00"),
+        fecha_inicio=date(2025, 1, 1),
+        fecha_fin=date(2025, 12, 31),
+    )
+    integral = _obligacion_laboral(
+        salario=Decimal("15000000.00"),
+        fecha_inicio=date(2025, 1, 1),
+        fecha_fin=date(2025, 12, 31),
+    )
+    integral.salario_integral = True
+
+    sin_marca = LaboralStrategy().liquidar(
+        obligaciones=[base], abonos=[], fecha_corte=base.fecha_fin
+    )
+    con_marca = LaboralStrategy().liquidar(
+        obligaciones=[integral], abonos=[], fecha_corte=integral.fecha_fin
+    )
+
+    assert con_marca.final_balance().principal == sin_marca.final_balance().principal
+    assert not any("salario integral" in a for a in sin_marca.alertas)
+    assert any("no alcanza el piso de 13 SMMLV" in a for a in con_marca.alertas)
+    assert any("3505500.00" in a for a in con_marca.alertas)
+
+
+def test_salario_integral_que_cumple_el_piso_no_genera_alerta():
+    obligacion = _obligacion_laboral(
+        salario=Decimal("18505500.00"),
+        fecha_inicio=date(2025, 1, 1),
+        fecha_fin=date(2025, 12, 31),
+    )
+    obligacion.salario_integral = True
+
+    resultado = LaboralStrategy().liquidar(
+        obligaciones=[obligacion], abonos=[], fecha_corte=obligacion.fecha_fin
+    )
+
+    assert not any("salario integral" in a for a in resultado.alertas)

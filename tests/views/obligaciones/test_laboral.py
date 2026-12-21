@@ -736,3 +736,43 @@ def test_guarda_y_recarga_tope_auxilio_base_tiempo_completo(qtbot, monkeypatch):
     )
     qtbot.addWidget(reabierto)
     assert reabierto.combo_tope_auxilio_base.currentData() == "TIEMPO_COMPLETO"
+
+
+def test_salario_integral_visible_en_laboral_y_oculto_en_salarios_dejados(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.LABORAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="LABORAL")
+    qtbot.addWidget(dialog)
+    dialog.show()
+
+    assert dialog.check_salario_integral.isVisible() is True
+    assert dialog.check_salario_integral.isChecked() is False
+
+    dialog.combo_categoria.setCurrentIndex(
+        dialog.combo_categoria.findData("SALARIOS_DEJADOS_DE_PERCIBIR")
+    )
+    assert dialog.check_salario_integral.isVisible() is False
+
+
+def test_guarda_y_recarga_salario_integral(qtbot, monkeypatch):
+    expediente_id = _expediente_de_prueba(monkeypatch, area=AreaDerecho.LABORAL)
+    dialog = ObligacionFormDialog(expediente_id=expediente_id, area="LABORAL")
+    qtbot.addWidget(dialog)
+    dialog.campo_concepto.setText("Liquidacion de contrato con salario integral")
+    dialog.campo_valor.setText("20000000.00")
+    dialog.campo_fecha_origen.setDate(date(2025, 1, 1))
+    dialog.campo_fecha_fin.setDate(date(2025, 12, 31))
+    dialog.check_salario_integral.setChecked(True)
+
+    dialog.guardar()
+
+    session = session_module.get_session()
+    guardada = session.query(Obligacion).filter_by(expediente_id=expediente_id).one()
+    assert guardada.salario_integral is True
+    obligacion_id = guardada.id
+    session.close()
+
+    reabierto = ObligacionFormDialog(
+        expediente_id=expediente_id, area="LABORAL", obligacion_id=obligacion_id
+    )
+    qtbot.addWidget(reabierto)
+    assert reabierto.check_salario_integral.isChecked() is True

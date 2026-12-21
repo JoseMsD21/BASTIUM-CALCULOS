@@ -743,6 +743,14 @@ class ObligacionFormDialog(FormDialogBase):
             "Salario con el que se compara el tope de 2 SMMLV del auxilio de transporte. "
             "No hay norma que lo fije: por defecto se usa lo realmente devengado en el mes."
         )
+        # salario_integral (Sprint 131, bloque N; respuesta del despacho del 27/11/2026,
+        # Sprint 122 P3): el salario pactado es integral y se verifica contra el piso de 13 SMMLV.
+        self.check_salario_integral = QCheckBox("Salario integral (piso de 13 SMMLV)")
+        self.check_salario_integral.setToolTip(
+            "Marcalo si el salario pactado es integral. Se verifica contra el piso de 13 SMMLV "
+            "del año de terminacion (10 SMMLV mas 30 % de factor prestacional, CST art. 132) y, "
+            "si no lo alcanza, la liquidacion lo avisa."
+        )
         self.check_pagada = QCheckBox("Prestaciones pagadas")
         self.check_pagada.setToolTip(
             "Marca si el empleador ya pago las prestaciones sociales liquidadas; "
@@ -895,6 +903,7 @@ class ObligacionFormDialog(FormDialogBase):
         self.layout_datos_basicos.addRow(
             "Tope del auxilio de transporte", self.combo_tope_auxilio_base
         )
+        self.layout_datos_basicos.addRow(self.check_salario_integral)
         self.layout_datos_basicos.addRow("Fecha de origen (Puntual)", self.campo_fecha_origen)
         self.label_fecha_origen = self.layout_datos_basicos.labelForField(self.campo_fecha_origen)
         self.layout_datos_basicos.addRow("Fecha de inicio (Recurrente)", self.campo_fecha_inicio)
@@ -1520,6 +1529,7 @@ class ObligacionFormDialog(FormDialogBase):
                     obligacion.tope_auxilio_base or "DEVENGADO_MES"
                 )
                 self.combo_tope_auxilio_base.setCurrentIndex(max(indice_tope, 0))
+                self.check_salario_integral.setChecked(bool(obligacion.salario_integral))
                 self.check_pagada.setChecked(obligacion.pagada)
                 if obligacion.fecha_pago_total is not None:
                     self.campo_fecha_pago_total.setDate(_qdate(obligacion.fecha_pago_total))
@@ -1912,6 +1922,7 @@ class ObligacionFormDialog(FormDialogBase):
                     self.campo_salario_diario: self.check_salario_diario.isChecked(),
                     self.campo_dias_laborados_semana: self.check_salario_diario.isChecked(),
                     self.combo_tope_auxilio_base: not es_salarios_dejados,
+                    self.check_salario_integral: not es_salarios_dejados,
                     self.combo_tipo_reajuste_anual: es_salarios_dejados,
                     self.combo_tipo_recurrencia: False,
                     self.campo_fechas_anuales_fijas: False,
@@ -2660,6 +2671,7 @@ class ObligacionFormDialog(FormDialogBase):
             salario_diario=salario_diario,
             dias_laborados_semana=dias_laborados_semana,
             tope_auxilio_base=self.combo_tope_auxilio_base.currentData() or "DEVENGADO_MES",
+            salario_integral=self.check_salario_integral.isChecked(),
             tipo_contrato_laboral=tipo_contrato_laboral,
             despido_injustificado=despido_injustificado,
             fecha_fin_pactada=fecha_fin_pactada,

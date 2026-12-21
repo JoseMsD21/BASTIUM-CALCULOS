@@ -24,6 +24,7 @@ from app.engine.labor.salario_domestico import (
     calcular_ibc_seguridad_social_domestico,
     salario_diario_a_mensual,
 )
+from app.engine.labor.salario_integral import calcular_salario_integral
 from app.engine.labor.seguridad_social import SeguridadSocialCalculator
 from app.engine.liquidation.politica import ALERTA_NO_SUMA_INDEXACION_INTERESES
 from app.engine.liquidation.result import LiquidationResult
@@ -249,6 +250,13 @@ class LaboralStrategy(AreaStrategy):
             resultado = self._agregar_alerta(resultado, alerta_mora_no_calculada)
         if alerta_auxilio is not None:
             resultado = self._agregar_alerta(resultado, alerta_auxilio)
+        if getattr(obligacion, "salario_integral", False):
+            # Sprint 131, bloque N: solo verifica el piso de 13 SMMLV (CST art. 132) del año
+            # de terminacion; no cambia ninguna cifra de la liquidacion.
+            for alerta_integral in calcular_salario_integral(
+                obligacion.valor, get_smlmv_for_year(obligacion.fecha_fin.year)
+            ).alertas:
+                resultado = self._agregar_alerta(resultado, alerta_integral)
         for alerta_cotizacion in alertas_seguridad_social:
             resultado = self._agregar_alerta(resultado, alerta_cotizacion)
         if promedio_horas_extra > Decimal("0.00"):
