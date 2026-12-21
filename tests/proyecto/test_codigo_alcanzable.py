@@ -29,7 +29,6 @@ SIN_CONECTAR = {
     "app.engine.labor.salario_integral",  # #85: salario integral sin pantalla todavía
     "app.engine.labor.tablas_actuariales",  # #21: tablas del Decreto 1296 de 2022
     "app.engine.labor.vigencia_pensional",  # #13: vigencia de leyes pensionales por año
-    "app.engine.tax.prescripcion_tributaria",  # #85: prescripción tributaria sin pantalla
     "app.engine.temporal.notificacion",  # #12: notificación por mensaje de datos
     "app.engine.temporal.schedulers.civil",  # #28: responsabilidad civil extracontractual
     "app.engine.temporal.terminos",  # #8: reloj de términos procesales (calendario propio)
