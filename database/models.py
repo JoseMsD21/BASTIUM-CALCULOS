@@ -4,7 +4,7 @@ import enum
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import TypeDecorator
@@ -272,23 +272,21 @@ class Obligacion(Base):
     concepto: Mapped[str] = mapped_column(String(200))
     categoria: Mapped[str] = mapped_column(String(50))
     fecha_origen: Mapped[date] = mapped_column(Date)
-    valor: Mapped[Decimal] = mapped_column(Numeric(18, 2))
-    tasa_efectiva_anual: Mapped[Decimal] = mapped_column(Numeric(9, 4))
+    valor: Mapped[Decimal] = mapped_column(DecimalExacto)
+    tasa_efectiva_anual: Mapped[Decimal] = mapped_column(DecimalExacto)
     pagada: Mapped[bool] = mapped_column(Boolean, default=False)
     fecha_pago_total: Mapped[date | None] = mapped_column(Date, nullable=True)
     dia_pago: Mapped[int | None] = mapped_column(Integer, nullable=True)
     fecha_inicio: Mapped[date | None] = mapped_column(Date, nullable=True)
     fecha_fin: Mapped[date | None] = mapped_column(Date, nullable=True)
-    tasa_moratoria_anual: Mapped[Decimal | None] = mapped_column(Numeric(9, 4), nullable=True)
+    tasa_moratoria_anual: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
     fecha_vencimiento: Mapped[date | None] = mapped_column(Date, nullable=True)
-    ibc_vigente_anual: Mapped[Decimal | None] = mapped_column(Numeric(9, 4), nullable=True)
-    cantidad_smlmv_uvt: Mapped[Decimal | None] = mapped_column(Numeric(9, 4), nullable=True)
-    honorarios_fijos_pactados: Mapped[Decimal | None] = mapped_column(
-        Numeric(18, 2), nullable=True
-    )
-    cuota_litis_pactada_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2), nullable=True)
-    beneficio_obtenido: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
-    costas_pct_manual: Mapped[Decimal | None] = mapped_column(Numeric(5, 2), nullable=True)
+    ibc_vigente_anual: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
+    cantidad_smlmv_uvt: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
+    honorarios_fijos_pactados: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
+    cuota_litis_pactada_pct: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
+    beneficio_obtenido: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
+    costas_pct_manual: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
     costas_tipo_proceso: Mapped[str | None] = mapped_column(String(60), nullable=True)
     costas_instancia: Mapped[str | None] = mapped_column(String(10), nullable=True)
     # Fecha de la providencia judicial que impone las costas (Sprint 18 -- ultraactividad
@@ -311,20 +309,20 @@ class Obligacion(Base):
         Boolean, default=False, server_default="0"
     )
     moneda: Mapped[str] = mapped_column(String(3), default="COP")
-    trm_aplicable: Mapped[Decimal | None] = mapped_column(Numeric(9, 4), nullable=True)
+    trm_aplicable: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
     trm_fecha_referencia: Mapped[date | None] = mapped_column(Date, nullable=True)
     anatocismo_demanda_judicial: Mapped[bool] = mapped_column(Boolean, default=False)
     anatocismo_fecha_acuerdo: Mapped[date | None] = mapped_column(Date, nullable=True)
-    base_sancion_tributaria: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+    base_sancion_tributaria: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
     meses_extemporaneidad: Mapped[int | None] = mapped_column(Integer, nullable=True)
     sancion_agravada: Mapped[bool] = mapped_column(Boolean, default=False)
-    ingresos_brutos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+    ingresos_brutos: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
     devoluciones_rebajas_descuentos: Mapped[Decimal | None] = mapped_column(
-        Numeric(18, 2), nullable=True
+        DecimalExacto, nullable=True
     )
-    costos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
-    deducciones: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
-    rentas_exentas: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+    costos: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
+    deducciones: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
+    rentas_exentas: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
     incluir_seguridad_social: Mapped[bool] = mapped_column(Boolean, default=False)
     nivel_riesgo_arl: Mapped[str | None] = mapped_column(String(2), nullable=True)
     # es_smmlv (Sprint 44, punto 1): cuando esta marcado, LaboralStrategy ignora
@@ -443,7 +441,7 @@ class Obligacion(Base):
     # app.engine.labor.salario_domestico.salario_diario_a_mensual -- mismo
     # patron que `es_smmlv` arriba. Nulos para el resto de obligaciones
     # (salario mensual directo, sin conversion).
-    salario_diario: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+    salario_diario: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
     dias_laborados_semana: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # Sprint 131, bloque F: salario con el que se compara el tope de 2 SMMLV del auxilio de
     # transporte (DEVENGADO_MES por defecto o TIEMPO_COMPLETO).
@@ -472,7 +470,7 @@ class Obligacion(Base):
     # resto de obligaciones.
     fecha_referencia_canon: Mapped[date | None] = mapped_column(Date, nullable=True)
     gasto_conservacion_mensual: Mapped[Decimal | None] = mapped_column(
-        Numeric(18, 2), nullable=True
+        DecimalExacto, nullable=True
     )
     # Sprint 131, bloque J (respuesta del despacho del 27/11/2026, Sprint 120 P5 y 121 P2):
     # parametros del fruto civil. modo_buena_fe_frutos (MALA_FE por defecto: frutos desde el
@@ -489,7 +487,7 @@ class Obligacion(Base):
     base_costas_frutos: Mapped[str] = mapped_column(
         String(40), default="TOTAL_FRUTOS", server_default="TOTAL_FRUTOS"
     )
-    avaluo_derecho_frutos: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
+    avaluo_derecho_frutos: Mapped[Decimal | None] = mapped_column(DecimalExacto, nullable=True)
     # Expensas necesarias (art. 965) y mejoras utiles (art. 966), una por linea (ver
     # parsear_expensas / parsear_mejoras en app/engine/civil/fruto_civil.py) y criterio de
     # mejoras.
@@ -595,7 +593,7 @@ class Abono(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     obligacion_id: Mapped[int] = mapped_column(ForeignKey("obligaciones.id"), index=True)
     fecha: Mapped[date] = mapped_column(Date)
-    monto: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+    monto: Mapped[Decimal] = mapped_column(DecimalExacto)
     referencia: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
     obligacion: Mapped[Obligacion] = relationship(back_populates="abonos")
@@ -637,7 +635,7 @@ class DescuentoLaboral(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     obligacion_id: Mapped[int] = mapped_column(ForeignKey("obligaciones.id"), index=True)
     fecha: Mapped[date] = mapped_column(Date)
-    monto: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+    monto: Mapped[Decimal] = mapped_column(DecimalExacto)
     es_legal: Mapped[bool] = mapped_column(Boolean, default=True)
     motivo: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
