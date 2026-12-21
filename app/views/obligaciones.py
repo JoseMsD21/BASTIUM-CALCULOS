@@ -373,6 +373,18 @@ class ObligacionFormDialog(FormDialogBase):
             self.campo_fecha_corte_beneficiario.setEnabled
         )
 
+        # forma_tasa (Sprint 131, bloque O; despacho 27/11/2026, Sprint 119 P5): la tasa se
+        # liquida como se pactó. Por defecto efectiva anual; si el título dice "2 % mensual
+        # simple" o una nominal, el abogado lo elige aquí y las dos tasas se leen en esa forma.
+        self.combo_forma_tasa = QComboBox()
+        self.combo_forma_tasa.addItem("Efectiva anual (por defecto)", "EFECTIVA_ANUAL")
+        self.combo_forma_tasa.addItem("Nominal anual, sin capitalizar", "NOMINAL_PERIODO")
+        self.combo_forma_tasa.addItem("Mensual simple, sin capitalizar", "SIMPLE_MENSUAL")
+        self.combo_forma_tasa.setToolTip(
+            "Forma en que se pactaron las tasas: efectiva anual (días reales sobre 365), nominal "
+            "anual (días sobre 360) o mensual simple (días sobre 30). Las dos tasas se escriben "
+            "en esa forma. Si el título o la sentencia no la define, se usa la efectiva anual."
+        )
         self.campo_tasa_moratoria = QLineEdit("24.00")
         self.campo_tasa_moratoria.setToolTip(
             "Tasa de interes que se cobra automaticamente despues del vencimiento (mora), "
@@ -966,6 +978,7 @@ class ObligacionFormDialog(FormDialogBase):
             self.campo_fecha_fin_pactada,
         )
 
+        self.layout_tasas_intereses.addRow("Forma de la tasa pactada", self.combo_forma_tasa)
         self.layout_tasas_intereses.addRow("Tasa moratoria anual (%)", self.campo_tasa_moratoria)
         self.layout_tasas_intereses.addRow("Fecha de vencimiento", self.campo_fecha_vencimiento)
         self.layout_tasas_intereses.addRow("IBC vigente aplicable (%)", self.campo_ibc_vigente)
@@ -1152,6 +1165,7 @@ class ObligacionFormDialog(FormDialogBase):
         self._aplicar_visibilidad_filas(
             self.layout_tasas_intereses,
             {
+                self.combo_forma_tasa: es_comercial,
                 self.campo_tasa_moratoria: es_comercial,
                 self.campo_fecha_vencimiento: es_comercial,
                 self.campo_ibc_vigente: es_comercial,
@@ -1451,6 +1465,10 @@ class ObligacionFormDialog(FormDialogBase):
             )
 
             if self._area == "COMERCIAL":
+                indice_forma = self.combo_forma_tasa.findData(
+                    obligacion.forma_tasa or "EFECTIVA_ANUAL"
+                )
+                self.combo_forma_tasa.setCurrentIndex(max(indice_forma, 0))
                 if obligacion.tasa_moratoria_anual is not None:
                     self.campo_tasa_moratoria.setText(str(obligacion.tasa_moratoria_anual))
                 if obligacion.fecha_vencimiento is not None:
@@ -1664,6 +1682,7 @@ class ObligacionFormDialog(FormDialogBase):
             self.check_despido_injustificado,
             self.campo_fecha_fin_pactada,
             self.campo_tasa,
+            self.combo_forma_tasa,
             self.campo_tasa_moratoria,
             self.campo_fecha_vencimiento,
             self.campo_ibc_vigente,
@@ -2516,6 +2535,7 @@ class ObligacionFormDialog(FormDialogBase):
             )
 
         return {
+            "forma_tasa": self.combo_forma_tasa.currentData() or "EFECTIVA_ANUAL",
             "tasa_moratoria_anual": tasa_moratoria,
             "fecha_vencimiento": fecha_vencimiento,
             "ibc_vigente_anual": ibc_vigente,
